@@ -101,7 +101,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Restocked+=l.Units;stock.Cost+=wholesale;shop.Capital-=wholesale;  // ↳ Ergänzt stock.Restocked um l.Units
         }  // ↳ Ende von Schleife über q.Lines
         shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
-        shop.LastSlip=new(F.Day,[..q.Lines],0);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],0)
+        KeepEstablished();shop.LastSlip=new(F.Day,[..q.Lines],0);  // ↳ Der neue Zettel ersetzt einen zurückgegebenen Einkauf, ein laufender Hof bleibt laufend (BP-136.09).
         KeepReceipt(shop,q.Lines);  // ↳ Ruft KeepReceipt auf
         shop.Preorders!.RemoveAll(p=>q.Lines.Any(l=>l.Key==p.Key));  // ↳ Ruft shop.Preorders!.RemoveAll auf
         if(shop.Preorders.Count==0)shop.Preorders=null;  // ↳ Setzt shop.Preorders auf null, falls shop.Preorders.Count==0

@@ -31,8 +31,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Zeigen in der
         Hit("Kamera zentrieren");yield return 0;  // ↳ Der gewöhnliche Weg „Zentrieren“ im Objektfenster.
         Must(w.Ego&&Off(spot)<1&&Selected==near.Id,$"Zentrieren dreht den Blick zum Objekt in der Ego-Ansicht ({Off(spot):F1}°)");  // ↳ Kein Sprung in die Hofansicht.
         Must(w.EgoPitch is <0 and >-1.25f,$"Blick gesenkt zum Objekt ({Mathf.RadToDeg(w.EgoPitch):F0}°)");  // ↳ Das Ziel liegt unter Augenhöhe.
+        // Ein Ring über dem Bild markiert das gezeigte Ziel, auch wenn eine Wand oder Hecke davor steht (BP-100.09).
+        yield return 0;var centre=GetViewport().GetVisibleRect().Size/2;  // ↳ Ein Bild mit Oberfläche, der Blick zeigt jetzt in die Bildmitte.
+        Must(w.EgoMark is Vector3 ring&&new Vector2(ring.X-spot.X,ring.Z-spot.Z).Length()<.01f&&Ui.EgoMarkAt is Vector2 at&&at.DistanceTo(centre)<40,  // ↳ Ring am Objekt.
+            $"Ring am gezeigten Objekt in der Bildmitte ({Ui.EgoMarkAt?.DistanceTo(centre):F0} px)");  // ↳ Der Ring steht über dem Ziel.
+        Shot("ego-ring");  // ↳ Bildprobe des Rings, nur mit --tal-view.
         float yaw=w.Yaw;Open("");for(int i=0;i<120;i++)Frame();  // ↳ Zwei Sekunden ohne Eingabe.
         Must(w.Ego&&Mathf.IsEqualApprox(w.Yaw,yaw),"Der gezeigte Blick bleibt stehen");  // ↳ Kein Nachdrehen ohne Auftrag.
+        Must(w.EgoMark!=null,"Der Ring steht nach zwei Sekunden noch");  // ↳ Er bleibt vier Sekunden.
+        for(int i=0;i<150;i++)Frame();yield return 0;  // ↳ Zweieinhalb Sekunden weiter, dann ein Bild mit Oberfläche.
+        Must(w.EgoMark==null&&Ui.EgoMarkAt==null,"Nach vier Sekunden verschwindet der Ring");  // ↳ Kein dauerhaftes Zeichen im Bild.
         // Danach führt die Taste vor zum gezeigten Objekt.
         for(int i=0;i<90;i++){w.Move(new Vector2(0,-1),h);Frame();}  // ↳ Anderthalb Sekunden Taste vor.
         for(int i=0;i<30;i++){w.Move(Vector2.Zero,h);Frame();}  // ↳ Loslassen und anhalten.
@@ -43,6 +51,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Zeigen in der
         Must(sight,"Wohnhaus in Sichtweite");  // ↳ Sonst prüft die Probe den Sprung.
         Away(home);KeyPress(Shortcut("home"));yield return 0;  // ↳ Taste für den Hof wie im Spiel.
         Must(w.Ego&&Off(home)<1,$"Die Taste für den Hof dreht den Blick zum Wohnhaus ({Off(home):F1}°)");  // ↳ Kein Sprung über den Hof.
+        Must(w.EgoMark is Vector3 house&&new Vector2(house.X-home.X,house.Z-home.Z).Length()<.01f,"Ring am Wohnhaus");  // ↳ Jeder Weg über den Blick setzt den Ring.
         // Fachmarkt auf der Minikarte: In Sichtweite dreht sich der Blick, weiter weg zeigt die Hofansicht die Regale.
         Open("");yield return 0;yield return 0;  // ↳ Minikarte ohne Seitenfenster.
         var entrance=WorldView.Grid(V.Hall.Entrance);bool hallNear=new Vector3(entrance.X,0,entrance.Z).DistanceTo(Feet())<=WorldView.EgoSight;  // ↳ Abstand zum Halleneingang.
@@ -53,14 +62,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Zeigen in der
         // Ein ferner Ort springt wie bisher in die Hofansicht.
         if(!w.Ego){KeyPress(Key.Y);yield return 0;}  // ↳ Zurück in die Ego-Ansicht.
         Must(w.Ego,"Wieder in der Ego-Ansicht");  // ↳ Ausgangslage.
+        w.Show(spot);Must(w.Ego&&w.EgoMark!=null,"Ring am nahen Objekt vor dem Sprung");  // ↳ Ein frischer Ring, der beim Sprung verschwinden muss.
         var distant=Feet()+new Vector3(WorldView.EgoSight+8,0,0);  // ↳ Ein Ort außerhalb der Sichtweite.
         w.Show(distant,20);  // ↳ Derselbe Weg wie „Arbeitsziel“, „Person zeigen“ und die Minikarte.
         Must(!w.Ego&&new Vector2(w.Target.X-distant.X,w.Target.Z-distant.Z).Length()<.01f&&Mathf.IsEqualApprox(w.Distance,20),"Ferner Ort: Sprung in die Hofansicht");  // ↳ Die Hofansicht zeigt das ferne Ziel.
+        yield return 0;Must(w.EgoMark==null&&Ui.EgoMarkAt==null,"Kein Ring in der Hofansicht");  // ↳ Der Ring gehört nur zur Ego-Ansicht.
         // Die Hofansicht zentriert wie bisher.
         Inspect(near.Id,false);yield return 0;yield return 0;  // ↳ Dasselbe Objektfenster.
         Hit("Kamera zentrieren");yield return 0;  // ↳ Derselbe Weg aus der Hofansicht.
         Must(!w.Ego&&new Vector2(w.Target.X-spot.X,w.Target.Z-spot.Z).Length()<2.5f&&Selected==near.Id,"Hofansicht springt wie bisher zum Objekt");  // ↳ Rahmen und Abstand wie vor der Ego-Ansicht.
         Open("");yield return 0;  // ↳ Fenster schließen.
-        GD.Print($"OK EGOZEIGEN · {near.Kind} {before:F1} → {after:F1} m · Haus {home.DistanceTo(WorldView.Locate(V.Player)):F1} m · Fachmarkt {marketFar:F0} m {(hallNear?"Blick":"Sprung")}");  // ↳ Erfolgszeile der Probe.
+        GD.Print($"OK EGOZEIGEN · {near.Kind} {before:F1} → {after:F1} m · Ring am Ziel vier Sekunden, am Wohnhaus und nicht in der Hofansicht · Haus {home.DistanceTo(WorldView.Locate(V.Player)):F1} m · Fachmarkt {marketFar:F0} m {(hallNear?"Blick":"Sprung")}");  // ↳ Erfolgszeile der Probe.
     }  // ↳ Ende von EgoShowChecks
 }  // ↳ Ende von Main

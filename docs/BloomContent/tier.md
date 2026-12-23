@@ -31,13 +31,15 @@ Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als ei
 <a id="tier.rind"></a>
 ## Hausrind
 
-tier.rind · Weide · Katalogisiert
+tier.rind · Weide · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herdengröße.
 
-**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Rotes Höhenvieh](rasse.md#rasse.hoehe) · [Alpental](region.md#region.alp)
+**Datenbezüge** [Offenstall](bau.md#bau.weidestall) · [Weidetränke](netz.md#netz.trog)
 
-**Belege** [rind](Quellen.md#rind)
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Weidetränke](netz.md#netz.trog) · [Rotes Höhenvieh](rasse.md#rasse.hoehe) · [Alpental](region.md#region.alp) · [Kuhmilch](ware.md#ware.kuhmilch)
+
+**Belege** [rind](Quellen.md#rind) · Pasture · tier.rind · native/TalTests/BreedTests.cs · Hausrind an der Weidetränke
 
 <a id="tier.schaf"></a>
 ## Hausschaf

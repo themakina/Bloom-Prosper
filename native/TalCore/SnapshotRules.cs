@@ -167,6 +167,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 f.Minutes is >= 0 and < 1440 && f.Played >= 0 && double.IsFinite(f.Played) &&  // ↳ Ergänzt die Argumente von Require
                 f.Options.Length is 7 or 14 or 28 && f.Options.Pace is 1 or 2 or 4 && f.Options.Reserve &&  // ↳ Ergänzt die Argumente von Require
                 book.Weather.ContainsKey(f.Weather) && book.Weather.ContainsKey(f.Forecast), "Hof und Zeit");  // ↳ Sucht f.Weather in book.Weather
+        Require(f.Settled == 0 || f.Settled > 0 && f.Settled <= f.Day && f.Stats.GetValueOrDefault("sold") > 0, "Laufender Hof");  // ↳ Der Tag liegt nie nach heute und setzt einen Verkauf voraus (BP-136.09).
         Require(f.Up["house"] == s.Sites.Where(x => x.Kind == "shed").Sum(x=>x.Modules) && f.Up["bag"] is 0 or 1 &&  // ↳ Prüft „Hofausstattung“
                 f.Up["water"] == 0 && f.Up["kitchen"] == s.Workshops.Count && f.Orders.Count == 0 && f.Kitchen.Count <= (Workshop.Slots+Workshop.Cooling)*s.Workshops.Count, "Hofausstattung");  // ↳ Verknüpft die Teilausdrücke mit ==
         Valley.CheckDiary(s);  // ↳ Ruft Valley.CheckDiary mit s auf

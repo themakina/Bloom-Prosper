@@ -815,6 +815,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Pointer.Label=="Abholung starten"&&Ui.HasAction("Abholung starten")&&V.PendingPurchase is {Carrier:<0}&&V.F.Money<cash,"Bezahlte Ware wartet an der Ausgabe");  // ↳ Die Freigabe zum Transport erfolgt separat.
         GD.Print("OK MARKTWEG 3D · geladener Lernweg, Lieferplan, Preise, Warenkorb, Zahlung und Abholung");  // ↳ Trennt die manuellen Umwege von der Klickzahl des geführten Laufs.
     }  // ↳ Verändert den ursprünglich geprüften Lernweg nicht.
+    // Unter zwölf Verkäufen baut der Spieler nach „Dein Hof läuft“ ein leeres Beet über „Abbauen“ ab. Die Zeile bleibt beim Alltag,
+    // statt wieder „Lege ein weiteres Beet an“ und die Einstiegsziele zu nennen. Die Karte und der Lernweg kehren nicht zurück (BP-136.09).
+    IEnumerable<int> LeanChecks(){
+        var kept=ValleyStore.Encode(V);  // ↳ Danach geht die Probe auf dem unveränderten Hof weiter.
+        var spare=V.F.Tiles.FirstOrDefault(t=>V.CanRemoveSite(t.Id).Ok);  // ↳ Ein abgeerntetes Beet ohne Auftrag.
+        Must(spare!=null&&V.F.Stats["sold"]<Valley.SeasonedSales&&V.F.Settled==0,"Leeres Beet auf dem laufenden Hof");  // ↳ Laufend nur über drei Beete und den Einkauf.
+        Inspect(spare!.Id,false);yield return 0;Hit("Abbauen");yield return 0;Hit("Bestätigen");yield return 0;  // ↳ Der echte zweistufige Abbauweg im Fenster des Beets.
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Zurück zur Hofansicht ohne Meldung über der Zeile.
+        var step=V.NextStep();  // ↳ Die Auskunft nach dem Abbau.
+        Must(V.F.Tiles.Count==Valley.StarterBeds-1&&V.Established&&V.F.Settled==V.F.Day&&step.Stage!=StartStage.Expand&&!Ui.Celebrating&&V.Lesson==null&&  // ↳ Kein Ausbauschritt, keine Karte, kein Lernweg.
+            Ui.StartLine==step.Title&&(step.Waiting||Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")),"Zeile nach dem Abbau eines Beets · "+Ui.StartHead+" · "+Ui.StartLine);  // ↳ Statt „BEETE 2/3“ steht weiter der Alltag.
+        LoadWorld(ValleyStore.Decode(kept));Open("");yield return 0;yield return 0;  // ↳ Hof vor dem Abbau für die übrigen Proben.
+    }  // ↳ Ende von LeanChecks
+
     IEnumerable<int> GrowthChecks(){  // ↳ Definiert GrowthChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofaufbau";  // ↳ Setzt phase auf "Hofaufbau"
         byte[]? storeLesson=null;  // ↳ Sichert später die Ausgangslage für die getrennte Reiterprobe.
@@ -913,6 +927,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück, die Zeile nennt denselben Schritt.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.Established&&!Ui…
+        foreach(var frame in LeanChecks())yield return frame;  // ↳ Ein Beet abbauen, danach gilt wieder der unveränderte Hof (BP-136.09).
         foreach(var frame in GoalChecks())yield return frame;  // ↳ Der laufende Hof bietet denselben Einstieg auch nach dem Laden an.
         foreach(var frame in PeaGoalChecks())yield return frame;  // ↳ Prüft nach den allgemeinen Hofzielen die Rückkehr zum Erbsenbeet.
         foreach(var frame in RoutineChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus RoutineChecks()
@@ -980,6 +995,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");  // ↳ Prüft „Zeile wieder eingeschaltet“
         GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",  // ↳ Gibt $"OK HOFAUFBAU 3D · {clicks}… aus
             $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",  // ↳ Übergibt $"Kasse {Euro.Show(start)} → {Euro.Show…
-            "zweiter Lernweg geht mit den bestellten Beeten wie der Zeiger zur Aussaat und nach „Stopp“ zurück zu den Beeten, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt die geprüften Bedienwege, zuerst den zweiten Lernweg mit den bestellten und den abgebrochenen Beeten.
+            "zweiter Lernweg geht mit den bestellten Beeten wie der Zeiger zur Aussaat und nach „Stopp“ zurück zu den Beeten, Karte zum laufenden Hof, nach „Abbauen“ eines Beets bleibt die Zeile beim Alltag, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt die geprüften Bedienwege, zuerst den zweiten Lernweg mit den bestellten und den abgebrochenen Beeten.
     }  // ↳ Ende von GrowthChecks
 }  // ↳ Ende von Main

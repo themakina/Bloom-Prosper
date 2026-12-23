@@ -61,13 +61,15 @@ Alte westfälische Landrasse mit langer Legeserie. Sucht viel Futter selbst und 
 <a id="rasse.hoehe"></a>
 ## Rotes Höhenvieh
 
-rasse.hoehe · Rinder · Katalogisiert
+rasse.hoehe · Rinder · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Einheimische Mittelgebirgsrasse als Vorbild für extensive Hänge und Grünlandpflege.
+Rotes Mittelgebirgsrind. Genügsamer und robuster als das Hausrind, gibt dafür weniger Milch.
 
-**Siehe auch** [Hausrind](tier.md#tier.rind) · [Mitteleuropäisches Hügelland](region.md#region.huegel)
+**Datenbezüge** [Hausrind](tier.md#tier.rind) · [Offenstall](bau.md#bau.weidestall) · [Weidetränke](netz.md#netz.trog)
 
-**Belege** [rind](Quellen.md#rind)
+**Siehe auch** [Hausrind](tier.md#tier.rind) · [Kuhmilch](ware.md#ware.kuhmilch) · [Mitteleuropäisches Hügelland](region.md#region.huegel)
+
+**Belege** [hoehe](Quellen.md#hoehe) · Pasture · hoehe · native/TalTests/BreedTests.cs · Rasse Rotes Höhenvieh
 
 <a id="rasse.merino"></a>
 ## Merinolandschaf
