@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Laub behält im Morgenlicht sein Grün
+
+[Spielcode 9a46ddbe9853](https://github.com/themakina/Bloom-Prosper/commit/9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259) · [Prüfstand cf86e26c66ff](https://github.com/themakina/Bloom-Prosper/commit/cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109) · [Vollständiger Prüflauf unter Linux](Tests31/Laubgruen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Laubgruen-Linux.txt 'Laub behält im Morgenlicht sein Grün: Farbabstimmung mit Untergrenze für Blau bei sonnigem Grün, Probe OK LAUBGRÜN in der Grafikprobe. Linux ohne Bildausgabe. Persönliche Windows-Prüfung offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) hat der Rasen ein weiches, leicht kühles Grün. Auf einem neuen Hof wirkte er um 7 Uhr im Frühling grell gelbgrün. Die Farbabstimmung im [Linsenpass](../../native/Tal/LensPass.cs) wärmt sonniges Laub bei tiefer Sonne und nahm ihm dabei fast das ganze Blau (BP-103.06).
+
+- **Eigener Blauanteil bleibt.** Nach allen Schritten der Abstimmung fällt das Verhältnis von Blau zu Grün bei sonnigem Grün nicht unter den Wert vor der Abstimmung, höchstens bis 0,40 wie beim Rasen im Zielbild. Nur Blau wird angehoben, Rot und Grün bleiben gleich, die Wärme des Morgens bleibt erhalten.
+- **Nur sonniges Grün.** Gelbe Blüten, Heu, Putz, Holz und Stein bleiben unverändert. Bei Wolken wirkt die Grenze schwächer, nachts gar nicht. In der Einstellung **Farbkorrektur → Neutral** entfällt sie mit der übrigen Abstimmung.
+- **Probe.** `OK LAUBGRÜN` zu Beginn der Grafikprobe prüft, dass die Grenze nach der Abstimmung und vor der Rückwandlung im Shader steht, und rechnet sie für mittlere Farben aus dem Bildvergleich nach. Für den Morgenrasen eines neuen Hofs steigt Blau zu Grün von 0,12 auf 0,29, im Bild je Bildpunkt gemittelt auf 0,25. Der Rasen im Schaugarten bleibt bei 0,49. Gelb, Grau, Heu und die Nacht bleiben unverändert, bei Wolken hebt die Grenze schwächer an.
+- **Bildvergleich.** Unter Linux mit OpenGL-Softwaredarstellung auf Ultra+ bei 1.672 × 941 Pixeln sinkt die Sättigung des Rasens eines neuen Hofs um 7 Uhr vorn von 0,91 auf 0,76, Blau zu Grün steigt von 0,12 auf 0,25. In der ganzen Bildmitte sinkt die Sättigung von 0,78 auf 0,71, Rot zu Blau von 2,62 auf 2,20. Im Zielbild liegt der Rasen bei 0,58 bis 0,65 und 0,40 bis 0,44, die Bildmitte bei 0,47 und 1,69. Die Vergleichsszene im Schaugarten um 7:38 Uhr bleibt fast unverändert, die Sättigung der Bildmitte sinkt von 0,468 auf 0,464. Um 18 Uhr sinkt die Sättigung der Bildmitte im Schaugarten von 0,56 auf 0,54, zu Mittag auf einem neuen Hof von 0,59 auf 0,56. Die Bilder liegen nicht im Repository.
+- **Verworfen.** Ohne Farbabstimmung wirkt der Morgenrasen natürlicher, die Vergleichsszene im Schaugarten aber zu grau (Sättigung 0,34 statt 0,47 im Zielbild). Sonniges Grün gleichmäßig abzudunkeln statt Blau anzuheben senkte die Sättigung der Vergleichsszene auf 0,44. Den Goldton am Morgen abzuschalten hob Blau zu Grün auf dem neuen Hof nur von 0,12 auf 0,14.
+- **Gegenprobe.** Ohne die Grenze im Shader scheitert die Probe an „Laub behält Blau nach der Abstimmung“. Sie lief ohne Bildausgabe auf dem Spielcode des Pakets.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf melden 1401 OK-Zeilen ohne Fehler.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus. Der Morgenrasen eines neuen Hofs ist weiter kräftiger als im Zielbild.
+
 ## Sammellandung 27 mit Nachbardörfern, Echo der Lieferungen, Erinnerung im Plaudern und Spiellogik beim Durchspielen
 
 [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39) · [Prüfstand 4cb6238b975c](https://github.com/themakina/Bloom-Prosper/commit/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung27-Linux.txt)

@@ -2271,6 +2271,11 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 
+# Laub behält im Morgenlicht sein Grün (BP-103.06): Probe der Farbabstimmung aus der Grafikprobe im eigenen Lauf.
+LOG.update(Laubgruen="Laubgruen-Linux")  # ↳ Die Laubprobe steht auf diesem Lauf.
+PROBE_TYPES.update(Laubgruen="Spiel")  # ↳ Sie läuft im Client zu Beginn der Grafikprobe.
+EVIDENCE.update(Laubgruen="Blauanteil sonnigen Grüns nach der Farbabstimmung, Lage im Shader, Gelb, Grau, Heu, Nacht und Wolken im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Laubprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
