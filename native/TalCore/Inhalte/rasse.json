@@ -15,7 +15,27 @@
         "beruf.halter"
       ],
       "source": "vorwerk",
-      "description": "Deutsche Zweinutzungsrasse mit guter Futtersuche. Für Auslaufbetriebe einplanen."
+      "description": "Deutsche Zweinutzungsrasse mit guter Futtersuche. Für Auslaufbetriebe einplanen.",
+      "breed": {
+        "short": "Vorwerk",
+        "origin": "Ab 1900 von Oskar Vorwerk gezüchtet, Standard seit 1913",
+        "lineage": "Lakenfelder, Orpington, Sussex und Andalusier",
+        "temper": "Lebhaft und wachsam, sucht im Auslauf viel Futter selbst",
+        "climate": "Robust und anpassungsfähig, kommt mit wenig Futter aus",
+        "range": "Rund 170 cremefarbene Eier im Jahr, Hennen 2 bis 2,5 kg",
+        "price": 32,
+        "male": 26,
+        "ration": 250,
+        "water": 0,
+        "dung": 0,
+        "daily": 0,
+        "lay": 1,
+        "rest": 1,
+        "winter": 0,
+        "calm": 0,
+        "hardy": 6,
+        "wet": 0
+      }
     },
     {
       "id": "rasse.sundheim",
@@ -26,7 +46,89 @@
         "beruf.halter"
       ],
       "source": "sundheim",
-      "description": "Aus Baden. Zweinutzung mit ruhigem Verhalten. Trockene Auslaufflächen für befiederte Läufe berücksichtigen."
+      "description": "Aus Baden. Zweinutzung mit ruhigem Verhalten. Trockene Auslaufflächen für befiederte Läufe berücksichtigen.",
+      "breed": {
+        "short": "Sundheimer",
+        "origin": "Um 1875 in Sundheim bei Kehl im badischen Hanauerland",
+        "lineage": "Ältestes deutsches Zweinutzungshuhn, Zuchtverein seit 1886",
+        "temper": "Zahm und ruhig, früh ausgewachsen",
+        "climate": "Leicht befiederte Läufe, braucht einen trockenen Auslauf",
+        "range": "160 bis über 200 Eier im Jahr, junge Hähne mit 17 Wochen über 2 kg",
+        "price": 36,
+        "male": 28,
+        "ration": 375,
+        "water": 0,
+        "dung": 0,
+        "daily": 0,
+        "lay": 3,
+        "rest": 2,
+        "winter": 0,
+        "calm": 5,
+        "hardy": 0,
+        "wet": 4
+      }
+    },
+    {
+      "id": "rasse.kennhuhn",
+      "name": "Bielefelder Kennhuhn",
+      "section": "Hühner",
+      "links": [
+        "tier.huhn",
+        "ware.egg"
+      ],
+      "source": "kennhuhn",
+      "description": "Ruhige Legerasse aus Bielefeld mit braunen Eiern. Die schweren Tiere brauchen größere Rationen als das Haushuhn.",
+      "breed": {
+        "short": "Kennhuhn",
+        "origin": "In den 1970er Jahren von Gerd Roth gezüchtet, 1980 anerkannt",
+        "lineage": "Amrocks, Mechelner, New Hampshire und Rhodeländer",
+        "temper": "Ruhig und gutmütig, braucht aber ruhige Rückzugsecken",
+        "climate": "Wetterhart, wächst schnell und stellt wenig Ansprüche an die Haltung",
+        "range": "Rund 220 braune Eier im ersten Jahr, Hennen 2,5 bis 3,25 kg",
+        "price": 40,
+        "male": 32,
+        "ration": 450,
+        "water": 0,
+        "dung": 0,
+        "daily": 0,
+        "lay": 2,
+        "rest": 1,
+        "winter": 0,
+        "calm": 6,
+        "hardy": 2,
+        "wet": 0
+      }
+    },
+    {
+      "id": "rasse.totleger",
+      "name": "Westfälischer Totleger",
+      "section": "Hühner",
+      "links": [
+        "tier.huhn",
+        "beruf.halter"
+      ],
+      "source": "totleger",
+      "description": "Alte westfälische Landrasse mit langer Legeserie. Sucht viel Futter selbst und ist widerstandsfähig.",
+      "breed": {
+        "short": "Totleger",
+        "origin": "Alte Landrasse aus Teutoburger Wald und Ravensberger Hügelland",
+        "lineage": "Name aus Dauerleger, plattdeutsch Daudtleijer",
+        "temper": "Fleißig bei der Futtersuche und leicht aufzuziehen",
+        "climate": "Widerstandsfähiges Landhuhn mit gesprenkeltem Gefieder",
+        "range": "180 bis 200 Eier im Jahr, bis ins 19. Jahrhundert ein hoher Wert",
+        "price": 30,
+        "male": 24,
+        "ration": 300,
+        "water": 0,
+        "dung": 0,
+        "daily": 0,
+        "lay": 5,
+        "rest": 3,
+        "winter": 0,
+        "calm": 0,
+        "hardy": 5,
+        "wet": 0
+      }
     },
     {
       "id": "rasse.hoehe",
@@ -40,6 +142,99 @@
       "description": "Einheimische Mittelgebirgsrasse als Vorbild für extensive Hänge und Grünlandpflege."
     },
     {
+      "id": "rasse.merino",
+      "name": "Merinolandschaf",
+      "section": "Schafe",
+      "links": [
+        "tier.schaf",
+        "ware.wolle"
+      ],
+      "source": "merino",
+      "description": "Verbreitete Wollrasse mit feinem Vlies. Braucht mehr Futter und Wasser als das Hausschaf.",
+      "breed": {
+        "short": "Merinolandschaf",
+        "origin": "Einheimische Rasse, in Bayern rund 5300 Herdbuchschafe in 29 Betrieben",
+        "lineage": "Landschaf mit Merinocharakter, Wolle 26 bis 28 Mikrometer fein",
+        "temper": "Gute Mütter, weide-, marsch- und pferchfähig für Hüte und Koppel",
+        "climate": "Widerstandsfähig und robust, wächst schnell",
+        "range": "4 bis 5 kg Wolle je Mutterschaf, Mutterschafe 70 bis 100 kg",
+        "price": 115,
+        "male": 0,
+        "ration": 2400,
+        "water": 5,
+        "dung": 1800,
+        "daily": 68,
+        "lay": 0,
+        "rest": 0,
+        "winter": 100,
+        "calm": 0,
+        "hardy": 3,
+        "wet": 0
+      }
+    },
+    {
+      "id": "rasse.rhoen",
+      "name": "Rhönschaf",
+      "section": "Schafe",
+      "links": [
+        "tier.schaf",
+        "region.huegel"
+      ],
+      "source": "rhoen",
+      "description": "Genügsames Landschaf aus der Rhön mit schwarzem Kopf. Für raue, nasse Hänge und knappes Futter.",
+      "breed": {
+        "short": "Rhönschaf",
+        "origin": "Wohl schon im 16. Jahrhundert in der Rhön, Schäferordnung von Tann 1548",
+        "lineage": "Landrasse aus dem Dreiländereck von Hessen, Bayern und Thüringen",
+        "temper": "Äußerst genügsam und robust, Kopf schwarz und hornlos",
+        "climate": "Gemacht für das nasse Klima rauer Mittelgebirgshöhen",
+        "range": "Langes weißes Vlies mit 32 bis 35 Mikrometern für kräftiges Strickgarn",
+        "price": 105,
+        "male": 0,
+        "ration": 1800,
+        "water": 4,
+        "dung": 1400,
+        "daily": 52,
+        "lay": 0,
+        "rest": 0,
+        "winter": 100,
+        "calm": 0,
+        "hardy": 5,
+        "wet": 0
+      }
+    },
+    {
+      "id": "rasse.heide",
+      "name": "Graue Gehörnte Heidschnucke",
+      "section": "Schafe",
+      "links": [
+        "tier.schaf",
+        "beruf.halter"
+      ],
+      "source": "heide",
+      "description": "Kleines, anspruchsloses Landschaf mit grober Mischwolle. Für trockene, magere Weiden.",
+      "breed": {
+        "short": "Heidschnucke",
+        "origin": "Einheimisch, lebte ursprünglich von Heidekraut und Birkenaufwuchs",
+        "lineage": "Rassengruppe Landschaf, Lämmer kommen schwarz und gelockt zur Welt",
+        "temper": "Anspruchslos und widerstandsfähig, für Hüte- und Koppelhaltung",
+        "climate": "Am besten auf trockenen, leichten Standorten",
+        "range": "1,7 bis 2,5 kg Mischwolle je Mutterschaf, Mutterschafe 45 bis 55 kg",
+        "price": 80,
+        "male": 0,
+        "ration": 1300,
+        "water": 3,
+        "dung": 1000,
+        "daily": 32,
+        "lay": 0,
+        "rest": 0,
+        "winter": 100,
+        "calm": 0,
+        "hardy": 6,
+        "wet": 2
+      }
+    },
+    {
       "id": "rasse.wald",
       "name": "Thüringer Waldziege",
       "section": "Ziegen",
@@ -48,7 +243,58 @@
         "region.huegel"
       ],
       "source": "ziege",
-      "description": "Regionale Milchziege als Verbindung zwischen Weidepflege, Milchertrag und Herkunft."
+      "description": "Regionale Milchziege als Verbindung zwischen Weidepflege, Milchertrag und Herkunft.",
+      "breed": {
+        "short": "Waldziege",
+        "origin": "Um 1900 für das raue Klima des Thüringer Waldes gezüchtet",
+        "lineage": "Toggenburger mit heimischen Ziegen gekreuzt, Name seit 1935",
+        "temper": "Anspruchslos, fruchtbar, langlebig und gute Mütter",
+        "climate": "Sehr robust, verträgt harte Winter und viel Regen",
+        "range": "700 bis 1000 Liter Milch im Jahr mit hohem Fettgehalt",
+        "price": 150,
+        "male": 0,
+        "ration": 2000,
+        "water": 5,
+        "dung": 1100,
+        "daily": 2000,
+        "lay": 0,
+        "rest": 0,
+        "winter": 75,
+        "calm": 0,
+        "hardy": 4,
+        "wet": 0
+      }
+    },
+    {
+      "id": "rasse.edel",
+      "name": "Bunte Deutsche Edelziege",
+      "section": "Ziegen",
+      "links": [
+        "tier.ziege",
+        "ware.milch"
+      ],
+      "source": "edel",
+      "description": "Braune Milchziege mit dunklem Aalstrich. Gibt mehr Milch als die Hausziege und frisst dafür mehr.",
+      "breed": {
+        "short": "Edelziege",
+        "origin": "Anfang des 20. Jahrhunderts aus heimischen Landschlägen vereint",
+        "lineage": "Franken-, Schwarzwald-, Rhön- und Erzgebirgsziege, dazu die Braune Harzer",
+        "temper": "Widerstandsfähig, fruchtbar und langlebig",
+        "climate": "Aus Mittelgebirgsschlägen, auch in der Landschaftspflege im Einsatz",
+        "range": "Gute Milchziege, hell- bis schwarzbraun mit dunklem Aalstrich",
+        "price": 160,
+        "male": 0,
+        "ration": 2500,
+        "water": 5,
+        "dung": 1300,
+        "daily": 2500,
+        "lay": 0,
+        "rest": 0,
+        "winter": 50,
+        "calm": 0,
+        "hardy": 3,
+        "wet": 0
+      }
     }
   ]
 }

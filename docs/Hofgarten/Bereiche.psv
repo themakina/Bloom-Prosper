@@ -606,3 +606,6 @@
 083 066 025|Kerntest|native/TalTests|MemoryTests
 083 090 105 058 025|Client|native/Tal|MemoryBoard
 083 105|Clienttest|native/Tal|MemoryChecks
+051 050 052 053 054|Client|native/Tal|BreedPage
+051 050 052 053|Clienttest|native/Tal|BreedChecks
+051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests

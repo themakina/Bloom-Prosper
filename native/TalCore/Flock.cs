@@ -11,8 +11,12 @@ public sealed class Bird  // ↳ Definiert die Klasse Bird
     public const int Mature = 7;  // ↳ Initialisiert Mature mit 7
     public int Id, Age, Growth, Mother, Father, Streak;  // ↳ Legt Id, Age, Growth, Mother, Father, Streak vom Typ int an
     public bool Male;  // ↳ Legt Male vom Typ bool an
+    // BP-051.03 · Rasse nach ihrem Schlüssel in rasse.json. Ohne Eintrag lebt ein Haushuhn im Stall, ältere Spielstände bleiben gleich.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Breed;  // ↳ Etwa „vorwerk“ oder „sundheim“, beim Haushuhn leer.
+    [JsonIgnore] public HenProfile Profile => Flock.Hen(Breed);  // ↳ Ration, Legetakt und Wesen der Rasse.
     public bool Adult => Growth == Mature;  // ↳ Adult liefert Growth == Mature
-    public bool Resting => !Male && Adult && Streak == 3;  // ↳ Resting liefert !Male && Adult && Streak == 3
+    // Nach Lay gelegten Eiern folgen Rest Pausennächte. Streak zählt beide Abschnitte, beim Haushuhn drei Eier und eine Nacht.
+    public bool Resting => !Male && Adult && Streak >= Profile.Lay;  // ↳ Eine erwachsene Henne hat ihre Eier dieses Takts gelegt.
     static readonly string[] hens = ["Greta", "Rosi", "Else", "Ida", "Lotte", "Leni", "Dora", "Susi", "Tilda", "Alma"];  // ↳ Initialisiert hens mit ["Greta", "Rosi", "Else", "Ida", "Lotte",…
     static readonly string[] roosters = ["Fritz", "Oskar", "Theo", "Egon", "Max", "Paul", "Konrad", "Frank", "Piet", "Lutz"];  // ↳ Initialisiert roosters mit ["Fritz", "Oskar", "Theo", "Egon", "Max",…
     public string Name => (Male ? roosters : hens)[Id % hens.Length];  // ↳ Name liefert (Male ? roosters : hens)[Id % hens.Length]
@@ -23,6 +27,11 @@ public sealed record NestEgg(int Day, int Q, int Mother, int Father)  // ↳ Def
     public bool Fertile => Father != 0;  // ↳ Fertile liefert Father != 0
 }  // ↳ Ende von NestEgg
 
+// BP-051.03 · Hühnerrasse im Stall: Kaufpreis von Henne und Hahn, Futter je Tier in Gramm, Legetakt in Nächten
+// sowie Ruhe, Härte und Nässeempfindlichkeit in Punkten. Das Haushuhn ist die Grundrasse, die übrigen kommen aus rasse.json.
+public sealed record HenProfile(string Key, string Name, string Short, decimal Price, decimal Male, int Ration, int Lay, int Rest,  // ↳ Schlüssel, Namen, Preise, Ration und Legetakt.
+    int Calm, int Hardy, int Wet, string Card);  // ↳ Wesenswerte und Katalogkarte.
+
 /// <summary>Every coop owns a separate ration, nest, and one optional brooding place.</summary>
 public sealed class Flock  // ↳ Definiert die Klasse Flock
 {  // ↳ Beginn von Flock
@@ -30,6 +39,9 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
     public const decimal HenPrice = 26m, RoosterPrice = 20m;  // ↳ Legt HenPrice, RoosterPrice vom Typ decimal an
     // BP-050.04 · Eine Portion Hühnerfutter wiegt 750 g wie im Lager. Der Automat fasst 6 kg in Schritten von 50 g.
     public const int PortionGrams = 750, BinGrams = 6000, FeedStep = 50;  // ↳ Legt Portion, Behälter und Mengenraster in Gramm fest
+    // BP-051.03 · Wohlbefinden: Eine Nacht ohne Futter oder Wasser kostet 12 Punkte, ohne Pflege steigt es nur bis 80 %.
+    // Hühner und Weidetiere teilen beide Werte, Härte und Ruhe der Rassen verschieben sie.
+    public const int LackLoss = 12, PlainCap = 80;  // ↳ Verlust einer Mangelnacht und Grenze ohne Pflege
     // BP-053.03 · Der Tank fasst zwei Kannen. Nach fünf Nächten mit Trinkbetrieb ist die Rinne verschmutzt.
     public const int TankLitres = 24, DirtLimit = 5, WearLimit = 99;  // ↳ Legt Tank, Verschmutzungsgrenze und Zählgrenze fest
     // BP-053.01 · Vier Felder mit je 1 kg Stroh. Jedes Tier hinterlässt 100 g je Nacht, verteilt auf alle Felder.
@@ -40,6 +52,8 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
     public const int ClutchSize = 3;  // ↳ Legt die Größe eines Brutgeleges fest
     public int Id, Feed, Water, Joy = 60;  // ↳ Legt Id, Feed, Water, Joy vom Typ int an
     public int Brood, BroodMother, BroodFather, BroodDay;  // ↳ Legt Brood, BroodMother, BroodFather, BroodDay vom Typ int an
+    // BP-051.03 · Rasse des Kükens der Einzelbrut, beim Brutbeginn aus beiden Eltern bestimmt. Leer schlüpft ein Haushuhn.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BroodBreed;  // ↳ Nur bei reinrassigen Eltern gesetzt.
     public bool Cared;  // ↳ Legt Cared vom Typ bool an
     public List<Bird> Birds = [];  // ↳ Initialisiert Birds mit []
     public List<NestEgg> Eggs = [];  // ↳ Initialisiert Eggs mit []
@@ -48,7 +62,61 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CoopDrinker? Drinker;  // ↳ Tränke mit Tank, die die Rinne speist
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CoopLitter? Litter;  // ↳ Einstreu der vier Stallfelder und Mist
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BroodNest? Nest;  // ↳ Brutnest einer Glucke mit markierten Eiern
-    public int Need => (Birds.Count + 1) / 2;  // ↳ Need liefert (Birds.Count + 1) / 2
+    // BP-051.03 · Jedes Tier frisst die Ration seiner Rasse. Angefangene Portionen zu 750 g zählen ganz, je Portion
+    // ein Liter Wasser. Beim Haushuhn mit 375 g bleibt es bei einer Portion für zwei Tiere wie bisher.
+    public int Need => NeedWithout(0);  // ↳ Portionen Futter und Liter Wasser für die nächste Nacht, Tiernummern beginnen über null
+    // Bedarf ohne ein bestimmtes Tier, etwa für die Abgabe: Was danach über dem Bedarf im Trog liegt, entfällt (BP-051.03).
+    public int NeedWithout(int id)  // ↳ Eine Schleife ohne Zwischenlisten, weil Fenster und Hofübersicht den Bedarf in jedem Bild lesen
+    {  // ↳ Beginn von NeedWithout
+        int grams = 0;  // ↳ Summe der Rationen in Gramm
+        foreach (var b in Birds) if (b.Id != id) grams += b.Profile.Ration;  // ↳ Küken fressen wie erwachsene Tiere ihrer Rasse
+        return (grams + PortionGrams - 1) / PortionGrams;  // ↳ Rundet auf ganze Portionen auf
+    }  // ↳ Ende von NeedWithout
+    // Wesen des ganzen Stalls: Die unruhigste, empfindlichste und nässeanfälligste Rasse bestimmt die Wirkung (BP-051.03).
+    public (int Calm, int Hardy, int Wet) Temper  // ↳ Ruhe hebt die Grenze ohne Pflege, Härte mildert Mangel, Nässe kostet an Regentagen
+    {  // ↳ Beginn von Temper
+        get  // ↳ Liest alle Tiere einmal
+        {  // ↳ Beginn des Lesezugriffs
+            if (Birds.Count == 0) return (0, 0, 0);  // ↳ Ein leerer Stall hat kein Wesen
+            int calm = 10, hardy = 10, wet = 0;  // ↳ Beginnt an den Grenzen der Katalogwerte
+            foreach (var b in Birds)  // ↳ Jedes Tier zählt, auch Küken
+            {  // ↳ Beginn der Schleife
+                var p = b.Profile;  // ↳ Profil der Rasse
+                calm = Math.Min(calm, p.Calm);  // ↳ Die unruhigste Rasse zählt
+                hardy = Math.Min(hardy, p.Hardy);  // ↳ Die empfindlichste Rasse zählt
+                wet = Math.Max(wet, p.Wet);  // ↳ Die nässeanfälligste Rasse zählt
+            }  // ↳ Ende der Schleife
+            return (calm, hardy, wet);  // ↳ Liefert die drei Werte
+        }  // ↳ Ende des Lesezugriffs
+    }  // ↳ Ende von Temper
+    // Obergrenze des Wohlbefindens heute: mit Pflege 100, sonst 80 plus die Ruhe der Rassen im Stall.
+    public int Cap => Cared ? 100 : PlainCap + Temper.Calm;  // ↳ Gilt für Versorgung, Einstreu und Anzeige gleich
+    // Reinrassig schlüpft ein Küken nur, wenn Mutter und Vater im Stall derselben Rasse angehören. Sonst ein Haushuhn.
+    internal string? PureBreed(int mother, int father)  // ↳ Liefert die gemeinsame Rasse beider Eltern oder null
+    {  // ↳ Beginn von PureBreed
+        var m = Birds.Find(b => b.Id == mother);  // ↳ Mutter im Stall
+        var d = Birds.Find(b => b.Id == father);  // ↳ Vater im Stall
+        return m?.Breed != null && m.Breed == d?.Breed ? m.Breed : null;  // ↳ Gleiche Rasse beider Eltern, sonst Haushuhn
+    }  // ↳ Ende von PureBreed
+
+    // Grundrasse ohne Eintrag im Spielstand. Preise, Ration und Legetakt sind die bisherigen Werte des Hühnerstalls.
+    public static readonly HenProfile House = new("", "Haushuhn", "Haushuhn", HenPrice, RoosterPrice, 375, 3, 1, 0, 0, 0, "tier.huhn");  // ↳ 375 g, drei Eier und eine Pausennacht
+    static HenProfile[]? hens;  // ↳ Wird beim ersten Zugriff aus dem Katalog gebildet
+    // Haushuhn und die Hühnerrassen aus rasse.json in der Reihenfolge des Katalogs.
+    public static HenProfile[] Hens => hens ??= [House, .. Valley.Library.Breeds.Values.Where(b => b.Species == "huhn")  // ↳ Nur Rassen mit Verweis auf tier.huhn
+        .Select(b => new HenProfile(b.Key, b.Name, b.Spec.Short, b.Spec.Price, b.Spec.Male, b.Spec.Ration, b.Spec.Lay, b.Spec.Rest,  // ↳ Übernimmt Preise, Ration und Legetakt
+            b.Spec.Calm, b.Spec.Hardy, b.Spec.Wet, b.Card))];  // ↳ Und die Wesenswerte mit Katalogkarte
+    public static HenProfile Hen(string? key)  // ↳ Profil zu einem Rassenschlüssel, ohne Schlüssel das Haushuhn
+    {  // ↳ Beginn von Hen
+        if (key == null) return House;  // ↳ Häufigster Fall ohne Suche
+        foreach (var h in Hens) if (key != "" && h.Key == key) return h;  // ↳ Eine Schleife ohne Zwischenobjekte
+        throw new InvalidDataException("Unbekannte Hühnerrasse.");  // ↳ Unbekannte Schlüssel lehnt der Spielstand ab
+    }  // ↳ Ende von Hen
+    public static bool IsHen(string key)  // ↳ Prüft einen Rassenschlüssel für Kauf und Spielstand ohne Ausnahme
+    {  // ↳ Beginn von IsHen
+        foreach (var h in Hens) if (key != "" && h.Key == key) return true;  // ↳ Das Haushuhn hat keinen Schlüssel
+        return false;  // ↳ Unbekannter Schlüssel
+    }  // ↳ Ende von IsHen
     public int Clutch => Nest?.Eggs.Count ?? 0;  // ↳ Zahl der Bruteier im Brutnest
     public bool HasSpace => Birds.Count + (Brood > 0 ? 1 : 0) + Clutch < Capacity;  // ↳ Einzelbrut und jedes Brutei halten einen Platz für ihr Küken frei
     public bool CanRemove => Birds.Count == 0 && Eggs.Count == 0 && Brood == 0 && Feed == 0 && Water == 0;  // ↳ CanRemove liefert Birds.Count == 0 && Eggs.Count == 0 &&…
@@ -94,7 +162,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Kein Zugang zu Stall oder Brunnen.");  // ↳ Meldet die Ablehnung „Kein Zugang zu Stall oder Brunnen.“
         if (fill) Player.Jobs.Add(new("fill", Well.Door, Well.Id));  // ↳ Ergänzt new("fill", Well.Door, Well.Id) in Player.Jobs, falls fill
         Player.Jobs.Add(job);  // ↳ Ergänzt job in Player.Jobs
-        return Yes((key == "" || job.Tool == "hen_give" ? Label(job.Tool) : GearLabel(job)) + " vorgemerkt");  // ↳ Nennt bei Ausstattung den genauen Gang
+        return Yes((CoopGearJob(job) ? GearLabel(job) : Label(job.Tool)) + " vorgemerkt");  // ↳ Nennt bei Ausstattung den genauen Gang
     }  // ↳ Ende von Poultry
 
     // Prüft einen Stallgang, ohne ihn vorzumerken. Das Stallfenster nennt damit an jeder Schaltfläche den Grund einer Sperre.
@@ -115,10 +183,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (job.Q != 0 || job.Units != 0 || job.Buyer != 0) return false;  // ↳ Liefert false, falls job.Q != 0 || job.Units != 0 || job…
         if (job.Tool == "hen_give")  // ↳ Liefert ob es einen Treffer in flock.Birds gibt, falls job.Tool == "hen_give"
             return flock.Birds.Any(b => b.Id.ToString(CultureInfo.InvariantCulture) == job.K);  // ↳ Liefert ob es einen Treffer in flock.Birds gibt
+        if (job.Tool is "hen_hen" or "hen_rooster") return job.K == "" || Flock.IsHen(job.K);  // ↳ Haushuhn ohne Schlüssel oder eine Rasse aus rasse.json (BP-051.03)
         if (job.K != "") return GearOrder(job, flock);  // ↳ Ein Schlüssel wählt Futterautomat, Tank, Einstreu oder Brutnest
         return job.K == "" && job.Tool is "hen_hen" or "hen_rooster" or "hen_feed" or "hen_water"  // ↳ Liefert job.K == "" && job.Tool is "hen_hen" or…
             or "hen_care" or "hen_collect" or "hen_breed";  // ↳ Vervollständigt den Rückgabewert von MatchesCoop
     }  // ↳ Ende von MatchesCoop
+
+    // Ein Schlüssel an Fütterung, Tränke, Pflege oder Brut wählt die Stallausstattung. Beim Tierkauf nennt er die Rasse,
+    // beim Abgeben die Nummer des Tiers. Beide bleiben im bisherigen Stallgang (BP-051.03).
+    static bool CoopGearJob(TaskOrder job) => job.K != "" && job.Tool is not ("hen_give" or "hen_hen" or "hen_rooster");  // ↳ Nur Ausstattung geht an CoopGear.cs
 
     // Reject forged routes, invalid action keys and duplicates on load. Money can legitimately
     // change in transit (the player may visit the shop), so check prices again on arrival.
@@ -136,7 +209,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result CheckPoultry(TaskOrder job, Flock f, bool mayRefill, bool requireMoney = true)  // ↳ Definiert CheckPoultry mit Rückgabetyp Result
     {  // ↳ Beginn von CheckPoultry
-        if (job.K != "" && job.Tool != "hen_give") return CheckGear(job, f, mayRefill, requireMoney);  // ↳ Ausstattung hat eigene Regeln in CoopGear.cs
+        if (CoopGearJob(job)) return CheckGear(job, f, mayRefill, requireMoney);  // ↳ Ausstattung hat eigene Regeln in CoopGear.cs
         switch (job.Tool)  // ↳ Wählt den Fall für job.Tool
         {  // ↳ Beginn von Fallunterscheidung für job.Tool
             case "hen_hen":  // ↳ Behandelt den Wert "hen_hen"
@@ -144,7 +217,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if (!f.HasSpace) return No("Der Stall ist voll. Ein Brutei belegt schon einen Platz.");  // ↳ Meldet die Ablehnung „Der Stall ist voll. Ein Brutei belegt schon einen Platz.“, falls !f.HasSpace
                 bool male = job.Tool == "hen_rooster";  // ↳ Initialisiert male mit job.Tool == "hen_rooster"
                 if (male && f.Birds.Any(b => b.Male && b.Adult)) return No("Hier lebt bereits ein Hahn.");  // ↳ Meldet die Ablehnung „Hier lebt bereits ein Hahn.“, falls male && f.Birds.Any(b => b.Male && b…
-                decimal price = male ? Flock.RoosterPrice : Flock.HenPrice;  // ↳ Initialisiert price mit je nach male entweder Flock.RoosterPric… oder Flock.HenPrice
+                var breed = Flock.Hen(job.K == "" ? null : job.K);  // ↳ Haushuhn oder die gewählte Rasse, MatchesCoop hat den Schlüssel geprüft
+                decimal price = male ? breed.Male : breed.Price;  // ↳ Hahn oder Henne zum Preis der Rasse
                 if (requireMoney && F.Money < price) return No($"Für den Tierkauf fehlen {Euro.Show(price - F.Money)}.");  // ↳ Ruft No auf, falls requireMoney && F.Money < price
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "hen_feed":  // ↳ Behandelt den Wert "hen_feed"
@@ -200,18 +274,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var f = S.Flocks.Single(x => x.Id == job.Id);  // ↳ Initialisiert f mit den eindeutigen Treffer aus S.Flocks
         var check = CheckPoultry(job, f, false);  // ↳ Initialisiert check mit CheckPoultry(job, f, false)
         if (!check.Ok) return check;  // ↳ Liefert check, falls !check.Ok
-        if (job.K != "" && job.Tool != "hen_give") return DoGear(job, f);  // ↳ Ausstattung führt CoopGear.cs aus
+        if (CoopGearJob(job)) return DoGear(job, f);  // ↳ Ausstattung führt CoopGear.cs aus
         switch (job.Tool)  // ↳ Wählt den Fall für job.Tool
         {  // ↳ Beginn von Fallunterscheidung für job.Tool
             case "hen_hen":  // ↳ Behandelt den Wert "hen_hen"
             case "hen_rooster":  // ↳ Behandelt den Wert "hen_rooster"
                 bool male = job.Tool == "hen_rooster";  // ↳ Initialisiert male mit job.Tool == "hen_rooster"
-                decimal price = male ? Flock.RoosterPrice : Flock.HenPrice;  // ↳ Initialisiert price mit je nach male entweder Flock.RoosterPric… oder Flock.HenPrice
-                Pay("Tierkauf", price);  // ↳ Ruft Pay auf
-                var bird = new Bird { Id = F.Next++, Age = Bird.Mature, Growth = Bird.Mature, Male = male };  // ↳ Initialisiert bird mit ein neues Objekt vom Typ Bird
+                var breed = Flock.Hen(job.K == "" ? null : job.K);  // ↳ Haushuhn oder die gewählte Rasse (BP-051.03)
+                decimal price = male ? breed.Male : breed.Price;  // ↳ Hahn oder Henne zum Preis der Rasse
+                Pay("Tierkauf", price);  // ↳ Bucht wie bisher als Anlage „Tierkauf“
+                var bird = new Bird { Id = F.Next++, Age = Bird.Mature, Growth = Bird.Mature, Male = male, Breed = job.K == "" ? null : job.K };  // ↳ Ein erwachsenes Tier der Rasse
                 f.Birds.Add(bird);  // ↳ Ergänzt bird in f.Birds
                 RefillTrough(f);  // ↳ Automat und offener Tank decken sofort den höheren Bedarf
-                return Yes($"{bird.Name} ist eingezogen   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
+                return Yes(bird.Breed == null ? $"{bird.Name} ist eingezogen   ·   −{Euro.Show(price)}" :  // ↳ Haushuhn wie bisher
+                    $"{bird.Name} ist eingezogen   ·   {breed.Name}   ·   −{Euro.Show(price)}");  // ↳ Rassetiere nennen ihre Rasse
             case "hen_feed":  // ↳ Behandelt den Wert "hen_feed"
                 int portions = f.Need - f.Feed;  // ↳ Initialisiert portions mit f.Need - f.Feed
                 F.Items["wheat"] -= portions;  // ↳ Zieht portions von F.Items["wheat"] ab
@@ -233,6 +309,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 f.BroodMother = egg.Mother;  // ↳ Setzt f.BroodMother auf egg.Mother
                 f.BroodFather = egg.Father;  // ↳ Setzt f.BroodFather auf egg.Father
                 f.BroodDay = egg.Day;  // ↳ Setzt f.BroodDay auf egg.Day
+                f.BroodBreed = f.PureBreed(egg.Mother, egg.Father);  // ↳ Beide Eltern leben noch im Stall, ihre Rasse gilt für das Küken (BP-051.03)
                 return Yes("Brut begonnen. Das Küken schlüpft nach drei versorgten Nächten.");  // ↳ Ruft Yes auf
             case "hen_collect":  // ↳ Behandelt den Wert "hen_collect"
                 var keep = hand != null && f.CanMark ? f.BreedingEgg : null;  // ↳ Angestellte lassen das jüngste Brutei liegen, solange es noch ins Brutnest passt
@@ -279,9 +356,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return (bits & 0x80000000u) != 0;  // ↳ Liefert (bits & 0x80000000u) != 0
     }  // ↳ Ende von MaleChick
 
-    internal void FlockNight(Report report)  // ↳ Definiert die Aktion FlockNight
+    // weather ist das Wetter des endenden Tages. Regen und Schnee machen den Auslauf nass (BP-051.03).
+    internal void FlockNight(Report report, string weather)  // ↳ Definiert die Aktion FlockNight
     {  // ↳ Beginn von FlockNight
         int lost = 0, missing = 0, chicks = 0, crowded = 0, dirty = 0, soaked = 0;  // ↳ Legt die Zähler für die Hofpost der Nacht an
+        bool wet = weather is "rain" or "snow";  // ↳ Nasser Auslauf drückt nässeempfindliche Rassen
         var log = report.Log;  // ↳ Initialisiert log mit report.Log
         log.Eggs = 0;  // ↳ Setzt log.Eggs auf 0
         foreach (var f in S.Flocks)  // ↳ Verarbeitet jedes f aus S.Flocks
@@ -293,9 +372,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (!supplied) missing++;  // ↳ Erhöht missing um eins, falls !supplied
             // Rations delivered during the day are consumed even if the other resource ran out.
             f.Feed = f.Water = 0;  // ↳ Setzt f.Feed auf f.Water = 0
-            if (!supplied) f.Joy = Math.Max(0, f.Joy - 12);  // ↳ Setzt f.Joy auf den größeren Wert aus (0, f.Joy - 12), falls !supplied
-            else if (!f.Cared && f.Joy > 80) f.Joy = Math.Max(80, f.Joy - 2);  // ↳ Sonst gilt die Bedingung !f.Cared && f.Joy > 80
-            else f.Joy = Math.Min(f.Cared ? 100 : 80, f.Joy + 4);  // ↳ Führt den Alternativzweig aus
+            var temper = f.Temper;  // ↳ Wesen der Rassen im Stall (BP-051.03), beim Haushuhn überall null
+            int cap = f.Cap;  // ↳ Mit Pflege 100, sonst 80 plus Ruhe
+            if (!supplied) f.Joy = Math.Max(0, f.Joy - (Flock.LackLoss - temper.Hardy));  // ↳ Mangel kostet 12 Punkte, harte Rassen verlieren weniger
+            else if (!f.Cared && f.Joy > cap) f.Joy = Math.Max(cap, f.Joy - 2);  // ↳ Ohne Pflege sinkt hohes Wohlbefinden langsam bis zur Grenze
+            else f.Joy = Math.Min(cap, f.Joy + 4);  // ↳ Versorgt steigt es bis zur Grenze
+            if (wet) f.Joy = Math.Max(0, f.Joy - temper.Wet);  // ↳ Nasser Auslauf an Regen- und Schneetagen
             var gear = GearNight(f, supplied, drank);  // ↳ Rinne und Einstreu wirken vor dem Legen auf das Wohlbefinden
             if (gear.Dirty) dirty++;  // ↳ Zählt Ställe mit verschmutzter Rinne
             if (gear.Soaked) soaked++;  // ↳ Zählt Ställe mit nasser Einstreu
@@ -310,7 +392,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung !bird.Adult
                 if (bird.Male || bird.Id == f.BroodMother || bird.Id == f.Nest?.Hen) continue;  // ↳ Hähne und brütende Hennen legen nicht
-                if (bird.Resting) { bird.Streak = 0; continue; }  // ↳ Führt den Zweig aus, wenn bird.Resting
+                if (bird.Resting)  // ↳ Pausennacht nach den Eiern dieses Takts
+                {  // ↳ Beginn der Pause
+                    var profile = bird.Profile;  // ↳ Legetakt der Rasse
+                    if (++bird.Streak >= profile.Lay + profile.Rest) bird.Streak = 0;  // ↳ Nach der letzten Pausennacht beginnt ein neuer Takt
+                    continue;  // ↳ In der Pause legt die Henne nicht
+                }  // ↳ Ende der Pause
                 if (!supplied || f.Joy < 30 || f.Eggs.Count >= Flock.NestCapacity) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !supplied || f.Joy < 30 || f.Eggs.Count…
                 f.Eggs.Add(new(F.Day, f.Joy >= 85 ? 2 : f.Joy >= 50 ? 1 : 0, bird.Id, father));  // ↳ Ergänzt new(F.Day, f.Joy >= 85 ? 2 : f… in f.Eggs
                 log.Eggs++;  // ↳ Erhöht log.Eggs um eins
@@ -320,8 +407,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (f.Brood > 0 && supplied && --f.Brood == 0)  // ↳ Führt den Zweig aus, wenn f.Brood > 0 && supplied && --f.Brood ==…
             {  // ↳ Beginn von Bedingung f.Brood > 0 && supplied && --f…
                 f.Birds.Add(new Bird { Id = F.Next++, Male = MaleChick(S.Seed, f),  // ↳ Ergänzt new Bird { Id = F.Next++, Male =… in f.Birds
-                    Mother = f.BroodMother, Father = f.BroodFather });  // ↳ Setzt Mother auf f.BroodMother
+                    Mother = f.BroodMother, Father = f.BroodFather, Breed = f.BroodBreed });  // ↳ Mit den Eltern und der beim Brutbeginn bestimmten Rasse
                 f.BroodMother = f.BroodFather = f.BroodDay = 0;  // ↳ Setzt f.BroodMother auf f.BroodFather = f.BroodDay = 0
+                f.BroodBreed = null;  // ↳ Die Einzelbrut ist beendet
                 chicks++;  // ↳ Erhöht chicks um eins
             }  // ↳ Ende von Bedingung f.Brood > 0 && supplied && --f…
             chicks += HatchNest(f, supplied);  // ↳ Bruteier im Brutnest zählen ihre eigenen Nächte (BP-051.02)
@@ -363,9 +451,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var bird = f.Birds.Find(x => x.Id == id);  // ↳ Initialisiert bird mit f.Birds.Find(x => x.Id == id)
             if (bird != null) Check(bird.Adult && bird.Age - (day - latestDayLaid) > Bird.Mature);  // ↳ Prüft bird.Adult && bird.Age - (day -…, falls bird != null
         }  // ↳ Ende von Parent
+        // BP-051.03 · Ein Küken ist nur reinrassig, wenn beide Eltern derselben Rasse angehören. Leben beide Eltern noch im
+        // Stall, muss die Rasse des Kükens, der Einzelbrut oder des Bruteis dazu passen. Abgegebene Eltern lassen sich nicht vergleichen.
+        void Pure(Flock f, string? breed, int mother, int father)  // ↳ Prüft die Rasse eines Nachkommen gegen seine Eltern
+        {  // ↳ Beginn von Pure
+            var m = f.Birds.Find(x => x.Id == mother);  // ↳ Mutter, falls sie noch im Stall lebt
+            var d = f.Birds.Find(x => x.Id == father);  // ↳ Vater, falls er noch im Stall lebt
+            Check(breed == null ? m?.Breed == null || m.Breed != d?.Breed :  // ↳ Ohne Rasse dürfen nicht beide Eltern gleichrassig im Stall leben
+                Flock.IsHen(breed) && (m == null || m.Breed == breed) && (d == null || d.Breed == breed));  // ↳ Mit Rasse gehören vorhandene Eltern derselben Rasse an
+        }  // ↳ Ende von Pure
         foreach (var f in s.Flocks)  // ↳ Verarbeitet jedes f aus s.Flocks
         {  // ↳ Beginn von Schleife über s.Flocks
             Check(coops.Remove(f.Id) && f.Birds.Count + (f.Brood > 0 ? 1 : 0) + f.Clutch <= Flock.Capacity && ValidGear(f));  // ↳ Jedes Brutei hält einen Platz frei, die Ausstattung bleibt in ihren Grenzen
+            Check(f.Birds.All(b => b.Breed == null || Flock.IsHen(b.Breed)));  // ↳ Nur bekannte Rassen, bevor Bedarf und Legetakt sie lesen (BP-051.03)
             Check(f.Eggs.Count <= Flock.NestCapacity && f.Joy is >= 0 and <= 100 && f.Brood is >= 0 and <= Flock.BroodDays);  // ↳ Prüft f.Eggs.Count <= Flock…
             Check(f.Feed >= 0 && f.Feed <= f.Need && f.Water >= 0 && f.Water <= f.Need &&  // ↳ Prüft f.Feed >= 0 && f.Feed <= f.Need…
                 (f.Birds.Count > 0 || !f.Cared && f.Joy == 60));  // ↳ Ergänzt die Argumente von Check
@@ -374,7 +472,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Identify(f, b.Id, b.Male);  // ↳ Ruft Identify auf
                 Check(ids.Add(b.Id) && b.Age >= b.Growth &&  // ↳ Prüft ids.Add(b.Id) && b.Age >= b…
                     b.Age < day + Bird.Mature && b.Growth is >= 0 and <= Bird.Mature &&  // ↳ Verknüpft die Teilausdrücke mit <
-                    b.Streak is >= 0 and <= 3 && (b.Streak == 0 || b.Adult && !b.Male));  // ↳ Ergänzt die Argumente von Check
+                    b.Streak >= 0 && b.Streak < b.Profile.Lay + b.Profile.Rest && (b.Streak == 0 || b.Adult && !b.Male));  // ↳ Streak bleibt im Legetakt der Rasse, beim Haushuhn 0 bis 3
                 if (b.Mother == 0 && b.Father == 0) Check(b.Adult);  // ↳ Prüft b.Adult, falls b.Mother == 0 && b.Father == 0
                 else  // ↳ Führt den Alternativzweig aus
                 {  // ↳ Beginn von Alternativzweig
@@ -382,16 +480,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     Check(b.Mother < b.Id && b.Father < b.Id && latestDayLaid > 1);  // ↳ Prüft b.Mother < b.Id && b.Father < b…
                     Parent(f, b.Mother, false, latestDayLaid);  // ↳ Ruft Parent auf
                     Parent(f, b.Father, true, latestDayLaid);  // ↳ Ruft Parent auf
+                    Pure(f, b.Breed, b.Mother, b.Father);  // ↳ Rasse des geschlüpften Tiers passt zu den Eltern
                 }  // ↳ Ende von Alternativzweig
                 Check(b.Adult || f.Birds.Any(h => h.Adult && !h.Male));  // ↳ Prüft b.Adult || f.Birds.Any(h => h…
             }  // ↳ Ende von Schleife über f.Birds
-            if (f.Brood == 0) Check(f.BroodMother == 0 && f.BroodFather == 0 && f.BroodDay == 0);  // ↳ Prüft f.BroodMother == 0 && f…, falls f.Brood == 0
+            if (f.Brood == 0) Check(f.BroodMother == 0 && f.BroodFather == 0 && f.BroodDay == 0 && f.BroodBreed == null);  // ↳ Ohne Einzelbrut keine Eltern, kein Legetag und keine Rasse
             else  // ↳ Führt den Alternativzweig aus
             {  // ↳ Beginn von Alternativzweig
                 Check(f.BroodDay > 1 && f.BroodDay + (long)Flock.BroodDays - f.Brood <= day &&  // ↳ Prüft f.BroodDay > 1 && f.BroodDay +…
                     f.Birds.Any(b => b.Id == f.BroodMother));  // ↳ Ruft f.Birds.Any auf
                 Parent(f, f.BroodMother, false, f.BroodDay);  // ↳ Ruft Parent auf
                 Parent(f, f.BroodFather, true, f.BroodDay);  // ↳ Ruft Parent auf
+                Pure(f, f.BroodBreed, f.BroodMother, f.BroodFather);  // ↳ Rasse der Einzelbrut passt zu den Eltern
             }  // ↳ Ende von Alternativzweig
             var dates = new HashSet<(int, int)>();  // ↳ Initialisiert dates mit ein neues Objekt vom Typ HashSet<(int, int)>
             if (f.Brood > 0) dates.Add((f.BroodMother, f.BroodDay));  // ↳ Ergänzt (f.BroodMother, f.BroodDay) in dates, falls f.Brood > 0
@@ -405,6 +505,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         egg.Day + (long)egg.Nights <= day && dates.Add((egg.Mother, egg.Day)));  // ↳ Keine Brutnacht vor dem Legen, jedes Ei genau einmal
                     Parent(f, egg.Mother, false, egg.Day);  // ↳ Die Mutter war beim Legen erwachsen
                     Parent(f, egg.Father, true, egg.Day);  // ↳ Der Vater ebenso
+                    Pure(f, egg.Breed, egg.Mother, egg.Father);  // ↳ Rasse des Bruteis passt zu den Eltern
                 }  // ↳ Ende von Schleife über nest.Eggs
             }  // ↳ Ende von Bedingung nest
             int lastDay = 0;  // ↳ Initialisiert lastDay mit 0

@@ -105,7 +105,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
     void PastureWindow(Site stall)  // ↳ Fenster der Tierhaltung für einen Offenstall.
     {  // ↳ Beginn von PastureWindow
         if(V.HerdAt(stall.Id) is not {} h||S.Pasture is not {} p||V.ViewFold(stall.Id) is not {} view)return;  // ↳ Ohne Tiergruppe kein Fenster.
-        if(foldSite!=stall.Id){foldSite=stall.Id;foldGive=0;foldProducts=false;}  // ↳ Jeder neue Stall beginnt auf der Seite „Tiere“ ohne offene Abgabe.
+        if(foldSite!=stall.Id){foldSite=stall.Id;foldGive=0;foldProducts=false;foldBreeds=false;}  // ↳ Jeder neue Stall beginnt auf der Seite „Tiere“ ohne offene Abgabe.
         var stalls=S.Sites.Where(b=>b.Kind==Pasture.Kind&&b.Owner==0).OrderBy(b=>b.Id).ToList();  // ↳ Alle eigenen Offenställe.
         int number=stalls.FindIndex(b=>b.Id==stall.Id)+1;  // ↳ Laufende Nummer wie bei den Ställen.
         bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;  // ↳ Arbeiten nur bei freier Figur.
@@ -121,11 +121,14 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Metric(942,"HEU",Pasture.Weight(view.Usable));  // ↳ Fütterbares Heu aller Heuböden.
         Metric(1089,"KANNE",$"{S.Water.Can} / {S.Water.LitresPerCan} l");  // ↳ Wasser für die Tränke.
         Metric(1236,"BRUNNEN",$"{S.Water.Well} l");  // ↳ Tageskontingent des Brunnens.
-        TabButton(413,111,120,43,"Tiere",()=>foldProducts=false,!foldProducts,size:16,control:"Seite Tiere",  // ↳ Wechselt zur Seite „Tiere“.
+        TabButton(413,111,104,43,"Tiere",()=>{foldProducts=false;foldBreeds=false;},!foldProducts&&!foldBreeds,size:16,control:"Seite Tiere",  // ↳ Wechselt zur Seite „Tiere“.
             advice:"Schafe und Ziegen, Weide, Heu, Tränke, Pflege, Schur und Melken.");  // ↳ Übergibt die Erklärung.
-        TabButton(539,111,160,43,"Verarbeitung",()=>foldProducts=true,foldProducts,size:16,control:"Seite Verarbeitung",  // ↳ Wechselt zur Seite „Verarbeitung“.
+        TabButton(523,111,150,43,"Verarbeitung",()=>{foldProducts=true;foldBreeds=false;},foldProducts,size:16,control:"Seite Verarbeitung",  // ↳ Wechselt zur Seite „Verarbeitung“.
             advice:"Wolle spinnen und Frischkäse herstellen im Landhaus.");  // ↳ Übergibt die Erklärung.
+        TabButton(679,111,94,43,"Rassen",()=>{foldBreeds=true;foldProducts=false;},foldBreeds,size:16,control:"Seite Rassen",  // ↳ Wechselt zur Seite „Rassen“ (BP-051.03).
+            advice:"Hausschaf, Hausziege und Rassen im Vergleich, Herkunft und Kauf.");  // ↳ Übergibt die Erklärung.
         if(foldProducts){FoldProducts(free);return;}  // ↳ Zeichnet statt der Tiere die Verarbeitung.
+        if(foldBreeds){FoldBreedPage(stall,h);return;}  // ↳ Zeichnet statt der Tiere die Rassen.
         HerdQuote sheep=Ask("pas_buy","schaf"),goat=Ask("pas_buy","ziege"),one=Ask("pas_hay",units:1),four=Ask("pas_hay",units:Pasture.MaxBales),  // ↳ Vorschau aller Arbeiten aus dem Kern.
             water=Ask("pas_water"),care=Ask("pas_care"),muck=Ask("pas_muck"),shear=Ask("pas_shear"),milk=Ask("pas_milk"),compost=Ask("pas_compost"),sort=Ask("pas_sort");  // ↳ Menge, Güte und Hinderungsgrund je Arbeit.
         int thirst=V.NightDrink(h);  // ↳ Höchster Wasserbedarf der Nacht in Litern, mit Sommerhitze, wie ihn auch „Heute am Hof“ und das Personal rechnen. Der Tränkenbalken nennt ihn.

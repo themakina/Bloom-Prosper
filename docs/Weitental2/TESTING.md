@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Tierrassen im Stall
+
+[Spielcode c16040bc0cf1](https://github.com/themakina/Bloom-Prosper/commit/c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3) · [Prüfstand b88be6e98ae3](https://github.com/themakina/Bloom-Prosper/commit/b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff) · [Vollständiger Prüflauf unter Linux](Tests31/Tierrassen2-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Tierrassen2-Linux.txt 'Tierrassen Paket 2: Kennhuhn, Totleger, Merinolandschaf, Rhönschaf, Heidschnucke und Edelziege spielbar, Reiter Schafe und Ziegen im Offenstall, ohne Windows-Prüfung'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-051.03 auf dem Stand der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Kern-, Client- und Hilfelauf haben 1402 OK-Zeilen, eine mehr als der Lauf [Tierrassen-Linux](Tests31/Tierrassen-Linux.txt) mit 1401 für die ersten drei Rassen. Neu ist das Teilergebnis `OK Rassen` der Schafrassen. Das Ressourcenregister zählt 47 statt 41 vollständig integrierte Karten, `OK RESSOURCENWEGE` besucht deshalb 47 Karten.
+
+### Hühner-, Schaf- und Ziegenrassen
+
+Neu in BP-051.03: Neun der zehn Rassen aus dem Hofatlas sind spielbar. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger leben im Hühnerstall neben dem Haushuhn. Merinolandschaf, Rhönschaf und Graue Gehörnte Heidschnucke stehen im Offenstall neben dem Hausschaf, Thüringer Waldziege und Bunte Deutsche Edelziege neben der Hausziege. Ihre Werte kommen aus dem Profil `breed` in [rasse.json](../../native/TalCore/Inhalte/rasse.json), je Rasse mit einer Quelle in [Quellen.json](../../native/TalCore/Inhalte/Quellen.json).
+
+- **Kern.** Die [Kernprobe](../../native/TalTests/BreedTests.cs) (`Tal.Tests --rassen`) liest die neun Profile, kauft Henne und Hahn jeder Hühnerrasse zum Preis der Rasse und bucht den Tierkauf. 1250 g Futter ergeben zwei Portionen zu 750 g. Zehn Nächte ohne Pflege zeigen den Legetakt jeder Rasse mit 8, 5, 6, 7 und 7 Eiern für Haushuhn, Vorwerkhuhn, Sundheimer, Kennhuhn und Totleger. Sundheimer und Kennhuhn bleiben ruhig bis 85 und 86 %. Eine Mangelnacht kostet das Haushuhn 12 Punkte, das Vorwerkhuhn 6, das Kennhuhn 10, den Totleger 7 und einen gemischten Stall 12. Regen und Schnee kosten den Sundheimer 4 Punkte, Nebel nicht. Küken schlüpfen reinrassig nur aus Henne und Hahn derselben Rasse, auch aus dem Brutnest, und behalten ihre Rasse nach dem Laden. Im Offenstall brauchen Merinolandschaf, Rhönschaf, Heidschnucke und Hausschaf zusammen 7,5 kg Futter und 16 l Wasser, ihre Wolle einer Nacht wiegt 68, 52, 32 und 60 g, die Schur im Frühling bringt 6 Portionen, im Winter behalten alle ihr Vlies. Ein Mangeltag kostet die drei Schafrassen 9, 7 und 6 Punkte, Regen die Heidschnucke 2. Die Waldziege gibt im Winter drei Viertel ihrer Milch, die Edelziege bis 2,5 l und im Winter die Hälfte. Vier Tiere jeder Rasse trinken an heißen Tagen höchstens die 24 l der Tränke. Höfe ohne Rassen speichern ohne neue Felder, 16 verfälschte Rassen, Legetakte, Bruten, Küken und Weidetiere lehnt der Kern ab.
+- **Preisschutz.** `OK HÜHNERRASSEN IM PREISSCHUTZ` macht 10 Tierkäufe auf zwei geladenen Kopien mit gleichem Ergebnis, je Kauf genau ein Tier der Rasse zu ihrem Preis, und lehnt vier fremde Schlüssel ab. `OK WEIDETIERE IM PREISSCHUTZ` kauft jede Art und Rasse des Offenstalls über denselben Tierkauf.
+- **Bedienung.** `OK RASSEN IM SPIEL` öffnet den Hühnerstall über die Gebäudekarte und die Seite **Rassen** mit fünf Zeilen, zeigt jeden Steckbrief über den Kaufknöpfen, kauft Vorwerkhenne, Vorwerkhahn und Sundheimer Henne, sperrt den zweiten Hahn mit „Hier lebt bereits ein Hahn.“ und findet die Rassen nach dem Laden auf der Seite **Hühner**. Im Offenstall wechselt die Probe zwischen den Reitern **Schafe** mit vier und **Ziegen** mit drei Zeilen, zeigt nur die Tiere des gewählten Reiters, jeden Steckbrief und kauft die Waldziege. Aus dem **Hofatlas** führt **Rasse im Stall ansehen** ohne Buchung zur Waldziege auf der Seite **Rassen**. Die Bedienregeln melden keinen Befund.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ob sich die Rassen beim Spielen unterscheiden lassen, bleibt persönlich zu prüfen.
+
 ## Kapitelfolge der Talgeschichte nach dem Hof
 
 [Spielcode 423e4d1f5c58](https://github.com/themakina/Bloom-Prosper/commit/423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b) · [Prüfstand d1cc22f632c5](https://github.com/themakina/Bloom-Prosper/commit/d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f) · [Vollständiger Prüflauf unter Linux](Tests31/Kapitelfolge-Linux.txt)

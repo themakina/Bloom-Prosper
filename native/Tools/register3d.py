@@ -2146,6 +2146,20 @@ EVIDENCE.update(Geschichtefolgekern="Zehn bewegliche Kapitel in festen Fenstern,
 
 
 
+# BP-051.03: Tierrassen aus rasse.json. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger im Hühnerstall,
+# Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege und Bunte Deutsche Edelziege im Offenstall, Seite
+# „Rassen“ in beiden Ställen mit Reitern für Schafe und Ziegen und der Weg aus dem Hofatlas. Hühnerstall, Brutnest, Offenstall und
+# Ressourcenregister ändern sich mit, darum ziehen Stall-, Weide- und Ressourcennachweise auf denselben Lauf.
+LOG.update(Rassenkern="Tierrassen2-Linux", Rassenspiel="Tierrassen2-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
+LOG.update(Stallkern="Tierrassen2-Linux", Stallspiel="Tierrassen2-Linux", Weidekern="Tierrassen2-Linux", Weidespiel="Tierrassen2-Linux")  # ↳ Ställe mit Rassen im selben Lauf.
+LOG.update(Ressourcenkern="Tierrassen2-Linux", Ressourcenliste="Tierrassen2-Linux", Ressourcenwege="Tierrassen2-Linux")  # ↳ Das Register zählt neun Rassen als vollständig integriert.
+PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
+EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
+                "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, alte Spielstände ohne neue Felder, "
+                "verfälschte Rassen und Preisschutz für alle Tierkäufe im Linux-Kern",  # ↳ Umfang der Kernproben.
+                Rassenspiel="Seite Rassen in Hühnerstall und Offenstall mit Vergleich in fünf Zeilen, Reitern Schafe und Ziegen, Steckbrief und Kauf, "
+                "Rasse auf der Seite Hühner, Speichern und Laden, Weg aus dem Hofatlas ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Bedienprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

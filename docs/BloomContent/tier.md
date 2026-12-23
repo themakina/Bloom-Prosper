@@ -13,7 +13,7 @@ tier.huhn · Geflügel · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfen.
 
-**Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Geflügelfutterautomat](geraet.md#geraet.futter) · [Geflügeltränke](geraet.md#geraet.traenke) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
+**Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Geflügelfutterautomat](geraet.md#geraet.futter) · [Geflügeltränke](geraet.md#geraet.traenke) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim) · [Bielefelder Kennhuhn](rasse.md#rasse.kennhuhn) · [Westfälischer Totleger](rasse.md#rasse.totleger)
 
 **Belege** [spiel](Quellen.md#spiel) · Flock · coop · native/TalTests/FlockTests.cs · Hühnerstall Haushuhn
 
@@ -24,7 +24,7 @@ tier.ziege · Weide · Katalogisiert · Datenstruktur vollständig · Simulation
 
 Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg.
 
-**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Thüringer Waldziege](rasse.md#rasse.wald) · [Ziegenmilch](ware.md#ware.milch)
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Thüringer Waldziege](rasse.md#rasse.wald) · [Bunte Deutsche Edelziege](rasse.md#rasse.edel) · [Ziegenmilch](ware.md#ware.milch)
 
 **Belege** [ziege](Quellen.md#ziege) · Pasture · tier.ziege · native/TalTests/PastureTests.cs · Hausziege
 
@@ -46,7 +46,7 @@ tier.schaf · Weide · Katalogisiert · Datenstruktur vollständig · Simulation
 
 Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal.
 
-**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Schurwolle](ware.md#ware.wolle) · [Malte Becker](person.md#person.hirte)
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Schurwolle](ware.md#ware.wolle) · [Malte Becker](person.md#person.hirte) · [Merinolandschaf](rasse.md#rasse.merino) · [Rhönschaf](rasse.md#rasse.rhoen) · [Graue Gehörnte Heidschnucke](rasse.md#rasse.heide)
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · tier.schaf · native/TalTests/PastureTests.cs · Hausschaf
 

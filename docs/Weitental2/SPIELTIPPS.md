@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Wer ist wann wo im Dorf in Entwicklung](#wer-ist-wann-wo-im-dorf) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühnerrassen in Entwicklung](#welche-hühnerrasse-passt-zu-deinem-stall) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Schaf- und Ziegenrassen in Entwicklung](#welche-schaf--oder-ziegenrasse-passt-zu-deinem-offenstall) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
@@ -881,6 +881,20 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
 
+### Welche Hühnerrasse passt zu deinem Stall?
+
+> **In Entwicklung auf main** · Hühnerrassen fehlen in Windows 1.6.0.0 noch.
+>
+> Öffne den Stall und wähle oben **Rassen**. Links vergleichst du Preis, Futter je Nacht, Legetakt und wie viele Tiere jeder Rasse schon im Stall leben. Rechts stehen Herkunft, Wesen, Klima und Leistung der gewählten Rasse. **Henne kaufen** und **Hahn kaufen** schicken deine Figur wie gewohnt zum Stall, bezahlt wird erst dort. Ein Stall hält einen Hahn.
+>
+> - **Haushuhn** · Henne 26 €, Hahn 20 €, 375 g Weizen je Nacht, legt an 3 von 4 Tagen. An ihm messen sich die Rassen.
+> - **Vorwerkhuhn** · Henne 32 €, Hahn 26 €, nur 250 g Weizen, legt an 1 von 2 Tagen. Es ist abgehärtet: Eine Mangelnacht kostet 6 statt 12 Punkte Wohlbefinden.
+> - **Sundheimer** · Henne 36 €, Hahn 28 €, 375 g Weizen, legt an 3 von 5 Tagen. Er ist ruhig: Ohne Pflege hält sein Wohlbefinden bis 85 statt 80 %. Regen und Schnee kosten ihn aber 4 Punkte.
+> - **Bielefelder Kennhuhn** · Henne 40 €, Hahn 32 €, 450 g Weizen, legt an 2 von 3 Tagen. Es ist ruhig: Ohne Pflege hält sein Wohlbefinden bis 86 %. Eine Mangelnacht kostet 10 Punkte.
+> - **Westfälischer Totleger** · Henne 30 €, Hahn 24 €, 300 g Weizen, legt an 5 von 8 Tagen. Er sucht viel Futter selbst: Eine Mangelnacht kostet 7 Punkte.
+>
+> Eine Portion Weizen wiegt 750 g und reicht für drei Vorwerkhühner, zwei Haushühner oder zwei Totleger, aber nur für ein Kennhuhn. Küken werden reinrassig, wenn Henne und Hahn derselben Rasse angehören, sonst schlüpft ein Haushuhn, auch im Brutnest. Der Kasten **Dieser Stall** zeigt, was deine Mischung bewirkt: Ruhe und Härte zählen nur, wenn alle Tiere sie mitbringen, Nässe trifft den ganzen Stall schon bei einem Tier. Im **Hofatlas** führt **Rasse im Stall ansehen** von der Karte einer Rasse auf diese Seite.
+
 ### Was zeigen dir die Hühner im Auslauf?
 
 > **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Kommt jemand in den Auslauf, schauen sie mit einem Auge zu ihm hin, und steht er ganz nah, hören sie mit Scharren, Putzen oder Sandbad auf. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
@@ -1062,6 +1076,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
 >
+> **Welche Rasse?** · Neben Hausschaf und Hausziege gibt es drei Schaf- und zwei Ziegenrassen, siehe [Welche Schaf- oder Ziegenrasse passt zu deinem Offenstall?](#welche-schaf--oder-ziegenrasse-passt-zu-deinem-offenstall)
+>
 > **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
 >
 > **Heu aus der eigenen Mahd** · Mähst du mit einem Offenstall an einem Tag ohne Regen und Schnee, kommt das Schnittgut als Heu auf den Heuboden, auch bei Morgennebel. Neun Quadratmeter hohes Gras geben gut 5 kg Heu, ein Drittel eines Ballens, und kosten nichts. Der Pinsel nennt die erwartete Menge schon beim Malen, das **Rechteck** beim Loslassen und **Karte → Ebenen → Vegetation → Standort** vor **Mähen**. Nach jedem Halt meldet das Spiel, wie viel Heu auf den Heuboden kam. Was dort keinen Platz mehr hat, bleibt wie an Regentagen als Mulch liegen. Mähst du die Wiese um den Stall, fehlt das Gras dort den Tieren, bis es nachgewachsen ist. Die Hofsuche findet das Mähen auch unter „Heu“.
@@ -1071,6 +1087,22 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Was zählt in der Hofchronik?** · Geschorene Wolle zählt für die Wertung **Schäferei**, gemolkene Milch für **Ziegenhaltung**, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
 >
 > **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht. Beim Gießen lassen sie aber so viel Wasser im Brunnen, wie der Tränke für die Nacht fehlt. In der Aufgabenliste steht dann **Wasser bleibt für die Tränke**. Teilst du ihnen ein Beet direkt zu, gießen sie trotzdem.
+
+### Welche Schaf- oder Ziegenrasse passt zu deinem Offenstall?
+
+> **In Entwicklung auf main** · Schaf- und Ziegenrassen fehlen in Windows 1.6.0.0 noch.
+>
+> Öffne den Offenstall und wähle oben **Rassen**. Rechts neben **Rassen im Vergleich** wechselst du zwischen **Schafe** und **Ziegen**. Jede Liste vergleicht die Hofform mit ihren Rassen nach Preis, Futter am Tag, Wolle oder Milch und wie viele Tiere schon im Stall stehen. Rechts stehen Herkunft, Wesen, Klima und Leistung der gewählten Rasse. Den Kauf, etwa **Rhönschaf kaufen · 105,00 €**, bezahlst du wie gewohnt erst am Stall.
+>
+> - **Hausschaf** · 95,00 €, 2 kg Futter und 4 Liter Wasser am Tag, 60 g Wolle. Ein Mangeltag kostet 12 Punkte Wohlbefinden.
+> - **Merinolandschaf** · 115,00 €, 2,4 kg Futter und 5 Liter, 68 g Wolle, das meiste aller Schafe. Ein Mangeltag kostet 9 Punkte.
+> - **Rhönschaf** · 105,00 €, 1,8 kg Futter und 4 Liter, 52 g Wolle. Ein Mangeltag kostet 7 Punkte.
+> - **Graue Gehörnte Heidschnucke** · 80,00 €, nur 1,3 kg Futter und 3 Liter, 32 g Wolle. Ein Mangeltag kostet 6 Punkte, Regen und Schnee aber 2.
+> - **Hausziege** · 120,00 €, 2,2 kg Futter und 5 Liter, bis 2 Liter Milch, im Winter die Hälfte. Ein Mangeltag kostet 12 Punkte.
+> - **Thüringer Waldziege** · 150,00 €, 2 kg Futter und 5 Liter, bis 2 Liter Milch, im Winter aber drei Viertel. Ein Mangeltag kostet 8 Punkte.
+> - **Bunte Deutsche Edelziege** · 160,00 €, 2,5 kg Futter und 5 Liter, bis 2,5 Liter Milch, im Winter die Hälfte. Ein Mangeltag kostet 9 Punkte.
+>
+> Alle Schafe behalten im Winter ihr Vlies, jede Rasse schert ab 1 kg. Vier Merinoschafe oder Edelziegen ohne frisches Gras brauchen an Sonnentagen im Sommer die ganze Tränke mit 24 Litern, fülle sie dann morgens randvoll. Der Kasten **Dieser Stall** zeigt, was Schafe und Ziegen zusammen bewirken: Härte zählt nur, wenn alle Tiere sie mitbringen, Nässe trifft den ganzen Stall schon bei einem Tier. Im **Hofatlas** führt **Rasse im Stall ansehen** von der Karte einer Rasse auf diese Seite.
 
 ## Beete und Wege gestalten
 
