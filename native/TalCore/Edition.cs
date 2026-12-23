@@ -8,7 +8,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
         string season=SeasonHeadline();  // ↳ Am ersten Tag einer Jahreszeit eine eigene Zeile unter der Wetterlage (BP-103.18).
         string village=VillageLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088) und ein bekannter Geburtstag (BP-058.17).
-        string local=LocalNews((dry!=""?1:0)+(season!=""?1:0)+(village!=""?1:0));  // ↳ In einer freien vierten Zeile eine Nachricht aus dem Dorf (BP-087.01).
+        string local=LocalNews((dry!=""?1:0)+(season!=""?1:0)+(village!=""?1:0));  // ↳ Nachricht aus dem Dorf in einer freien Zeile oder an Stelle der Erntezeile (BP-087.01, BP-087.02).
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
         if(season!="")yield return season;  // ↳ Der Anfang der Jahreszeit steht unter einer Wetterwarnung.
         if(village!="")yield return village;  // ↳ Das Dorfleben steht unter einer Wetterwarnung.
@@ -18,8 +18,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             yield return WeatherLine("Heute");  // ↳ Wetter und Talprognose für heute und morgen.
         }else{  // ↳ Ende von Bedingung F.World.News.Count==0
             // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben. Für Wetterlage, Jahreszeit und Dorfleben weichen von hinten
-            // zuerst die Erntezeile und dann die Zeile der Hofküche. Eine Nachricht aus dem Dorf steht nur in einer freien Zeile und
-            // verdrängt nichts.
+            // zuerst die Erntezeile und dann die Zeile der Hofküche. Eine Nachricht aus dem Dorf steht in einer freien Zeile oder
+            // verdrängt die Erntezeile, die direkt vor dem Wetter steht, nie die Hofküche (BP-087.02).
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
             // Mit der Börse im Tal ersetzt die Börsenzeile die Preiszeile des Kerns, die immer zuerst steht (BP-066.11).
             if(MarketLine() is {Length:>0} market&&news.Count>0)news[0]=market;  // ↳ Talindex und Anlass statt der größten Einzeländerung.
