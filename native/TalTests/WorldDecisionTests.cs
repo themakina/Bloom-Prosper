@@ -296,7 +296,8 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         }  // ↳ Ende von Zählschleife
         Require(v.Neighbours.Count==3&&deliveries>=3&&lower>=1&&units>0&&v.Neighbours.Sum(f=>f.Units)>=units&&  // ↳ Prüft „Lieferungen wirken auf den Regionalmarkt“
             v.Neighbours.Sum(f=>f.Deliveries)==deliveries&&control.Neighbours.Count==0,"Lieferungen wirken auf den Regionalmarkt");  // ↳ Verknüpft die Teilausdrücke mit ==
-        Require(v.Notices.Any(n=>n.Kind==BulletinKind.Market&&n.Text.Contains("liefert")),"Ankündigung im Talboten");  // ↳ Prüft „Ankündigung im Talboten“
+        Require(v.Notices.Any(n=>n.Kind==BulletinKind.Market&&n.Text.Contains(" × ",StringComparison.Ordinal)&&n.Text.Contains("morgen",StringComparison.OrdinalIgnoreCase)&&  // ↳ Prüft „Ankündigung im Talboten“
+            Enumerable.Range(0,NeighbourFarm.Count).Any(i=>n.Text.Contains(Valley.EstateName(i),StringComparison.Ordinal))),"Ankündigung im Talboten");  // ↳ Jeder Satz der Ankündigung nennt Betrieb, Partie und morgen (BP-086.05).
         // Model revision of this morning's plan: the echo takes the last alternative, a fallow day.
         var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Initialisiert echo mit ein neues Objekt vom Typ ReasoningTests.Echo
         BloomTicket? ask=null;  // ↳ Initialisiert ask mit null

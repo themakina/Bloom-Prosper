@@ -38,6 +38,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Sperren erscheinen auf der Seite und ändern nichts. „Nicht übergeben“ führt zurück zum Kassenstand.
         var before=ValleyStore.Encode(V);  // ↳ Stand vor allen Vorschauen.
         foreach(var f in Page())yield return f;  // ↳ Erster Besuch der Seite.
+        // F1 und Kurzhilfe erklären auf der Seite die Übergabe. Bisher kam dort wie im Kassenstand die Hofkasse mit dem Kredit (BP-136.01).
+        Must(Ui.ContextKey=="takeover"&&Ui.ContextTip==Explanation.All["takeover"].Here.Split(". ")[0],"Kurzhilfe der Hofübergabe · "+Ui.ContextTip);  // ↳ Der Schritt auf der Seite statt des Wegs dorthin.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="takeover","F1 auf der Hofübergabe · "+Ui.GuideTopic);  // ↳ Das Thema der Übergabe.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.TakeoverDraft is {Ok:false,To:""}&&Ui.HasAction("Nicht übergeben"),"Esc lässt die Hofübergabe offen");  // ↳ Die leere Eingabe bleibt.
         Name(first.ToLowerInvariant());yield return 0;  // ↳ Dieselbe Person.
         Must(Ui.TakeoverDraft?.Reason==$"{first} leitet den Hof bereits."&&!Ui.HasAction("Übergabe bestätigen"),"Sperre gleiche Person");  // ↳ Die Seite nennt den Grund.
         Name("Mira");yield return 0;  // ↳ Die Helferin lebt schon im Tal.
@@ -113,6 +119,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Chronikzeile mit langem Namen · "+entry.Text);  // ↳ Nennt den Text im Fehlerfall.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe und Hofsuche „Nachfolge“ · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit Steuern, vier Weidetieren, Bienenvolk und 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe und Hofsuche „Nachfolge“ · F1 und Kurzhilfe erklären dort die Übergabe · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit Steuern, vier Weidetieren, Bienenvolk und 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TakeoverChecks
 }  // ↳ Ende von Main

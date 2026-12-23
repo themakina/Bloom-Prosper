@@ -81,6 +81,7 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
             or "mixed" or "retreat" or "sky" or "rain" or "bodenart" or "settlement"  // ↳ Danach Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung mit eigenem Hilfethema (BP-136.01).
             or "farm"  // ↳ Dazu die Betriebsübersicht, deren F1 bis dahin den Arbeitsplan erklärte (BP-136.01).
             or "tax"  // ↳ Dazu die Steuerseite der Hofkasse, deren F1 bis zum 23.12. den Kredit erklärte (BP-071.10).
+            or "cover" or "takeover"  // ↳ Ebenso Versicherung und Hofübergabe der Hofkasse (BP-136.01).
             or "karte"  // ↳ Dazu die Landkarte (BP-012.01).
             or "ego"  // ↳ Dazu die Ego-Ansicht, die mit Paket 12 der Bedienung ein eigenes Hilfethema bekam (BP-136.01).
             or "hausbau"  // ↳ Dazu der Hausbau für das Eigenheim (BP-021.25).

@@ -210,6 +210,7 @@ wurzel30|Tal/LeafSurface.cs|Tal/ArtChecks.cs|Morgenspiel|OK WURZELPUNKTE ·|Crop
 hofwechsel30|Tal/Landscape.cs|Tal/GardenChecks.cs|Morgenspiel|OK HOFWECHSEL ·|RainMorningChecks
 freiland30|Tal/WorldView.cs|Tal/GardenChecks.cs|Morgenspiel|OK FREILAND ·|RainMorningChecks
 folge30|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK FOLGEWEG ·|RainMorningChecks
+heutegrund31|Tal/TodayPanel.cs|Tal/MorningChecks.cs|Heutegrundspiel|OK HEUTE SPERRGRÜNDE ·|TodayLockChecks
 auslauf30|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK UMFÜLLEN ·|TransferChecks
 abholen30|Tal/CentrePanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK ABHOLUNG ·|SwitchAtDock
 mobil30|Tal/Main.cs|Tal/ArtChecks.cs|Mobilspiel|OK DETAILANSICHT ·|DetailChecks
@@ -637,6 +638,8 @@ nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK
 hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
 jahresvergleich|TalCore/RivalYears.cs|TalTests/YearRaceTests.cs|Jahresvergleichkern|OK JAHRESVERGLEICH ·|Run
 jahresvergleichspiel|Tal/YearPaper.cs|Tal/YearPaperChecks.cs|Jahresvergleichspiel|OK JAHRESVERGLEICH SEITE ·|YearPaperChecks
+nachbarmeldungen|TalCore/NeighbourNotes.cs|TalTests/NeighbourNoteTests.cs|Nachbarmeldungenkern|OK NACHBARMELDUNGEN ·|Run
+nachbarmeldungenspiel|Tal/Operations.cs|Tal/NeighbourNoteChecks.cs|Nachbarmeldungenspiel|OK NACHBARMELDUNGEN 3D ·|NeighbourNoteChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -1253,6 +1256,7 @@ titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleCh
 hauptmenue31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Hauptmenuespiel|OK HAUPTMENÜ ·|MainMenuChecks
 tasten31|Tal/KeyWindow.cs|Tal/TitleChecks.cs|Tastenspiel|OK TASTENBELEGUNG ·|KeyChecks
 lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
+absatzgrad|Tal/Hud.cs|Tal/LegibilityChecks.cs|Absatzspiel|OK ABSÄTZE IN EINEM GRAD ·|LegibilityChecks
 sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
 erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks
 mobellager|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Moebellagerkern|OK MÖBELLAGER ·|FurnitureStorage
@@ -1482,6 +1486,9 @@ einrichtenspiel31|Tal/FurnishTool.cs|Tal/FurnishChecks.cs|Einrichtungsspiel|OK E
 eigenheimlager31|TalCore/HousePlan.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK MÖBELLAGER IM EIGENHEIM ·|Storage
 dachformen31|TalCore/HouseRoof.cs|TalTests/RoofTests.cs|Hausbaukern|OK DACHFORMEN ·|Run
 dachformenspiel31|Tal/HouseTool.cs|Tal/RoofChecks.cs|Hausbauspiel|OK DACHFORMEN IM SPIEL ·|RoofChecks
+wohnen31|TalCore/HomeLife.cs|TalTests/LivingTests.cs|Wohnkern|OK WOHNEN ·|Run
+wohnenschutz|TalCore/HomeLife.cs|TalTests/PriceGuard.cs|Wohnkern|OK WOHNEN IM PREISSCHUTZ ·|Check
+wohnenspiel31|Tal/LivingTool.cs|Tal/LivingChecks.cs|Wohnspiel|OK WOHNEN IM SPIEL ·|LivingChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
@@ -1506,6 +1513,7 @@ talhang34|TalCore/Outskirts.cs||Verweis|umland31|
 talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
 fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
 fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp
+kassenhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Kassenhilfekern|OK KASSENHILFE ·|CashHelp
 raeuchergang|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERGANG ·|Start
 raeucherwaren|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERWAREN ·|Kinds
 raeucherstand|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM SPIELSTAND ·|Rules

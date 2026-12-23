@@ -89,7 +89,9 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     if(sold>0){  // ↳ Verkauf an Haushalte.
                         Check(e.Answer is not {Left:>0}&&e.Plan is {} harvest&&harvest.Due==today&&door.All(g=>g.K==harvest.Crop&&g.Units is >=1 and <=RivalFirm.GateMax)&&  // ↳ Frische Ernte aus dem Feld.
                             sold<=harvest.Units/2&&door.Select(g=>g.Household).Distinct().Count()==door.Length,who+" · Hoftor nur am Erntetag, höchstens die Hälfte und zwei Stück je Haushalt");  // ↳ Grenzen des Hoftors.
-                        Check(v.Notices.Any(n=>n.Day==today&&n.Text.Contains("vorher am Hoftor",StringComparison.Ordinal)),who+" · Hofpost nennt den Verkauf am Hoftor");  // ↳ Sichtbar.
+                        var row=Valley.NeighbourNoteOf(v.S.Seed,sold==1?"hoftor1":"hoftor",f.Id,f.Deliveries-(f.LastDay==today?1:0));  // ↳ Satz der Partie, die heute ans Hoftor ging (BP-086.05).
+                        string told=NeighbourNoteBook.Compose(row.Text,new Dictionary<string,string>{["stück"]=$"{sold} Stück"});  // ↳ Mit der verkauften Menge.
+                        Check(v.Notices.Any(n=>n.Day==today&&n.Text.Contains(Valley.EstateName(f.Id),StringComparison.Ordinal)&&n.Text.EndsWith(" "+told,StringComparison.Ordinal)),who+" · Hofpost nennt den Verkauf am Hoftor");  // ↳ Sichtbar am Ende der Meldung dieses Betriebs.
                         gate+=sold;  // ↳ Für die Ergebniszeile.
                     }  // ↳ Ende des Hoftors
                     if(sale!=null){  // ↳ Herkunft der gelieferten Ware.

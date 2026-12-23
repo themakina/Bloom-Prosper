@@ -93,6 +93,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     BedAdvice? bedDraft;  // ↳ Legt bedDraft vom Typ BedAdvice? an
     string careFocus="",plantQuestion="";  // ↳ Legt careFocus, plantQuestion vom Typ string an
     BedTopic topic;  // ↳ Legt topic vom Typ BedTopic an
+    // Sperrgründe am Beet. Gießen bestätigen und Lokalen Rat fragen nennen dieselben Worte (BP-136.01).
+    const string DoseInvalid="Bitte eine gültige Menge mit bis zu zwei Dezimalstellen eingeben.";  // ↳ Die Eingabe ist keine Menge.
+    internal const string DoseAgain=" Ändere die Frage oder stelle die Menge selbst ein.";  // ↳ Folgt auf den Fehler einer Menge im Fragetext, die Probe vergleicht damit.
+    const string OtherCropBlock="Wähle die passende Pflanze oder klicke oben auf „Wasser“ für dieses Beet.";  // ↳ Die Frage nennt eine andere Kultur.
+    const string QuestionUnknown="Frag nach hängenden Blättern, Wasser, letzter Pflege, Licht oder Ernte.";  // ↳ Die Frage hat kein erkanntes Thema.
     string quantityError="";  // ↳ Initialisiert quantityError mit ""
     bool quantityInQuestion;  // ↳ Legt quantityInQuestion vom Typ bool an
     void AskPlant(string text){  // ↳ Liest ausschließlich Eingaben der aktiven Beratung.
@@ -242,9 +247,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(a.Missing>0){  // ↳ Führt den Zweig aus, wenn a.Missing>0
             bool valid=MeasureField("bed.dose",831,281,522,Math.Max(.01m,a.Dose),.01m,a.Missing,  // ↳ Initialisiert valid mit MeasureField("bed.dose",831,281,522,Math…
                 Unit.Litre,Set,"Wassermenge für dieses Beet.");  // ↳ Übergibt Unit.Litre
-            if(!valid){blocked="Bitte eine gültige Menge mit bis zu zwei Dezimalstellen eingeben.";ForgetOpinion();careFocus="";}  // ↳ Führt den Zweig aus, wenn !valid
-            if(quantityError!="")blocked=quantityError+" Ändere die Frage oder stelle die Menge selbst ein.";  // ↳ Setzt blocked auf quantityError+" Ändere die Frage oder…, falls quantityError!=""
-            if(topic==BedTopic.OtherCrop)blocked="Wähle die passende Pflanze oder klicke oben auf „Wasser“ für dieses Beet.";  // ↳ Setzt blocked auf "Wähle die passende Pflanze oder klicke…, falls topic==BedTopic.OtherCrop
+            if(!valid){blocked=DoseInvalid;ForgetOpinion();careFocus="";}  // ↳ Führt den Zweig aus, wenn !valid
+            if(quantityError!="")blocked=quantityError+DoseAgain;  // ↳ Setzt blocked auf quantityError+" Ändere die Frage oder…, falls quantityError!=""
+            if(topic==BedTopic.OtherCrop)blocked=OtherCropBlock;  // ↳ Setzt blocked auf "Wähle die passende Pflanze oder klicke…, falls topic==BedTopic.OtherCrop
             var brief=PourBrief(a,blocked);  // ↳ Initialisiert brief mit PourBrief(a,blocked)
             Brief("Gießen bestätigen",brief);  // ↳ Ruft Brief auf
             if(blocked==null){  // ↳ Führt den Zweig aus, wenn blocked==null
@@ -275,8 +280,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(opinionText==""?scope:opinionText,225,706,1130,18,Fade);  // ↳ Freie Wahl der nächsten Arbeit bewahren.
         // Die lokale Anfrage läuft im Hintergrund. Solange zeigt die Schaltfläche Verarbeitung und nimmt keine zweite an.
         if(opinionJob!=null)Busy("Lokalen Rat fragen");  // ↳ Ruft Busy mit "Lokalen Rat fragen" auf, falls opinionJob!=null
+        // Gesperrt nennt der Rat, was fehlt: eine erkannte Frage, die passende Pflanze oder eine eindeutige Menge. Bisher blieb er
+        // dann ohne Hinweis matt (BP-136.01).
+        string? askBlock=topic==BedTopic.Unknown?QuestionUnknown:topic==BedTopic.OtherCrop?OtherCropBlock:  // ↳ Zuerst das Thema der Frage.
+            quantityError!=""?quantityError+DoseAgain:InvalidAmount("bed.dose")?DoseInvalid:null;  // ↳ Dann die Menge, sonst frei.
         Button(225,751,240,49,"Lokalen Rat fragen",()=>{if(PlantActive&&a==bedDraft)RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id);},  // ↳ Bietet „Lokalen Rat fragen“ als Aktion an
-            enabled:quantityError==""&&!InvalidAmount("bed.dose")&&topic is not (BedTopic.Unknown or BedTopic.OtherCrop));  // ↳ Übergibt quantityError==""&&!InvalidAmount("bed…
+            blocked:askBlock);  // ↳ Mit Grund gesperrt, solange Frage, Pflanze oder Menge nicht passen.
         // Eine Empfehlung des lokalen Rats lenkt die Aufmerksamkeit, sie wählt nichts aus.
         if(careFocus is "site" or "history")Attend(careFocus=="site"?"Standort":"Verlauf und Pflege");  // ↳ Ruft Attend auf, falls careFocus is "site" or "history"
         Button(479,751,170,49,"Standort",()=>Back(0));  // ↳ Bietet „Standort“ als Aktion an

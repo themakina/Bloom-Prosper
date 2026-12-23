@@ -6,6 +6,10 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
 {  // ↳ Beginn der Bedienelemente für den Ernteplan.
     internal const int HarvestCalendarTab=11;  // ↳ Ordnet die Erntetage im Hofbuch hinter der Ursachenseite ein.
     const int HarvestPageSize=7;  // ↳ Begrenzt die gleichzeitigen Zeilen links und rechts auf die verfügbare Fensterhöhe.
+    internal const string FirstHarvestBeds="Du siehst die ersten Erntebeete dieses Tages.";  // ↳ Hinweis an „Zurück“ auf der ersten Seite, die Probe vergleicht damit.
+    internal const string LastHarvestBeds="Du siehst die letzten Erntebeete dieses Tages.";  // ↳ Hinweis an „Weitere“ auf der letzten Seite.
+    const string FirstHarvestDays="Du siehst die ersten Erntetage.";  // ↳ Hinweis an „Früher“ bei mehr als sieben Terminen auf der ersten Seite.
+    const string LastHarvestDays="Du siehst die letzten Erntetage.";  // ↳ Hinweis an „Später“ auf der letzten Seite der Termine.
     IReadOnlyList<HarvestDay> harvestDays=[];  // ↳ Merkt sich die Tagesgruppen beim Öffnen im pausierten Hofbuch.
     bool fromHarvestCalendar;  // ↳ Bietet nach dem Blick auf die Ursachen den direkten Rückweg zum selben Tag an.
     int harvestDayIndex,harvestBedPage;  // ↳ Hält Auswahl und Seitennummer der Beete unabhängig voneinander.
@@ -68,13 +72,15 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
             Button(1186,y+5,151,43,"Zum Beet",()=>App.Inspect(bed,true),size:16,control:"Erntebeet "+bed,advice:"Zeigt dieses Beet auf dem Hof. Du entscheidest dort über Pflege und Ernte.");  // ↳ Zentriert das richtige Beet und öffnet dessen Angaben ohne Ernteauftrag.
         }  // ↳ Ende der einzelnen Erntezeilen.
         if(harvestDays.Count>HarvestPageSize){  // ↳ Zeigt die Tagesnavigation nur bei mehr als sieben Terminen.
-            Button(263,672,142,40,"Früher",()=>PickHarvestDay(dayStart-HarvestPageSize),false,dayStart>0,size:16,control:"Frühere Ernten");  // ↳ Wählt den ersten Tag der vorigen Seite.
-            Button(414,672,142,40,"Später",()=>PickHarvestDay(dayStart+HarvestPageSize),false,dayStart+HarvestPageSize<harvestDays.Count,size:16,control:"Spätere Ernten");  // ↳ Wählt den ersten Tag der folgenden Seite.
+            // Auch die Termine blättern mit Mengentasten. Bisher blieben sie am Rand ohne Hinweis matt (BP-136.01).
+            PageButton(263,672,142,40,"Früher",()=>PickHarvestDay(dayStart-HarvestPageSize),blocked:dayStart>0?null:FirstHarvestDays,size:16,control:"Frühere Ernten");  // ↳ Wählt den ersten Tag der vorigen Seite, auf der ersten Seite matt mit Hinweis.
+            PageButton(414,672,142,40,"Später",()=>PickHarvestDay(dayStart+HarvestPageSize),blocked:dayStart+HarvestPageSize<harvestDays.Count?null:LastHarvestDays,size:16,control:"Spätere Ernten");  // ↳ Wählt den ersten Tag der nächsten Seite, auf der letzten Seite matt mit Hinweis.
         }  // ↳ Ende der Tagesnavigation.
         if(active.Beds.Count>HarvestPageSize){  // ↳ Bietet bei vollen Erntetagen weitere Beetseiten an.
             T($"Beete {start+1} bis {Math.Min(start+HarvestPageSize,active.Beds.Count)} von {active.Beds.Count}",601,693,406,17,Fade);  // ↳ Nennt die sichtbare Spanne und die Gesamtzahl der Beete.
-            Button(1035,672,139,40,"Zurück",()=>harvestBedPage--,false,start>0,size:16,control:"Erntebeete zurück");  // ↳ Blättert nur innerhalb des gewählten Tages zurück.
-            Button(1186,672,151,40,"Weitere",()=>harvestBedPage++,false,start+HarvestPageSize<active.Beds.Count,size:16,control:"Weitere Erntebeete");  // ↳ Zeigt die nächsten Beete und sperrt den Knopf auf der letzten Seite.
+            // Blättern ist eine Mengentaste wie in den übrigen Listen. Am Rand nennt sie, warum es nicht weitergeht (BP-136.01).
+            PageButton(1035,672,139,40,"Zurück",()=>harvestBedPage--,blocked:start>0?null:FirstHarvestBeds,size:16,control:"Erntebeete zurück");  // ↳ Blättert nur innerhalb des gewählten Tages zurück.
+            PageButton(1186,672,151,40,"Weitere",()=>harvestBedPage++,blocked:start+HarvestPageSize<active.Beds.Count?null:LastHarvestBeds,size:16,control:"Weitere Erntebeete");  // ↳ Zeigt die nächsten Beete, auf der letzten Seite matt mit Hinweis.
         }  // ↳ Ende der Beetnavigation.
         CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {Many(active.FreeBefore,"Platz","Plätze")} frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
             (active.MissingSpace>0?$"   ·   {active.MissingSpace} zusätzlich nötig":"   ·   Platz reicht");  // ↳ Bezieht den Mehrbedarf nur auf die gewählte Tagesernte.

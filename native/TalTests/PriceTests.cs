@@ -317,7 +317,8 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             var quote=v.F.Market[crop];decimal opening=quote.History[^1]+v.F.Reports[^1].Delta[crop];  // ↳ Der Tagesbericht erfasst den Preis vor den Nachbarlieferungen.
             decimal current=v.Game.Price(crop);  // ↳ Dieser Betrag gilt nach der Lieferung für das erste Stück normaler Güte.
             Check(quote.Supply==(!market?0:plan.Units+(count>0?15:0))&&(market&&count==0?current<opening:current==opening),"Angebotsgrenze bei Nachbarlieferung");  // ↳ Festpreis und Untergrenze bleiben auf denselben Cent stabil.
-            string notice=v.Notices.Single(n=>n.Day==v.F.Day&&n.Kind==BulletinKind.Market&&n.Text.StartsWith(Valley.EstateName(farm.Id)+" liefert ")).Text;  // ↳ Nur die tatsächliche Ankunft dieses Betriebs prüfen.
+            string notice=v.Notices.Single(n=>n.Day==v.F.Day&&n.Kind==BulletinKind.Market&&n.Text.Contains(Valley.EstateName(farm.Id),StringComparison.Ordinal)&&  // ↳ Nur die tatsächliche Ankunft dieses Betriebs prüfen.
+                n.Text.Contains($"{plan.Units} × {Valley.Content.Goods[crop].Name}",StringComparison.Ordinal)).Text;  // ↳ Name und Partie statt Satzanfang, der Wortlaut wechselt je Partie (BP-086.05).
             Check(notice.Contains(Euro.Show(current))&&(market&&count==0?notice.Contains(Euro.Show(opening))&&!notice.Contains("unverändert"):notice.Contains("unverändert")),"Falsche Preiswirkung im Talboten · "+notice);  // ↳ Die Meldung darf bei unverändertem Preis keinen Rückgang behaupten.
         }  // ↳ Ende des Vergleichs der drei Marktlagen.
         Console.WriteLine("OK LIEFERWIRKUNG · fünf Verkäufe zu je fünf Stück, beide Kassen, Talbote nach Laden bei Preisrückgang, Untergrenze und Festpreis");  // ↳ Den Einfluss der Lieferung von anderen Tagesänderungen trennen.

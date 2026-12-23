@@ -33,7 +33,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
 
     internal void LeaveEgo(){  // ↳ Kehrt zur Hofansicht über der Hofperson zurück.
         if(!Ego)return;  // ↳ Außerhalb der Ego-Ansicht ändert nichts.
-        Ego=false;EgoGoal=null;EgoNote="";egoZoomTold=false;  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet. Der nächste Besuch nennt den Zoomhinweis wieder.
+        Ego=false;EgoGoal=null;EgoNote="";egoZoomTold=egoPanTold=false;egoPanTravel=0;  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet. Der nächste Besuch nennt die Hinweise zu Zoom und Verschieben wieder.
         if(valley!=null&&FigureOf(valley,valley.Player) is {} self&&IsInstanceValid(self))self.EgoBody(false);  // ↳ Kopf, Rumpf und Beine werden wieder gezeichnet (BP-100.05).
         if(fovBeforeEgo is float fov)Eye.Fov=fov;  // ↳ Stellt den Bildwinkel der Hofansicht wieder her.
         var here=valley!=null?Locate(valley.Player):Target;  // ↳ Die Hofansicht kreist um den Ort, an dem die Person jetzt steht.
@@ -51,6 +51,19 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         if(!egoZoomTold)EgoNote=ZoomNote;  // ↳ Beim ersten Versuch geht der Hinweis an die Meldungszeile.
         egoZoomTold=true;return true;  // ↳ Gehaltene Zoomtasten und weiteres Scrollen wiederholen ihn nicht.
     }  // ↳ Ende von ZoomRefused
+
+    // Rechts ziehen verschiebt nur die Hofansicht. Bisher blieb der Zug mit freiem Zeiger in der Ego-Ansicht stumm. Jetzt nennt die
+    // Meldungszeile einmal je Besuch den Weg zur Hofansicht, erst nach einem echten Zug. Ein Rechtsklick auf freien Boden bleibt still (BP-100.03).
+    internal static string PanNote=>Explanation.Keyed("Ego-Ansicht · Verschieben geht nur in der Hofansicht, {ego} führt zurück.");  // ↳ Hinweis mit der unter F4 belegten Taste.
+    const float EgoPanSlack=16;  // ↳ Ab so vielen Bildpunkten Zug in einem Besuch gilt der Rechtsklick als Verschieben.
+    float egoPanTravel;  // ↳ In dieser Ego-Ansicht bisher gezogene Bildpunkte.
+    bool egoPanTold;  // ↳ In dieser Ego-Ansicht kam der Hinweis zum Verschieben schon.
+    internal bool PanRefused(float pixels){  // ↳ Liefert true, wenn die Ego-Ansicht ein Verschieben ablehnt.
+        if(!Ego)return false;  // ↳ In der Hofansicht verschiebt die Kamera wie bisher.
+        egoPanTravel+=pixels;  // ↳ Kurzes Zucken beim Rechtsklick zählt mit, bleibt aber unter der Schwelle.
+        if(!egoPanTold&&egoPanTravel>=EgoPanSlack){EgoNote=PanNote;egoPanTold=true;}  // ↳ Beim ersten echten Zug geht der Hinweis an die Meldungszeile.
+        return true;  // ↳ Die Kamera bleibt im Kopf, weiteres Ziehen wiederholt den Hinweis nicht.
+    }  // ↳ Ende von PanRefused
 
     // Blick mit Maus, Touchpad oder Tasten: Drehen ändert die Himmelsrichtung, Neigen hebt oder senkt den Blick.
     void EgoTurn(float heading,float tilt){  // ↳ Wendet Dreh- und Neigeeingaben auf den eigenen Blick an.

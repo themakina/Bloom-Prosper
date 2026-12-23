@@ -96,9 +96,9 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Pan(Vector2 last,Vector2 current)  // ↳ Definiert die Aktion Pan
     {  // ↳ Beginn von Pan
-        if(Ego)return;  // ↳ Verschieben gibt es nur in der Hofansicht.
         var pixels=last-current;  // ↳ Initialisiert pixels mit last-current
         if(pixels.LengthSquared()<.0001f)return;  // ↳ Beendet den Aufruf, falls pixels.LengthSquared()<.0001f
+        if(PanRefused(pixels.Length()))return;  // ↳ Verschieben gibt es nur in der Hofansicht. In der Ego-Ansicht nennt ein echter Zug einmal je Besuch den Weg dorthin (BP-100.03).
         Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
         // Project both samples through the same actual camera, not its eventual pose.
         // Bound very long ground rays at grazing angles, and allow drags on the sky.
@@ -226,13 +226,15 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     sealed class Cover  // ↳ Definiert die Klasse Cover
     {  // ↳ Beginn von Cover
         public readonly MeshInstance3D Model;  // ↳ Legt Model vom Typ MeshInstance3D an
+        readonly Mesh? shape;  // ↳ Netz beim Ausblenden. Das Eigenheim tauscht es beim Betreten gegen die Hülle ohne Dach (HomeCutaway).
+        public bool Current=>IsInstanceValid(Model)&&Model.Mesh==shape;  // ↳ Ob die Kopien noch zu den Flächen des gezeigten Netzes gehören.
         public float Opacity=1;  // ↳ Initialisiert Opacity mit 1
         public bool Blocking;  // ↳ Legt Blocking vom Typ bool an
         readonly List<Label3D> signs=[];  // ↳ Initialisiert signs mit []
         readonly List<(MeshInstance3D Part,int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];  // ↳ Initialisiert surfaces mit []
         public Cover(MeshInstance3D model)  // ↳ Initialisiert eine Instanz von Cover
         {  // ↳ Beginn von Cover
-            Model=model;  // ↳ Setzt Model auf model
+            Model=model;shape=model.Mesh;  // ↳ Modell und sein Netz zu Beginn des Ausblendens.
             Register(model);  // ↳ Ruft Register mit model auf
             foreach(var child in model.GetChildren()){  // ↳ Verarbeitet jedes child aus model.GetChildren()
                 if(child is Label3D sign)signs.Add(sign);  // ↳ Ergänzt sign in signs, falls child is Label3D sign
@@ -271,7 +273,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         {  // ↳ Beginn von Restore
             bool live=IsInstanceValid(Model);  // ↳ Initialisiert live mit IsInstanceValid(Model)
             foreach(var s in surfaces){  // ↳ Verarbeitet jedes s aus surfaces
-                if(live&&IsInstanceValid(s.Part))s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);  // ↳ Ruft s.Part.SetSurfaceOverrideMaterial auf, falls live&&IsInstanceValid(s.Part)
+                if(live&&IsInstanceValid(s.Part)&&s.Index<s.Part.GetSurfaceOverrideMaterialCount())s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);  // ↳ Nach einem Netztausch mit weniger Flächen nur die vorhandenen zurücksetzen.
                 s.Copy.Dispose();  // ↳ Gibt s.Copy frei
             }  // ↳ Ende von Schleife über surfaces
         }  // ↳ Ende von Restore
@@ -307,7 +309,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
                 if(!site.Angled&&!box.IntersectsSegment(player,eye))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Angled&&!box.IntersectsSegment…
                 // The actual rotated visible mesh can be shorter than its planning volume.
                 if(!model.GetAabb().Grow(.13f).IntersectsSegment(model.ToLocal(player),model.ToLocal(eye)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !model.GetAabb().Grow(.13f)…
-                if(!covers.TryGetValue(site.Id,out var cover)||cover.Model!=model){  // ↳ Führt den Zweig aus, wenn !covers.TryGetValue(site.Id,out var…
+                if(!covers.TryGetValue(site.Id,out var cover)||cover.Model!=model||!cover.Current){  // ↳ Neues Modell oder getauschtes Netz: neu ausblenden.
                     cover?.Restore();  // ↳ Setzt RevealPlayer fort
                     covers[site.Id]=cover=new Cover(model);  // ↳ Setzt covers[site.Id] auf cover=new Cover(model)
                 }  // ↳ Ende von Bedingung !covers.TryGetValue(site.Id,out…
@@ -316,7 +318,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         }  // ↳ Ende von Bedingung Follow||bed!=null
         restored.Clear();  // ↳ Leert restored
         foreach(var (id,cover) in covers){  // ↳ Setzt RevealPlayer fort
-            if(IsInstanceValid(cover.Model)){  // ↳ Führt den Zweig aus, wenn IsInstanceValid(cover.Model)
+            if(cover.Current){  // ↳ Nur solange die Kopien zum gezeigten Netz gehören, sonst sofort zurücksetzen.
                 cover.Update(dt,instant);  // ↳ Ruft cover.Update auf
                 if(cover.Opacity<1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls cover.Opacity<1
             }  // ↳ Ende von Bedingung IsInstanceValid(cover.Model)
