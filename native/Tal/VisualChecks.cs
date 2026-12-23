@@ -80,6 +80,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von GraphicsChecks
         SolarChecks();  // ↳ Ruft SolarChecks auf
         SurfaceChecks();CropVariantChecks();SpecimenChecks();  // ↳ Ruft SurfaceChecks auf
+        LeafGreenChecks();  // ↳ Sonniges Laub behält in der Farbabstimmung seinen Blauanteil (BP-103.06).
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         byte[] before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
         Hit("Menü");yield return 0;  // ↳ Löst „Menü“ im Test aus
