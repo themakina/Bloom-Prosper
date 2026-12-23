@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet den Regenschatten dem Tal zu.
 // BP-103.14 · Regenschatten am Gebäude. Regen fällt mit RainFall Metern je Sekunde und treibt dabei mit dem Wind der
 // Stunde. Wo die Bahn eines Tropfens vor dem Boden ein Dach oder eine Wand trifft, kommt er nicht an. Gerechnet wird mit
 // den Dachformen der eigenen Hofgebäude, so wie sie das sichtbare Modell zeigt (Architecture im Client): Landhaus,
-// Einkochküche, Hühnerstall, Geräteschuppen und Gewächshaus. Ein Tag mit Regen wird in 24 Stunden mit dem Wind der
+// Einkochküche, Hühnerstall, Geräteschuppen und Gewächshaus, dazu das Eigenheim mit dem Höhenfeld aus HouseRoof. Ein Tag mit Regen wird in 24 Stunden mit dem Wind der
 // halben Stunde geteilt, der Anteil ist die Zahl der Stunden ohne Hindernis durch 24. Bei Windstille fällt der Regen
 // senkrecht und erreicht nur, was nicht unter einem Dach liegt. Keine eigene Zufallszahl, keine Speicherung.
 
@@ -105,6 +105,10 @@ public sealed partial class ClimateGrid  // ↳ Ergänzt das Hofklima um den Reg
         .Select(s=>(Site:s,Roof:RoofShape.Of(s)))  // ↳ Dachform je Ort.
         .Where(r=>r.Roof!=null)  // ↳ Nur Orte mit Dach.
         .Select(r=>(r.Site,r.Roof!.Value,(float)farm.Elevation(r.Site.X,r.Site.Z)))];  // ↳ Das Modell steht auf der Höhe seiner Mitte.
+    List<(HouseRoof Roof,float Base)>? homes;  // ↳ Dächer der Eigenheime nach eigenem Grundriss (BP-021.33), gilt wie roofs solange die Karte gilt.
+    internal IReadOnlyList<(HouseRoof Roof,float Base)> Homes=>homes??=[..farm.S.Sites  // ↳ Eigenheime mit Dach.
+        .Where(s=>s.Kind==Valley.HouseKind&&s.BuildAs==null&&s.House is {Cells.Count:>0})  // ↳ Nur gebaute Häuser mit Wohnfläche.
+        .Select(s=>(s.House!.RoofModel,(float)farm.Elevation(s.House!.Anchor.X+.5,s.House!.Anchor.Z+.5)))];  // ↳ Das Haus steht auf eingeebnetem Grund, die erste Wohnzelle gibt die Bodenhöhe.
 
     // Anteil des heutigen Regens, der am Punkt (x,z) in lift Metern über dem Boden ankommt, zwischen 0 und 1.
     public float RainShare(double x,double z,float lift=0)=>RainShare(x,z,lift,TodayWinds());  // ↳ Mit den Winden des Tages.
@@ -124,6 +128,8 @@ public sealed partial class ClimateGrid  // ↳ Ergänzt das Hofklima um den Reg
     {  // ↳ Beginn von Sheltered
         float ground=(float)farm.Elevation(x,z);  // ↳ Geländehöhe am Punkt.
         foreach(var (site,roof,floor) in Roofs)if(Shelters(site,roof,x,z,lift+ground-floor,w))return true;  // ↳ Höhe über dem Boden des Gebäudes.
+        float rise=w.Speed<.2f?float.PositiveInfinity:RainFall/w.Speed;  // ↳ Steigung der Bahn gegen den Wind wie in Shelters.
+        foreach(var (home,floor) in Homes)if(home.Blocks((float)x,(float)z,lift+ground-floor,-w.X,-w.Z,rise))return true;  // ↳ Dach und Giebel des Eigenheims in Hofmetern, gegen den Wind.
         return false;  // ↳ Der Regen kommt an.
     }  // ↳ Ende von Sheltered
     // Hält dieses Gebäude den Regen der Stunde vom Punkt (x,z) in y Metern über seinem Boden ab? Rechnet ins Gebäudemaß um,
