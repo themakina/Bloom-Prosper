@@ -1,5 +1,67 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit der Prognose in der Sanierung
+
+[Spielcode bf9c17c48b2d](https://github.com/themakina/Bloom-Prosper/commit/bf9c17c48b2d2e9af642c710d7f8b493625fb2f6b94c239eaa9fa369e5292816) · [Prüfstand 1dd3971bac9f](https://github.com/themakina/Bloom-Prosper/commit/1dd3971bac9f372a31c1a25734dd162df0038f50380efa89f4ee14642cbd8f77) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik20-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik20-Linux.txt 'Spiellogik beim Durchspielen: In der Sanierung rechnet die Siebentageprognose Steuern wie der Abend, nach der Rate der Bank, Forderung für Forderung und nur über 8,00 €, und mit der Regel Betriebsaufgabe nennen Prognoseseite, Hofrat, Betriebsübersicht und Möglichkeiten am Hof den Abend, an dem der Hof ohne Rate endet. Ein Stück im Lager steht in Prognose und Warum-Frage in der Einzahl.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1459 OK-Zeilen, zwei mehr als die [Spiellogik beim Durchspielen mit der Sanierung am letzten Abend](#spiellogik-beim-durchspielen-mit-der-sanierung-am-letzten-abend) mit 1457. Neu sind `OK STEUERN PROGNOSE SANIERUNG` und `OK SANIERUNGSPROGNOSE IM SPIEL`. Windows und die persönliche Abnahme stehen aus.
+
+### Die Prognose rechnete über das Ende des Hofs hinaus
+
+In der Sanierung nimmt die Bank jeden Abend die Hälfte der Kasse über 8,00 €. Danach zieht das Finanzamt fällige Steuern ein, solange 8,00 € in der Kasse bleiben, was nicht passt, bleibt offen. Mit der Regel Betriebsaufgabe endet der Hof, wenn eine ganze Woche keine Rate floss (BP-072.06). Die Siebentageprognose unter **Hofbuch → Betrieb → Prognose** rechnete die Rate schon so, zog Steuern aber ganz ab: Mit 10,00 € Steuern und 15,00 € in der Kasse zeigte sie am Abend 1,50 €, der gespielte Abend lässt die Steuern offen und behält 11,50 €. In der letzten Woche mit 1,00 € hieß es „Ohne Verkäufe bleiben am Abend von Tag 43 1,00 € in der Kasse“, und die Betriebsübersicht meldete „Die Kassenprognose bleibt bis Tag 43 im Plus“, obwohl der Hof an diesem Abend endet.
+
+- **Steuern wie am Abend (BP-071.08, BP-071.10).** Die Prognose zahlt Forderung für Forderung in der Folge des Finanzamts, solange nach der Rate 8,00 € bleiben, nach der letzten Rate aus der ganzen Kasse. Was nicht passt, kommt am nächsten Abend wieder. Ein Satz nennt „Ohne Verkäufe bleiben am Abend von Tag … Steuern von … offen“ mit dem Grund und dem Säumniszuschlag als Folge.
+- **Das Ende des Hofs (BP-072.06, BP-106.02).** Jede Rate schiebt das Ende auf eine Woche nach ihr, frühestens vier Wochen nach Beginn der Sanierung. Ohne Rate endet der Verlauf an diesem Abend. Die Kachel **Kasse ohne Verkauf** zeigt „Hof endet am Abend von Tag 43“, ein Satz nennt den Grund und sagt, ob der Verkauf von Lager und Ernte zum heutigen Marktpreis eine Rate bringt. Der Vergleich einer Ausgabe unter **Kosten und Folgen**, die Zeile Zahlungsfähigkeit der Betriebsübersicht und der Eintrag Betriebsrechnung unter **Möglichkeiten am Hof** nennen das Ende vor der Kasse.
+- **Ein Stück im Lager (BP-105.06, BP-091.08).** Prognose und Warum-Frage zum Warenwert sagen „Im Lager liegt 1 Stück.“ statt „liegen“.
+
+Raten, Steuern, Buchungen und Spielstände rechnen wie bisher, nur die Vorschau folgt jetzt dem gespielten Abend. Ohne Sanierung bleibt die Prognose, wie sie war.
+
+### So prüfen die Proben die Woche
+
+Die Steuerprobe des Kerns spielt einen Hof in die Sanierung und rechnet an Tag 20 vier Steuerfälle voraus: 10,00 € bei 15,00 € Kasse bleiben die ganze Woche offen, von 3,00 € und 10,00 € bei 24,00 € passt nur die ältere Forderung, 30,00 € mit 58,49 € zahlt der Abend mit der letzten Rate, mit einem Cent weniger erst der nächste. Mit der Regel Betriebsaufgabe endet der Hof mit 1,00 € an Tag 43, sechs Äpfel im Lager retten ihn mit Verkauf, ein Apfel bei leerer Kasse nicht, und mit 30,00 € fließt jeden Abend eine Rate. Jeder Fall ohne Ware wird danach Abend für Abend gespielt: Kasse, offene Steuern und Ende stimmen mit der Prognose überein. Die Probe der Warum-Fragen liest den Satz zu einem einzelnen Radieschen. Die Clientprobe öffnet in der letzten Woche die Prognoseseite über das Hofbuch und vergleicht unter **Kosten und Folgen** der Hofkasse eine eigene Ausgabe von 0,50 €.
+
+Dreizehn Gegenproben scheitern. Mit Steuern wie ohne Sanierung oder ohne Schutzbetrag scheitert die Steuerprobe an „Prognose mit offenen Steuern“, mit den Forderungen nur als Summe an „Prognose mit einer bezahlten Forderung“, mit dem Schutz auch nach der letzten Rate an „Prognose mit dem Bedarf“, ohne Ende an „Prognose mit dem Ende des Hofs“, mit einem Ende trotz Rate oder demselben Ende für den Verkauf an „Verkauf rettet den Hof“, mit „liegen“ bei einem Stück an „Verkauf reicht nicht“ und ohne das Ende in Betriebsübersicht oder „Möglichkeiten am Hof“ an „Übersicht und Möglichkeiten mit dem Ende des Hofs“. Mit „liegen“ in der Warum-Frage scheitert schon der Marktpreis nach einer Absage, der ein einzelnes Stück zeigt. Ohne das Ende in Kachel oder Hofrat scheitert die Clientprobe an „Prognose mit dem Ende des Hofs“ und „Hofrat mit dem Ende des Hofs“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --ursachen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-betrieb
+```
+## Spiellogik beim Durchspielen mit der Sanierung am letzten Abend
+
+[Spielcode 028d8bd6cc8b](https://github.com/themakina/Bloom-Prosper/commit/028d8bd6cc8bc4820f18d0da15022f3fb77fe0cc150d5946eecbfb9b1f90a479) · [Prüfstand 2bf73c6b53a7](https://github.com/themakina/Bloom-Prosper/commit/2bf73c6b53a7168876a8a7c6db882a60c22fee5062ded5a5c85bfd77745d5073) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik19-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik19-Linux.txt 'Spiellogik beim Durchspielen: In der Sanierung rechnen Restrukturierung, Heute am Hof, Kopf und Kassenstand der Hofkasse, Ruhefenster, Hofrat, Kostenhinweis, Nachtvorschau und Betriebsregeln mit dem Abend, wie die Bank ihn bucht. Löhne, Kühlstrom, Vertragsstrafe und Police gehen vorher ab, dann nimmt die Bank die Hälfte über 8,00 €. Am letzten Abend ohne Rate nennen alle den Cent, der über 8,00 € fehlt, und Hofkasse öffnen führt zum Ratenplan. Steuern in der Sanierung sind erst mit dem Bedarf nach der Rate der Bank gedeckt. Ein Kauf bindet dort kein Geld mehr für eine Rate. BP-072.06, BP-071.10, BP-091.01, BP-131.01, BP-136.10, BP-079.01.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1457 OK-Zeilen, zwei mehr als die [Sammellandung 30 mit Rindern und Kuhmilch, Hilfe zu den Steuern, laufendem Hof, Folgen und Zielring in der Ego-Ansicht](#sammellandung-30-mit-rindern-und-kuhmilch-hilfe-zu-den-steuern-laufendem-hof-folgen-und-zielring-in-der-ego-ansicht) mit 1455. Neu sind `OK STEUERN SANIERUNG` und `OK SANIERUNGSABEND IM SPIEL`. Windows und die persönliche Abnahme stehen aus.
+
+### Der Ratenplan versprach eine Rate, und der Abend beendete den Hof
+
+In der Sanierung nimmt die Bank jeden Abend die Hälfte der Kasse über 8,00 €. Mit der Regel Betriebsaufgabe endet der Hof, wenn eine ganze Woche keine Rate floss (BP-072.06). Vor der Bank gehen am Abend Löhne, Kühlstrom, eine Vertragsstrafe und der Beitrag der Police ab. Das rechneten die Hinweise in der Sanierung nicht mit: Am letzten Abend mit 14,68 € in der Kasse und einer Schicht für 6,68 € meldete der Ratenplan unter **Restrukturierung** eine Rate von 3,34 € und eine neue Frist an Tag 50, der Kopf der Hofkasse zeigte eine Restkasse, und **Ausruhen** und **Heute am Hof** schwiegen. Der gespielte Abend zahlte den Lohn, behielt 8,00 € und beendete den Hof. An jedem anderen Abend der Sanierung galt dagegen jeder Kauf als Gefahr für die „nächste Rate“, weil die ganze Restschuld als Rate zählte, und der Kostenhinweis nannte „Nächste Rate an Tag 8“, einen vergangenen Tag. Steuern in der Sanierung meldeten Zeile und Ruhefenster nicht, solange die Kasse die Steuern allein deckte, obwohl das Finanzamt erst nach der Bank und nur über 8,00 € einzieht.
+
+- **Ein Bedarf für den Abend (BP-072.06, BP-071.10).** Der Spielkern rechnet aus, wie viel Kasse der Abend nach den Zahlungen vor der Bank braucht: am letzten Abend ohne Rate einen Cent über 8,00 €, bei Steuern so viel, dass nach der Hälfte für die Bank die Steuern über 8,00 € ganz passen, höchstens so viel, wie Restschuld und Steuern zusammen verlangen. An den übrigen Abenden bindet die Sanierung kein Geld, eine Ausgabe senkt nur die Rate.
+- **Ratenplan und Hofkasse.** Die Restrukturierung zieht vor der Rate ab, was der Abend vorher bucht. Kopf und Kassenstand der Hofkasse nennen am letzten Abend den Fehlbetrag bis 8,01 € und warnen: „Heute ist der letzte Abend ohne Sanierungsrate. Bleibt nach den Zahlungen davor kein Cent über 8,00 €, endet der Hof.“
+- **Heute am Hof und Ausruhen (BP-136.10).** Die Zeile nennt „Für die Sanierungsrate fehlen …“ oder „Für die Steuern fehlen …“ mit den Posten davor, das Ruhefenster denselben Fehlbetrag mit der Folge, und **Hofkasse öffnen** führt am letzten Abend zum Ratenplan statt zu den Steuern.
+- **Kauf, Hofrat und Betriebsregeln (BP-091.01, BP-131.01, BP-079.01).** Ein Kauf in der Sanierung ist nur am letzten Abend oder vor Steuern „gefährdet“. Der Kostenhinweis nennt „Sanierung · 25,25 € offen, die Bank nimmt jeden Abend die Hälfte über 8,00 €.“, die Nachtvorschau zieht die Rate der Bank statt der ganzen Restschuld ab, und eine Regel, die selbst handelt, lässt den Cent des letzten Abends in der Kasse.
+
+Sanierung, Raten, Steuern, Buchungen und Spielstände rechnen wie bisher, nur die Hinweise folgen jetzt dem gespielten Abend. Spätere Steuern in der Sanierung nennt die Zeile erst an ihrem Abend, und die Siebentageprognose zieht sie dort ohne den geschützten Betrag ab.
+
+### So prüfen die Proben den Abend
+
+Die Steuerprobe des Kerns spielt einen Hof in die Sanierung. An einem gewöhnlichen Abend mit 100 € bindet ein Kauf kein Geld, der Kostenhinweis nennt den Kassenstand danach, und der gespielte Abend tilgt den Rest wie angekündigt. Am letzten Abend mit einer Schicht für 6,68 € und 14,68 € in der Kasse nennen Ratenplan, Zeile, Ruhefenster, Kostenhinweis, Nachtvorschau und Hofrat einen Cent, eine Wasserregel hält ihn frei, und der gespielte Abend beendet den Hof. Mit einem Cent mehr fließt ein Cent Rate, das Ende rückt auf Tag 50, und alle Hinweise schweigen. Bei 10 € Steuern fehlt mit 27,99 € ein Cent und die Steuern bleiben offen, mit 28,00 € zahlt der Abend Bank und Finanzamt und lässt 8,00 €. Bei 30 € Steuern und 25,25 € Restschuld braucht der Abend 58,49 €. Ein Cent darunter bleiben ein Cent Schuld und die Steuern offen, genau damit endet die Sanierung, und die Steuern kommen aus der ganzen Kasse. Im Client spielt die Probe der Betriebsrechnung bis zum letzten Abend und liest Fehlbetrag und Hinweis im Kassenstand, den Satz des Kerns im Ruhefenster und den Weg von **Hofkasse öffnen** zum Ratenplan.
+
+Mit der ganzen Kasse in der Restrukturierung, ohne den Schritt des letzten Abends in „Heute am Hof“, mit der Abendrechnung wie bei einer festen Rate, mit einfachen statt doppelten Steuern im Bedarf und mit der ganzen Restschuld als gebundenem Geld scheitert die Steuerprobe an „Letzter Abend nach dem Lohn“, „Steuern in der Sanierung“ und „Gewöhnlicher Sanierungsabend ohne Bindung“. Ohne den Hinweis des letzten Abends im Kassenstand und mit dem alten Weg des Ruhefensters scheitert die Clientprobe an „Letzter Abend im Kassenstand“ und „Ruhefenster führt zum Ratenplan“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-betrieb
+```
 ## Dachformen am Eigenheim
 
 [Spielcode d4a81a32123c](https://github.com/themakina/Bloom-Prosper/commit/d4a81a32123cecbd0d4a0e1eb44a4e4f99cc04c6a7463e9b8b4443530fa8eb7e) · [Prüfstand 4c809ad2db44](https://github.com/themakina/Bloom-Prosper/commit/4c809ad2db447263d7030d4bf637cacf50d1c0208f6444f79160cd7342cd993a) · [Vollständiger Prüflauf unter Linux](Tests31/Dachformen-Linux.txt)
