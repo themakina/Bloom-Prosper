@@ -1,7 +1,11 @@
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed record Grocery(int Household,int Lot,string K,int Q,int N,int Bought,int Until);  // ↳ Definiert den Datensatz Grocery
+public sealed record Grocery(int Household,int Lot,string K,int Q,int N,int Bought,int Until)  // ↳ Definiert den Datensatz Grocery
+{  // ↳ Beginn von Grocery
+    // BP-086.03: 0 für Ware deines Hofs aus Charge Lot, 1 bis 3 für Ware vom Hoftor eines Nachbarhofs ohne Charge.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int From {get;init;}  // ↳ Ältere Spielstände kennen nur Ware deines Hofs.
+}  // ↳ Ende von Grocery
 public sealed record StandBid(int Person,int Units,decimal Limit,double Metres,int Fresh,int Likes,int Supplies,string Reason)  // ↳ Definiert den Datensatz StandBid
 {  // ↳ Beginn von StandBid
     public bool Accepts=>Reason=="";  // ↳ Accepts liefert Reason==""
@@ -53,6 +57,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             space-=stored;  // ↳ Zieht stored von space ab
         }  // ↳ Ende von ReceiveFood
     }  // ↳ Ende von ReceiveFood
+    // Am Abend essen die Haushalte, die Ware mit der frühesten Frist zuerst, gleich ob von dir oder vom Hoftor eines
+    // Nachbarhofs. Was danach abläuft, verdirbt.
     void Meals(){  // ↳ Definiert die Aktion Meals
         for(int id=2;id<=5;id++){  // ↳ Wiederholt den Schritt, solange id<=5
             int need=Consumption(id);  // ↳ Initialisiert need mit Consumption(id)
@@ -69,11 +75,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Ledger.Food.RemoveAll(g=>g.Until<=F.Day);  // ↳ Ruft Ledger.Food.RemoveAll mit g=>g.Until<=F.Day auf
     }  // ↳ Ende von Meals
     static bool ValidMeals(State s,Logistics p){  // ↳ Definiert ValidMeals mit Rückgabetyp bool
-        if(p.Food.Count>4*CupboardSize||p.Purchases<0||p.Used<0||p.Discarded<0||p.Forwarded<0||  // ↳ Liefert false, falls p.Food.Count>4*CupboardSize||p…
-           p.Food.Any(g=>g.Household is <2 or >5||g.Lot<1||g.Lot>=s.Farm.Next||g.N is <1 or >CupboardSize||  // ↳ Ruft p.Food.Any auf
+        if(p.Food.Count>4*CupboardSize||p.Purchases<0||p.Neighbour<0||p.Used<0||p.Discarded<0||p.Forwarded<0||  // ↳ Zähler nie negativ, Käufe am Hoftor eingeschlossen.
+           p.Food.Any(g=>g.Household is <2 or >5||g.N is <1 or >CupboardSize||  // ↳ Ruft p.Food.Any auf
+               (g.From==0?g.Lot<1||g.Lot>=s.Farm.Next:g.From is <0 or >NeighbourFarm.Count||g.Lot!=0||g.Q!=1||!Content.Crop(g.K))||  // ↳ Charge deines Hofs oder Feldfrucht vom Hoftor in Güte Standard ohne Charge.
                g.Q is <0 or >2||!Produce(g.K)||g.Bought<1||g.Bought>s.Farm.Day||g.Until<s.Farm.Day||g.Until-g.Bought>365))return false;  // ↳ Ergänzt die Argumente von p.Food.Any
         return p.Food.GroupBy(g=>g.Household).All(group=>group.Sum(g=>g.N)<=CupboardSize)&&  // ↳ Liefert p.Food.GroupBy(g=>g.Household).All(group…
-            p.Purchases==(long)p.Used+p.Discarded+p.Forwarded+p.Food.Sum(g=>g.N)&&p.Purchases<=p.Sales;  // ↳ Verknüpft die Teilausdrücke mit ==
+            p.Food.Where(g=>g.From>0).Sum(g=>g.N)<=p.Neighbour&&  // ↳ Vorrat vom Hoftor nie über die dort gekauften Stück.
+            (long)p.Purchases+p.Neighbour==(long)p.Used+p.Discarded+p.Forwarded+p.Food.Sum(g=>g.N)&&p.Purchases<=p.Sales;  // ↳ Jedes Stück bei dir oder am Hoftor ist gegessen, verdorben, weitergegeben oder im Vorrat.
     }  // ↳ Ende von ValidMeals
 
     // Only the input price is a player's choice. Each household weighs the

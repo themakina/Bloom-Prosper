@@ -30,8 +30,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
     public static decimal RivalStart(int id)=>id switch{0=>400m,1=>600m,_=>500m};  // ↳ Feste Beträge, nicht gespeichert.
     // Saatgut einer Partie: Katalogpreis der Saat anteilig nach Erntemenge, wie in der Preisprobe der Betriebe.
     internal static decimal SeedCost(string crop,int units)=>Euro.Round(Content.Goods[crop].Seed*units/Math.Max(1,Content.Goods[crop].Yield));  // ↳ Eine Rechnung für Kasse, Vergleich und Anzeige.
-    // Kasse eines Betriebs: Startkapital plus bezahlte Lieferungen minus Saatgut.
-    public static decimal RivalCash(NeighbourFarm farm)=>RivalStart(farm.Id)+farm.Earned-farm.Spent;  // ↳ Nie unter null, weil nur bezahlbares Saatgut gekauft wird.
+    // Kasse eines Betriebs: Startkapital plus bezahlte Lieferungen minus Saatgut, mit Betriebsbuch dazu Kapital der
+    // Nachfolgen und Kredit, abzüglich Tilgung und Betriebskosten (BP-086.03).
+    public static decimal RivalCash(NeighbourFarm farm)=>RivalStart(farm.Id)+farm.Earned-farm.Spent+  // ↳ Nie unter null, weil Kosten und Saatgut nur mit Kasse oder Kreditrahmen bezahlt werden.
+        (farm.Firm is {} f?f.Equity+f.Borrowed-f.Repaid-f.Costs+f.GateIncome:0);  // ↳ Ohne Betriebsbuch wie in BP-086.02, mit Erlös am Hoftor (BP-086.03).
     // Eigenes Sortiment eines Betriebs, für Fenster und Proben.
     public static IReadOnlyList<string> RivalCrops(int id)=>Estates[id].Crops;  // ↳ Dieselbe Liste wie in der Kulturwahl.
     // Ausrichtung je Betrieb in Worten, aus den festen Preisfaktoren von NeighbourPrice.
@@ -45,17 +47,31 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
         if(!RivalsOn)return;  // ↳ Ohne Börse oder angehalten bleibt der Spielstand unverändert.
         var book=S.Intelligence??=new();  // ↳ Die Betriebe stehen wie bisher im Buch von Bloom Intelligence.
         book.Farms??=Enumerable.Range(0,NeighbourFarm.Count).Select(n=>new NeighbourFarm{Id=n}).ToList();  // ↳ Dieselben drei Betriebe wie unter Bloom World.
+        if(book.Farms.Any(f=>f.Firm==null))foreach(var farm in book.Farms)farm.Firm??=FoundRivalFirm(farm);  // ↳ Betriebsbuch ab heute, ältere Höfe mit ihrem bisherigen Erlös und Saatgut (BP-086.03).
     }  // ↳ Ende von OpenRivals
 
-    // Kernregel am Morgen nach den Lieferungen: Jeder freie Betrieb sät die beste lohnende Saisonkultur, die er bezahlen
-    // kann. Ohne lohnende Kultur ruht seine Fläche höchstens einen Tag und wartet danach auf einen lohnenden Anbau.
+    // Kernregel am Morgen nach den Lieferungen: Jeder freie Betrieb gewichtet seine Saisonkulturen nach seiner Reaktion
+    // auf deine Verkäufe der letzten 14 Tage und die Lage im Tal (BP-086.03) und sät unter den drei besten die erste
+    // lohnende, die Kasse und Kreditrahmen bezahlen. Ohne lohnende Kultur ruht seine Fläche höchstens einen Tag und
+    // wartet danach auf einen lohnenden Anbau.
     void RivalMorning(){  // ↳ Läuft nach Börse und Tagesentscheidungen, vor der Hofpost des neuen Tages.
         if(!RivalRule||S.Intelligence?.Farms is not {} farms)return;  // ↳ Unter Bloom World plant der Tagesentscheid wie bisher.
+        var played=PlayerCropSales();  // ↳ Deine verkauften Feldfrüchte der letzten 14 Tage, für alle Höfe gleich.
         foreach(var farm in farms){  // ↳ Feste Reihenfolge, damit gleiche Höfe gleiche Spielstände schreiben.
-            if(farm.Plan!=null||farm.Answer is {Left:>0}||farm.Rest==F.Day)continue;  // ↳ Feld belegt, Partie auf Lager oder heute schon geruht.
-            int units=HarvestUnits(farm);decimal cash=RivalCash(farm);  // ↳ Partiemenge und Kasse des Betriebs.
-            var pick=SeasonChoices(farm).FirstOrDefault(c=>c.Price>0&&SeedCost(c.Key,units)<=cash);  // ↳ Beste Kultur mit positivem Wert je Stück, die die Kasse bezahlen kann.
-            if(pick!=null)PlanNeighbour(farm,pick.Key);  // ↳ Derselbe Fachbefehl wie unter Bloom World.
+            if(farm.Plan!=null||farm.Answer is {Left:>0}||farm.Rest==F.Day||farm.Firm is {Closed:>0})continue;  // ↳ Feld belegt, Partie auf Lager, heute schon geruht oder aufgegeben.
+            int units=HarvestUnits(farm);decimal room=RivalCash(farm)+(farm.Firm?.Room??0);var rates=SeasonRates(farm).ToArray();  // ↳ Partiemenge, Kasse mit freiem Kreditrahmen und heutige Bewertung.
+            RegionalChoice? Pick(Func<string,decimal> weigh)=>rates.OrderByDescending(c=>c.Score*weigh(c.Key)).ThenBy(c=>c.Key,StringComparer.Ordinal).Take(3)  // ↳ Drei beste Kulturen nach dem Gewicht.
+                .FirstOrDefault(c=>c.Price>0&&SeedCost(c.Key,units)<=room);  // ↳ Beste Kultur mit positivem Wert je Stück, die der Betrieb bezahlen kann.
+            var (stance,target,weigh)=RivalReaction(farm,played);  // ↳ Preiskampf, Ausweichen, knappe Ware oder eigener Plan.
+            var pick=Pick(weigh);var own=stance==RivalStance.Calm?pick:Pick(_=>1m);  // ↳ Wahl mit Reaktion und Wahl nach eigenem Plan wie in BP-086.02.
+            bool real=stance switch{  // ↳ Die Reaktion zählt nur, wenn sie die Aussaat bestimmt.
+                RivalStance.Fight=>pick?.Key==target,  // ↳ Preiskampf nur mit deiner Ware im Feld.
+                RivalStance.Niche=>own!=null&&played.GetValueOrDefault(own.Key)>=RivalFirm.Lead&&pick!=null&&pick.Key!=own.Key,  // ↳ Ohne Reaktion hätte die Gärtnerei deine Ware gesät.
+                RivalStance.Scarcity=>pick!=null&&weigh(pick.Key)>1m,_=>false};  // ↳ Knappe oder gefragte Ware im Feld.
+            if(stance==RivalStance.Niche)target=own?.Key??"";  // ↳ Ausgewichen wird der Ware, die der Hof sonst gesät hätte.
+            if(stance==RivalStance.Scarcity)target=pick?.Key??"";  // ↳ Die gesäte knappe Ware.
+            RivalStanceNote(farm,real?stance:RivalStance.Calm,real?target:"",played,pick?.Key??"");  // ↳ Reaktion im Betriebsbuch, ein Wechsel kommt in die Hofpost.
+            if(pick!=null&&RivalCover(farm,SeedCost(pick.Key,units)))PlanNeighbour(farm,pick.Key);  // ↳ Saatgut aus Kasse oder Kredit, derselbe Fachbefehl wie unter Bloom World.
             else if(!farm.Rested)PlanNeighbour(farm,NeighbourSeason.Fallow);  // ↳ Ein Ruhetag, danach wartet der Betrieb auf einen lohnenden Anbau.
         }  // ↳ Ende der Betriebe
     }  // ↳ Ende von RivalMorning
@@ -83,6 +99,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
 
     // Zeile zu Feld oder Lager eines Betriebs.
     public string RivalField(NeighbourFarm farm){  // ↳ Für Fenster und Proben.
+        if(farm.Firm is {Closed:>0} shut)return $"Aufgegeben · Nachfolge ab Tag {shut.Closed+RivalFirm.Handover}";  // ↳ Weder Feld noch Lager (BP-086.03).
         if(farm.Answer is {Left:>0} stock)return $"Lager · {stock.Units} × {Content.Goods[stock.Crop].Name} · Preisgrenze {Euro.Show(stock.Ask)}";  // ↳ Zurückgehaltene Partie mit dem Stückpreis, unter dem der Betrieb nicht verkauft.
         if(farm.Plan is {} plan)return $"Feld · {plan.Units} × {Content.Goods[plan.Crop].Name} · {(plan.OwnPrice?"Angebot":"Lieferung")} an Tag {Math.Max(plan.Due,F.Day+1)}";  // ↳ Laufender Anbau.
         if(farm.Rest==F.Day)return "Feld ruht heute, kein Erlös";  // ↳ Ruhetag.
@@ -94,7 +111,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
         $"Zuletzt Tag {sales[0].Day} · {sales[0].Units} × {Content.Goods[sales[0].Crop].Name} für {Euro.Show(sales[0].Paid)}":  // ↳ Tatsächlich gezahlter Betrag.
         farm.Deliveries>0?$"Zuletzt Tag {farm.LastDay} · {Content.Goods[farm.Last].Name}":"Noch kein Verkauf am Regionalmarkt";  // ↳ Ältere Höfe ohne Einzelbeleg.
     // Zeile zur Kasse.
-    public static string RivalMoney(NeighbourFarm farm)=>$"Kasse {Euro.Show(RivalCash(farm))} · Erlös {Euro.Show(farm.Earned)} · Saatgut {Euro.Show(farm.Spent)}";  // ↳ Startkapital plus Erlös minus Saatgut.
+    public static string RivalMoney(NeighbourFarm farm)=>$"Kasse {Euro.Show(RivalCash(farm))} · Erlös {Euro.Show(farm.Earned)} · Saatgut {Euro.Show(farm.Spent)}"+  // ↳ Startkapital plus Erlös minus Saatgut.
+        (farm.Firm is {} f?$" · Kosten {Euro.Show(f.Costs)}"+(f.Loan>0?$" · Kredit {Euro.Show(f.Loan)}":""):"");  // ↳ Mit Betriebsbuch auch Pacht, Löhne, Lager, Zinsen und offener Kredit (BP-086.03).
     // Wirkung einer Partie in Worten, mit dem heutigen Markt gerechnet.
     public static string RivalEffect(RivalArrival a)=>a.Now==a.After?"Preis bleibt":$"{Euro.Show(a.Now)} → {Euro.Show(a.After)}";  // ↳ Für Fenster und Proben.
 }  // ↳ Ende von Valley

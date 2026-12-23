@@ -150,10 +150,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Spend jede Zahlung am Hof, auf der Dorfrunde und im Fachmarkt bucht (CompareBudget). Die Antwort beginnt bei den
     // sieben Tagen davor, jede Zeile ist der Unterschied eines Haushalts, und die Summe endet bei den letzten sieben
     // Tagen. Der Rat nennt, was der Haushalt im Fachmarkt ausgab und wie seine Stufe im Kundenbuch der Hofchronik steht.
+    // Kaufte ein Haushalt am Hoftor eines Nachbarhofs (BP-086.03), nennen Antwort und Rat auch diese Ausgaben und den
+    // Grund seines letzten Einkaufs dort. Ohne solchen Einkauf bleiben alle Sätze wie bisher.
     FarmQuestion CustomerQuestion(){  // ↳ Definiert CustomerQuestion mit Rückgabetyp FarmQuestion
         var homes=Buyers.Where(a=>a.Id is >=2 and <=5).Select(a=>(Home:a,Book:CompareBudget(a.Id),Patron:PatronOf(a.Id))).ToList();  // ↳ Die vier Haushalte mit Haushaltsbuch und Kundenbuch.
         decimal now=homes.Sum(h=>h.Book.Current.Farm),before=homes.Sum(h=>h.Book.Previous.Farm);  // ↳ Bei dir in den letzten sieben Tagen und davor.
         decimal shop=homes.Sum(h=>h.Book.Current.Shop),shopBefore=homes.Sum(h=>h.Book.Previous.Shop);  // ↳ Im Fachmarkt in beiden Zeiträumen.
+        decimal rival=homes.Sum(h=>h.Book.Current.Rival),rivalBefore=homes.Sum(h=>h.Book.Previous.Rival);  // ↳ Am Hoftor der Nachbarhöfe in beiden Zeiträumen.
+        bool gate=rival>0||rivalBefore>0;  // ↳ Ohne Einkauf am Hoftor bleiben alle Sätze wie bisher.
+        string Lure(Agent a)=>LastGate(a.Id) is {} g?$" Zuletzt kaufte {a.Name} {Content.Goods[g.Sale.K].Name} bei {EstateName(g.Farm.Id)}: {g.Sale.Reason}.":"";  // ↳ Jüngster Einkauf am Hoftor in den letzten sieben Tagen mit Grund.
         bool Resting(Patron? p)=>p!=null&&p.Tier(F.Day)<p.Earned;  // ↳ Nach einer Pause ruht die verdiente Stufe, wie in der Hofchronik.
         decimal Change(BudgetComparison b)=>b.Current.Farm-b.Previous.Farm;  // ↳ Unterschied eines Haushalts bei dir.
         string Standing(Agent a,Patron? p){  // ↳ Stand im Kundenbuch in einem Satz.
@@ -164,8 +169,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return p.Letdowns>0?$"{text} {Count(p.Letdowns,"abgesagte Übergabe kostet","abgesagte Übergaben kosten")} {2*p.Letdowns} Vertrauen.":text;  // ↳ Jede Absage kostet zwei Punkte Vertrauen.
         }  // ↳ Ende von Standing
         string Advice(Agent a,BudgetComparison b,Patron? p){  // ↳ Rat zu einem Haushalt aus seinen Büchern.
-            string spent=$"Letzte 7 Tage {Euro.Show(b.Current.Farm)} bei dir und {Euro.Show(b.Current.Shop)} im Fachmarkt, davor {Euro.Show(b.Previous.Farm)} und {Euro.Show(b.Previous.Shop)}.";  // ↳ Beide Einkaufswege in beiden Zeiträumen.
+            string spent=b.Current.Rival>0||b.Previous.Rival>0?  // ↳ Mit Einkauf am Hoftor alle drei Wege.
+                $"Letzte 7 Tage {Euro.Show(b.Current.Farm)} bei dir, {Euro.Show(b.Current.Shop)} im Fachmarkt und {Euro.Show(b.Current.Rival)} bei Nachbarhöfen, davor {Euro.Show(b.Previous.Farm)}, {Euro.Show(b.Previous.Shop)} und {Euro.Show(b.Previous.Rival)}.{Lure(a)}":  // ↳ Mit Grund des letzten Einkaufs dort.
+                $"Letzte 7 Tage {Euro.Show(b.Current.Farm)} bei dir und {Euro.Show(b.Current.Shop)} im Fachmarkt, davor {Euro.Show(b.Previous.Farm)} und {Euro.Show(b.Previous.Shop)}.";  // ↳ Beide Einkaufswege in beiden Zeiträumen.
             string fix=Resting(p)?$"Biete {a.Name} wieder Ware an, der nächste Einkauf hebt die Ruhe auf.":  // ↳ Die Stufe kehrt mit dem nächsten Kauf zurück.
+                Change(b)<0&&b.Current.Rival>b.Previous.Rival?$"Ein Teil ging an Nachbarhöfe. Plane im Haushaltsbuch eine Dorfrunde für {a.Name}, bevor der nächste Nachbarhof erntet.":  // ↳ Wechsel zum Hoftor eines Nachbarhofs.
                 Change(b)<0&&b.Current.Shop>b.Previous.Shop?$"Ein Teil ging in den Fachmarkt. Plane im Haushaltsbuch eine Dorfrunde für {a.Name}.":  // ↳ Wechsel in den Fachmarkt.
                 Change(b)<0?$"Plane im Haushaltsbuch eine Dorfrunde für {a.Name}.":"";  // ↳ Weniger bei dir ohne Wechsel.
             return $"{spent} {Standing(a,p)}"+(fix==""?"":" "+fix);  // ↳ Zahlen, Stufe und Weg.
@@ -175,16 +183,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Detail=h.Book.Current.Farm==0&&h.Book.Previous.Farm==0?[]:[new("Letzte 7 Tage",h.Book.Current.Farm),new("7 Tage davor",-h.Book.Previous.Farm)]}).ToList();  // ↳ Beide Wochen, zusammen genau der Unterschied.
         int focus=order.FindIndex(h=>Resting(h.Patron)||Change(h.Book)<0);  // ↳ Der Haushalt, um den sich der Rat dreht.
         bool lost=homes.Any(h=>h.Patron is {} p&&p.Earned>=2&&p.Tier(F.Day)<2);  // ↳ Ein Stammkunde ruht unter dieser Stufe.
-        bool weaker=now<before||homes.Any(h=>Resting(h.Patron)||h.Patron is {Letdowns:>0});  // ↳ Weniger bei dir, eine Ruhe oder Absagen.
-        string answer=now==0&&before==0&&shop==0&&shopBefore==0?"Im Haushaltsbuch steht noch keine Ausgabe der Haushalte, weder bei dir noch im Fachmarkt.":  // ↳ Noch kein Einkauf im Tal.
+        bool weaker=now<before||rival>rivalBefore||homes.Any(h=>Resting(h.Patron)||h.Patron is {Letdowns:>0});  // ↳ Weniger bei dir, mehr bei Nachbarhöfen, eine Ruhe oder Absagen.
+        string answer=now==0&&before==0&&shop==0&&shopBefore==0&&!gate?"Im Haushaltsbuch steht noch keine Ausgabe der Haushalte, weder bei dir noch im Fachmarkt.":  // ↳ Noch kein Einkauf im Tal.
+            gate?$"In den letzten 7 Tagen gaben die Haushalte {Euro.Show(now)} bei dir, {Euro.Show(shop)} im Fachmarkt und {Euro.Show(rival)} bei Nachbarhöfen aus, in den 7 Tagen davor {Euro.Show(before)} bei dir, {Euro.Show(shopBefore)} im Fachmarkt und {Euro.Show(rivalBefore)} bei Nachbarhöfen.":  // ↳ Alle drei Einkaufswege, sobald ein Hoftor verkauft hat.
             $"In den letzten 7 Tagen gaben die Haushalte {Euro.Show(now)} bei dir und {Euro.Show(shop)} im Fachmarkt aus, in den 7 Tagen davor {Euro.Show(before)} bei dir und {Euro.Show(shopBefore)} im Fachmarkt.";  // ↳ Beide Einkaufswege in beiden Zeiträumen.
         string fix=focus<0?(homes.Any(h=>h.Patron is {Letdowns:>0})?"Sage keine Übergabe ab, wenn ein Haushalt schon gerufen ist. Jede Absage kostet 2 Vertrauen.":  // ↳ Absagen ohne Rückgang.
                 "Das Dorf kauft bei dir so viel wie in der Woche davor oder mehr. Was es heute braucht, zeigt das Haushaltsbuch unter Nachfrage im Dorf."):  // ↳ Kein Rückgang.
             Resting(order[focus].Patron)?$"Biete {order[focus].Home.Name} wieder Ware an. Im Haushaltsbuch planst du eine Dorfrunde, der nächste Einkauf hebt die Ruhe der Stufe auf.":  // ↳ Ein ruhender Kunde.
-            $"{order[focus].Home.Name} kauft weniger bei dir. Im Haushaltsbuch siehst du, was der Haushalt heute braucht, und planst eine Dorfrunde.";  // ↳ Ein Haushalt mit Rückgang.
-        return new("customers","Kundschaft",now<before?"Warum kauft das Dorf weniger bei dir?":shop>now?"Warum kauft das Dorf im Fachmarkt?":"Wo kauft das Dorf ein?",answer,  // ↳ Frage nach Richtung und Einkaufsweg.
+            $"{order[focus].Home.Name} kauft weniger bei dir.{Lure(order[focus].Home)} Im Haushaltsbuch siehst du, was der Haushalt heute braucht, und planst eine Dorfrunde.";  // ↳ Ein Haushalt mit Rückgang, mit Grund eines Einkaufs am Hoftor.
+        return new("customers","Kundschaft",now<before?"Warum kauft das Dorf weniger bei dir?":shop>now?"Warum kauft das Dorf im Fachmarkt?":rival>now?"Warum kauft das Dorf bei Nachbarhöfen?":"Wo kauft das Dorf ein?",answer,  // ↳ Frage nach Richtung und Einkaufsweg.
             lost?2:weaker?1:0,"€","Bei dir in den 7 Tagen davor",before,"Bei dir in den letzten 7 Tagen",now,parts,"households"){  // ↳ Beginnt bei der Woche davor und endet bei der letzten.
-            Value=$"{Euro.Show(now)} bei dir · {Euro.Show(shop)} Fachmarkt",Site=parts.Count==0?0:parts[Math.Max(0,focus)].Site,Fix=fix,  // ↳ Kurzer Stand, Haus des wichtigsten Haushalts und Rat.
+            Value=rival>0?$"{Euro.Show(now)} bei dir · {Euro.Show(rival)} Nachbarhöfe":$"{Euro.Show(now)} bei dir · {Euro.Show(shop)} Fachmarkt",Site=parts.Count==0?0:parts[Math.Max(0,focus)].Site,Fix=fix,  // ↳ Kurzer Stand, mit Einkauf am Hoftor die Nachbarhöfe statt des Fachmarkts, Haus des wichtigsten Haushalts und Rat.
             From=Math.Max(1,F.Day-HouseholdBook.Week+1),To=F.Day};  // ↳ Die letzten sieben Tage einschließlich heute.
     }  // ↳ Ende von CustomerQuestion
 

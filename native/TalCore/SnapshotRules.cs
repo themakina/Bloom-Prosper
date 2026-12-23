@@ -196,6 +196,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");  // ↳ Prüft „Ernteversicherung, Beitrag oder Erstattung“
         Require(TaxBook.Valid(s),"Steuern, Vorauszahlung oder Erstattung");  // ↳ Zahlungen gleich Tagesbuch, jeder Bescheid folgt aus seinem Steuerjahr (BP-071.10).
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
+        Require(Valley.ValidGate(s),"Hoftor der Nachbarhöfe");  // ↳ Haushaltsbuch, Vorrat und Betriebsbücher nennen dieselben Käufe am Hoftor (BP-086.03).
         Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
         Require(SkillBook.Valid(s),"Fertigkeiten der Hofleitung");  // ↳ Erfahrung und Tage der Fertigkeitsstufen (BP-056.08). Freischaltungen folgen daraus und werden nicht gespeichert.

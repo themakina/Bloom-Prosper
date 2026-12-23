@@ -322,6 +322,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();  // ↳ Setzt S.Intelligence.Village auf null
         // Arrivals first, so that the decisions of the new day already know them.
         NeighbourDawn();  // ↳ Ruft NeighbourDawn auf
+        RivalBooks();  // ↳ Nach den Lieferungen zahlen die Nachbarhöfe die Kosten des Vortags und schließen Woche und Jahr ab (BP-086.03).
         MarketMorning();  // ↳ Die Börse kennt die Lieferungen der Nachbarbetriebe, bevor die Tagesentscheidungen fallen (BP-066.11).
         Brain.Dawn();  // ↳ Ruft Brain.Dawn auf
         RivalMorning();  // ↳ Ohne Bloom World im Modus Täglich automatisch säen freie Nachbarhöfe nach der Kernregel (BP-086.02).
