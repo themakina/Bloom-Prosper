@@ -358,7 +358,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":project?"Vorhaben des Dorfrats mit Gaben vom Hof":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
                 T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
             }  // ↳ Ende der Zeile zum Dorfleben
-            Hint(line,Left,y,Span,Ink,16,20);y+=rows*20+9;  // ↳ Meldung mit ihren gezählten Zeilen, die nächste beginnt darunter.
+            Hint(line,Left,y,Span,Ink,16,20,rows);y+=rows*20+9;  // ↳ Meldung in ihren gezählten Zeilen, bei großer Schrift nutzt eine kurze sie ganz, die nächste beginnt darunter.
         }  // ↳ Ende von Schleife über die Meldungen
         T("Hofrat für heute",Left,442+lower,Span,21,Green,false,true);  // ↳ Überschrift unter der Ausgabe.
         Hint(tip.Text,Left,468+lower,Span,Ink,17,21);  // ↳ Vorschlag in so vielen Zeilen wie nötig.

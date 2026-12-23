@@ -227,19 +227,33 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         StartMenu("boerse");yield return 0;yield return 0;  // ↳ Börse im Tal.
         int[] course=Ui.MarketInk();Open("");Desk.Text=textSize;yield return 0;  // ↳ Schriftgrößen der Hinweiszeilen, danach Fenster zu und Textgröße wie vorher.
         Must(course is {Length:>=5}&&course.All(s=>s==course[0])&&course[0]>16,"Hinweis der Börse in einem Grad · "+string.Join(" / ",course)+" Punkte");  // ↳ Vorher 19 und 16 Punkte untereinander.
+        // Im Talboten hält jede Meldung mindestens zwei Zeilen frei. Bei großer Schrift nutzt eine einzeilige Meldung sie im Grad der übrigen,
+        // statt allein kleiner in einer Zeile zu stehen. Vorher stand die Preiszeile bei 120 % in einer Zeile zu 16 Punkten unter Meldungen in 19.
+        var bulletin=V.F.World.News;bool none=bulletin.Count==0;string opening=none?"":bulletin[0];  // ↳ Erste Meldung des Kerns, nach der Probe wie vorher.
+        const string price="Tomatensoße · 51,08 € (-10,71 € zum Vortag)";  // ↳ Preiszeile, bei 100 % in einer Zeile.
+        if(none)bulletin.Add(price);else bulletin[0]=price;  // ↳ Ohne Börse steht sie zuerst unter den Marktmeldungen.
+        Desk.Text=120;StartMenu("paper");yield return 0;yield return 0;  // ↳ Talbote bei großer Schrift.
+        int[] priced=Ui.PaperInk(price);var (alone,aloneSize)=Ui.Flow(price,347,16,true);  // ↳ Gezeichnete Grade und der Absatz ohne freigehaltene Zeilen.
+        Open("");Desk.Text=textSize;if(none)bulletin.Clear();else bulletin[0]=opening;yield return 0;  // ↳ Fenster zu, Textgröße und Meldungen wie vorher.
+        Must(Ui.Rows(price,347,16,true).Count==1&&priced is {Length:2}&&priced.All(s=>s==priced[0])&&priced[0]>aloneSize,  // ↳ Zwei Zeilen in einem Grad, größer als allein in einer.
+            "Preiszeile des Talboten in zwei Zeilen · "+string.Join(" / ",priced)+" Punkte statt "+alone.Count+" Zeile zu "+aloneSize);  // ↳ Nennt beide Fassungen.
         Must(Ui.FaceIssues.Count==ruled,"Keine neuen Befunde bei großer Schrift · "+string.Join(" · ",Ui.FaceIssues.Skip(ruled)));  // ↳ Die Regelprüfung bleibt still.
         // Im Bedarf der Dorfansicht bleiben Ware und Menge beim Umbruch zusammen. Vorher endete eine Zeile mit „Fisch“ und die nächste begann mit „8“.
         var needs=Townships.All(1).Values.Select(t=>Hud.TownDemand(t,g=>8)).ToArray();  // ↳ Bedarf aller Orte der ersten Gegend, je Gruppe acht Stück.
         Must(needs.Length>0&&needs.All(d=>!Hud.Words(d).Contains("8")),"Ware und Menge im Bedarf zusammen · "+needs.FirstOrDefault());  // ↳ Keine Menge als eigenes Wort.
         GD.Print($"OK ABSÄTZE IN EINEM GRAD · Hinweis im Regenmesser bei 120 % in {large.Count} Zeilen zu {grade} Punkten wie bei 100 % in {hundred.Length} Zeilen · "+  // ↳ Eigene Zeile für das Register.
             $"Brief der Talgeschichte in {roomy.Count} statt {letterRows} Zeilen zu {roomySize} statt {tightSize} Punkten, die letzte der sieben Zeilen bleibt frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig · "+  // ↳ Messwerte.
-            $"Hinweis der ausgeschalteten Börse in {course.Length} Zeilen zu {course[0]} Punkten · Ware und Menge im Bedarf von {needs.Length} Orten zusammen");  // ↳ Bedarf der Dorfansicht.
+            $"Hinweis der ausgeschalteten Börse in {course.Length} Zeilen zu {course[0]} Punkten · Ware und Menge im Bedarf von {needs.Length} Orten zusammen · "+  // ↳ Bedarf der Dorfansicht.
+            $"Preiszeile des Talboten in {priced.Length} Zeilen zu {priced[0]} statt einer zu {aloneSize} Punkten");  // ↳ Freigehaltene Zeilen bei großer Schrift.
 
         // 8 · Schaltflächen einer Reihe in einem Grad (BP-105.02): Platten nebeneinander tragen ihre Beschriftung in derselben Größe,
         // auch wenn eine von ihnen enger ist oder um einen kleineren Grad bittet. Vorher stand in der Regenstation „Programm aktiv“ in
         // 18 neben „Zurücksetzen“ in 15 Punkten und in der Bauleiste „Eigenbau 51,50 €“ in 14 neben „Auftrag 68,00 €“ in 16 Punkten.
+        // Ihre Zustandszeichen stehen an einer Stelle: Steht eines in der Ecke, rücken die übrigen der Reihe auch dorthin. Vorher stand
+        // in der Regenstation das Schloss vor „Programm aktiv“ und in der Ecke von „Zurücksetzen“.
         string[] sides=["paper","boerse","rivals","events","friends","umland","inbox","jobs","supply","station","find","camera","zones","terrain","waterplan","sky","rain","hose","soil","settlement","morning","seeds","land","build"];  // ↳ Seitenfenster mit Platten.
         var plateRows=new List<string>();int plates=0,mixed=0,station=0,zones=0;string example="";ruled=Ui.FaceIssues.Count;  // ↳ Reihen, Platten darin, Reihen mit zwei eigenen Graden, Grade von Regenstation und Zonen, ein Beispiel und Befunde davor.
+        int signRows=0,signs=0,signMixed=0;string signExample="";  // ↳ Reihen mit mindestens zwei Zeichen, ihre Zeichen, Reihen mit zwei natürlichen Lagen und ein Beispiel.
         foreach(int text in (int[])[100,120]){  // ↳ Grundgröße und größte Textgröße.
             Desk.Text=text;  // ↳ Textgröße dieses Durchgangs.
             foreach(string side in sides){  // ↳ Jedes Seitenfenster.
@@ -252,15 +266,24 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
                     if(text==100&&row.Any(p=>p.Id=="Programm übernehmen"))station=row[0].Grade;  // ↳ Übernehmen und Zurücksetzen der Regenstation.
                     if(text==100&&row.Any(p=>p.Id=="Gruppierung auflösen"))zones=row[0].Grade;  // ↳ Morgenrunde und Gruppe auflösen im Zonenfenster.
                 }  // ↳ Ende der Reihen
+                foreach(var row in PlateRows(Ui.SignInk)){  // ↳ Dieselben Reihen, Grade trägt hier die gezeichnete Lage, Own die natürliche: 1 vor der Beschriftung, 2 in der Ecke.
+                    var drawn=row.Where(p=>p.Grade>0).ToArray();if(drawn.Length<2)continue;  // ↳ Nur Reihen mit mindestens zwei Zeichen.
+                    string line=$"{side} bei {text} %: "+string.Join(" / ",drawn.Select(p=>p.Id+(p.Grade==1?" vorn":" Ecke")));  // ↳ Für Fehlermeldung und Beispiel.
+                    Must(drawn.All(p=>p.Grade==drawn[0].Grade),"Zeichen einer Reihe an einer Stelle · "+line);  // ↳ Alle vor der Beschriftung oder alle in der Ecke.
+                    signRows++;signs+=drawn.Length;  // ↳ Zählt Reihe und Zeichen.
+                    if(drawn.Any(p=>p.Own!=drawn[0].Own)){signMixed++;if(signExample=="")signExample=line+" statt "+string.Join(" / ",drawn.Select(p=>p.Own==1?"vorn":"Ecke"));}  // ↳ Ohne Reihe stünden die Zeichen an zwei Stellen.
+                }  // ↳ Ende der Zeichen
                 if(side=="build")SwitchTool("look");else Open("");yield return 0;  // ↳ Fenster zu, damit StartMenu das nächste öffnet, Bauen endet mit der Auswahl.
             }  // ↳ Ende der Seitenfenster
         }  // ↳ Ende der Textgrößen
         Desk.Text=textSize;yield return 0;  // ↳ Textgröße wie vorher.
         Must(plateRows.Count>=8&&mixed>=2,"Reihen in den Seitenfenstern · "+plateRows.Count+" Reihen, "+mixed+" mit zwei eigenen Graden");  // ↳ Die Probe sieht echte Reihen, auch solche mit zwei eigenen Graden.
         Must(station>=16&&zones>=16,"Regenstation und Zonen bei 100 % in 16 Punkten · "+station+" und "+zones+" Punkte");  // ↳ Vorher bremste ein enges „Zurücksetzen“ und „Gruppierung auflösen“ die Reihe auf 15 und 14.
+        Must(signRows>=2&&signMixed>=1,"Zeichen in den Seitenfenstern · "+signRows+" Reihen, "+signMixed+" von sich aus gemischt");  // ↳ Die Probe sieht Reihen mit Zeichen, auch eine gemischte.
         Must(Ui.FaceIssues.Count==ruled,"Keine neuen Befunde in den Reihen · "+string.Join(" · ",Ui.FaceIssues.Skip(ruled)));  // ↳ Die Regelprüfung bleibt still.
         GD.Print($"OK SCHALTFLÄCHEN EINER REIHE IN EINEM GRAD · {plateRows.Count} Reihen mit {plates} Platten in {sides.Length} Seitenfenstern bei 100 und 120 %, "+  // ↳ Eigene Zeile für das Register.
             $"davon {mixed} mit zwei eigenen Graden in einem · {example} · Regenstation und Zonen bei 100 % in {station} und {zones} Punkten");  // ↳ Ein Beispiel mit beiden Fassungen und die nachjustierten Reihen.
+        GD.Print($"OK ZEICHEN EINER REIHE AN EINER STELLE · {signRows} Reihen mit {signs} Zustandszeichen in denselben Seitenfenstern, davon {signMixed} von sich aus an zwei Stellen · {signExample}");  // ↳ Eigene Zeile für das Register.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 
@@ -298,6 +321,13 @@ public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeig
     internal int[] TitleInk()=>PanelInk(new(Left,160,208,46));  // ↳ Titelzeile links vom Kennzeichen, zwischen Kopfzeile und Trennlinie.
     internal int[] CameraHintInk()=>PanelInk(new(Left,485,Span,65));  // ↳ Hinweiszeilen unter den Schaltern im Kamerafenster.
     internal int[] MarketInk()=>PanelInk(new(Left,262,Span,175));  // ↳ Zeilen im Hinweis der ausgeschalteten Börse, ohne Stand darüber und Pausenhinweis darunter.
+    // Grade, in denen der zuletzt gezeichnete Talbote die Meldung line zeigt, leer ohne sie. Jede Meldung beginnt wie in Paper
+    // rows·20+9 Punkte unter der vorigen, auch ein Verweis mit seinen zwei Zeilen.
+    internal int[] PaperInk(string line){  // ↳ Für die Lesbarkeitsprobe.
+        float y=231;  // ↳ Erste Meldung wie in Paper.
+        foreach(var (text,rows) in paperLines){if(text==line)return PanelInk(new(Left,y-10,Span,rows*20));y+=rows*20+9;}  // ↳ Zeilen dieser Meldung, sonst weiter.
+        return [];  // ↳ Die Meldung steht nicht in der Ausgabe.
+    }  // ↳ Ende von PaperInk
     // Wert der Spalte i der Kopfleiste wie im Spiel: Kasse, Vorrat, Gießkanne oder Brunnen (BP-105.06).
     internal static string HeadValue(int i,decimal value,int of=0)=>i switch{0=>Euro.Show(value),1=>StockText((int)value,of),2=>CanText(value,of),_=>Litres(value)};  // ↳ Dieselben Texte wie in Header.
     internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.

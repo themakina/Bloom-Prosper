@@ -121,6 +121,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly Dictionary<Rect2,int> rowMost=[];  // ↳ Obergrenze je Platte aus dem letzten Bild.
     readonly List<(string Id,Rect2 Rect,int Grade,int Own)> plateInk=[];  // ↳ Nur in Proben: gezeichneter und eigener Grad jeder einzeiligen Platte.
     internal IReadOnlyList<(string Id,Rect2 Rect,int Grade,int Own)> PlateInk=>plateInk;  // ↳ Für die Probe der Reihen, gilt für das letzte Bild.
+    // Zustandszeichen einer Reihe stehen an einer Stelle (BP-105.02). Jede Platte meldet mit ihrer Fläche, wo ihr Zeichen von sich
+    // aus stünde: 0 ohne Zeichen, 1 vor der Beschriftung, 2 in der Ecke oder auf der Oberkante. Auch Platten ohne Zeichen melden
+    // sich, so bleibt eine Reihe über sie hinweg zusammen. Stünde in einer Reihe ein Zeichen in der Ecke und eines vor der
+    // Beschriftung, rückt das vordere im nächsten Bild auch in die Ecke. Gemerkt wird die natürliche Lage, so bleibt die Wahl gleich.
+    readonly List<(Rect2 Rect,int Sign)> signNow=[];  // ↳ Natürliche Lage der Zeichen in diesem Bild.
+    readonly HashSet<Rect2> rowAside=[];  // ↳ Platten, deren Zeichen in diesem Bild in die Ecke rückt.
+    readonly List<(string Id,Rect2 Rect,int Sign,int Own)> signInk=[];  // ↳ Nur in Proben: gezeichnete und natürliche Lage je Platte.
+    internal IReadOnlyList<(string Id,Rect2 Rect,int Sign,int Own)> SignInk=>signInk;  // ↳ Für die Probe der Zeichen, gilt für das letzte Bild.
     static readonly Comparison<(Rect2 Rect,int Grade)> RowOrder=(a,b)=>a.Rect.Position.Y!=b.Rect.Position.Y?a.Rect.Position.Y.CompareTo(b.Rect.Position.Y):  // ↳ Erst nach Oberkante,
         a.Rect.Size.Y!=b.Rect.Size.Y?a.Rect.Size.Y.CompareTo(b.Rect.Size.Y):a.Rect.Position.X.CompareTo(b.Rect.Position.X);  // ↳ dann nach Höhe und von links nach rechts.
     // Für SettleRows und Probe: b steht in derselben Reihe direkt rechts neben a.
@@ -137,6 +145,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             start=i;  // ↳ Die nächste Reihe beginnt hier.
         }  // ↳ Ende der Schleife
         rowNow.Clear();plateInk.Clear();  // ↳ Das neue Bild meldet neu.
+        rowAside.Clear();  // ↳ Ohne gemischte Reihe rückt kein Zeichen.
+        if(signNow.Count>1)signNow.Sort(RowOrder);  // ↳ Dieselbe Ordnung wie bei den Graden.
+        for(int start=0,i=1;i<=signNow.Count;i++){  // ↳ Läuft über die sortierten Platten, das Ende schließt die letzte Reihe.
+            if(i<signNow.Count&&SameRow(signNow[i-1].Rect,signNow[i].Rect))continue;  // ↳ Die Reihe geht weiter.
+            bool ahead=false,aside=false;  // ↳ Ob in der Reihe ein Zeichen vor der Beschriftung und eines in der Ecke stünde.
+            for(int k=start;k<i;k++){ahead|=signNow[k].Sign==1;aside|=signNow[k].Sign==2;}  // ↳ Sammelt beide Lagen.
+            if(ahead&&aside)for(int k=start;k<i;k++)if(signNow[k].Sign==1)rowAside.Add(signNow[k].Rect);  // ↳ Gemischt: Die vorderen rücken in die Ecke.
+            start=i;  // ↳ Die nächste Reihe beginnt hier.
+        }  // ↳ Ende der Zeichen
+        signNow.Clear();signInk.Clear();  // ↳ Das neue Bild meldet neu.
     }  // ↳ Ende von SettleRows
     int RowMost(Rect2 bounds)=>rowMost.TryGetValue(bounds,out int most)?most:int.MaxValue;  // ↳ Obergrenze der Platte, ohne Reihe keine.
     // Aufmerksamkeit: Die genannte Schaltfläche wird ruhig hervorgehoben, solange der Aufruf je Bild erfolgt.
@@ -367,16 +385,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Box(x+w*.5f-9,rect.Position.Y+h-5,18,2,StylePrefs.Contrast?White:Botanical.Brass,1);  // ↳ Ruft Box auf
             }  // ↳ Ende von Bedingung selected&&h>=24
         }  // ↳ Ende von Bedingung role==FaceRole.Switch
-        string? corner=null;  // ↳ Zeichen für Ecke oder Oberkante, gesetzt, wenn es nicht vor die Beschriftung passt.
+        string? corner=null;int sign=0;  // ↳ Zeichen für Ecke oder Oberkante, gesetzt, wenn es nicht vor die Beschriftung passt, und seine natürliche Lage.
         if(lead!=null){  // ↳ Führt den Zweig aus, wenn lead!=null
             // Das Zeichen steht nur dann vor dem Text, wenn die Beschriftung daneben in ihrem Schriftgrad
             // Platz hat. Sonst rückt es in die Ecke oder auf die Oberkante, siehe CornerSign, und die
             // Beschriftung behält Größe und Mitte. Ein Verweis braucht nur Platz für Pfeil und Beschriftung.
             bool room=lead==linkSign?strong.GetStringSize(title,fontSize:step).X+21<=w-4:w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;  // ↳ Initialisiert room mit je nach lead==linkSign entweder strong.GetStringS… oder w>84&&strong…
             if(!room&&lead==linkSign)arrowless.Add(id);  // ↳ Der Verweis verliert seinen Pfeil, die Regelprüfung nennt ihn.
+            // Steht in derselben Reihe ein Zeichen in der Ecke, rückt auch dieses dorthin, siehe SettleRows. Wo das Zeichen vor der
+            // Beschriftung Platz hätte, bleibt neben ihr die Ecke frei.
+            bool aside=room&&plate&&h>=26&&rowAside.Contains(faces[self].Bounds),natural=room;  // ↳ Ob das Zeichen in die Ecke rückt und wo es von sich aus stünde.
+            if(aside)room=false;  // ↳ Das Zeichen folgt dann der Beschriftung wie bei einer engen Platte.
             // Sind Ecke und Oberkante belegt, etwa in einem engen Raster bei großer Schrift, steht das Zeichen doch vor der
             // Beschriftung, die dafür kleiner wird. So berührt es sie nie.
             if(!room&&lead!=linkSign&&h>=26&&SignAhead(title,rect,self,left,right,y,step,align,most))room=true;  // ↳ Vorschau vor dem Zeichnen.
+            if(!aside)natural=room;  // ↳ Die Vorschau zählt zur natürlichen Lage, das Rücken nicht, sonst wechselte die Lage von Bild zu Bild.
+            if(lead!=linkSign)sign=natural?1:h>=26?2:0;  // ↳ Vor der Beschriftung, in der Ecke oder bei flachen Platten ohne Zeichen.
             if(room){  // ↳ Führt den Zweig aus, wenn room
                 // Der Pfeil eines Verweises steht direkt vor der Beschriftung, beide zusammen mittig.
                 if(lead==linkSign){  // ↳ Führt den Zweig aus, wenn lead==linkSign
@@ -392,6 +416,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int ink=inked.Count;  // ↳ Erste Zeile der eigenen Beschriftung in inked.
         Label(title,x+left,y,w-left-right,h,step,fg,id,align,most,plate?faces[self].Bounds:default);  // ↳ Beschriftung im Grad der Reihe, Platten melden ihre Fläche.
         if(corner!=null)CornerSign(corner,rect,self,ink,role,mode,fg);  // ↳ Erst jetzt steht fest, wie weit die Beschriftung reicht.
+        if(plate){signNow.Add((faces[self].Bounds,sign));if(App is {Testing:true})signInk.Add((id,faces[self].Bounds,sign==0?0:corner!=null?2:1,sign));}  // ↳ Meldet die natürliche Lage für die Reihe, in Proben auch die gezeichnete.
     }  // ↳ Ende von FaceButton
     // Zustandszeichen einer Schaltfläche, neben deren Beschriftung kein Platz ist (BP-105.02). Es steht rechts oben in der Ecke,
     // solange es die Beschriftung nicht berührt. Reicht die Beschriftung bis dorthin, sitzt es als kleine Marke auf der Oberkante,

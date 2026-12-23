@@ -71,10 +71,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Nachbarhöfe am M
             advice:"Ab morgen säen und liefern sie nicht mehr. Felder, Lager und Kassen bleiben.");  // ↳ Erklärt die Folgen.
         RivalLinks();  // ↳ Wege zur Börse und zum Talboten.
     }  // ↳ Ende von RivalOff
-    // Für Fenster und Probe: Stand der Nachbarhöfe in einem Satz.
-    internal static string RivalState(Valley v)=>v.NeighboursAct?"Die Nachbarhöfe beginnen morgen früh.":  // ↳ Gründungstag mit Börse oder erster Tag unter Bloom World.
-        v.Tape==null?"Ohne Börse sind die Nachbarhöfe nicht am Markt.":  // ↳ Ältere Höfe ohne Börse.
-        v.Tape.Paused?"Die Börse ist angehalten.":v.Tape.Rivals?"Feste Preise, kein Regionalmarkt.":"Die Nachbarhöfe sind angehalten.";  // ↳ Börse aus, feste Preise oder angehalten.
+    // Für Fenster und Probe: Stand der Nachbarhöfe in einem Satz. Jeder passt in einer Zeile zu 17 Punkten in die Seitenkarte,
+    // vorher wurde der Satz ohne Börse auf etwa 14 Punkte verkleinert.
+    internal static readonly string[] RivalStates=["Die Nachbarhöfe beginnen morgen früh.","Ohne Börse kein Nachbarhof am Markt.",  // ↳ Gründungstag und ältere Höfe ohne Börse,
+        "Die Börse ist angehalten.","Feste Preise, kein Regionalmarkt.","Die Nachbarhöfe sind angehalten."];  // ↳ Börse aus, feste Preise oder angehalten.
+    internal static string RivalState(Valley v)=>RivalStates[v.NeighboursAct?0:v.Tape==null?1:v.Tape.Paused?2:v.Tape.Rivals?3:4];  // ↳ Der Gründungstag mit Börse oder der erste Tag unter Bloom World geht vor.
     // Unten zwei Verweise nebeneinander: zur Börse und zum Talboten. Mit Karten liegen sie tiefer als ohne.
     void RivalLinks(float y=678){  // ↳ Rückwege.
         float half=(Span-8)/2;  // ↳ Zwei gleich breite Verweise mit Abstand.

@@ -60,7 +60,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
             Must(reaction.Contains(Valley.Content.Goods[k].Name,StringComparison.Ordinal),"Reaktion nennt die Ware "+k);  // ↳ Die Zeile nennt die Ware.
             lines+=5;  // ↳ Fünf Zeilen je Ware.
         }  // ↳ Ende der Waren
-        foreach(bool rule in new[]{true,false})Fits(Hud.RivalIntro(rule),15,span*2-60,"Einleitung");Fits(Hud.RivalState(V),17,span,"Stand");  // ↳ Einleitung in zwei Zeilen, Stand in einer.
+        foreach(bool rule in new[]{true,false})Fits(Hud.RivalIntro(rule),15,span*2-60,"Einleitung");  // ↳ Einleitung in zwei Zeilen.
+        foreach(string state in Hud.RivalStates)Must(Ui.TextWidth(state,17,true)<=span,$"Stand passt nicht in eine Zeile · {state} · {Ui.TextWidth(state,17,true):0} Punkte");  // ↳ Jeder Stand in der Titelschrift, in der T ihn zeichnet.
         // Betriebszahlen, Kredit und Anteil mit den größten Werten (BP-086.03).
         string[] firm=[Valley.BusinessLine(3,2,100,-9_999.99m),Valley.BusinessLine(3,2,100,9_999.99m),Valley.BusinessLine(1,0,null,null),  // ↳ Größte und kleinste Form.
             Valley.RivalPlan(new NeighbourFarm{Id=1,Firm=new(){Borrowed=RivalFirm.LoanLimit}}),V.RivalBusiness(new NeighbourFarm{Id=2})];  // ↳ Höchster Kredit und Hof ohne Betriebsbuch.
@@ -121,12 +122,12 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
 
         // Ein bestehender Hof ohne Börse erklärt den Weg, ohne Schalter.
         LoadWorld(Valley.Create(263));Open("rivals");yield return 0;yield return 0;  // ↳ Probenhof wie bisher.
-        Must(!V.RivalsOn&&V.Tape==null&&Hud.RivalState(V)=="Ohne Börse sind die Nachbarhöfe nicht am Markt."&&!Ui.HasAction("Nachbarhöfe zulassen")&&!Ui.HasAction("Nachbarhöfe anhalten")&&Ui.HasAction("Zur Börse"),  // ↳ Erklärung und Rückwege.
+        Must(!V.RivalsOn&&V.Tape==null&&Hud.RivalState(V)=="Ohne Börse kein Nachbarhof am Markt."&&!Ui.HasAction("Nachbarhöfe zulassen")&&!Ui.HasAction("Nachbarhöfe anhalten")&&Ui.HasAction("Zur Börse"),  // ↳ Erklärung und Rückwege.
             "Bestehender Hof ohne Börse");  // ↳ Kein Schalter ohne Börse.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Börse.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK NACHBARHÖFE FENSTER · Gründungstag mit Hinweis auf den ersten Morgen · nach {nights} Nächten {sales} Verkäufe, drei Karten mit Kasse, Ausrichtung, Feld und {effects} {(effects==1?"Preiswirkung":"Preiswirkungen")} aus dem Kern, Reaktion oder Kredit, Betriebszahlen und dein Marktanteil · "+  // ↳ Meldet das Ergebnis.
-            $"{lines} Zeilen für alle Waren der drei Sortimente passen · nach {more} weiteren Nächten Einkauf am Hoftor in Haushalten, Haushaltsbuch, Wochenvergleich und Kundschaft · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"{lines} Zeilen für alle Waren der drei Sortimente passen · nach {more} weiteren Nächten Einkauf am Hoftor in Haushalten, Haushaltsbuch, Wochenvergleich und Kundschaft · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter, alle {Hud.RivalStates.Length} Stände in einer Zeile zu 17 Punkten · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von RivalChecks
 }  // ↳ Ende von Main

@@ -109,8 +109,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }  // ↳ Ende von Bedingung !Explaining&&hoverAge>=Botanical…
         Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left,exact);  // ↳ Schreibt die Zeile, mit exact im Grad des Absatzes
     }  // ↳ Ende von T
-    void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){  // ↳ Definiert die Aktion Hint
-        var (lines,shown)=Flow(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben, ein Grad für alle Zeilen (BP-105.06).
+    // rows: So viele Zeilen hält der Aufrufer für den Absatz frei, wie der Talbote für jede Meldung. Bei großer Schrift nutzt ein
+    // kürzerer Absatz diese Zeilen im größeren Grad, statt in seiner Zeilenzahl kleiner zu werden. Flow zählt die letzte freie Zeile mit.
+    void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24,int rows=0){  // ↳ Absatz in einem Grad, auf Wunsch in freigehaltenen Zeilen.
+        var (lines,shown)=Flow(text,width,size,true,rows>0?rows+1:0);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben, ein Grad für alle Zeilen (BP-105.06).
         for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,shown,c,exact:true);y+=line;}  // ↳ Zeichnet jede Zeile im Grad des Absatzes und rückt um den Zeilenabstand weiter.
     }  // ↳ Ende von Hint
     // Zeilen eines Absatzes und der Grad, in dem alle stehen (BP-105.06). Bis 100 % Textgröße bricht er um wie Rows. Darüber bricht er
