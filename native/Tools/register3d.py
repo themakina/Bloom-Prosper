@@ -1999,6 +1999,11 @@ EVIDENCE.update(Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vor
 LOG.update(Regelkern="Spiellogik11-Linux")  # ↳ Betriebsregeln mit dem Geld des Abends aus einem Lauf.
 EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends in der Kasse lassen, im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik11-Linux vollständig.
 
+# Spiellogik beim Durchspielen, Paket 12: „Heute am Hof“ und Kreditwarnung rechnen Löhne, Kühlstrom und Police des Abends
+# vor Rate und Steuern ein wie das Ruhefenster (BP-071.10, BP-136.10).
+LOG.update(Steuerkern="Spiellogik12-Linux")  # ↳ Geld des Abends vor Rate und Steuern aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik12-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
