@@ -198,6 +198,8 @@ public sealed class Farm  // ↳ Definiert die Klasse Farm
     public const int ExtraBasketSpace=12;  // ↳ Initialisiert ExtraBasketSpace mit 12
     // Zusätzliche Lagerplätze aus Kistenregalen in Schuppen (BP-021.32). Der Hof hält den Wert gleich der Summe der Einbauten.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int RackSpace;  // ↳ Ältere Spielstände ohne Regal schreiben das Feld nicht.
+    // Tag, an dem ein laufender Hof zuerst ein Beet abgebaut, Teilflächen vereint oder neu eingekauft hat. Ab dann bleibt er laufend (BP-136.09).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Settled;  // ↳ Fehlt das Feld, ergibt sich der laufende Hof wie bisher aus Beeten, Einkauf und Verkäufen.
     public int Capacity(bool bag)=>bag?24+ExtraBasketSpace*Up["bag"]:60+40*Up["house"]+RackSpace;  // ↳ Korb wie bisher, Haus mit Schuppenfeldern und eingebauten Regalplätzen.
     public int Free(bool bag)=>Capacity(bag)-Used(bag);  // ↳ Free liefert Capacity(bag)-Used(bag)
     public int Amount(string key)=>Bag[key].Sum()+House[key].Sum();  // ↳ Amount liefert Bag[key].Sum()+House[key].Sum()

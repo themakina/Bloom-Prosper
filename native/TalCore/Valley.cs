@@ -488,6 +488,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if((accepted!=null||By(id)?.Kind=="kitchen")&&KitchenLoss(id)!=accepted)  // ↳ Noch vor der ersten Änderung am Hof alle angezeigten Mengen erneut vergleichen.
             return No("Topfreste vor dem Abbau erneut prüfen und bestätigen.");  // ↳ Auch nach einer vollständigen Entnahme gilt eine frühere Warnung nicht mehr.
         var b=By(id)!;  // ↳ Initialisiert b mit By(id)!
+        if(F.Find(id)!=null)KeepEstablished();  // ↳ Fällt ein Beet weg, bleibt ein laufender Hof laufend (BP-136.09).
         foreach(var group in S.Zones)group.Beds.Remove(id);  // ↳ Verarbeitet jedes group aus S.Zones
         S.Zones.RemoveAll(group=>group.Beds.Count==0);  // ↳ Ruft S.Zones.RemoveAll auf
         S.Trees.RemoveAll(t=>t.Id==id);  // ↳ Ruft S.Trees.RemoveAll mit t=>t.Id==id auf
