@@ -365,7 +365,7 @@ native/Tal/SpecimenPage.cs	Client	BP-106	3	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	6	–
 native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	39	–
-native/Tal/StandBids.cs	Client	BP-065 BP-067 BP-066 BP-038 BP-115 BP-134	32	–
+native/Tal/StandBids.cs	Client	BP-065 BP-067 BP-066 BP-038 BP-115 BP-134	33	–
 native/Tal/StartChecks.cs	Clienttest	BP-136 BP-137 BP-094 BP-006 BP-103	34	–
 native/Tal/StartGuide.cs	Client	BP-136 BP-137 BP-094 BP-038	47	–
 native/Tal/StorageHall.cs	Client	BP-021	1	–
@@ -411,6 +411,8 @@ native/Tal/VisualBenchmark.cs	Messwerkzeug	BP-117 BP-015 BP-101	17	–
 native/Tal/VisualChecks.cs	Clienttest	BP-120 BP-006 BP-038 BP-039	5	–
 native/Tal/VisualSettings.cs	Client	BP-120	16	–
 native/Tal/VisualWindow.cs	Client	BP-120	7	–
+native/Tal/VoiceChecks.cs	Clienttest	BP-066 BP-083 BP-105	7	–
+native/Tal/VoiceViews.cs	Client	BP-066 BP-083 BP-105	11	–
 native/Tal/Wardrobe.cs	Client	BP-102	12	–
 native/Tal/WarningChecks.cs	Clienttest	BP-137 BP-105	4	–
 native/Tal/WaterBook.cs	Client	BP-042 BP-043	21	–
@@ -475,6 +477,7 @@ native/TalCore/CoopGear.cs	Kern	BP-050 BP-051 BP-053	19	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	26	–
 native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	127	–
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	34	–
+native/TalCore/CustomerVoices.cs	Kern	BP-066 BP-083 BP-065 BP-094	30	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071 BP-106 BP-115	147	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	20	–
 native/TalCore/DeliveryEchoes.cs	Kern	BP-087 BP-065 BP-066 BP-068	7	–
@@ -592,6 +595,7 @@ native/TalCore/KitchenPlan.cs	Kern	BP-070 BP-065 BP-068 BP-071	23	–
 native/TalCore/Klang/Foley.cs	Kern	BP-104	22	–
 native/TalCore/Klang/Songbook.cs	Kern	BP-104	72	–
 native/TalCore/Klang/Synth.cs	Kern	BP-104	31	–
+native/TalCore/Kundenstimmen.psv	Kern	BP-066 BP-083 BP-065 BP-094	0	–
 native/TalCore/Lieferechos.psv	Kern	BP-087 BP-065 BP-066 BP-068	0	–
 native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016 BP-134 BP-014	24	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	19	–
@@ -756,6 +760,7 @@ native/TalTests/ContourTests.cs	Kerntest	BP-030 BP-031 BP-042	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068 BP-044 BP-071 BP-103 BP-043	9	–
 native/TalTests/CoopGearTests.cs	Kerntest	BP-050 BP-051 BP-053	16	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	4	–
+native/TalTests/CustomerVoiceTests.cs	Kerntest	BP-066 BP-083 BP-065	24	–
 native/TalTests/CutFlowerTests.cs	Kerntest	BP-035 BP-065	12	–
 native/TalTests/DayRoutineTests.cs	Kerntest	BP-058 BP-088 BP-103	22	–
 native/TalTests/DealTests.cs	Kerntest	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	67	–

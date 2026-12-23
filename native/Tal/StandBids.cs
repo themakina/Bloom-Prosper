@@ -9,6 +9,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Trade? marketQuote,localQuote;  // ↳ Legt marketQuote, localQuote vom Typ Trade? an
     IReadOnlyList<StandBid> standBids=[];  // ↳ Initialisiert standBids mit []
     readonly Dictionary<int,Trade?> personal=[];  // ↳ Initialisiert personal mit []
+    readonly Dictionary<int,CustomerVoice> heard=[];  // ↳ Satz je Haushalt zum gezeigten Gebot, mit den Geboten neu gerechnet (BP-066.13).
+    internal IReadOnlyDictionary<int,CustomerVoice> StandHeard=>heard;  // ↳ Für die Clientprobe: genau die gezeigten Sätze.
     internal StandEstimate? StandAccount {get;private set;}  // ↳ Die Ansicht benutzt dieselbe geprüfte Menge wie die Gebote.
     internal decimal StandLoss {get;private set;}  // ↳ Nur die Unterdeckung des selbst gesetzten Preises wird hervorgehoben.
     bool showingAccount;  // ↳ Ersetzt die Zusagen während des Blicks auf die Belege.
@@ -175,6 +177,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         stallSignature=signature;  // ↳ Setzt stallSignature auf signature
         marketQuote=V.Offer(V.Market.Id,chosen,grade,App.Amount,App.Staff);  // ↳ Setzt marketQuote auf V.Offer(V.Market.Id,chosen,grade,App…
         localQuote=null;personal.Clear();standBids=[];  // ↳ Setzt localQuote auf null
+        heard.Clear();  // ↳ Keine Sätze zu einem früheren Preis, einer anderen Ware oder Menge.
         if(stall==null)return;  // ↳ Beendet den Aufruf, falls stall==null
         if(regional){  // ↳ Die Gebotsliste berechnet ihre eigenen Wege erst beim Öffnen.
             localQuote=V.Offer(stall.Id,chosen,grade,App.Amount,App.Staff);return;  // ↳ Die Regionalabnahme bleibt ein eigenständiges Angebot.
@@ -195,6 +198,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(SavedTrial.Unit==unit)SavedTrial=typedTrial;  // ↳ Ein gleicher Preis muss auf beiden Seiten denselben aktuellen Stand zeigen.
             }  // ↳ Das reguläre Angebot bleibt unberührt.
             foreach(var (buyer,deal) in sheet.Deals)personal.Add(buyer,deal);  // ↳ Setzt QuoteMarket fort
+            foreach(var bid in standBids)if(V.StandVoice(bid,chosen,grade,App.Amount,unit) is {} voice)heard[bid.Person]=voice;  // ↳ Dieselben Gebote wie die Karten, ohne Buchung (BP-066.13).
         }else localQuote=sheet.Preferred;  // ↳ Beim selbst gewählten Preis gilt das passende Haushaltsangebot.
     }  // ↳ Ende von QuoteMarket
     void TrialRow(int y,string name,StandTrial trial){  // ↳ Zwei Zeilenblöcke lassen auch bei großer Schrift Platz für Gründe und Summen.
@@ -345,18 +349,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung personal.GetValueOrDefault(bid…
         int row=0;  // ↳ Initialisiert row mit 0
         foreach(var bid in standBids){  // ↳ Verarbeitet jedes bid aus standBids
-            int y=272+128*row++;  // ↳ Initialisiert y mit 272+128*row++
+            int y=272+132*row++;  // ↳ Vier Karten zu 124 Punkten mit Platz für den Satz des Haushalts, die letzte endet bei 792.
             var a=S.People[bid.Person];  // ↳ Initialisiert a mit S.People[bid.Person]
             decimal price=auto?bid.Limit:unit;  // ↳ Initialisiert price mit je nach auto entweder bid.Limit oder unit
             var offer=personal.GetValueOrDefault(bid.Person);  // ↳ Initialisiert offer mit personal.GetValueOrDefault(bid.Person)
-            Box(619,y,808,116,new("e4eee7"),15);  // ↳ Ruft Box auf
+            Box(619,y,808,124,new("e4eee7"),15);  // ↳ Karte des Haushalts.
             LinkButton(628,y+6,321,39,$"{a.Name} · {Valley.Occupation(a.Id)}",()=>BidBudget(a.Id),size:17,control:"Gebotsbuch "+a.Id,advice:"Haushaltsbuch mit Etat, Vorrat und Wochenvergleich öffnen.");  // ↳ Der Name führt ohne Umweg zum Buch genau dieses Haushalts.
             LinkButton(961,y+6,205,39,$"Gebot {Euro.Show(bid.Limit)} / St. ›",()=>explainedBid=bid.Person,size:16,  // ↳ Öffnet die Stückrechnung dieses Haushalts ohne Versand.
                 control:"Gebot erklären "+bid.Person,advice:"Zeigt die Preisbestandteile und die Summe für die gewählte Menge.");  // ↳ Gibt jeder erklärbaren Preisgrenze einen eindeutigen Bediennamen.
             string effect=bid.Trust==0&&bid.DemandBoost==0?"":$"   ·   Nachfrage +{bid.DemandBoost}   ·   Vertrauen {bid.Trust:+0;-0;0}";  // ↳ Initialisiert effect mit je nach bid.Trust==0&&bid… entweder "" oder $" · Nachfrage…
-            T($"{Euro.Show(a.Wallet)} Etat   ·   Bedarf {bid.Units}   ·   Vorrat {bid.Supplies}{effect}",638,y+59,532,16,Ink);  // ↳ Ruft T auf
+            if(heard.GetValueOrDefault(bid.Person) is {} voice)T($"„{voice.Text}“",638,y+57,532,16,VoiceInk(voice.Group));  // ↳ Was der Haushalt zu diesem Preis sagt, in der Farbe seiner Gruppe.
+            T($"{Euro.Show(a.Wallet)} Etat   ·   Bedarf {bid.Units}   ·   Vorrat {bid.Supplies}{effect}",638,y+83,532,16,Ink);  // ↳ Etat, Bedarf, Vorrat und Zuschläge unter dem Satz.
             T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}   ·   {Measures.Show(Decimals.From(bid.Metres),Unit.Metre)} Fußweg"+  // ↳ Ruft T auf
-                (bid.Loyal>0?$"   ·   {Patron.Names[bid.Loyal/Patron.Step]} +{bid.Loyal}":""),638,y+90,534,16,Fade);  // ↳ Ergänzt die Argumente von T
+                (bid.Loyal>0?$"   ·   {Patron.Names[bid.Loyal/Patron.Step]} +{bid.Loyal}":""),638,y+108,534,16,Fade);  // ↳ Frische, Vorliebe, Weg und Stammkundschaft in der letzten Zeile.
             string label=offer!=null?Euro.Show(offer.Price)+" zusagen":!valid?"Eingabe prüfen":bid.Reason!=""?bid.Reason:price==0?"Kein Budget":"Weg belegt";  // ↳ Initialisiert label mit je nach offer!=null entweder Euro.Show(offer… oder !valid?"Eingabe…
             Button(1180,y+9,228,45,label,()=>{  // ↳ Ruft Button auf
                 if(offer!=null)AcceptSale(offer);  // ↳ Eine geänderte Entnahme vor einer neuen Zusage anzeigen.

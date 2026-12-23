@@ -655,3 +655,7 @@
 137 025 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
 137|Kerntest|native/TalTests|WarningTests HintTests
 137 105|Clienttest|native/Tal|WarningChecks HintChecks
+066 083 065 094|Kern|native/TalCore|CustomerVoices Kundenstimmen.psv
+066 083 065|Kerntest|native/TalTests|CustomerVoiceTests
+066 083 105|Client|native/Tal|VoiceViews
+066 083 105|Clienttest|native/Tal|VoiceChecks

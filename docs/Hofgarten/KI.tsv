@@ -468,7 +468,7 @@ BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Kein
 BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Modellauftrag	–
 BP-066.11	Börse im Tal mit Kursen, Talindex und Marktmeldungen	economy	Bloom Economy	Aktion mit Modellwahl	economy.course
 BP-066.12	Weltmarkt-Modul mit echten Verbraucherpreisen für die Börse	economy	Bloom Economy	Kein Modellauftrag	–
-BP-066.13	Reaktionen der Kundschaft auf den Preis	households	Haushalte	Geplant	–
+BP-066.13	Reaktionen der Kundschaft auf den Preis	households	Haushalte	Kein Modellauftrag	–
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–

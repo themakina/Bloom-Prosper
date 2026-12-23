@@ -1562,6 +1562,9 @@ dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK D
 mitmachen|TalCore/FestivalTasks.cs|TalTests/FestivalTaskTests.cs|Mitmachenkern|OK MITMACHEN BEIM FEST ·|Run
 mitmachenschutz|TalCore/FestivalTasks.cs|TalTests/PriceGuard.cs|Mitmachenkern|OK MITMACHEN IM PREISSCHUTZ ·|Feasted
 mitmachenspiel|Tal/FestWindow.cs|Tal/FestChecks.cs|Mitmachenspiel|OK MITMACHEN IM FENSTER ·|FestChecks
+kundenstimmen|TalCore/CustomerVoices.cs|TalTests/CustomerVoiceTests.cs|Kundenstimmenkern|OK KUNDENSTIMMEN ·|Run
+kundenstimmenschutz|TalCore/CustomerVoices.cs|TalTests/PriceGuard.cs|Kundenstimmenkern|OK KUNDENSTIMMEN IM PREISSCHUTZ ·|Voiced
+kundenstimmenspiel|Tal/VoiceViews.cs|Tal/VoiceChecks.cs|Kundenstimmenspiel|OK KUNDENSTIMMEN IM CLIENT ·|VoiceChecks
 fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
 fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks
 dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run

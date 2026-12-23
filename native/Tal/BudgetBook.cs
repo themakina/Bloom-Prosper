@@ -83,6 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else if(letter.Days<2&&letter.Active(F.Day)&&letter.FirstDay!=F.Day)DoorWish=$"Einladung bis Tag {letter.Until}";  // ↳ Kein zweiter Eintrag am selben Abend.
             }  // ↳ Für andere Haushalte bleibt deren tatsächliche Vorliebe aus dem Preisweg maßgeblich.  // ↳ Die gezeigten Preisbestandteile und die Charge müssen zusammengehören.
             priceShown=(id,k,sample.Parts);priceSource=sample.Source;  // ↳ Auch die leere Quelle ersetzt die vorherige Auswahl vollständig.
+            DoorHeard=V.DoorVoice(id,k,priceSource);  // ↳ Satz des Haushalts zur gezeigten Charge, mit dem Preis neu gerechnet, ohne Buchung (BP-066.13).
             doorTrip=priceSource is {} lot?V.PlanFreight(new(lot.Store,Valley.Village,1,Lot:lot.Id,Mask:1<<(id-2))):null;  // ↳ Prüft den angezeigten ersten Stückpreis bei genau einem Haushalt am echten Startlager.
         }  // ↳ Keine Wegsuche in unveränderten Bildern.
         return priceShown.Parts;  // ↳ Liefert priceShown.Parts
@@ -129,7 +130,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(Euro.Show(parts.Sum(x=>x.Amount)),1220,y,188,15,Green,false,true,true);  // ↳ Ruft T auf
         if(y<566)Hint("Geschmack kann den Stückpreis verändern. Größere Mengen können ihn um bis zu 45 % senken.",826,y+26,582,Fade,14,19);  // ↳ Erklärt den Unterschied zwischen der Einzelprobe und einer größeren Fahrt.
         string preference=DoorWish!=""?DoorWish:V.Favorite(id,k)?"Lieblingsware":"Reguläre Lieferung";  // ↳ Persönliche Vorliebe und konkrete Sortenanfrage unterscheiden.
-        T($"{name} · {preference}",826,636,582,15,Green);  // ↳ Die Einschätzung gehört nur zum ausgewählten Käufer.
+        if(DoorWish==""&&DoorHeard is {} voice)T($"{name}: „{voice.Text}“",826,636,582,15,VoiceInk(voice.Group));  // ↳ Ohne Sortenwunsch sagt der Haushalt, wie er den Preis findet. Die Vorliebe steht schon im Aufschlag.
+        else T($"{name} · {preference}",826,636,582,15,Green);  // ↳ Die Einschätzung gehört nur zum ausgewählten Käufer.
         if(doorTrip is {CanStart:false} blocked)Hint(blocked.Reason,826,670,582,Rust,14,18);  // ↳ Die tatsächliche Sperre der Tour steht vor der Schaltfläche.
         else if(priceSource==null)T("Güte "+Valley.Content.Quality[1]+" als Beispiel · zuerst freie Ware einlagern.",826,686,582,14,Fade);  // ↳ Ohne Bestand lässt sich nur der Preis vergleichen.
         else{  // ↳ Die freie Charge bleibt bis zur Tourfreigabe nur ein Vorschlag.

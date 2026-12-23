@@ -2751,6 +2751,20 @@ LOG.update(Zaehlbetriebkern="Spiellogik21-Linux", Lesbarspiel="Spiellogik21-Linu
 EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt „Für 4 m² brauchst du 1 Portion, 0 frei.“, mit genau einer Portion gelingt sie. Gegenprobe ohne Korrektur: „1 Portionen“. Am Hof stehen ein Beet, ein Lagerplatz, eine Ladung, ein Glas, eine Wachsplatte, eine Kerze, ein Fisch, eine Linie, eine Hofsorte, eine Saatportion, eine Frucht, ein gefallener Apfel und eine Portion Kompost in der Einzahl.")  # ↳ Ergänzt den Nachweis aus Spiellogik21-Linux.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, Zeilen in Fenstern ohne Kleinstschrift, Einheiten in Versalzeilen, Trenner „·“ und „/“ nie am Rand einer umbrochenen Zeile, Zähltexte von Kompostecke, Hühnerstall, Offenstall, Teich, Zuchtbuch, Hofrat, Morgenrunde, Saatbedarf, Katalog und Routenplanung bei einem Stück in der Einzahl, im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik21-Linux.
 
+# BP-066.13: Stimmen der Kundschaft. Am Hofstand und an der Haustür sagt jeder Haushalt in einem Satz aus TalCore/Kundenstimmen.psv,
+# wie er den Preis findet. Stimmung und Grund folgen aus derselben Rechnung wie Gebot und Haustürpreis, das Stimmenbuch hält zwei Wochen.
+# Die Hilfe zum Dorfhandel nennt den neuen Reiter, darum stehen auch die Hilfeziele auf demselben Lauf. Fensteroptikspiel liest dieselbe
+# Zeile „OK HILFEZIELE“ und bleibt deshalb auf seinem Lauf.
+LOG.update(Kundenstimmenkern="Kundenstimmen-Sammlung35-Linux", Kundenstimmenspiel="Kundenstimmen-Sammlung35-Linux", Hilfezielspiel="Kundenstimmen-Sammlung35-Linux")  # ↳ Kern, Preisschutz, Client und Hilfe aus einem Lauf.
+PROBE_TYPES.update(Kundenstimmenkern="Kern", Kundenstimmenspiel="Spiel")  # ↳ Trennt Tabelle, Regeln, Stimmenbuch und Preisschutz im Kern von Karten, Haustür und Dorfhandel im Client.
+EVIDENCE.update(Kundenstimmenkern="Tabelle mit 141 Sätzen nach Ort, Stimmung, Grund und Haus, 13 Lagen und 13 Gründe ohne Zufall, Haustür nach Aufschlag, "
+                "480 Preise über, an und unter dem Gebot ohne zufriedenen Satz über der Zahlungsbereitschaft, Schwellen wie im Gedächtnis, Spielstand unverändert, "
+                "Zusage und Übergabe an der Haustür mit Satz in Meldung und Stimmenbuch, Wochenblick über zwei Wochen, elf abgewiesene Stimmenbücher "
+                "und der Preisschutz mit vier Vorschauen ohne Wirkung, Zusage nach Laden und Geboten, Nachfrage, Haustürpreis und Kasse mit und ohne Stimmenbuch im Linux-Kern",  # ↳ Umfang von Kernprobe und Preisschutz.
+                Kundenstimmenspiel="Alle Sätze an Karte, Haustür und Dorfhandel ohne Kürzung, Karten ohne Vorgabe und über der Zahlungsbereitschaft wie im Kern, "
+                "Satz an der Haustür im Haushaltsbuch, Zusage mit dem Satz der Karte in Meldung und Stimmenbuch, Hofsuche, Reiter „Stimmen zum Preis“ und Wochenblick vor "
+                "und nach dem Laden, große Schrift und Ansehen ohne Wirkung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

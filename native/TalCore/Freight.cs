@@ -83,7 +83,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         5=>Content.Buyers["market"].Wants.Contains(k)||Content.Recipe(k),  // ↳ Für 5 gilt Content.Buyers["market"].Wants.Contains(k…
         _=>false  // ↳ Für _ gilt false
     };  // ↳ Ende von Favorite
-    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+TrustBonus(id)+Loyalty(id)+Seal(k)+Focus(k)+MemoryPoints(id,k));  // ↳ Aufschlag an der Haustür aus Vorliebe, Vertrauen, Kundenbuch, Schausiegel, Schwerpunkt und Erinnerungen (BP-083.05), nie unter dem Marktpreis.
+    public const int DoorFavorite=18,DoorPlain=4;  // ↳ Grundaufschlag an der Haustür in Prozent für eine Lieblingsware und für jede andere Ware.
+    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?DoorFavorite:DoorPlain)+TrustBonus(id)+Loyalty(id)+Seal(k)+Focus(k)+MemoryPoints(id,k));  // ↳ Aufschlag an der Haustür aus Vorliebe, Vertrauen, Kundenbuch, Schausiegel, Schwerpunkt und Erinnerungen (BP-083.05), nie unter dem Marktpreis.
     public int Uncommitted(Lot l){  // ↳ Definiert Uncommitted mit Rückgabetyp int
         if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;  // ↳ Liefert 0, falls l.HeldSince>0||Carried(l.Id…
         int inUse=confirmedFreight?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Eine beschädigte öffentliche Liste gibt reservierte Stücke nicht vorzeitig frei.
@@ -346,6 +347,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 f.Returning=true;a.Jobs.Add(FreightJob(f));  // ↳ Setzt f.Returning auf true
                 return No("Übergabe nicht mehr möglich. Restladung geht zurück.");  // ↳ Meldet die Ablehnung „Übergabe nicht mehr möglich. Restladung geht zurück.“
             }  // ↳ Ende von Bedingung b.Wallet<due||Demand(b.Id…
+            var voice=HandoverVoices(b.Id,products);  // ↳ Vor der Buchung: Stimmen zum Aufschlag jeder übergebenen Ware (BP-066.13).
             ReceiveFood(b.Id,items,false);  // ↳ Ruft ReceiveFood auf
             Receipt("Dorfrunde",job.Id,b.Id,f.Actor,due,items);  // ↳ Ruft Receipt auf
             foreach(var line in products){  // ↳ Verarbeitet jedes line aus products
@@ -361,7 +363,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(AddressOf(b.Id).Kind=="inn")CountInnDays(items);  // ↳ Erst nach Warenabgang, Kasse, Haushalt und Tourbuchung die unveränderten Chargendaten auswerten.
             if(f.Lines.Count==0)Ledger.Trip=null;  // ↳ Setzt Ledger.Trip auf null, falls f.Lines.Count==0
             else a.Jobs.Add(FreightJob(f));  // ↳ Führt den Alternativzweig aus
-            return Yes($"{b.Name}   ·   {count} Stück übergeben   ·   {Euro.Show(due,true)}");  // ↳ Ruft Yes auf
+            return Yes($"{b.Name}   ·   {count} Stück übergeben   ·   {Euro.Show(due,true)}{Quoted(voice)}");  // ↳ Meldet die Übergabe mit dem Satz zur teuersten Ware.
         }  // ↳ Ende von Alternativzweig
         a.Jobs.Add(FreightJob(f));  // ↳ Ergänzt FreightJob(f) in a.Jobs
         return Yes($"{f.Units} Stück geladen   ·   {DepotName(f.Source)}");  // ↳ Ruft Yes auf
