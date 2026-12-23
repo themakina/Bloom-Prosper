@@ -2831,12 +2831,20 @@
           "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "da07e4c0cac007e2a48db3308ed62b670dcc1064ac6d1b5f370d7dfab2850602",
+      "results": "56aff0b9b2f8e8dbec95cbab472db9aeb9bea465f9fcb6b324a5f324eb7a8e52",
+      "supplement": [
+        "Stimme-Plaudern-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "da07e4c0cac007e2a48db3308ed62b670dcc1064ac6d1b5f370d7dfab2850602",
-  "results": "56aff0b9b2f8e8dbec95cbab472db9aeb9bea465f9fcb6b324a5f324eb7a8e52",
+  "code": "e8769fd3ec22ca1a290afc989df6f5abb98c0280163ab570e68efd7932016eb3",
+  "results": "eaba720b1334b824ecc8c1c5e15504f3e0436371d0e4549e8ebfed9603e0167e",
   "supplement": [
-    "Stimme-Plaudern-Linux.txt"
+    "Vierter-Bogen-Linux.txt"
   ]
 }
