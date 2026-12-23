@@ -176,19 +176,20 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
             parts.Add(sale!=null?$"{sale.What}   ·   {Euro.Show(sale.Total,true)}{Thanks(sale)}":sold.Ok?"Die Ware ist unterwegs verdorben, nichts verkauft.":$"{sold.Message} Die Ware liegt wieder frei im Haus.");  // ↳ Verkauf oder Grund.
         }  // ↳ Ende des Verkaufs
         var bought=SettleBuys(book,town,cart.Buys,cart.Day,out var got);  // ↳ Gemeinsamer Einkauf mit dem Gang (TownGoods.cs).
-        parts.Add(got!=null?$"mitgebracht: {got.What}   ·   −{Euro.Show(got.Total)}{(bought.Message!=""?"   ·   "+bought.Message:"")}":bought.Message);  // ↳ Rückfracht, liegen gebliebener Posten oder Grund.
+        parts.Add(FetchedLine(bought,got,cart.Lines.Count==0,false));  // ↳ Rückfracht, liegen gebliebener Posten oder Grund, nach Ware zum Verkauf in Kurzform ohne den Posten, den nennt die Karte.
         Say($"{who} ist aus {town.Name} zurück   ·   {string.Join("   ·   ",parts)}",true);  // ↳ Zeile wie nach dem Gang, mit Eintrag im Tagebuch.
         string left=bought.Message!=""?" "+bought.Message:"";  // ↳ Was im Laden blieb und warum.
         if(sale!=null){  // ↳ Verkauft, mit oder ohne Rückfracht.
             string saying=CarterSaying(town,sale,cart.Day,cart.Lines).Replace('„','‚').Replace('“','‘');  // ↳ Innere Anführungszeichen einfach.
             string with=got!=null?$", {got.Units} Stück mitgebracht für {Euro.Show(got.Total)}":"";  // ↳ Rückfracht in Kürze, die Waren stehen im Tagebuch.
-            AddNotice($"{who} ist zurück · {sale.Units} Stück in {town.Name} verkauft für {Euro.Show(sale.Total,true)}{with}.{(got==null?left:"")} „{saying}“",BulletinKind.Market,0,CarterPath);  // ↳ Hofpost wie nach einer Fuhre ohne Rückfracht.
+            AddNotice($"{who} ist zurück · {sale.Units} Stück in {town.Name} verkauft für {Euro.Show(sale.Total,true)}{with}.{left} „{saying}“",BulletinKind.Market,0,CarterPath);  // ↳ Hofpost wie nach einer Fuhre ohne Rückfracht, dazu ein liegen gebliebener Posten oder der Grund für den ausgefallenen Einkauf.
             return Yes("");  // ↳ Verkauft.
         }  // ↳ Ende mit Verkauf
         string why=cart.Lines.Count>0?" "+parts[0]:"";  // ↳ Grund, warum die Ware nicht verkauft wurde.
         if(got!=null){  // ↳ Nur die Rückfracht kam an.
-            string greeting=TownGreeting(town,got.Kept);  // ↳ Gruß aus dem Laden des größten Postens.
-            AddNotice($"{who} ist zurück · aus {town.Name} mitgebracht für {Euro.Show(got.Total)}: {got.What}.{why}{left}{(greeting!=""?" "+greeting:"")}",why!=""?BulletinKind.Warning:BulletinKind.Market,0,CarterPath);  // ↳ Hofpost mit Rückfracht und Gruß.
+            bool plain=why==""&&left=="";string greeting=plain?TownGreeting(town,got.Kept):"";  // ↳ Gruß aus dem Laden des größten Postens nur ohne Grund daneben.
+            string body=plain?$"Aus {town.Name} mitgebracht für {Euro.Show(got.Total)}: {got.What}.":$"{got.Units} Stück aus {town.Name} mitgebracht für {Euro.Show(got.Total)}.{(why!=""?why:left)}";  // ↳ Mit allen Posten oder kurz mit dem wichtigeren Grund, die Posten stehen im Tagebuch.
+            AddNotice($"{who} ist zurück · {body}{(greeting!=""?" "+greeting:"")}",why!=""?BulletinKind.Warning:BulletinKind.Market,0,CarterPath);  // ↳ Hofpost mit Rückfracht und Gruß, die Karte lässt den Gruß weg, wenn er nicht mehr passt.
             return Yes("");  // ↳ Eingekauft.
         }  // ↳ Ende nur mit Rückfracht
         AddNotice($"{who} ist zurück · {town.Name}:{why}{left}",BulletinKind.Warning,0,CarterPath);  // ↳ Weder verkauft noch eingekauft.

@@ -33,7 +33,7 @@ public sealed class TownHaul  // ↳ Je Ort ein Eintrag, fehlt bis zum ersten Ei
     public decimal Spent;  // ↳ Ausgaben in diesem Ort.
 }  // ↳ Ende von TownHaul
 // Ergebnis eines Einkaufs bei der Rückkehr: Ausgabe, Stück und Text der Posten.
-public sealed record TownGot(decimal Total,int Units,string What,TownPurchase[] Kept);  // ↳ Für die Meldungen von Hofperson und Fuhrmann.
+public sealed record TownGot(decimal Total,int Units,string What,TownPurchase[] Kept,string Stayed="");  // ↳ Für die Meldungen von Hofperson und Fuhrmann, Stayed nennt einen liegen gebliebenen Posten.
 
 // Artikel der Läden aus Mitbringsel.psv und ihre Wahl je Ort, ohne Spielstand.
 public static class TownGoods  // ↳ Liest und prüft die Tabelle einmal beim ersten Zugriff.
@@ -155,29 +155,39 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Einkauf in d
     static List<TownPurchase>? Agreed(TownBuyLine[] buys)=>buys.Length==0?null:[..buys.Select(b=>new TownPurchase(b.Shop,b.K,b.N,b.Price))];  // ↳ Ohne Einkauf fehlt das Feld.
     // Posten in Worten, etwa „24 × Futterweizen, 4 × Saatgut Radieschen“.
     static string Fetched(IEnumerable<(int N,string K)> lines)=>string.Join(", ",lines.Select(l=>$"{l.N} × {TownGoodName(l.K)}"));  // ↳ Für Meldungen und Tagebuch.
+    // Einkauf in der Zeile der Rückkehr, die in zwei Zeilen der Einblendung passen muss: ohne Ware zum Verkauf mit allen Posten
+    // und dem Betrag, nach Ware zum Verkauf kurz mit Stück und Betrag. Einen Grund, warum etwas im Laden blieb, nennt zu Fuß
+    // die Zeile, allein ganz und nach einem Verkauf mit dem Namen des Postens. Nach der Fuhre steht der Grund auf der Karte der
+    // Hofpost, die Zeile nennt dann höchstens den Posten. Die Posten stehen auch im Hofbuch unter „Dorfläden“.
+    static string FetchedLine(Result bought,TownGot? got,bool alone,bool walk){  // ↳ Für Gang und Fuhre.
+        if(got==null)return walk||alone?bought.Message:"Mitbringsel blieben im Laden";  // ↳ Nichts eingekauft: der Grund oder nach dem Verkauf der Fuhre kurz.
+        string stayed=got.Stayed!=""?$"   ·   {got.Stayed} blieb im Laden":"";  // ↳ Ein liegen gebliebener Posten in Kurzform.
+        if(alone)return $"mitgebracht: {got.What}   ·   −{Euro.Show(got.Total)}"+(walk?bought.Message!=""?"   ·   "+bought.Message:"":stayed);  // ↳ Nur eingekauft.
+        return $"{got.Units} Stück mitgebracht für {Euro.Show(got.Total)}"+(walk?stayed:"");  // ↳ Nach Ware zum Verkauf in Kurzform.
+    }  // ↳ Ende von FetchedLine
 
     // Einkauf bei der Rückkehr, für Hofperson und Fuhrmann gleich: Posten, die noch ins Lager passen, zu den Preisen des
     // Aufbruchtags bezahlen, über die Zuordnung des Fachmarkts als Bestand führen und einlagern, das Buch fortschreiben und
     // den Ort sich erinnern lassen. Reicht die Kasse nicht, bleibt alles im Laden. Ohne Einkauf bleibt got leer.
     Result SettleBuys(TownBook book,Township town,List<TownPurchase>? buys,int day,out TownGot? got){  // ↳ Ein Buchungsweg für beide Lieferarten.
         got=null;if(buys is not {Count:>0})return Yes("");  // ↳ Nichts vereinbart.
-        var kept=new List<TownPurchase>();string left="";int jars=0;  // ↳ Posten, die ins Lager passen, und der erste Grund für einen fehlenden.
+        var kept=new List<TownPurchase>();string left="",stayed="";int jars=0;  // ↳ Posten, die ins Lager passen, der erste Grund für einen fehlenden und sein Name.
         foreach(var b in buys){  // ↳ Jeder vereinbarte Posten.
             var item=RangeGoods[b.K];var (room,why)=HomeRoom(item,jars);  // ↳ Platz im Gebinderegal wie am Fachmarkt.
-            if(b.N>room){if(left=="")left=$"{TownGoodName(b.K)} blieb im Laden: {why}";continue;}  // ↳ Inzwischen ist das Regal voll.
+            if(b.N>room){if(left==""){stayed=TownGoodName(b.K);left=$"{stayed} blieb im Laden: {why}";}continue;}  // ↳ Inzwischen ist das Regal voll.
             if(item.Kind==SupplyKind.Küche)jars+=b.N;kept.Add(b);  // ↳ Passt.
         }  // ↳ Ende der Posten
         if(kept.Count==0)return No(left);  // ↳ Nichts passt mehr ins Lager.
         decimal total=kept.Sum(b=>b.Price),jarSpend=kept.Where(b=>RangeGoods[b.K].Kind==SupplyKind.Küche).Sum(b=>b.Price);int units=kept.Sum(b=>b.N);  // ↳ Ausgabe, Anteil der Gläser und Stück.
         if(F.Money<total)return No($"Für die Mitbringsel fehlten {Euro.Show(total-F.Money)}, sie blieben im Laden.");  // ↳ Ohne Geld kein Einkauf.
         if(!Euro.Valid(F.Log.Cost+total)||!Euro.Valid(Packs.Paid+jarSpend))return No("Heutiger Buchungsrahmen ausgeschöpft, die Mitbringsel blieben im Laden.");  // ↳ Wie bei jeder Buchung und am Fachmarkt.
-        Pay(TownShopAccount,total);  // ↳ Kasse und Haushaltsbuch.
+        Pay(TownShopAccount,total);  // ↳ Kasse und Hofbuch unter „Dorfläden“.
         var lines=kept.Select(b=>new ReceiptLine(b.K,b.N,b.Price)).ToArray();KeepPurchase(lines,TownShopAccount);  // ↳ Bestandswert wie nach einem Fachmarkteinkauf.
         foreach(var l in lines)StoreSupply(l.Key,l.Units,l.Price);  // ↳ Derselbe Eingang ins Lager wie vom Fachmarkt.
         var hauls=book.Hauls??=[];if(!hauls.TryGetValue(town.Id,out var haul))hauls[town.Id]=haul=new(){First=day};  // ↳ Erster Einkauf in diesem Ort.
         haul.Last=day;haul.Trips++;haul.Units+=units;haul.Spent+=total;Revision++;  // ↳ Buch fortschreiben.
         if(MemoryOn)Memorize(TownCircle,town.Id,"einkauf");  // ↳ Der Ort merkt sich den Einkauf, wirksam ab morgen.
-        got=new(total,units,Fetched(kept.Select(b=>(b.N,b.K))),[..kept]);return Yes(left);  // ↳ Ergebnis und ein liegen gebliebener Posten.
+        got=new(total,units,Fetched(kept.Select(b=>(b.N,b.K))),[..kept],stayed);return Yes(left);  // ↳ Ergebnis und ein liegen gebliebener Posten.
     }  // ↳ Ende von SettleBuys
 
     // Ladeprüfung der Einkäufe: nur erkundete Orte, Tage, Einkäufe, Stück und Ausgaben in ihren Grenzen, einer je Tag.

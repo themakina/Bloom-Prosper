@@ -146,7 +146,7 @@ public static class TownGoodsTests  // ↳ Kurzlauf Tal.Tests --mitbringsel
         v.Advance(5/Valley.ClockRate);v=Reload(v);Drain(v);v=Reload(v);  // ↳ Laden unterwegs, dann Rückkehr.
         string said=Today(v);  // ↳ Zeilen im Tagebuch von heute.
         Check(v.F.Money==cash+sale.Total-spend&&Stock(v,good.Key)==has+n&&v.Balance().Supplies==supplies+spend,$"Kasse, Lager und Vorrat · {cash} + {sale.Total} − {spend} gegen {v.F.Money}");  // ↳ Erlös hinein, Mitbringsel hinaus, Wert im Vorrat.
-        Check(said.Contains($"mitgebracht: {n} × {goodName}   ·   −{Euro.Show(spend)}")&&said.Contains($"{eggs} × "),$"Tagebuch · {said}");  // ↳ Beides in einer Zeile.
+        Check(said.Contains($"{n} Stück mitgebracht für {Euro.Show(spend)}")&&said.Contains($"{eggs} × "),$"Tagebuch · {said}");  // ↳ Beides in einer Zeile, der Einkauf nach dem Verkauf in Kurzform.
         Check(v.S.Towns is {Trips:1} vb&&vb.Visits[town.Id].Trips==1&&vb.Hauls![town.Id] is {Trips:1} vh&&vh.Units==n&&vh.Spent==spend,"Verkauf und Einkauf im Buch");  // ↳ Je ein Eintrag.
         v=Night(v);  // ↳ Nächster Morgen.
         Check(v.TownRecollections(town).Any(x=>x.Kind=="einkauf"&&x.Day==day&&x.Active),"Der Ort erinnert sich an den Einkauf");  // ↳ Wirksam ab heute.
@@ -166,7 +166,7 @@ public static class TownGoodsTests  // ↳ Kurzlauf Tal.Tests --mitbringsel
         v=Reload(v);Wait(v);v=Reload(v);  // ↳ Laden unterwegs, dann Rückkehr.
         var note=v.Notices.FirstOrDefault(x=>x.Path==Valley.CarterPath);  // ↳ Meldung in der Hofpost.
         Check(v.F.Money==cash-cq.Fee-cq.Spend&&Stock(v,good.Key)==has+n&&note!=null&&note.Kind==BulletinKind.Market&&  // ↳ Rückfracht bezahlt und eingelagert.
-            note.Text.StartsWith($"{carter.Job} {carter.Name.Split(' ')[0]} ist zurück · aus {town.Name} mitgebracht für {Euro.Show(cq.Spend)}: {n} × {goodName}. ",StringComparison.Ordinal)&&note.Text.Contains(" lässt ausrichten: „"+good.Line+"“"),  // ↳ Titel, Rückfracht und Gruß aus dem Laden.
+            note.Text.StartsWith($"{carter.Job} {carter.Name.Split(' ')[0]} ist zurück · Aus {town.Name} mitgebracht für {Euro.Show(cq.Spend)}: {n} × {goodName}. ",StringComparison.Ordinal)&&note.Text.Contains(" lässt ausrichten: „"+good.Line+"“"),  // ↳ Titel, Rückfracht und Gruß aus dem Laden.
             $"Rückkehr nur mit Rückfracht · {note?.Text}");  // ↳ Text im Fehlerfall.
         Check(v.CarterTrips==0&&v.S.Towns!.Hauls![town.Id].Trips==2,"Fuhre ohne Verkauf zählt nur als Einkauf");  // ↳ Kein Verkauf, zweiter Einkauf.
         v=Night(v);while(Valley.Weekday(v.F.Day)==Valley.CarterSunday)v=Night(v);  // ↳ Nächster Werktag.

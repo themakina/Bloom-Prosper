@@ -253,7 +253,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             parts.Add(sale!=null?$"{sale.What}   ·   {Euro.Show(sale.Total,true)}{Thanks(sale)}":Unprefixed(sold.Message,town));  // ↳ Verkauf oder Grund.
         }  // ↳ Ende des Verkaufs
         var bought=SettleBuys(book,town,run.Buys,run.Day,out var got);  // ↳ Gemeinsamer Einkauf mit der Fuhre (BP-012.08).
-        parts.Add(got!=null?$"mitgebracht: {got.What}   ·   −{Euro.Show(got.Total)}{(bought.Message!=""?"   ·   "+bought.Message:"")}":bought.Message);  // ↳ Einkauf, liegen gebliebener Posten oder Grund.
+        parts.Add(FetchedLine(bought,got,run.Lines.Count==0,true));  // ↳ Einkauf, liegen gebliebener Posten oder Grund, nach Ware zum Verkauf in Kurzform.
         string text=$"{town.Name}   ·   {string.Join("   ·   ",parts)}";  // ↳ Eine Zeile für Tagebuch und Meldung.
         return sale!=null||got!=null||sold.Ok?Yes(text):No(text);  // ↳ Abgelehnt nur, wenn weder Verkauf noch Einkauf gebucht ist, verdorbene Ware zählt wie bisher als Rückkehr.
     }  // ↳ Ende von FinishTown
