@@ -890,29 +890,30 @@ neu	–	–	native/Tal/ContentWindow.cs	Tal.Hud.AtlasReading.set	150	–	BP-139 
 neu	–	–	native/Tal/ContentWindow.cs	Tal.Hud.SiteReading(string,Cell)	151	–	BP-139 BP-114 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/Tal/ContentWindow.cs	Tal.Hud.SiteReadingDetail(string)	158	–	BP-139 BP-114 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/Tal/ContentWindow.cs	Tal.Hud.IntegrationDetail(ResourceEntry)	181	–	BP-139 BP-114 BP-044 BP-068	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	30	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.BrushEditorFocused()	18	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.BrushEditorFocused().Focused(string)	19	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	34	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	60	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.ProfileField(LineEdit)	27	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.ToggleSize	54	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	208	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Halo()	69	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	229	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Rocker(FaceMode,float)	85	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	277	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	31	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.FieldShown(string)	17	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.BrushEditorFocused()	19	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	35	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.BrushEditorFocused().Focused(string)	20	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	61	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.ProfileField(LineEdit)	28	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.ToggleSize	55	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	209	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Halo()	70	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	230	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Rocker(FaceMode,float)	86	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	278	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
 nicht zugeordnet	native/Tal/Controls.cs	Tal.Hud.SearchField(string,float,float,float,string,Action < string >,string)	–	–	120	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Step(FaceMode,float,bool)	131	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	303	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool)	157	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool).Segment(Vector2,Vector2,Vector2)	165	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.HideUnused()	native/Tal/Controls.cs	Tal.Hud.HideUnused()	350	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool)	182	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Cover(float)	186	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Over(Color,Color)	187	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.SearchField(string,float,float,float,string,Action < string >,string,Action ?)	287	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?).Increment()	309	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Step(FaceMode,float,bool)	132	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	304	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool)	158	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool).Segment(Vector2,Vector2,Vector2)	166	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.HideUnused()	native/Tal/Controls.cs	Tal.Hud.HideUnused()	351	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool)	183	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Cover(float)	187	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Over(Color,Color)	188	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.SearchField(string,float,float,float,string,Action < string >,string,Action ?)	288	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?).Increment()	310	–	BP-130 BP-105 BP-065 BP-066 BP-064	Fachvergleich offen
 geändert	native/Tal/CoolingComparison.cs	Tal.Hud.CoolingComparison()	native/Tal/CoolingComparison.cs	Tal.Hud.CoolingComparison()	14	–	BP-068	Fachvergleich offen
 neu	–	–	native/Tal/CoopGearChecks.cs	Tal.Main.CoopGearChecks()	10	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/CoopGearChecks.cs	Tal.Main.CoopGearChecks().Do(Result)	13	–	BP-050 BP-051 BP-053	Fachvergleich offen
@@ -2220,43 +2221,46 @@ neu	–	–	native/Tal/HouseFinishChecks.cs	Tal.Main.HouseSurfaceChecks()	76	–
 neu	–	–	native/Tal/HouseFinishChecks.cs	Tal.Main.EntranceChecks()	106	–	BP-018 BP-021 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/HouseFinishChecks.cs	Tal.Main.EntranceChecks().Point(float,float,float)	113	–	BP-018 BP-021 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/HouseFinishChecks.cs	Tal.Main.StainChecks()	141	–	BP-018 BP-021 BP-101	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeCentre(HousePlan)	19	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.OwnHome(HousePlan,HouseView,bool)	26	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeMesh(HousePlan,HouseView)	34	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Shade(int)	44	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Covering(string)	45	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Flooring(string)	49	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Roofing(string)	53	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Grain(Coat,float,float)	57	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.Dwelling(HousePlan,HouseView)	67	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeLocal(float,float)	78	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeSheet(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3,Vector2,Vector2,Vector2,Vector2,float)	81	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeTri(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector2,Vector2,Vector2)	89	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeEnd(WallKey,bool)	98	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey)	105	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).P(float,float,float)	111	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Skin(WallSide,float,float,float,float)	112	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Skin(WallSide,float,float,float,float).Band(Coat,Color,float,float)	115	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Chunk(float,float,float,float,bool)	122	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Reveal(Vector3,Vector3,Vector3,Vector3,Vector3)	127	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Bar(float,float,float,float,float,float,Color,Coat)	143	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeFloorPiece(Cell)	168	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeFloorPiece(Cell).U(float,float)	170	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof()	176	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Signed(float,float)	180	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Crest(float)	187	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().P(int,int,float)	194	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Cover(Vector3,Vector3,Vector3)	195	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Cover(Vector3,Vector3,Vector3).U(Vector3)	198	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Under(Vector3,Vector3,Vector3)	201	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Under(Vector3,Vector3,Vector3).U(Vector3)	203	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HipRoof().Fascia(int,int,Vector3,Vector3)	212	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeDrafting	226	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeDraftModel	227	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeModel	228	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.ShowHomeDraft(HousePlan ?,HouseView)	229	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeRoofLifted	240	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeCutaway(Valley)	241	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeCentre(HousePlan)	20	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.OwnHome(HousePlan,HouseView,bool)	27	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeMesh(HousePlan,HouseView)	35	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Shade(int)	45	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Covering(string)	46	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Flooring(string)	50	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Roofing(string)	54	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeFinish(string)	58	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.HomeRoofFinish(string)	59	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Grain(Coat,float,float)	60	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.Dwelling(HousePlan,HouseView)	70	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeLocal(float,float)	81	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeSheet(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3,Vector2,Vector2,Vector2,Vector2,float)	84	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeTri(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector2,Vector2,Vector2)	92	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeEnd(WallKey,bool)	101	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey)	108	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).P(float,float,float)	114	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Skin(WallSide,float,float,float,float)	115	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Skin(WallSide,float,float,float,float).Band(Coat,Color,float,float)	118	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Chunk(float,float,float,float,bool)	125	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Reveal(Vector3,Vector3,Vector3,Vector3,Vector3)	130	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Above(WallSide)	134	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Above(WallSide).Crown(float)	144	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeWallPiece(WallKey).Bar(float,float,float,float,float,float,Color,Coat)	163	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeFloorPiece(Cell)	188	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeFloorPiece(Cell).U(float,float)	190	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof()	197	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().U(float,float)	201	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().P(int,int,float)	210	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().Cover(Vector3,Vector3,Vector3)	211	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().Cover(Vector3,Vector3,Vector3).U(Vector3)	214	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().Under(Vector3,Vector3,Vector3)	217	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().Under(Vector3,Vector3,Vector3).U(Vector3)	219	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.Architecture.Builder.HomeRoof().Fascia(int,int,Vector3,Vector3)	228	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeDrafting	242	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeDraftModel	243	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeModel	244	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.ShowHomeDraft(HousePlan ?,HouseView)	245	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeRoofLifted	256	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseModel.cs	Tal.WorldView.HomeCutaway(Valley)	257	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.HouseShownView	28	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.CanUndoHouse	29	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.CanRedoHouse	30	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
@@ -2268,24 +2272,28 @@ neu	–	–	native/Tal/HouseTool.cs	Tal.Main.ForgetHouse()	56	–	BP-021 BP-014 
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.CloseHouse()	62	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.SetHouseMode(string)	63	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/HouseTool.cs	Tal.Main.SetHouseRoof(string)	64	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.EditHouse(HousePlan)	65	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.UndoHouse()	69	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.RedoHouse()	70	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.ResetHouse()	71	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.CancelHouseDrag()	72	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.ConfirmHouse()	73	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.AimHouse(Vector2)	80	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.AimWall(Vector2,Vector3 ?)	88	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.HousePress(Vector2)	111	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Main.HouseRelease(Vector2,bool)	112	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Priced(HouseRange,string)	166	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Chip(int)	169	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.ShadeChoice(string,float,float,float,HouseShade [  ],int,Action < int >,string)	175	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Materials(string,string [  ],HouseRange [  ],string,Action < string >,string)	186	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseRows(HouseBill)	191	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseHead(bool,int)	204	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HousePanel()	212	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseMarks()	253	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.SetHouseRoofForm(string)	65	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.SetHousePitch(int)	66	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.SetHouseRidge(string)	67	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.EditHouse(HousePlan)	68	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.UndoHouse()	72	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.RedoHouse()	73	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.ResetHouse()	74	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.CancelHouseDrag()	75	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.ConfirmHouse()	76	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.AimHouse(Vector2)	83	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.AimWall(Vector2,Vector3 ?)	91	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.HousePress(Vector2)	114	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Main.HouseRelease(Vector2,bool)	115	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Priced(HouseRange,string)	169	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Chip(int)	173	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.ShadeChoice(string,float,float,float,HouseShade [  ],int,Action < int >,string)	179	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.Materials(string,string [  ],HouseRange [  ],string,Action < string >,string,float)	190	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.RoofChoices(HousePlan)	197	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseRows(HouseBill)	208	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseHead(bool,int)	222	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HousePanel()	230	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/HouseTool.cs	Tal.Hud.HouseMarks()	272	–	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud.Style(Color,int,bool)	native/Tal/Hud.cs	Tal.Hud.Style(Color,int,bool)	23	–	BP-105 BP-132	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud._Ready()	native/Tal/Hud.cs	Tal.Hud._Ready()	29	–	BP-105 BP-132	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud.Box(float,float,float,float,Color,int,bool)	native/Tal/Hud.cs	Tal.Hud.Box(float,float,float,float,Color,int,bool)	66	–	BP-105 BP-132	Fachvergleich offen
@@ -3178,7 +3186,7 @@ neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-1
 geändert	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	32	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	44	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	89	–	BP-003 BP-117 BP-018	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	528	–	BP-003 BP-117 BP-018	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	530	–	BP-003 BP-117 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.HeaderEdge	8	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.SeedSightTrace(int,float,float,float,float)	9	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Main.PointSeedChecks(byte [  ])	13	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
@@ -3360,6 +3368,12 @@ neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalState(Valley)	75	–	BP-086 BP
 neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalLinks(float)	79	–	BP-086 BP-066 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks()	14	–	BP-086 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks().Fits(string,int,float,string)	19	–	BP-086 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks()	11	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks().Box(Cell)	15	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks().Form(string)	21	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks().List(string)	22	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks().Top(MeshInstance3D,Material)	23	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/RoofChecks.cs	Tal.Main.RoofChecks().Aside()	28	–	BP-021 BP-017 BP-100 BP-101 BP-140	Fachvergleich offen
 geändert	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	80	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks()	7	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks().Night(bool,bool,bool)	24	–	BP-031 BP-032	Fachvergleich offen
@@ -7290,117 +7304,173 @@ neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseShade.ctor(string,string,int)	5
 neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseRange.ctor(string,string,decimal,HouseShade [  ])	55	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
 neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseMaterial.ctor(string,string,decimal,string,string,int)	58	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
 neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.From(paramsstring [  ])	67	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Flat(HouseRange [  ])	94	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Find(HouseMaterial [  ],string ?)	100	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Name(HouseMaterial [  ],string)	101	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.RangeIndex(HouseRange [  ],string)	102	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.ShadeIndex(HouseRange,string)	103	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Switch(HouseRange,string)	104	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.ctor(int,int,int,int,int,decimal,decimal,decimal,int,decimal,int,decimal,int,int,decimal,int)	108	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.WallCost	111	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.OpeningCost	112	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Total	113	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Net	114	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Changes	115	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Shell	116	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Walls.get	122	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Walls.init	122	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Doors.get	123	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Doors.init	123	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Windows.get	124	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Windows.init	124	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Floors.get	125	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Floors.init	125	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sides.get	126	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sides.init	126	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Roof.get	127	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Roof.init	127	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Items.get	128	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Items.init	128	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stored.get	129	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stored.init	129	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WallKeys	138	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Openings	139	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Cells.get	140	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomCount	141	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Anchor.get	142	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Width.get	143	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Depth.get	144	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Problem.get	145	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FrontDoor.get	146	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Door.get	147	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Tidy.get	148	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofMaterial	149	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Furniture	150	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Storage	151	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.AllItems	152	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Blocked	153	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Swing	154	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Empty	155	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.HousePlan(string [  ],string [  ] ?,string [  ] ?,Dictionary < string , string > ?,Dictionary < string , string > ?,string ?,HouseItem [  ] ?,HouseItem [  ] ?)	157	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sound(IReadOnlyList < HouseItem >)	197	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ReadOpenings(string [  ] ?,HouseOpening)	207	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.TryCell(string,outCell)	214	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.CellCode(Cell)	220	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FindRooms()	223	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Neighbours(Cell)	241	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Check()	243	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Fits(HouseItem)	267	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Reach()	293	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.UseCells(HouseItem)	302	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Reachable(HouseItem)	304	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.UseSpot(HouseItem)	305	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Item(int)	306	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stock(int)	307	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Owned(int)	308	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ItemAt(Cell,FurnitureMount)	309	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ItemOn(WallSide)	310	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.OnWall(WallSide)	311	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.HasWall(WallKey)	314	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.OpeningAt(WallKey)	315	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Inside(Cell)	316	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomAt(Cell)	317	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomCells(int)	318	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Size(int)	319	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outward(WallKey)	323	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.InwardCell(WallKey)	324	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FloorAt(Cell)	325	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outer(WallSide)	326	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.SideAt(WallSide)	327	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomSides(int)	328	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FacadeSides()	329	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ShellSignature	330	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FurnitureSignature	333	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.StoreSignature	334	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Signature	335	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.ctor(HousePlan)	338	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Remove(WallKey)	347	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Plan()	348	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Codes(HouseOpening)	353	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Line(( int X , int Z ),( int X , int Z ))	355	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outline(Cell,Cell)	360	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Straight(( int X , int Z ),( int X , int Z ))	364	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRoom(Cell,Cell)	365	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithWall(( int X , int Z ),( int X , int Z ))	370	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Without(IEnumerable < WallKey >)	375	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithoutLine(( int X , int Z ),( int X , int Z ))	380	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithOpening(WallKey,HouseOpening)	381	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithFloor(IEnumerable < Cell >,string)	387	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithCovering(IEnumerable < WallSide >,string)	393	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRoof(string)	400	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Tidied()	405	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Same(HousePlan)	410	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithItem(string,Cell,int,outstring)	415	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Moved(int,Cell,int,outstring)	421	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Turned(int,outstring)	427	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Recoloured(int,string,outstring)	431	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Renamed(int,string ?,outstring)	437	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithoutItem(int)	444	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stowed(int,outstring)	450	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Carried(HouseItem)	456	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Put(HouseItem,outstring)	457	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Bill(HousePlan ?)	468	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
-neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.SoldFrom(HousePlan ?)	500	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Flat(HouseRange [  ])	98	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Roofing(string ?)	101	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Find(HouseMaterial [  ],string ?)	105	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Name(HouseMaterial [  ],string)	106	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.RangeIndex(HouseRange [  ],string)	107	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.ShadeIndex(HouseRange,string)	108	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseCatalog.Switch(HouseRange,string)	109	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.ctor(int,int,int,int,int,decimal,decimal,decimal,int,decimal,int,decimal,int,int,decimal,int,decimal,decimal)	113	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.WallCost	116	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.OpeningCost	117	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Total	118	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Net	119	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Changes	120	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HouseBill.Shell	121	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Walls.get	127	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Walls.init	127	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Doors.get	128	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Doors.init	128	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Windows.get	129	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Windows.init	129	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Floors.get	130	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Floors.init	130	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sides.get	131	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sides.init	131	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Roof.get	132	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Roof.init	132	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Items.get	133	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Items.init	133	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stored.get	134	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stored.init	134	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Form.get	135	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Form.init	135	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Pitch.get	136	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Pitch.init	136	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Ridge.get	137	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Ridge.init	137	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WallKeys	146	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Openings	147	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Cells.get	148	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomCount	149	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Anchor.get	150	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Width.get	151	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Depth.get	152	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Problem.get	153	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FrontDoor.get	154	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Door.get	155	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Tidy.get	156	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofMaterial	157	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofKind	158	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofStep	159	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofRidge	160	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoofModel	161	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Furniture	163	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Storage	164	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.AllItems	165	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Blocked	166	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Swing	167	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Empty	168	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.HousePlan(string [  ],string [  ] ?,string [  ] ?,Dictionary < string , string > ?,Dictionary < string , string > ?,string ?,HouseItem [  ] ?,HouseItem [  ] ?,string ?,int ?,string ?)	170	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Sound(IReadOnlyList < HouseItem >)	216	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ReadOpenings(string [  ] ?,HouseOpening)	226	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.TryCell(string,outCell)	233	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.CellCode(Cell)	239	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FindRooms()	242	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Neighbours(Cell)	260	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Check()	262	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Fits(HouseItem)	286	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Reach()	312	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.UseCells(HouseItem)	321	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Reachable(HouseItem)	323	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.UseSpot(HouseItem)	324	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Item(int)	325	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stock(int)	326	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Owned(int)	327	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ItemAt(Cell,FurnitureMount)	328	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ItemOn(WallSide)	329	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.OnWall(WallSide)	330	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.HasWall(WallKey)	333	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.OpeningAt(WallKey)	334	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Inside(Cell)	335	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomAt(Cell)	336	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomCells(int)	337	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Size(int)	338	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outward(WallKey)	342	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.InwardCell(WallKey)	343	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FloorAt(Cell)	344	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outer(WallSide)	345	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.SideAt(WallSide)	346	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.RoomSides(int)	347	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FacadeSides()	348	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.ShellSignature	349	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.FurnitureSignature	352	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.StoreSignature	353	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Signature	354	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.ctor(HousePlan)	357	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Remove(WallKey)	366	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Plan()	367	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Draft.Codes(HouseOpening)	372	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Line(( int X , int Z ),( int X , int Z ))	374	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Outline(Cell,Cell)	379	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Straight(( int X , int Z ),( int X , int Z ))	383	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRoom(Cell,Cell)	384	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithWall(( int X , int Z ),( int X , int Z ))	389	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Without(IEnumerable < WallKey >)	394	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithoutLine(( int X , int Z ),( int X , int Z ))	399	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithOpening(WallKey,HouseOpening)	400	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithFloor(IEnumerable < Cell >,string)	406	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithCovering(IEnumerable < WallSide >,string)	412	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRoof(string)	419	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRoofForm(string)	424	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithPitch(int)	432	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithRidge(string)	437	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Tidied()	442	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Same(HousePlan)	447	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithItem(string,Cell,int,outstring)	452	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Moved(int,Cell,int,outstring)	458	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Turned(int,outstring)	464	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Recoloured(int,string,outstring)	468	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Renamed(int,string ?,outstring)	474	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.WithoutItem(int)	481	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Stowed(int,outstring)	487	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Carried(HouseItem)	493	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Put(HouseItem,outstring)	494	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.Bill(HousePlan ?)	505	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.GableOver(WallSide)	544	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.GableBefore(HousePlan,WallSide)	545	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HousePlan.cs	Tal.HousePlan.SoldFrom(HousePlan ?)	546	–	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofForm.ctor(string,string,RoofTurn,string [  ],float [  ],decimal [  ],string)	15	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofForm.Flat	17	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofForm.Gables	18	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofForm.Rate(int)	19	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofCatalog.Find(string ?)	42	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofCatalog.Of(string ?)	43	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofCatalog.Turns(RoofForm)	44	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.RoofCatalog.TurnNames(RoofForm)	45	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Form.get	57	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Pitch.get	58	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Overhang.get	59	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Top.get	60	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Empty	61	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Gables	62	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.GableArea.get	63	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.GableAt(WallSide)	64	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.EaveHeight	65	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.HouseRoof(HousePlan)	67	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Shape(float,float,float,float)	95	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Mansard(float,float)	106	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Vault(float,float)	107	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Lift(float,float)	108	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Field(bool [  ,  ])	113	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Spread(float [  ],Queue < int >)	129	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Extend(bool [  ,  ],string)	143	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Shorter(Run,List < Run >)	157	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Run.ctor(bool,int,int,int,int,bool)	165	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Run.Ends	167	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Run.Touches(Run)	168	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Runs(bool [  ,  ])	170	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Runs(bool [  ,  ]).In(int,int)	171	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Area(float [  ])	190	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Sample(float [  ],float,float)	195	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Rise(float,float)	201	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Signed(float,float)	202	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Covers(float,float)	203	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Height(float,float)	204	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Body(float,float)	205	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Blocks(float,float,float,float,float,float)	211	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalCore/HouseRoof.cs	Tal.HouseRoof.Clip(float,float,float,float,reffloat,reffloat)	228	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.ctor(int,int,decimal,decimal,decimal,decimal,decimal)	10	–	BP-066 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.Rival.get	13	–	BP-066 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.Rival.init	13	–	BP-066 BP-094	Fachvergleich offen
@@ -7855,21 +7925,21 @@ neu	–	–	native/TalCore/Microclimate.cs	Tal.Site.CanopyCloth(float,float,bool
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Site.CanopyHem(float,bool)	72	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Site.CanopyCloth(float,float)	73	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Site.CanopyHem(float)	74	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-geändert	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shaded(Cell,Ray,int)	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shaded(Cell,Ray,int)	224	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.ctor(int,float,float,float,float,float,bool)	156	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Blocks(Cell,float,Ray)	157	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-geändert	native/TalCore/Microclimate.cs	Tal.ClimateGrid.At(Cell,int,bool)	native/TalCore/Microclimate.cs	Tal.ClimateGrid.At(Cell,int,bool)	248	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Panel.ctor(Vector3,Vector3,Vector3)	168	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Panel.Hit(Vector3,Vector3)	169	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool)	182	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Add(Vector3,Vector3,Vector3)	184	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Tip(int)	185	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Cloth(float,float)	188	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Hem(float)	193	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Flux(string)	241	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.ValleyAir(uint,int,float,float)	242	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.Valley.Growth(Tile ?)	304	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/Microclimate.cs	Tal.Valley.Reshade(( string Crop , int Age ) ?,Tile ?)	305	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+geändert	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shaded(Cell,Ray,int)	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shaded(Cell,Ray,int)	225	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.ctor(int,float,float,float,float,float,bool)	157	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Blocks(Cell,float,Ray)	158	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+geändert	native/TalCore/Microclimate.cs	Tal.ClimateGrid.At(Cell,int,bool)	native/TalCore/Microclimate.cs	Tal.ClimateGrid.At(Cell,int,bool)	249	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Panel.ctor(Vector3,Vector3,Vector3)	169	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.Panel.Hit(Vector3,Vector3)	170	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool)	183	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Add(Vector3,Vector3,Vector3)	185	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Tip(int)	186	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Cloth(float,float)	189	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Canopy.MakePanels(bool).Hem(float)	194	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Flux(string)	242	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.ClimateGrid.ValleyAir(uint,int,float,float)	243	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.Valley.Growth(Tile ?)	305	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/Microclimate.cs	Tal.Valley.Reshade(( string Crop , int Age ) ?,Tile ?)	306	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
 geändert	native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs()	native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs()	46	–	BP-004 BP-069 BP-065 BP-115 BP-066	Fachvergleich offen
 geändert	native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs().Obsolete(TaskOrder)	native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs().Obsolete(TaskOrder)	52	–	BP-004 BP-069 BP-065 BP-115 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/MixedPoints.cs	Tal.MixedPointPlan.ctor(bool,int,Site,Site,string,string,PlantOffset [  ],PlantOffset [  ])	5	–	BP-031	Fachvergleich offen
@@ -8531,21 +8601,22 @@ neu	–	–	native/TalCore/RainShadow.cs	Tal.RoofShape.Clip(float,float,float,re
 neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainAmount(uint,int,string)	93	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainWinds(uint,int,string)	95	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Roofs	103	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShare(double,double,float)	110	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.TodayWinds()	111	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShare(double,double,float,Wind [  ])	116	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Sheltered(double,double,float,Wind)	123	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Shelters(Site,RoofShape,double,double,float,Wind)	131	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShareOf(Site)	141	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShareOf(Site,Wind [  ])	148	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainToday	160	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShare(Cell)	162	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShareOf(Site)	163	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainAt(Cell)	165	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainOn(Site)	166	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.Tenth(float)	167	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShareOf(Site,int,string)	169	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
-neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainOutlook(Site)	171	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Homes	109	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShare(double,double,float)	114	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.TodayWinds()	115	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShare(double,double,float,Wind [  ])	120	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Sheltered(double,double,float,Wind)	127	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.Shelters(Site,RoofShape,double,double,float,Wind)	137	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShareOf(Site)	147	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.ClimateGrid.RainShareOf(Site,Wind [  ])	154	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainToday	166	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShare(Cell)	168	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShareOf(Site)	169	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainAt(Cell)	171	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainOn(Site)	172	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.Tenth(float)	173	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainShareOf(Site,int,string)	175	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/RainShadow.cs	Tal.Valley.RainOutlook(Site)	177	–	BP-103 BP-021 BP-043 BP-046	Fachvergleich offen
 geändert	native/TalCore/Readiness.cs	Tal.Valley.AllocateMaterials(int,bool,decimal,SupplyPool ?)	native/TalCore/Readiness.cs	Tal.Valley.AllocateMaterials(int,bool,decimal,SupplyPool ?)	46	–	BP-137 BP-136	Fachvergleich offen
 geändert	native/TalCore/Readiness.cs	Tal.Valley.CheckCooking(int,string,int)	native/TalCore/Readiness.cs	Tal.Valley.CheckCooking(int,string,int)	118	–	BP-137 BP-136	Fachvergleich offen
 neu	–	–	native/TalCore/Reconciliation.cs	Tal.Bond.ctor(int,string,bool,bool,int)	8	–	BP-083 BP-085 BP-058	Fachvergleich offen
@@ -11664,37 +11735,37 @@ neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Fetch(Valley)	680	–	B
 neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Salvaged(Probe,Valley,string)	686	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
 neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Outfitted(Probe,Valley,string)	736	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
 neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Outfitted(Probe,Valley,string).Host(string)	744	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Housed(Probe,Valley,string)	778	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Furnished(Probe,Valley,string)	811	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Deals(Valley)	881	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Seen(object ?)	903	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Overnight(Probe,Valley,string,IEnumerable < ( string Name , Func < Valley , object ? > Quote , Func < Valley , object ? , Result > Confirm ) >)	904	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.OvernightCases()	935	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.OvernightCases().Run(( string , Func < Valley , object ? > , Func < Valley , object ? , Result > ))	939	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Offered(Valley,string)	957	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.SellOnce(Probe,Valley,string,string,int,string)	970	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Reserved(Probe,Valley,string,bool)	980	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.ReservedCases()	1015	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Pond(Valley)	1028	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Pond(Valley).Work(string,string,int)	1032	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.PondViews(int)	1047	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.PondDecisions(int)	1054	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup()	1062	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Require(bool,string)	1064	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Contract(SupplyDeal)	1065	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Changed(byte [  ],Action < SupplyDeal >)	1066	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Reject(byte [  ],Action < SupplyDeal >,string)	1070	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Bees(Probe)	1128	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Windfall(Probe)	1182	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Roam(Probe)	1191	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Smoked(Probe)	1229	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Survey(Probe)	1268	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Mown(Probe)	1317	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Towns(Probe)	1344	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Wishes(Probe)	1384	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Check(bool)	1424	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Check(bool).Step(string,Action)	1428	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
-neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Report()	1491	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Housed(Probe,Valley,string)	779	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Furnished(Probe,Valley,string)	826	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Deals(Valley)	896	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Seen(object ?)	918	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Overnight(Probe,Valley,string,IEnumerable < ( string Name , Func < Valley , object ? > Quote , Func < Valley , object ? , Result > Confirm ) >)	919	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.OvernightCases()	950	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.OvernightCases().Run(( string , Func < Valley , object ? > , Func < Valley , object ? , Result > ))	954	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Offered(Valley,string)	972	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.SellOnce(Probe,Valley,string,string,int,string)	985	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Reserved(Probe,Valley,string,bool)	995	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.ReservedCases()	1030	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Pond(Valley)	1043	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Pond(Valley).Work(string,string,int)	1047	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.PondViews(int)	1062	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.PondDecisions(int)	1069	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup()	1077	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Require(bool,string)	1079	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Contract(SupplyDeal)	1080	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Changed(byte [  ],Action < SupplyDeal >)	1081	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.FirstPickup().Reject(byte [  ],Action < SupplyDeal >,string)	1085	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Bees(Probe)	1143	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Windfall(Probe)	1197	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Roam(Probe)	1206	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Smoked(Probe)	1244	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Survey(Probe)	1283	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Mown(Probe)	1332	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Towns(Probe)	1359	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Wishes(Probe)	1399	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Check(bool)	1439	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Check(bool).Step(string,Action)	1443	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
+neu	–	–	native/TalTests/PriceGuard.cs	Tal.PriceGuard.Report()	1506	–	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Fachvergleich offen
 geändert	native/TalTests/PriceTests.cs	PriceTests.Run()	native/TalTests/PriceTests.cs	PriceTests.Run()	857	–	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Fachvergleich offen
 neu	–	–	native/TalTests/PriceTests.cs	PriceTests.Negotiation()	68	–	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Fachvergleich offen
 neu	–	–	native/TalTests/PriceTests.cs	PriceTests.ChangedRequest(Valley)	104	–	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Fachvergleich offen
@@ -11882,6 +11953,19 @@ neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Dodge()	100	–	BP-086 
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Hold()	114	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Toggle()	130	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Broken()	149	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Check(bool,string)	12	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Near(float,float,float)	13	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Box(Cell,int,int)	16	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Ell()	18	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Sq(decimal)	19	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Side(HouseRoof,bool,int)	20	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Run()	22	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Catalog()	33	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Forms()	50	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Costs()	105	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Store()	135	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Rain()	156	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/RoofTests.cs	Tal.RoofTests.Farm()	170	–	BP-021 BP-017 BP-103 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Check(bool,string)	11	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Work(Valley,Result)	12	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Reload(Valley)	17	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
@@ -12730,7 +12814,7 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string)	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string,string)	83	–	BP-081 BP-084	Die lokale Anweisung erhält die begrenzte Fachaufgabe zusammen mit der Aktionskennung und verlangt eine einzeilige Antwort.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal,string,int)	32	–	BP-065 BP-050 BP-066 BP-115	Die eine Buchungsstelle nimmt Kostenträger und Menge als optionale Angaben mit und meldet jede Buchung an den Beobachter der Betriebsrechnung. Konto, Betrag und Kasse werden wie bisher gebucht.
 Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	native/TalCore/Enterprise.cs	Tal.Valley.Pay(string,decimal,string,int,int)	374	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	Die Hülle der Buchungsstelle liegt bei der Betriebsrechnung und reicht Kostenträger, Menge und Ort weiter. Prüfung der Zahlung und Buchung bleiben unverändert.
-Überarbeitet	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Surface(Color,int,int)	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Well(Color,Color,int)	63	–	BP-130 BP-105 BP-065 BP-066 BP-064	Die Flächen der Eingabefelder erhalten Füllung und Kontur aus dem gemeinsamen Farbsatz der Schaltflächen statt eigener heller Farben.
+Überarbeitet	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Surface(Color,int,int)	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Well(Color,Color,int)	64	–	BP-130 BP-105 BP-065 BP-066 BP-064	Die Flächen der Eingabefelder erhalten Füllung und Kontur aus dem gemeinsamen Farbsatz der Schaltflächen statt eigener heller Farben.
 Überarbeitet	native/Tal/Hud.cs	Tal.Hud.Click(Vector2)	native/Tal/Hud.cs	Tal.Hud.Click(Vector2,bool)	39	–	BP-105 BP-132	Der zweite Druck eines Doppelklicks wird mitgegeben. Buchende und umschaltende Schaltflächen lösen dadurch nur einmal aus, Mengentasten weiter zweimal. Die Beetkarte liest die Position desselben zugelassenen Klicks im skalierten Fenster.
 Überarbeitet	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >)	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >,bool,bool)	165	–	BP-065 BP-062	Für eine gespeicherte Liste oder einen Beleg gilt auch die Vorbestellmenge. Ein Direktkauf hält die Regalgrenze ein. Eine Rückfahrt darf mehrere gültige Belege bündeln.
 Überarbeitet	native/Tal/FarmWindow.cs	Tal.Hud.MissingCare	native/Tal/FarmWindow.cs	Tal.Hud.MissingCare.get	52	–	BP-056	Zählt Ställe ohne Versorgung wie bisher, als Schleife ohne Zuweisungen je Bild.

@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d4a81a32123cecbd0d4a0e1eb44a4e4f99cc04c6a7463e9b8b4443530fa8eb7e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/4c809ad2db447263d7030d4bf637cacf50d1c0208f6444f79160cd7342cd993a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 755 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 758 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15636 |
-| Eigene Unterfunktions-IDs | 168 | 807 |
+| Roslyn-Einträge | 4231 | 15720 |
+| Eigene Unterfunktions-IDs | 168 | 815 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1019, neu 11547, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1019, neu 11631, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1455 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1457 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2742 | 183 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 266 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Main | 113 / 269 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Dachformen am Eigenheim](https://github.com/themakina/Bloom-Prosper/blob/4c809ad2db447263d7030d4bf637cacf50d1c0208f6444f79160cd7342cd993a/docs/Weitental2/Tests31/Dachformen-Linux.txt) · [Spielcode d4a81a32123c](https://github.com/themakina/Bloom-Prosper/commit/d4a81a32123cecbd0d4a0e1eb44a4e4f99cc04c6a7463e9b8b4443530fa8eb7e). Acht Dachformen in drei Neigungen mit Firstrichtung oder hoher Seite, Giebelflächen am Rechteck- und Winkelhaus, Kehle ohne Sprung und Mulde, Neudeckung bei jedem Wechsel ohne doppelte Giebel, Flachdach mit Attika und eigenen Deckungen, 12 ungültige Dachangaben abgelehnt, Regenschatten nach der Dachform und Preisschutz mit Satteldach. Im Spiel Werkzeug Dach mit Form, Neigung, Richtung und Deckung, Giebelzeile im Voranschlag, Strg + Z, Bau und Laden. Grenzen: ein Dach je Haus, fester Überstand und feste Traufhöhe, kein Raum unter dem Dach, Windows und persönliche Abnahme offen.
 - [Ring am gezeigten Ziel in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Ein Ring markiert das gezeigte Ziel vier Sekunden lang über dem Bild, am Brunnen und am Wohnhaus, in der Hofansicht keiner, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Folgen der eigenen Figur in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ego-Ansicht wie F, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Laufender Hof nach dem Abbau eines Beets](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Baut der laufende Hof ein Beet ab, vereint Teilflächen oder kauft neu ein, bleibt er laufend, auch nach dem Laden, im Linux-Kern und im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
