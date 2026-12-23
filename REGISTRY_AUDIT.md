@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...bf97f4160dc46dd3e592984b5465648681e5c97d24c47fd292d774da2ae21d9d) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/32e7c96cf5f1b47bffc4aeaf10200d2216219f11dc7354eb6d4dd82687c3b943) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 727 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14897 |
+| Roslyn-Einträge | 4231 | 14903 |
 | Eigene Unterfunktions-IDs | 168 | 799 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1015, neu 10806, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1015, neu 10812, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1403 | 133 | 123 / 255 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2672 | 177 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2673 | 177 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 244 | 28 | 45 / 141 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Erinnerungen am Hoftor der Nachbarhöfe](https://github.com/themakina/Bloom-Prosper/blob/32e7c96cf5f1b47bffc4aeaf10200d2216219f11dc7354eb6d4dd82687c3b943/docs/Weitental2/Tests31/Hoftor-Erinnerung-Linux.txt) · [Spielcode bf97f4160dc4](https://github.com/themakina/Bloom-Prosper/commit/bf97f4160dc46dd3e592984b5465648681e5c97d24c47fd292d774da2ae21d9d). Erinnerungen der Haushalte in der Bindung am Hoftor auf einem Hof mit Dorfleben: Wechsel nur wegen schlechter Erinnerung mit der stärksten schlechten Erinnerung als Grund in Beleg und Hofpost, Bleiben nur wegen guter Erinnerung, kleiner Ärger verdrängt nicht den größeren Grund, Zug und Bindung aller vier Haushalte unabhängig nachgerechnet, alle Gründe höchstens 77 von 80 Zeichen, zehn Gegenproben erkannt, im Linux-Kern. Ob Spieler den Grund in der Hofpost verstehen und ihre Kunden mit fairen Preisen und frischer Ware halten, zeigt erst die persönliche Abnahme. Windows offen.
 - [Hoftor der Nachbarhöfe](https://github.com/themakina/Bloom-Prosper/blob/364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac/docs/Weitental2/Tests31/Sammlung25-Linux.txt) · [Spielcode b9ebca15fb47](https://github.com/themakina/Bloom-Prosper/commit/b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07). Zug und Bindung von vier Haushalten unabhängig nachgerechnet, Verkauf zweier Nachbarhöfe am Erntetag mit Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des Hofs auf den Cent, Kundenwechsel mit Grund in der Hofpost, Mahlzeiten mit Ware vom Hoftor, 13 beschädigte Spielstände und das Betriebsbuch mit 415 Stück am Hoftor in zwei Welten über 168 Tage im Linux-Kern, Haushalte, Haushaltsbuch, Wochenvergleich und Kundschaft nach einem Einkauf am Hoftor im Linux-Client ohne Bildausgabe. Ob Spieler den Wechsel ihrer Kunden verstehen und ausgleichen können, zeigt erst die persönliche Abnahme. Windows offen.
 - [Nachbarhöfe als Betriebe](https://github.com/themakina/Bloom-Prosper/blob/364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac/docs/Weitental2/Tests31/Sammlung25-Linux.txt) · [Spielcode b9ebca15fb47](https://github.com/themakina/Bloom-Prosper/commit/b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07). Betriebsbuch der drei Nachbarhöfe in zwei Welten über 168 Tage an jedem Morgen nachgerechnet (Pacht, Löhne, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit, Tilgung), Wachsen und Schrumpfen nur montags nach vier Wochen, Kredit mit Abverkauf, Aufgabe mit Nachfolge, die drei Reaktionen auf deine Verkäufe, Ernteausfall und Marktanteile in gezielten Fällen im Linux-Kern, Karten mit Reaktion, Betriebszahlen und Marktanteil im Linux-Client ohne Bildausgabe. Im gewöhnlichen Spiel der Messung nahm kein Hof einen Kredit und keiner gab auf. Windows und persönliche Abnahme offen.
 - [Eigenes Haus mit Räumen, Türen, Fenstern und Belägen](https://github.com/themakina/Bloom-Prosper/blob/364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac/docs/Weitental2/Tests31/Sammlung25-Linux.txt) · [Spielcode b9ebca15fb47](https://github.com/themakina/Bloom-Prosper/commit/b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07). Eigenheim am Landhaus geplant, Räume von Ecke zu Ecke mit gemeinsamen Wänden, Türen und Fenster je Wandstück, 85 Beläge in 16 Arten mit Farbton, Kostenvoranschlag mit Bau in einem Zug, Umbau nur für Neues, Wegnetz durch die Türen, Laden mit abgelehnten Spielständen, Preisschutz und Abbau ohne Erlös. Im Spiel Raum, Tür und Fenster mit der Maus, Beläge, Dach, Umbau, Hofsuche und F1. Achsparallel, ein Geschoss, Walmdach, Entwurf nicht gespeichert. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

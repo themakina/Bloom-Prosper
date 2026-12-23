@@ -8256,22 +8256,23 @@ neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalBusiness(NeighbourFarm)
 neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.BusinessLine(int,int,int ?,decimal ?)	266	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalShareLine()	274	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.ShareLine(bool,RivalShare ?)	276	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.ctor(int,int,string,int,decimal,string)	17	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.Switch.get	19	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.Switch.init	19	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.ctor(int,string,decimal,int,int,int,int,int,string)	23	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Pull	25	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Bond	26	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Buys	27	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalFactor(NeighbourFarm,string)	33	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GatePrice(NeighbourFarm,string)	35	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GatePullOf(NeighbourFarm,int,string)	38	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GateRecent(int)	54	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalGate(NeighbourFarm,string,int)	59	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalGateTrim(RivalFirm)	83	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GateWeek(NeighbourFarm,int)	89	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.LastGate(int)	91	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.ValidGate(State)	97	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.ctor(int,int,string,int,decimal,string)	18	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.Switch.get	20	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GateSale.Switch.init	20	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.ctor(int,string,decimal,int,int,int,int,int,int,string)	24	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Pull	26	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Bond	27	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.GatePull.Buys	28	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalFactor(NeighbourFarm,string)	34	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GatePrice(NeighbourFarm,string)	36	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GatePullOf(NeighbourFarm,int,string)	39	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GateGrudge(int)	57	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GateRecent(int)	59	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalGate(NeighbourFarm,string,int)	64	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.RivalGateTrim(RivalFirm)	88	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.GateWeek(NeighbourFarm,int)	94	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.LastGate(int)	96	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
+neu	–	–	native/TalCore/RivalHomes.cs	Tal.Valley.ValidGate(State)	102	–	BP-086 BP-066 BP-065 BP-083	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.RootContact.ctor(int,int,int,int,int,int,bool)	7	–	BP-031	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.SeedSpacing.ctor(string,int,double ?,int,int)	9	–	BP-031	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.NutrientShortage(Tile,Planting)	13	–	BP-031	Fachvergleich offen
@@ -11154,16 +11155,21 @@ neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Unwind(Valley)	
 neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Legacy()	331	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Broken()	352	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Broken().Try(Action,Action,string)	356	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Check(bool,string)	12	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Reload(Valley)	13	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Night(Valley,string)	14	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Reject(Valley,string)	16	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Customer(Valley,int,int,int)	23	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Expect.ctor(int,int,int,string)	30	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Weigh(Valley,int,string,decimal)	31	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Plan(Valley,string,decimal,int)	42	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Run()	53	–	BP-086 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Run().Try(Action,Action,string)	133	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Check(bool,string)	13	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Reload(Valley)	14	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Night(Valley,string)	15	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Reject(Valley,string)	17	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Customer(Valley,int,int,int)	24	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Expect.ctor(int,int,int,string)	31	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Weigh(Valley,int,string,decimal)	32	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Grudge(Valley,int)	43	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Signed(int)	48	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Recalled(string ?,string)	49	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Plan(Valley,string,decimal,int)	51	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Memories()	69	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Memories().home(int)	76	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Run()	111	–	BP-086 BP-066 BP-083	Fachvergleich offen
+neu	–	–	native/TalTests/RivalHomeTests.cs	Tal.RivalHomeTests.Run().Try(Action,Action,string)	191	–	BP-086 BP-066 BP-083	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Check(bool,string)	12	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Reload(Valley)	13	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Reject(Valley,string)	16	–	BP-086 BP-066	Fachvergleich offen
