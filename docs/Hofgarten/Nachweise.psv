@@ -596,6 +596,7 @@ lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜB
 erntekalender31|TalCore/FarmOverview.cs|Tal/HarvestCalendarChecks.cs|Erntekalender|OK ERNTEPLAN ·|HarvestCalendarChecks
 betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEBSREGELN ·|Run
 regelabend|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK REGELABEND ·|Evening
+regelabholung|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK REGELABHOLUNG ·|Pickup
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
 ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
@@ -1375,6 +1376,7 @@ steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAG
 steuerbudget|TalCore/Counsel.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BUDGET ·|Budget
 steuerabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABEND ·|Evening
 steuerabendfolge|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABENDFOLGE ·|Ahead
+steuerabholabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABHOLABEND ·|Pickup
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
