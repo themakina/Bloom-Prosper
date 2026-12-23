@@ -194,6 +194,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-weltmarkt")){foreach(var frame in WorldMarketChecks())yield return frame;yield break;}  // ↳ Prüft nur das Weltmarkt-Modul im Fenster der Börse (BP-066.12).
         if(OS.GetCmdlineUserArgs().Contains("--tal-spielleitung")){foreach(var frame in DirectorChecks())yield return frame;yield break;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-konkurrenz")){foreach(var frame in RivalChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Nachbarhöfe am Markt (BP-086.02).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-jahresvergleich")){foreach(var frame in YearPaperChecks())yield return frame;yield break;}  // ↳ Prüft nur die Seite „Höfe im Jahresvergleich“ im Talboten (BP-086.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-freunde")){foreach(var frame in FriendChecks())yield return frame;yield break;}  // ↳ Prüft nur die Freundschaften im Dorf (BP-058.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-gedaechtnis")){foreach(var frame in MemoryChecks())yield return frame;yield break;}  // ↳ Prüft nur die Erinnerungen im Tal (BP-083.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-regenschatten")){foreach(var frame in RainChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachmaße, Regenmesser und Regen am Ort im Hofatlas (BP-103.14).
@@ -449,6 +450,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in WorldMarketChecks())yield return frame;  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, in deren Fenster es liegt.
         foreach(var frame in DirectorChecks())yield return frame;  // ↳ Prüft die KI-Spielleitung im Dorfkalender nach der Börse (BP-088.03).
         foreach(var frame in RivalChecks())yield return frame;  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, aus der ihr Verweis führt.
+        foreach(var frame in YearPaperChecks())yield return frame;  // ↳ Prüft den Jahresvergleich im Talboten nach den Nachbarhöfen, zu denen sein Verweis führt (BP-086.04).
         foreach(var frame in FriendChecks())yield return frame;  // ↳ Prüft Plaudern, Geschenke und Briefe aus dem Dorf (BP-058.01, 058.15 bis 058.17).
         foreach(var frame in MemoryChecks())yield return frame;  // ↳ Prüft die Erinnerungen im Tal mit Hofpost, Hofchronik, Freunden, Personal und Löschen (BP-083.05).
         foreach(var frame in RainChecks())yield return frame;  // ↳ Prüft Dachmaße, Regenmesser und Regen am Ort nach der Bodentemperatur (BP-103.14).
