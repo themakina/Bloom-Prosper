@@ -7,7 +7,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
     // Lesbare Texte aus Spielersicht (BP-105.06). Einheiten bleiben beim Umbruch bei ihrer Zahl, in Wörtern, in Zeilen
     // mit der Spielschrift und in den zweizeiligen Kurzangaben. Navigation, „Mehr“ und die Kartenansicht erklären jeden
     // Eintrag mit einem eigenen Satz statt des allgemeinen Hinweises zur Auswahl. Der Kompass nennt Blickrichtung und
-    // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet in der Einzahl.
+    // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet in der Einzahl. Bei großer Schrift steht
+    // jeder Absatz in einem Grad.
     IEnumerable<int> LegibilityChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Lesbarkeit";  // ↳ Benennt Fehlermeldungen dieser Probe.
         int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
@@ -202,6 +203,37 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         V.F.Stats["sold"]=sold;V.S.Distance=walked;  // ↳ Der Schaugarten bleibt unverändert.
         Must(since.Contains("1.234 verkauft",StringComparison.Ordinal)&&since.EndsWith("10.777 m zu Fuß",StringComparison.Ordinal),"Tausenderpunkt in der Hofübersicht · "+since);  // ↳ Vorher „10777 m zu Fuß“.
         GD.Print("OK ZAHLEN IM SPIEL · deutsches Zahlenformat unabhängig vom Rechner, 9,8 h · Hofübersicht mit 1.234 verkauft und 10.777 m zu Fuß");  // ↳ Eigene Zeile für das Register.
+
+        // 7 · Absätze in einem Grad (BP-105.06): Bei 120 % Textgröße stehen alle Zeilen eines Absatzes in derselben Schriftgröße und in
+        // so vielen Zeilen wie bei 100 %. Der Brief der Talgeschichte darf mehr Zeilen nutzen, lässt aber die letzte freie stehen. Vorher verkleinerte das Zeichnen
+        // jede zu breite Zeile für sich, so standen im Hinweis der ausgeschalteten Börse Zeilen in 16 und in 19 Punkten untereinander.
+        int textSize=Desk.Text,ruled=Ui.FaceIssues.Count;Desk.Text=100;  // ↳ Textgröße und Befunde vor dem Abschnitt, zuerst die Grundgröße.
+        const string gauge="Unter einem Dachüberstand und im Windschatten eines Hauses kommt bei Wind nur ein Teil des Regens an, auch auf einem Beet. "+  // ↳ Hinweis im Regenmesser,
+            "Zwei Regenmesser zeigen den Unterschied: einer steht im Freiland, einer unter der Traufe des Landhauses.";  // ↳ 16 Punkte auf 347 Punkten Breite.
+        var (gaugeLines,gaugeSize)=Ui.Flow(gauge,347,16,true);string[] hundred=[..gaugeLines];  // ↳ Kopie, bei 100 % ist die Liste der Zeilenpuffer von Rows.
+        Must(gaugeSize==16&&hundred.SequenceEqual(Ui.Rows(gauge,347,16,true)),"Absatz bei 100 % wie Rows · "+gaugeSize+" Punkte");  // ↳ Bei 100 % ändert sich nichts.
+        Desk.Text=120;  // ↳ Größte Textgröße der Einstellungen.
+        var (large,grade)=Ui.Flow(gauge,347,16,true);  // ↳ Derselbe Absatz bei 120 %.
+        Must(large.Count==hundred.Length&&grade is >16 and <=19&&large.All(l=>Ui.TextWidth(l,grade)<=347),"Absatz bei 120 % in einem Grad · "+large.Count+" Zeilen zu "+grade+" Punkten");  // ↳ Gleich viele Zeilen, jede passt.
+        const string letter="Hallo Mila, erinnerst du dich an den ersten Brief? Aus einem neuen Hof ist ein Teil von Auengrund geworden. "+  // ↳ Brief der Talgeschichte,
+            "Zum Schluss hätten wir noch drei Wünsche. Danach feiern wir mit dir in der Gaststube.";  // ↳ 14 Punkte, Platz für sieben Zeilen.
+        int letterRows=Ui.Rows(letter,347,14).Count;var (tight,tightSize)=Ui.Flow(letter,347,14);var (roomy,roomySize)=Ui.Flow(letter,347,14,most:7);  // ↳ Grundgröße, ohne und mit Höchstzahl.
+        Must(tight.Count==letterRows&&roomy.Count<=6&&roomySize>tightSize&&roomy.All(l=>Ui.TextWidth(l,roomySize)<=347),  // ↳ Mit Höchstzahl größer und eine Zeile frei, ohne bleibt die Zeilenzahl.
+            "Brief in bis zu sechs Zeilen größer · "+tight.Count+" Zeilen zu "+tightSize+", "+roomy.Count+" Zeilen zu "+roomySize+" Punkten");  // ↳ Nennt beide Fassungen.
+        const string forward="Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.";  // ↳ Zwei von drei Zeilen im Grafikfenster.
+        int forwardRows=Ui.Rows(forward,476,17).Count;var (spare,spareSize)=Ui.Flow(forward,476,17,most:3);  // ↳ Grundgröße und große Schrift mit drei freien Zeilen.
+        Must(forwardRows==2&&spare.Count==2,"Letzte freie Zeile bleibt frei · "+string.Join(" / ",spare)+" · "+spareSize+" Punkte");  // ↳ Wüchse er auf drei, stieße er an den Absatz darunter.
+        Must(!V.MarketOn,"Schaugarten ohne laufende Börse");  // ↳ Nur dann zeigt das Fenster den Hinweis.
+        StartMenu("boerse");yield return 0;yield return 0;  // ↳ Börse im Tal.
+        int[] course=Ui.MarketInk();Open("");Desk.Text=textSize;yield return 0;  // ↳ Schriftgrößen der Hinweiszeilen, danach Fenster zu und Textgröße wie vorher.
+        Must(course is {Length:>=5}&&course.All(s=>s==course[0])&&course[0]>16,"Hinweis der Börse in einem Grad · "+string.Join(" / ",course)+" Punkte");  // ↳ Vorher 19 und 16 Punkte untereinander.
+        Must(Ui.FaceIssues.Count==ruled,"Keine neuen Befunde bei großer Schrift · "+string.Join(" · ",Ui.FaceIssues.Skip(ruled)));  // ↳ Die Regelprüfung bleibt still.
+        // Im Bedarf der Dorfansicht bleiben Ware und Menge beim Umbruch zusammen. Vorher endete eine Zeile mit „Fisch“ und die nächste begann mit „8“.
+        var needs=Townships.All(1).Values.Select(t=>Hud.TownDemand(t,g=>8)).ToArray();  // ↳ Bedarf aller Orte der ersten Gegend, je Gruppe acht Stück.
+        Must(needs.Length>0&&needs.All(d=>!Hud.Words(d).Contains("8")),"Ware und Menge im Bedarf zusammen · "+needs.FirstOrDefault());  // ↳ Keine Menge als eigenes Wort.
+        GD.Print($"OK ABSÄTZE IN EINEM GRAD · Hinweis im Regenmesser bei 120 % in {large.Count} Zeilen zu {grade} Punkten wie bei 100 % in {hundred.Length} Zeilen · "+  // ↳ Eigene Zeile für das Register.
+            $"Brief der Talgeschichte in {roomy.Count} statt {letterRows} Zeilen zu {roomySize} statt {tightSize} Punkten, die letzte der sieben Zeilen bleibt frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig · "+  // ↳ Messwerte.
+            $"Hinweis der ausgeschalteten Börse in {course.Length} Zeilen zu {course[0]} Punkten · Ware und Menge im Bedarf von {needs.Length} Orten zusammen");  // ↳ Bedarf der Dorfansicht.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 
@@ -227,6 +259,7 @@ public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeig
     }  // ↳ Ende von PanelInk
     internal int[] TitleInk()=>PanelInk(new(Left,160,208,46));  // ↳ Titelzeile links vom Kennzeichen, zwischen Kopfzeile und Trennlinie.
     internal int[] CameraHintInk()=>PanelInk(new(Left,485,Span,65));  // ↳ Hinweiszeilen unter den Schaltern im Kamerafenster.
+    internal int[] MarketInk()=>PanelInk(new(Left,262,Span,175));  // ↳ Zeilen im Hinweis der ausgeschalteten Börse, ohne Stand darüber und Pausenhinweis darunter.
     // Wert der Spalte i der Kopfleiste wie im Spiel: Kasse, Vorrat, Gießkanne oder Brunnen (BP-105.06).
     internal static string HeadValue(int i,decimal value,int of=0)=>i switch{0=>Euro.Show(value),1=>StockText((int)value,of),2=>CanText(value,of),_=>Litres(value)};  // ↳ Dieselben Texte wie in Header.
     internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.

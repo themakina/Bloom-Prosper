@@ -11,11 +11,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string decision="",outcome="",remedy="",pinText="",pinKey="";  // ↳ Legt decision, outcome, remedy, pinText, pinKey vom Typ string an
     internal string GuideOutcome=>outcome;  // ↳ Die Spielprobe liest die Folgen der offenen Hilfe unter „Kosten und Folgen“.
     float? lessonDistance,lessonYaw;  // ↳ Legt lessonDistance, lessonYaw vom Typ float? an
-    void Paragraph(string text,float x,float y,float width,Color color,int max,int size=17,int step=23){  // ↳ Definiert die Aktion Paragraph
-        var lines=Rows(text,width,size);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl (BP-105.06).
+    // Absatz in höchstens max Zeilen, die letzte erlaubte endet bei mehr Text mit „…“. Bei großer Schrift behält er die Zeilenzahl der
+    // Grundgröße, nach der sich viele Fenster richten. Mit grow hält der Aufrufer max Zeilen frei, dann darf er bis eine Zeile vor max wachsen.
+    void Paragraph(string text,float x,float y,float width,Color color,int max,int size=17,int step=23,bool grow=false){  // ↳ Zeichnet einen Absatz.
+        var (lines,shown)=Flow(text,width,size,most:grow?max:0);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, ein Grad für alle Zeilen (BP-105.06).
         for(int i=0;i<lines.Count;i++){  // ↳ Zeichnet Zeile für Zeile.
-            if(i==max-1&&lines.Count>max){T(lines[i]+" …",x,y,width,size,color);return;}  // ↳ Mehr Zeilen als Platz: die letzte erlaubte Zeile endet mit Auslassung.
-            T(lines[i],x,y,width,size,color);y+=step;  // ↳ Zeile zeichnen und zur nächsten rücken.
+            if(i==max-1&&lines.Count>max){T(lines[i]+" …",x,y,width,shown,color,exact:true);return;}  // ↳ Mehr Zeilen als Platz: die letzte erlaubte Zeile endet mit Auslassung.
+            T(lines[i],x,y,width,shown,color,exact:true);y+=step;  // ↳ Zeile im Grad des Absatzes zeichnen und zur nächsten rücken.
         }  // ↳ Ende der Zeilen
     }  // ↳ Ende von Paragraph
     string ObjectState(Site b){  // ↳ Definiert ObjectState mit Rückgabetyp string

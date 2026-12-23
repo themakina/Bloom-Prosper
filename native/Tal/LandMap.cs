@@ -202,7 +202,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         int i=0;  // ↳ Laufende Nummer des Eintrags.
         void Chip(Color c,string name,bool hatch=false,bool sight=false,bool relic=false,bool town=false,bool city=false,bool plot=false,bool own=false){  // ↳ Farbfeld mit Namen.
             float x=LandX+i%4*151,y=384+i/4*20;i++;  // ↳ Zeilenweise in vier Spalten zu 151 Punkten, fünf Reihen zu 20 Punkten.
-            if(plot)PlotSign(new(x+8,y),16,own);  // ↳ Fähnchen statt Farbfeld (BP-012.05).
+            if(plot)PlotSign(new(x+8,y),16,own,onPaper:true);  // ↳ Fähnchen statt Farbfeld (BP-012.05), zum Kauf in der Farbe des Namens daneben.
             else if(town||city)TownSign(new(x+8,y),16,city,1,onPaper:true);  // ↳ Markise statt Farbfeld (BP-012.03), in der Farbe des Namens daneben.
             else if(sight)LandSight(new(x+8,y),5);  // ↳ Raute statt Farbfeld.
             else if(relic)LandRelic(new(x+8,y),6,true);  // ↳ Kiste statt Farbfeld (BP-012.02).

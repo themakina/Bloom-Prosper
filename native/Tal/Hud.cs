@@ -102,17 +102,39 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);  // ↳ Ruft DrawTextureRect auf
     }  // ↳ Ende von Icon
     string clippedAtPointer="";  // ↳ Initialisiert clippedAtPointer mit ""
-    void T(string text,float x,float y,float w,int size,Color c,bool center=false,bool serif=false,bool right=false){  // ↳ Definiert die Aktion T
+    void T(string text,float x,float y,float w,int size,Color c,bool center=false,bool serif=false,bool right=false,bool exact=false){  // ↳ Definiert die Aktion T. exact: size ist schon der Grad aus Flow.
         if(!Explaining&&hoverAge>=Botanical.TipTime&&w>=18&&text.Length>0){  // ↳ Führt den Zweig aus, wenn !Explaining&&hoverAge>=Botanical…
             var area=new Rect2(x,y-size*.65f,w,size*1.3f);  // ↳ Initialisiert area mit ein neues Objekt vom Typ Rect2
             if(ScreenRect(area).HasPoint(hoverPoint)&&text.Any(char.IsDigit))valueAtPointer=text;  // ↳ Setzt valueAtPointer auf text, falls ScreenRect(area).HasPoint(hoverPoint…
         }  // ↳ Ende von Bedingung !Explaining&&hoverAge>=Botanical…
-        Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left);  // ↳ Gibt serif?display:Body aus
+        Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left,exact);  // ↳ Schreibt die Zeile, mit exact im Grad des Absatzes
     }  // ↳ Ende von T
     void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){  // ↳ Definiert die Aktion Hint
-        var lines=Rows(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben (BP-105.06).
-        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,size,c);y+=line;}  // ↳ Zeichnet jede Zeile und rückt um den Zeilenabstand weiter.
+        var (lines,shown)=Flow(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben, ein Grad für alle Zeilen (BP-105.06).
+        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,shown,c,exact:true);y+=line;}  // ↳ Zeichnet jede Zeile im Grad des Absatzes und rückt um den Zeilenabstand weiter.
     }  // ↳ Ende von Hint
+    // Zeilen eines Absatzes und der Grad, in dem alle stehen (BP-105.06). Bis 100 % Textgröße bricht er um wie Rows. Darüber bricht er
+    // im größten Grad bis zur gewählten Textgröße um, in dem jede Zeile passt und er nicht mehr Zeilen braucht als in der Grundgröße,
+    // nach der sich Fenster, Proben und Aufrufer mit Rows(…).Count richten. Hält ein Aufrufer most Zeilen frei und richtet nichts nach
+    // der Zeilenzahl aus, wie beim Brief der Talgeschichte, darf er mehr Zeilen nutzen und lässt dabei die letzte freie Zeile frei,
+    // so rückt er nicht an das, was darunter steht. Gelingt das in keinem größeren Grad, bleibt er in der Grundgröße. Vorher verkleinerte das Zeichnen jede zu breite Zeile für sich, so standen
+    // bei 120 % große und kleine Zeilen in einem Absatz untereinander. Das Ergebnis bleibt gemerkt, so bricht nicht jedes Bild
+    // denselben Absatz mehrmals um.
+    readonly Dictionary<(string Text,float Width,int Size,int Want,bool Keep,int Most),(string[] Lines,int Shown)> flows=[];  // ↳ Absätze bei mehr als 100 % Textgröße.
+    internal (IReadOnlyList<string> Lines,int Shown) Flow(string text,float width,int size,bool keepEmpty=false,int most=0){  // ↳ Für Hint, Paragraph und eigene Absätze.
+        int want=BriefSize(size);  // ↳ Grad in der gewählten Textgröße, wie ihn Write für eine einzelne Zeile wählt.
+        if(want<=size)return (Rows(text,width,size,keepEmpty),want);  // ↳ Bis 100 % passt jede Zeile auch in want. Die Liste ist der Zeilenpuffer von Rows.
+        var key=(text,width,size,want,keepEmpty,most);if(flows.TryGetValue(key,out var known))return known;  // ↳ Schon umbrochen.
+        if(flows.Count>256)flows.Clear();  // ↳ Begrenzt den Speicher, wenn sich Texte laufend ändern.
+        int count=Rows(text,width,size,keepEmpty).Count;  // ↳ Zeilen in der Grundgröße.
+        int room=most>count?Math.Max(count,most-1):count;  // ↳ So viele Zeilen darf der Absatz in einem größeren Grad haben.
+        for(int grade=want;grade>size;grade--){  // ↳ Vom gewählten Grad abwärts.
+            var lines=Rows(text,width,grade,keepEmpty);  // ↳ Umbruch in diesem Grad.
+            if(lines.Count<=room&&Fits(lines,width,grade))return flows[key]=([..lines],grade);  // ↳ Genug Platz und jede Zeile passt.
+        }  // ↳ Ende der Grade
+        return flows[key]=([..Rows(text,width,size,keepEmpty)],size);  // ↳ Sonst Umbruch und Grad der Grundgröße.
+    }  // ↳ Ende von Flow
+    bool Fits(List<string> lines,float width,int size){foreach(var line in lines)if(DrawnWidth(Body,line,size)>width)return false;return true;}  // ↳ Jede Zeile passt so, wie sie gezeichnet wird, auch ein einzelnes langes Wort.
     bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(MouseAt);  // ↳ Hot liefert ScreenRect(r).HasPoint(MouseAt)
     // A single condition controls availability and the explanation, including keyboard navigation.
     void Button(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>  // ↳ Button liefert Button(x,y,w,h,title,handler,primary…
