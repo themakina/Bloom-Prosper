@@ -89,9 +89,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Nachrichten a
     // je Tag für die Wetterlage.
     static uint NewsRoll(uint seed,int year,int season,int part)=>Mix(Mix(Mix(Mix(seed,NewsChannel),year),season),part);  // ↳ Unabhängig von allen anderen Ziehungen
 
-    // Zieht alle Zeilen ohne Zurücklegen nach Gewicht. Nur ganze Zahlen, deshalb auf jedem Rechner dieselbe Folge.
-    static VillageNewsRow[] Shuffle(List<VillageNewsRow> rows,List<int> weights,uint roll){  // ↳ Verändert nur die übergebenen Listen
-        var bag=new VillageNewsRow[rows.Count];  // ↳ Die gemischte Folge
+    // Zieht alle Zeilen ohne Zurücklegen nach Gewicht. Nur ganze Zahlen, deshalb auf jedem Rechner dieselbe Folge. Anlass
+    // und Festprogramm des Dorfkalenders mischen ebenso (BP-088.08).
+    static T[] Shuffle<T>(List<T> rows,List<int> weights,uint roll){  // ↳ Verändert nur die übergebenen Listen, Zeilen jeder Tabelle
+        var bag=new T[rows.Count];  // ↳ Die gemischte Folge
         for(int i=0;i<bag.Length;i++){  // ↳ Zieht jede Zeile genau einmal
             int at=(int)(Mix(roll,i)%(uint)weights.Sum());  // ↳ Stelle in der Gewichtsfolge der übrigen Zeilen
             int j=0;  // ↳ Index der gezogenen Zeile

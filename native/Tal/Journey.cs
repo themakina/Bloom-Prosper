@@ -148,6 +148,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         journeyPage=Math.Max(0,Array.FindIndex(choices,e=>e.Key==journeyKey))/JourneyRows;  // ↳ Setzt journeyPage auf Math.Max(0,Array.FindIndex(choices,e=>e…
     }  // ↳ Ende von OpenJourney
     void OpenNote(Bulletin note){OpenJourney(Valley.NoticeChain(note.Path)!=null?"chain":note.Path);reading=note;}  // ↳ Definiert die Aktion OpenNote
+    // Ganzer Text einer Meldung im Fenster „Meldung“: Beginn, Breite, Schrift und Zeilenabstand wie gezeichnet, Platz bis
+    // zu den Schaltflächen bei 674. Proben prüfen damit lange Meldungen wie die des Dorfkalenders (BP-088.08).
+    const int NoteTop=295,NoteWidth=1100,NoteSize=22,NoteLine=32,NoteRoom=(674-NoteTop)/NoteLine;  // ↳ Elf Zeilen über den Schaltflächen
+    internal bool NoteFits(string text)=>Rows(text,NoteWidth,NoteSize,true).Count<=NoteRoom;  // ↳ Derselbe Umbruch wie beim Zeichnen
     bool Unread(string key)=>App.News.Any(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery);  // ↳ Unread liefert ob es einen Treffer in App.News gibt
     void ReadDiscovery(string key){  // ↳ Definiert die Aktion ReadDiscovery
         foreach(var n in App.News.Where(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery).ToArray())  // ↳ Verarbeitet jedes n aus App.News.Where(n=>n.Path==key&&!n.Read&&n…
@@ -257,7 +261,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             reading!=null?"Meldung":choosingGoal?"Eigene Vorhaben":noticeSettings?"Hinweise anpassen":"Möglichkeiten am Hof");  // ↳ Übergibt reading!=null?"Meldung":choosingGoal?"Eigene Vorhaben":noticeSettings?"Hi…
         if(reading is {} note){  // ↳ Führt den Zweig aus, wenn reading is {} note
             T($"Tag {note.Day}   ·   {note.Minutes/60:00}:{note.Minutes%60:00}   ·   {noticeNames[(int)note.Kind]}   ·   {note.Count}×",208,229,1140,20,Green);  // ↳ Ruft T auf
-            Hint(note.Text,208,295,1100,Ink,22,32);  // ↳ Ruft Hint auf
+            Hint(note.Text,208,NoteTop,NoteWidth,Ink,NoteSize,NoteLine);  // ↳ Ganzer Text der Meldung, umbrochen wie in NoteFits
             Button(208,674,288,54,"Zurück zur Post",()=>App.Open("inbox"));  // ↳ Bietet „Zurück zur Post“ als Aktion an
             if(note.Site>0&&V.By(note.Site)!=null)Button(518,674,266,54,"Zum Ort",()=>App.Inspect(note.Site,true));  // ↳ Bietet „Zum Ort“ als Aktion an, falls note.Site>0&&V.By(note.Site)!=null
             if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,note.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>OpenChronicle(note),true);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.

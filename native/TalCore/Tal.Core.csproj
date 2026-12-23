@@ -13,6 +13,7 @@
   <ItemGroup><EmbeddedResource Include="Jury.psv" LogicalName="Jury.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Dorfnachrichten.psv" LogicalName="Dorfnachrichten.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Lieferechos.psv" LogicalName="Lieferechos.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Dorfkalender.psv" LogicalName="Dorfkalender.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Regalplan.psv" LogicalName="Regalplan.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Gartencenter.json" LogicalName="Gartencenter.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Bauphasen.json" LogicalName="Bauphasen.json" /></ItemGroup>
