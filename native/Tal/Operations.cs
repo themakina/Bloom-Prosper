@@ -149,9 +149,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Vor dem Laden bleiben {Kwh(estimate.Available-estimate.PumpEnergy)}",Left,464,Span,17,Green,false,true);  // ↳ Der Rest ist kein Versprechen für den nächsten Morgen.
         T($"{Kwh(Valley.PumpKwh)} je Abend mit Wasser über {Valley.BaseReach} m",Left,495,Span,16,Fade);  // ↳ Ein Abend mit mehreren entfernten Beeten zählt nur einmal.
     }  // ↳ Ende der Speicherwahl.
+    // Die Station steht und das Fenster zeigt ihr Programm. Sonst zeigt es nur „Noch keine Station“ und „Standort planen“,
+    // die Kurzhilfe nennt dann den Aufbau (BP-136.01).
+    bool StationBuilt=>V.Pump is {} built&&App.Station is {} program&&built.Id==program.Site;  // ↳ Wahr nur mit Station und ihrem Programm im Fenster.
     void StationPanel(){  // ↳ Definiert die Aktion StationPanel
         // Ohne Station endet das Fenster rund 30 Punkte unter Kanne und Brunnen statt über 130 leeren Punkten (BP-105.05).
-        Side("Technik   /   Wasser","Regenstation",V.Pump is {} built&&App.Station is {} program&&built.Id==program.Site?630:480);  // ↳ Der eingebaute Regler erhält zwei Seiten mit gemeinsamer Vorschau.
+        Side("Technik   /   Wasser","Regenstation",StationBuilt?630:480);  // ↳ Der eingebaute Regler erhält zwei Seiten mit gemeinsamer Vorschau.
         if(V.Pump is not {} pump||App.Station is not {} plan||pump.Id!=plan.Site){  // ↳ Führt den Zweig aus, wenn V.Pump is not {} pump||App.Station is…
             Icon("sprinkler",Left+44,277,80);  // ↳ Ruft Icon auf
             T("Noch keine Station",Left+96,261,249,21,Ink);  // ↳ Zeichnet den Text „Noch keine Station“

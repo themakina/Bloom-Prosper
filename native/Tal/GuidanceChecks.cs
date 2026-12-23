@@ -5,6 +5,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     internal string ContextKey=>ContextTopic();  // ↳ Thema des offenen Fensters für die Hilfeprobe.
     internal string ContextTip=>ShortContext(ContextTopic());  // ↳ Kurzhilfe, wie sie unter dem Fenster steht (BP-136.01).
+    internal string HereTip=>HereStep(ContextTopic());  // ↳ Erster Schritt im Hinweisband für Einsteiger, ohne Betrag und Sonderfälle der Kurzhilfe.
     internal void JourneyAt(string key)=>OpenJourney(key);  // ↳ „Möglichkeiten am Hof“ mit gewähltem Eintrag.
     internal bool WaterBookOpen=>waterBook;  // ↳ Das Hilfefenster zeigt das Wasserbuch, die Probe erwartet dort den Schritt auf der Seite.
     internal void AuditSheet(){  // ↳ Definiert die Aktion AuditSheet
@@ -156,6 +157,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
         int total=0,disabled=0,windows=0,expected=0,ego=0;  // ↳ Zählt Einstiege, gesperrte Schaltflächen, geöffnete und erwartete Fenster mit eigenem Hilfethema sowie Sprünge in die Ego-Ansicht.
         HashSet<string> here=[];  // ↳ Themen, deren Kurzhilfe im offenen Fenster geprüft ist (BP-136.01).
+        HashSet<string> planned=[];  // ↳ Themen mit Weg, deren Sprung im Bauplan endet. Dort nennt das Band den Weg.
         HashSet<string> states=[];  // ↳ Initialisiert states mit []
         // Jede Anleitung passt in ihre Felder im Hilfefenster. Vorher lief „Folgen und Alternativen“ beim Personal mit sechs
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
@@ -177,7 +179,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Folgen prüfen“ im Test aus
                 Hit("Entscheidung öffnen");yield return 0;  // ↳ Löst „Entscheidung öffnen“ im Test aus
                 Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);  // ↳ Prüft !Ui.Explaining&&V.F.Money=…
-                if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel!=""&&(Panel!="help"||Ui.WaterBookOpen)){  // ↳ Nach dem Sprung ist das Fenster des Themas offen, auch eine Seite im Wasserbuch (BP-136.01).
+                // Ohne Anlage führt der Sprung in den Bauplan. Dort nennt das Band den Bau statt des Schritts im Fenster der Anlage.
+                if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel=="build"){  // ↳ Bauplan einer Anlage mit Weg.
+                    Must(Ui.HereTip==Explanation.All[key].Path.TrimEnd('.'),"Bauplan nennt den Weg · "+key+" · "+Ui.HereTip);planned.Add(key);}  // ↳ Etwa „Plane einen Teich und öffne am Ufer die Bestandsansicht“.
+                else if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel!=""&&(Panel!="help"||Ui.WaterBookOpen)){  // ↳ Nach dem Sprung ist das Fenster des Themas offen, auch eine Seite im Wasserbuch (BP-136.01).
                     Must(Ui.ContextTip==Explanation.All[key].Here.Split(". ")[0],"Hinweis nennt im offenen Fenster den Weg dorthin · "+key+" · "+Ui.ContextTip);here.Add(key);}  // ↳ Kurzhilfe und Band nennen den Schritt dort.
                 disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
                 KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
@@ -288,6 +293,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // In „Möglichkeiten am Hof“ ist die Hofchronik noch nicht offen, dort bleibt der Weg ins Hofbuch (BP-136.01).
         Ui.JourneyAt("chronicle");yield return 0;  // ↳ Eintrag der Hofchronik gewählt.
         Must(Panel=="help"&&Ui.ContextKey=="chronicle"&&Ui.ContextTip==Explanation.All["chronicle"].Path.TrimEnd('.'),"Möglichkeiten am Hof nennen den Weg zur Hofchronik · "+Ui.ContextTip);  // ↳ Weg statt Inhalt.
+        // An gebauten Anlagen nennt die Kurzhilfe den Schritt im Fenster statt des Baus (BP-136.01). Teich, Hühnerstall,
+        // Regenstation und Dorfsee hat der Schaugarten. Bienenstand, Offenstall und Räucherkammer entstehen hier auf dem Neustart.
+        LoadWorld(Valley.Create(263));V.F.Money=2000;Open("");yield return 0;  // ↳ Neustart mit Geld für drei Anlagen.
+        Open("station");yield return 0;  // ↳ Regenstation ohne Station.
+        Must(Panel=="station"&&Ui.ContextKey=="pump"&&Ui.ContextTip==Explanation.All["pump"].Path.TrimEnd('.'),"Regenstation ohne Station nennt den Aufbau · "+Ui.ContextTip);Open("");yield return 0;  // ↳ Dort steht nur „Standort planen“.
+        foreach(var (kind,panel) in new[]{("hive","flock"),(Pasture.Kind,"flock"),(Smokery.Kind,"fishery")}){  // ↳ Je Anlage ihr Fenster.
+            var trial=ValleyStore.Decode(ValleyStore.Encode(V));Cell? spot=null;  // ↳ Die Kopie probiert die Plätze.
+            foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Dieselbe Suchordnung wie in der Räucherkammerprobe.
+                if(trial.Build(kind,c).Ok){spot=c;break;}  // ↳ Der erste Platz, den der Bau annimmt.
+            Must(spot!=null&&V.Build(kind,spot.Value).Ok,"Bau für die Kurzhilfe · "+kind);yield return 0;  // ↳ Die Anlage steht.
+            Ui.Explain(kind);yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;  // ↳ Derselbe Weg wie bei jedem Thema.
+            Must(Panel==panel&&Target?.Kind==kind&&Ui.ContextKey==kind&&Ui.ContextTip==Explanation.All[kind].Here.Split(". ")[0],"Kurzhilfe an der Anlage · "+kind+" · "+Ui.ContextTip);here.Add(kind);  // ↳ Der Schritt im Fenster, nicht der Bau.
+            KeyPress(Key.F1);yield return 0;  // ↳ F1 im Fenster der Anlage.
+            Must(Ui.Explaining&&Ui.GuideTopic==kind,"F1 an der Anlage · "+kind+" · "+Ui.GuideTopic);  // ↳ Das Thema der Anlage.
+            Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Hilfe und Fenster schließen.
+        }  // ↳ Ende der Anlagen
+        Must(planned.SetEquals(["pump","coop",Pasture.Kind,"pond","hive",Smokery.Kind]),"Baupläne mit Weg · "+string.Join(", ",planned));  // ↳ Jede Anlage ohne Bau führt auf dem Neustart in den Bauplan.
         var marked=Explanation.All.Where(e=>e.Value.Path!="").Select(e=>e.Key).ToHashSet();  // ↳ Themen mit Weg ins eigene Fenster.
         Must(marked.Count>0&&here.SetEquals(marked),"Kurzhilfe im offenen Fenster · ungeprüft "+string.Join(", ",marked.Except(here)));  // ↳ Jedes dieser Fenster war nach dem Sprung offen.
         Open("");yield return 0;  // ↳ Ohne Fenster weiter.
@@ -298,7 +320,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(string issue in Ui.FaceIssues)GD.Print("PRÜFEN ",issue);  // ↳ Nennt jeden Befund vor dem Abbruch.
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund · ",  // ↳ Einstiege und Regeln wie bisher.
-            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in ",here.Count," offenen Fenstern und Werkzeugen nennt die Kurzhilfe den Schritt dort statt des Wegs, „Möglichkeiten am Hof“, Objekthilfe und Schlauchwagen den Weg");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen und der Fenster mit Kurzhilfe ohne Weg.
+            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in ",here.Count," offenen Fenstern und Werkzeugen nennt die Kurzhilfe den Schritt dort statt des Wegs, auch an Teich, Dorfsee, Hühnerstall, Offenstall, Bienenstand, Räucherkammer und Regenstation, „Möglichkeiten am Hof“, Objekthilfe, Schlauchwagen, ",planned.Count," Baupläne und die Regenstation ohne Station den Weg");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen und der Fenster mit Kurzhilfe ohne Weg.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
         Must(kept==screens.Length&&same==7,"Rückweg aus der Hilfe in allen Fenstern");  // ↳ Alle Fenster und alle sieben Ziele geprüft (BP-136.03).
         Must(ego==2,"Ego-Ansicht aus der Hilfe auf beiden Höfen");  // ↳ Neustart und Schaugarten.
