@@ -2180,6 +2180,12 @@ LOG.update(Erstesbeetspiel="Sammlung26-Linux")  # ↳ Lernwegprobe samt Schritt 
 EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran, ohne Lernweg bleibt sie stehen, "
                 "nach dem Umgraben steht die Figur außerhalb der Erde hinter dem Beet, im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# Bedienung, Paket 22: Der laufende Hof bleibt laufend, wenn ein Beet wegfällt, Teilflächen vereint werden, neu eingekauft
+# wird oder Ware zurückgeht (BP-136.09). Kern- und Clientprobe des Einstiegs prüfen den Abbau, die Belegarten stehen darum
+# auf diesem Lauf.
+LOG.update(Einstiegkern="Bedienung-Hof-Laeuft-Linux", Einstiegspiel="Bedienung-Hof-Laeuft-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag samt Abbau eines Beets aus einem Lauf.
+EVIDENCE.update(Einstiegkern="Einstieg, Hofaufbau und Hofalltag im Linux-Kern, dazu der laufende Hof nach Abbau eines Beets, Vereinen von Teilflächen und neuem Einkauf samt Laden und abgelehnten Tagen", Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg samt „Stopp“ während der Beetarbeit, Abbau eines Beets auf dem laufenden Hof und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Proben.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
