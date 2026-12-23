@@ -14,6 +14,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool setting;  // ↳ Legt setting vom Typ bool an
     Theme fieldTheme=null!;  // ↳ Initialisiert fieldTheme mit null!
     internal T Widget<T>(string id) where T:Control=>(T)fields[id];  // ↳ Widget liefert (T)fields[id]
+    internal bool FieldShown(string id)=>fields.TryGetValue(id,out var field)&&field.Visible;  // ↳ Für Proben: Ob ein Eingabefeld gerade zu sehen ist, auch wenn es nie angelegt wurde.
     internal bool Editing=>GetViewport().GuiGetFocusOwner() is LineEdit l&&l.IsVisibleInTree();  // ↳ Editing liefert GetViewport().GuiGetFocusOwner() is…
     internal bool BrushEditorFocused(){  // ↳ Nur die Eingabe zum gewählten Pinsel darf direkt in einen Strich übergehen.
         bool Focused(string id)=>fields.TryGetValue(id+".number",out var field)&&  // ↳ Verwendet das vorhandene Zahlenfeld des Reglers.
