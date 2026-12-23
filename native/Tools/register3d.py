@@ -2071,18 +2071,25 @@ LOG.update(Lesbarspiel="Sammlung24-Linux")  # ↳ Bindet die Lesbarkeitsprobe an
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die langen Titel im Inspektor.
 
 # BP-051.03: Tierrassen aus rasse.json. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger im Hühnerstall,
-# Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege und Bunte Deutsche Edelziege im Offenstall, Seite
-# „Rassen“ in beiden Ställen mit Reitern für Schafe und Ziegen und der Weg aus dem Hofatlas. Hühnerstall, Brutnest, Offenstall und
-# Ressourcenregister ändern sich mit, darum ziehen Stall-, Weide- und Ressourcennachweise auf denselben Lauf.
-LOG.update(Rassenkern="Tierrassen2-Linux", Rassenspiel="Tierrassen2-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
-LOG.update(Stallkern="Tierrassen2-Linux", Stallspiel="Tierrassen2-Linux", Weidekern="Tierrassen2-Linux", Weidespiel="Tierrassen2-Linux")  # ↳ Ställe mit Rassen im selben Lauf.
-LOG.update(Ressourcenkern="Tierrassen2-Linux", Ressourcenliste="Tierrassen2-Linux", Ressourcenwege="Tierrassen2-Linux")  # ↳ Das Register zählt neun Rassen als vollständig integriert.
+# Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege, Bunte Deutsche Edelziege und Rotes Höhenvieh im
+# Offenstall, Seite „Rassen“ in beiden Ställen mit Reitern für Schafe, Ziegen und Rinder und der Weg aus dem Hofatlas. Paket 3 bringt
+# das Hausrind mit Weidetränke und Kuhmilch. Hühnerstall, Brutnest, Offenstall, Fertigkeiten, Anfragen und Ressourcenregister ändern
+# sich mit, darum ziehen ihre Nachweise auf denselben Lauf.
+LOG.update(Rassenkern="Tierrassen3-Linux", Rassenspiel="Tierrassen3-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
+LOG.update(Stallkern="Tierrassen3-Linux", Stallspiel="Tierrassen3-Linux", Weidekern="Tierrassen3-Linux", Weidespiel="Tierrassen3-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
+LOG.update(Ressourcenkern="Tierrassen3-Linux", Ressourcenliste="Tierrassen3-Linux", Ressourcenwege="Tierrassen3-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
+LOG.update(Fertigkeitskern="Tierrassen3-Linux", Anlasskern="Tierrassen3-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung, Kuhmilch mit eigenen Anlässen in Café und Gasthof.
 PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
 EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
-                "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, alte Spielstände ohne neue Felder, "
-                "verfälschte Rassen und Preisschutz für alle Tierkäufe im Linux-Kern",  # ↳ Umfang der Kernproben.
-                Rassenspiel="Seite Rassen in Hühnerstall und Offenstall mit Vergleich in fünf Zeilen, Reitern Schafe und Ziegen, Steckbrief und Kauf, "
-                "Rasse auf der Seite Hühner, Speichern und Laden, Weg aus dem Hofatlas ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Bedienprobe.
+                "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, Weidetränke mit Ventil am Brunnen, "
+                "Hausrind und Rotes Höhenvieh auf je zwei Plätzen, Melken von Ziegen- und Kuhmilch, alte Spielstände ohne neue Felder, "
+                "verfälschte Rassen und Preisschutz für alle Tierkäufe und die Weidetränke im Linux-Kern",  # ↳ Umfang der Kernproben.
+                Rassenspiel="Seite Rassen in Hühnerstall und Offenstall mit Vergleich in fünf Zeilen, Reitern Schafe, Ziegen und Rinder, Steckbrief und Kauf, "
+                "Rasse auf der Seite Hühner, Weidetränke und Rind über die Seite Tiere, Melken mit Kuhmilch, Rind im Modell, Hofsuche nach Rindern, "
+                "Speichern und Laden, Weg aus dem Hofatlas ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Bedienprobe.
+EVIDENCE.update(Anlasskern="173 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
+                "Kuhmilch mit drei Anlässen im Café und drei im Gasthof, Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, "
+                "Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern")  # ↳ Umfang der Kernprobe mit den Anlässen der Kuhmilch.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
