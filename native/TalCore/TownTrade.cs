@@ -102,13 +102,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
     // Wohin die Ware passt: „in die Schubkarre“, „in den Korb“ oder „in deine Hände“.
     string LoadWhere=>LoadLimit==BarrowLimit?"in die Schubkarre":LoadLimit==BasketLimit?"in den Korb":"in deine Hände";  // ↳ Für den Sperrgrund.
 
-    // Vorschau eines Gangs in den Ort eines Gebiets mit der gewählten Ware. Sie ändert nichts am Hof.
-    public TownQuote PreviewTown(Tract t,IReadOnlyList<TownPick> pick){  // ↳ Gemeinsame Rechnung für Fenster, Start und Proben.
-        var town=TownIn(t);var gate=Gate(t);  // ↳ Ort und Ausgang am Hofrand.
-        int minutes=town!=null&&gate is {} at?Townships.Minutes(town,at):0;  // ↳ Hin, dort und zurück.
-        var order=new TaskOrder(Outskirts.Tool,gate??default,0,Townships.TradePrefix+t.Id,Units:minutes);  // ↳ Auftrag am Ausgang wie ein Streifzug, mit seiner Dauer.
-        if(town==null)return new(order,"",[],0,0,0,"Hier liegt kein Dorf.");  // ↳ Kein Ort in diesem Gebiet.
-        var lines=new List<TownOffer>();var used=new Dictionary<string,int>();string issue="";  // ↳ Posten, Stück je Gruppe und erster Fehler einer Zeile.
+    // Posten einer Auswahl mit Erlös im Ort und am Talmarkt. Mehrere Waren einer Gruppe teilen sich den Bedarf des Tages,
+    // eine fehlerhafte Zeile fällt heraus und liefert den ersten Fehler.
+    List<TownOffer> TownLines(Township town,IReadOnlyList<TownPick> pick,out string issue){  // ↳ Gemeinsam für Vorschau und Auswahl.
+        var lines=new List<TownOffer>();var used=new Dictionary<string,int>();issue="";  // ↳ Posten, Stück je Gruppe und erster Fehler einer Zeile.
         foreach(var p in pick){  // ↳ Jede gewählte Ware.
             string name=Content.Goods.TryGetValue(p.K,out var good)?good.Name:p.K;string? grp=Townships.Group(p.K);  // ↳ Name und Gruppe.
             string grade=p.Q is >=0 and <=2?Content.Quality[p.Q]:"";int free=good==null||grade==""?0:FreeForSale(p.K,p.Q);  // ↳ Güte und freie Stück.
@@ -123,15 +120,32 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             used[grp!]=used.GetValueOrDefault(grp!)+p.N;  // ↳ Mehrere Waren einer Gruppe teilen sich den Bedarf.
             lines.Add(new(p.K,p.Q,p.N,TownValue(town,p.K,p.Q,p.N,before,F.Day),F.Market.ContainsKey(p.K)?Game.Value(p.K,p.Q,p.N):0));  // ↳ Erlös dort und Vergleich mit dem Talmarkt.
         }  // ↳ Ende der Auswahl
+        return lines;  // ↳ Nur gültige Posten.
+    }  // ↳ Ende von TownLines
+    // Sperrgrund, der an der Auswahl selbst liegt: zu viele Waren, eine fehlerhafte Zeile oder mehr Stück, als die Hofperson trägt.
+    string PickIssue(IReadOnlyList<TownPick> pick,string issue,int units)=>  // ↳ Reihenfolge wie in der Vorschau.
+        pick.Count>Townships.Wares?$"Höchstens {Townships.Wares} Waren je Gang.":issue!=""?issue:units>LoadLimit?$"Mehr als {LoadLimit} Stück passen nicht {LoadWhere}.":"";  // ↳ Leer, wenn die Auswahl passt.
+    // Grund, warum eine Auswahl für einen Ort nicht geht, ohne Tageszeit, laufende Arbeit oder schon erledigten Gang. Das Fenster
+    // sperrt damit das Plus einer Ware, bevor die Auswahl ungültig würde.
+    public string TownPickIssue(Tract t,IReadOnlyList<TownPick> pick){  // ↳ Leer, wenn die Auswahl passt.
+        if(TownIn(t) is not {} town)return "Hier liegt kein Dorf.";  // ↳ Kein Ort in diesem Gebiet.
+        var lines=TownLines(town,pick,out string issue);return PickIssue(pick,issue,lines.Sum(l=>l.N));  // ↳ Gleiche Rechnung wie die Vorschau.
+    }  // ↳ Ende von TownPickIssue
+
+    // Vorschau eines Gangs in den Ort eines Gebiets mit der gewählten Ware. Sie ändert nichts am Hof.
+    public TownQuote PreviewTown(Tract t,IReadOnlyList<TownPick> pick){  // ↳ Gemeinsame Rechnung für Fenster, Start und Proben.
+        var town=TownIn(t);var gate=Gate(t);  // ↳ Ort und Ausgang am Hofrand.
+        int minutes=town!=null&&gate is {} at?Townships.Minutes(town,at):0;  // ↳ Hin, dort und zurück.
+        var order=new TaskOrder(Outskirts.Tool,gate??default,0,Townships.TradePrefix+t.Id,Units:minutes);  // ↳ Auftrag am Ausgang wie ein Streifzug, mit seiner Dauer.
+        if(town==null)return new(order,"",[],0,0,0,"Hier liegt kein Dorf.");  // ↳ Kein Ort in diesem Gebiet.
+        var lines=TownLines(town,pick,out string issue);  // ↳ Posten und erster Fehler einer Zeile.
         int units=lines.Sum(l=>l.N);  // ↳ Stück im Korb.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
             FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Handel.
             !TownKnown(town)?"Erkunde zuerst das Gebiet, in dem der Ort liegt.":  // ↳ Erst hingehen und umsehen.
             TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
             pick.Count==0?"Wähle mindestens eine Ware.":  // ↳ Leerer Korb.
-            pick.Count>Townships.Wares?$"Höchstens {Townships.Wares} Waren je Gang.":  // ↳ Überschaubarer Korb.
-            issue!=""?issue:  // ↳ Fehler einer Zeile.
-            units>LoadLimit?$"Mehr als {LoadLimit} Stück passen nicht {LoadWhere}.":  // ↳ Traglast wie bei jedem Verkauf.
+            PickIssue(pick,issue,units) is {Length:>0} bad?bad:  // ↳ Zu viele Waren, Fehler einer Zeile oder Traglast.
             gate==null?"Kein freier Weg zum Hofrand in dieser Richtung.":"";  // ↳ Der Rand ist in Richtung des Orts verbaut.
         if(problem==""&&(Player.Jobs.Count!=0||Player.Next!=null))problem="Beende zuerst die laufende Arbeit.";  // ↳ Der Handelsgang ist ein eigener Gang.
         if(problem==""&&TrailWalk(gate!.Value) is var walk&&(walk<0||F.Minutes+walk+minutes/.8+.2>=TractDusk))  // ↳ Mit dem Weg zum Ausgang vor der Dämmerung zurück, mit Sturmlaterne bis 22 Uhr.
