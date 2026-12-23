@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Klares Glas wie im Zielbild
+
+[Spielcode 5e7521db46c7](https://github.com/themakina/Bloom-Prosper/commit/5e7521db46c7efbdd1d10bdfb66bcfc7df7cd84a3b462d35640aa8276839e1a0) · [Prüfstand d649f124f891](https://github.com/themakina/Bloom-Prosper/commit/d649f124f8912468b7026d76099b66544a75fed17483179145fb64d0498311e8) · [Vollständiger Prüflauf unter Linux mit Grafikprobe](Tests31/Klarglas-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Klarglas-Linux.txt 'Klarglas wie im Zielbild: Regenperlen unter etwa anderthalb Bildpunkten verschwinden, Klarglas halb so trüb, Himmel ohne Blauverstärkung, Probe OK KLARGLAS in der Grafikprobe; Windows, Grafikkarte und persönliche Abnahme offen' --tal-grafik
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) sieht man durch das Glasdach des Gewächshauses klar auf Tomaten und Blätter. Im Schaugarten lag am Morgen nach dem Regen ein gleichmäßiges weißes Punkteraster aus Regenperlen und ein bläulich milchiger Schleier auf dem Glas.
+
+- **Perlen nach Bildpunktgröße.** Der Glasshader in [BuildingSurfaces.cs](../../native/Tal/BuildingSurfaces.cs) misst mit `fwidth`, wie viele Tropfenzellen auf einen Bildpunkt fallen. Perlen, die kleiner als etwa anderthalb Bildpunkte wären, verschwinden, ab etwa fünf Bildpunkten Durchmesser bleiben sie ganz. Nur noch knapp jede zweite Zelle trägt eine Perle, und Perlen leuchten kaum noch von selbst. Die Regel gilt für Klarglas und Hausfenster, die bisherige Abblendung zwischen 10 und 31 m bleibt.
+- **Klareres Glas.** Grundtrübung, Perlen, Beschlag, Dichtrand, Dachschimmer und Walzglanz decken halb so stark, die Scheibenmitte ohne Perlen und Glanz 0,024 statt 0,053, der Walzglanz höchstens 0,24 statt 0,50. Der gespiegelte Himmel wird nicht mehr zusätzlich blau verstärkt. Sonnenglanz und der streifende Blick bleiben. Hausfenster bleiben undurchsichtig.
+- **Probe.** `OK KLARGLAS` läuft in der Grafikprobe (`--tal-grafik`) nach `OK PFÜTZENHIMMEL`. Sie liest die Regeln im Shader von Klarglas und Fensterglas und rechnet mit der echten Kamera auf jedem sichtbaren Glasdreieck des Gewächshauses nach, wie viele Tropfenzellen bei 1920 × 1080 Bildpunkten auf einen Bildpunkt fallen. In der Startansicht sind es im Median 0,26, Perlen liegen auf 0 % statt 96 % des Glases. Aus 3,5 m sind es 0,02, Perlen liegen auf 99 %.
+- **Bildvergleich.** Im Schaugarten um 7:38 Uhr unter Linux mit Softwaredarstellung misst das Glasdach über den Tomaten: Sättigung 0,30 (Zielbild 0,39, vorher 0,19), Rot zu Blau 1,35 (Zielbild 1,49, vorher 1,12), fast weiße Bildpunkte 1,1 % (Zielbild 7,5 %, vorher 10,6 %). Die Helligkeit sinkt von 0,55 auf 0,48 (Zielbild 0,54), weil weniger Himmel und mehr Innenraum durchscheint. Ohne Glas läge die Sättigung bei 0,49.
+- **Gegenprobe.** Mit dem alten Shader aus main scheitert die Probe an „Perlen nach Bildpunktgröße“.
+- **Übrige Prüfzeilen.** Kern-, Client-, Hilfe- und Grafiklauf melden 1.474 OK-Zeilen ohne Fehler.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus. Bei 4K fallen in der Startansicht nur halb so viele Tropfenzellen auf einen Bildpunkt, dort bleibt etwa ein Zehntel der Perlen sichtbar. Der Innenraum des Gewächshauses wirkt dunkler als im Zielbild.
+
 ## Eigene Stimme und vierter Geschichtenbogen auf dem Stand der Sammellandung 30
 
 [Spielcode f18f1e31bd9d](https://github.com/themakina/Bloom-Prosper/commit/f18f1e31bd9d6e72ee1e66a8a8c3ec773d701749c376438fac15a5bc40a565c9) · [Prüfstand 4afb939928e9](https://github.com/themakina/Bloom-Prosper/commit/4afb939928e9ae18fcf3b7949310d338e8573a7af7e59935fcd74b16f45a3de5) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfbewohner-S30-Linux.txt)
