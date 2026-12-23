@@ -863,7 +863,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         Check(v.FocusPlaces==0&&v.FocusUsed==0&&v.FocusEntries.Count==0&&v.Standing().Rank==0,"Neuer Hof ohne Platz");  // ↳ Prüft „Neuer Hof ohne Platz“
         No(v.ChooseFocus("wurzel"),"Braucht eine Medaille der Dorfschau in Wurzeln und Knollen","Ohne Medaille");  // ↳ Meldet die Ablehnung „Braucht eine Medaille der Dorfschau in Wurzeln und Knollen“
         No(v.ChooseFocus("feld"),"Unbekannte Schauklasse","Unbekannte Klasse");  // ↳ Meldet die Ablehnung „Unbekannte Schauklasse“
-        No(v.EndFocus("wurzel"),"kein laufender Schwerpunkt","Beenden ohne Schwerpunkt");  // ↳ Meldet die Ablehnung „kein laufender Schwerpunkt“
+        No(v.EndFocus("wurzel"),"Für Wurzeln und Knollen läuft kein Schwerpunkt.","Beenden ohne Schwerpunkt");  // ↳ Ganzer Satz, passend zur Klasse in der Mehrzahl (bis zum 23.12. „Wurzeln und Knollen ist kein laufender Schwerpunkt.“).
         Yes(v.EnterShow("wurzel",Supply(v,"carrot",2)));  // ↳ Ruft Yes auf
         Yes(v.EnterShow("frucht",Supply(v,"tomato",2)));  // ↳ Ruft Yes auf
         Yes(v.EnterShow("kraut",Supply(v,"lavender",1)));  // ↳ Ruft Yes auf

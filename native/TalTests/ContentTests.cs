@@ -283,7 +283,9 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Work(v,v.Prepare(stove,key,lot.Q));v=Reload(v);  // ↳ Ruft Work auf
             Check(v.F.Money==start-g.Cost&&v.S.Lots.Where(l=>l.K==fruit.Key).Sum(l=>l.N)==lot.N-g.Count&&v.Packs.Origins.Single().Value==card.Id,"Ansatz "+key);  // ↳ Prüft v.F.Money==start-g.Cost&&v.S…
             for(int i=0;i<g.Nights;i++)Ok(v.Finish());  // ↳ Wiederholt den Schritt, solange i<g.Nights
-            Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));v=Reload(v);  // ↳ Ruft Work auf
+            var fetch=v.FetchJar(stove,v.F.Kitchen.Single().Id);  // ↳ Das fertige Glas abholen.
+            Check(fetch.Message==$"Ein Glas {good.Name} wird abgeholt.","Abholung · "+fetch.Message);  // ↳ Das Glas trägt das Verb, auch bei Trockenpflaumen (bis zum 23.12. „Trockenpflaumen wird abgeholt.“).
+            Work(v,fetch);v=Reload(v);  // ↳ Abholen bis zum Lager, dann laden.
             var jar=v.S.Lots.Single(l=>l.K==key);  // ↳ Initialisiert jar mit den eindeutigen Treffer aus v.S.Lots
             Check(jar.Cultivar==card.Id&&jar.Q==quote.OutputGrade&&jar.Until==v.F.Day+g.Keep-1,"Glas "+key);  // ↳ Prüft jar.Cultivar==card.Id&&jar.Q=…
             sale=v.Offer(v.Market.Id,key,jar.Q,1)!;decimal cash=v.F.Money;  // ↳ Setzt sale auf v.Offer(v.Market.Id,key,jar.Q,1)!
@@ -293,7 +295,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Proven.Mark(ContentProof.Orchard,e.Id,"ware."+key,e.Pack);  // ↳ Rezept, Glas und Gebinde sind von der eigenen Ernte bis zum Verkauf durchgespielt.
         }  // ↳ Ende von Run
         FruitYear();  // ↳ Stellt den echten Verkäufen das unbeeinflusste Marktjahr gegenüber.
-        Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Gibt $"OK Baumobst in der Hofküche ·… aus
+        Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, „Ein Glas … wird abgeholt.“, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Nennt jedes Rezept aus eigener Baumfrucht samt Abholung und Verkauf.
         int proofs=Proven.Settle(ContentProof.Orchard);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Karten.
         Console.WriteLine($"OK TESTNACHWEIS OBST · {proofs} Katalogkarten aus Handstart, Bestäubung, Obstbäumen und Hofküche, jede einzeln durchgespielt");  // ↳ Meldet die Zahl der belegten Karten.
     }  // ↳ Ende von Run

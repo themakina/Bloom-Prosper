@@ -1479,6 +1479,9 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(open[0] is {Tool:"weed",Rank:2,Why:"Jäten und Kompost"}&&open.Where(t=>t.Tool=="water").All(t=>t.Rank==Valley.NormalRank),"Jäten zuerst · "+open[0].Title);  // ↳ Prüft open[0] is {Tool:"weed",Rank:2…
         var same=v.SetAreaRank("care",2);  // ↳ Initialisiert same mit v.SetAreaRank("care",2)
         Check(!same.Ok&&!v.SetAreaRank("garden",1).Ok&&!v.SetAreaRank("care",7).Ok,"Unveränderte und ungültige Stufe · "+same.Message);  // ↳ Prüft !same.Ok&&!v.SetAreaRank…
+        var herd=v.SetAreaRank("animals",Valley.NormalRank);  // ↳ Die Tiere stehen schon auf Normal.
+        Check(same.Message=="Der Bereich Jäten und Kompost hat bereits die Stufe Sehr hoch."&&!herd.Ok&&herd.Message=="Der Bereich Tiere hat bereits die Stufe Normal.",  // ↳ „Der Bereich“ trägt das Verb, bis zum 23.12. „Tiere hat bereits die Stufe Normal.“
+            "Gleiche Stufe mit dem Bereich · "+herd.Message);  // ↳ Nennt den Grund bei einer Abweichung.
         int pinned=open.First(t=>t.Tool=="water"&&!v.F.Find(t.Site)!.Weed).Site;  // ↳ Initialisiert pinned mit open.First(t=>t.Tool=="water"&&!v.F.Find(t…
         Accept(v.PinTask("water",pinned,true));  // ↳ Prüft den Erfolg von v.PinTask("water",pinned,true)
         open=v.OpenStaffTasks();  // ↳ Setzt open auf v.OpenStaffTasks()
@@ -1546,7 +1549,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         try{ValleyStore.Encode(damaged);Check(false,"Ungültige Vorziehung angenommen");}catch(InvalidDataException){}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         Console.WriteLine("OK PERSONAL Vorrang · Jäten auf Sehr hoch vor dem Gießen, ein Beet Sofort vor allem, begonnene Arbeit läuft zu Ende, "+  // ↳ Gibt "OK PERSONAL Vorrang · Jäten auf… aus
             "erledigt endet die Vorziehung · Gießen auf Freie Kapazität steigt nach drei Stunden im Dienst auf Niedrig und höchstens bis Normal, auch nach dem Laden · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt · gleiche Stufe mit „Der Bereich Tiere hat bereits die Stufe Normal.“");  // ↳ Schluss der Zeile mit dem Grund, der zu jedem Bereich passt.
     }  // ↳ Ende von Ranks
 
     static void EveningOrder(){  // ↳ Den Abendvorrang gegen echte Konkurrenz um die nächste Aufgabe prüfen.

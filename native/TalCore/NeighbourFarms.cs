@@ -136,7 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var pick=SeasonChoices(farm).FirstOrDefault(x=>x.Key==crop);  // ↳ Initialisiert pick mit den ersten Treffer oder den Standardwert aus SeasonChoices(farm)
         if(pick==null)return No("Diese Kultur passt nicht mehr zur Saison.");  // ↳ Nur Kandidaten des aktuellen Betriebs übernehmen.
         int units=HarvestUnits(farm);decimal seeds=SeedCost(crop,units);  // ↳ Partiemenge und Saatgut der neuen Wahl.
-        if(RivalCash(farm)+refund<seeds)return No($"{EstateName(farm.Id)} fehlt das Geld für das Saatgut.");  // ↳ Der Betrieb sät nur, was seine eigene Kasse bezahlen kann (BP-086.02).
+        if(RivalCash(farm)+refund<seeds)return No($"{EstateName(farm.Id)} · kein Geld für das Saatgut.");  // ↳ Der Betrieb sät nur, was seine eigene Kasse bezahlen kann (BP-086.02). Ohne Fall nach dem Namen, so passt der Grund zu Hof, Gärtnerei und Bachwiesenhof (bis zum 23.12. „Gärtnerei Sonnenhang fehlt das Geld …“).
         bool prices=farm.Plan?.OwnPrice??(RivalRule||Policy("world").PricePlans);  // ↳ Die vereinbarte Betriebsweise bei einer Tageskorrektur erhalten. Am Markt der Börse bietet jeder Betrieb mit eigener Preisgrenze an (BP-086.02).
         farm.Spent=Math.Max(0,farm.Spent-refund)+seeds;  // ↳ Bucht das Saatgut einmal je gültiger Aussaat aus der Kasse des Betriebs, nie aus der Hofkasse.
         farm.Plan=new(crop,F.Day,F.Day+pick.Days,units,again){Opening=prices?Math.Min(500m,Game.Price(crop)):0,SalesSignals=UsesSales(farm)};  // ↳ Das gewählte Verfahren über den Modellabgleich und das Laden erhalten.
