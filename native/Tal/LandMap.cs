@@ -170,7 +170,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     // Rechts oben: Zoom mit Maßstab, Zählung, laufender Gang und das Steuerkreuz.
     void LandControls(int span){  // ↳ Über der Legende.
         void Move(int dx,int dz){int step=Math.Max(1,span/3);landCentre=ClampLand(new(landCentre.X+dx*step,landCentre.Z+dz*step),span);}  // ↳ Ein Drittel des Ausschnitts je Klick.
-        string? Edge(int dx,int dz)=>ClampLand(new(landCentre.X+dx,landCentre.Z+dz),span)==landCentre?"Weiter reicht die Karte in diese Richtung nicht.":null;  // ↳ Am Rand der Reichweite gesperrt.
+        string? Edge(int dx,int dz)=>ClampLand(new(landCentre.X+dx,landCentre.Z+dz),span)==landCentre?"Weiter reicht die Karte in diese Richtung nicht.":null;  // ↳ Grund am Zeiger, solange die Richtung am Rand der Reichweite endet.
         Button(LandX,222,40,40,"−",()=>landZoom++,blocked:landZoom<LandSpans.Length-1?null:"Die ganze Reichweite ist schon zu sehen.",size:20,  // ↳ Weiter heraus.
             control:"Landkarte weiter",advice:"Mehr Gebiete zeigen, jedes kleiner. Auch mit dem Mausrad über der Karte.");  // ↳ Erklärung.
         T($"{span} × {span} Gebiete",LandX+52,233,200,17,Ink,false,true);T(LandScale(span),LandX+52,254,200,14,Fade);  // ↳ Ausschnitt und Maßstab.
@@ -183,11 +183,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
             "Ein Gang je Gebiet und Tag. Weiter draußen dauert er länger.";  // ↳ Regel in einem Satz.
         T(state,LandX,322,458,15,Fade);  // ↳ Zweite Zeile.
         float cx=LandX+LandW-86;  // ↳ Linke Kante der mittleren Spalte des Kreuzes.
-        Button(cx,222,40,40,"↑",()=>Move(0,-1),blocked:Edge(0,-1),control:"Landkarte Norden",advice:"Ausschnitt nach Norden verschieben.");  // ↳ Norden ist oben.
-        Button(cx-46,268,40,40,"←",()=>Move(-1,0),blocked:Edge(-1,0),control:"Landkarte Westen",advice:"Ausschnitt nach Westen verschieben.");  // ↳ Links.
-        Button(cx,268,40,40,"Hof",()=>landCentre=default,blocked:landCentre==default?"Der Hof liegt schon in der Mitte.":null,size:15,control:"Landkarte Hof",advice:"Den Hof in die Mitte der Karte rücken.");  // ↳ Zurück zur Mitte.
-        Button(cx+46,268,40,40,"→",()=>Move(1,0),blocked:Edge(1,0),control:"Landkarte Osten",advice:"Ausschnitt nach Osten verschieben.");  // ↳ Rechts.
-        Button(cx,314,40,40,"↓",()=>Move(0,1),blocked:Edge(0,1),control:"Landkarte Süden",advice:"Ausschnitt nach Süden verschieben.");  // ↳ Unten.
+        PageButton(cx,222,40,40,"↑",()=>Move(0,-1),blocked:Edge(0,-1),control:"Landkarte Norden",advice:"Ausschnitt nach Norden verschieben.");  // ↳ Norden ist oben. Wie die Zoomtasten blättert das Kreuz und ist am Rand nur matt (BP-105.02).
+        PageButton(cx-46,268,40,40,"←",()=>Move(-1,0),blocked:Edge(-1,0),control:"Landkarte Westen",advice:"Ausschnitt nach Westen verschieben.");  // ↳ Links.
+        PageButton(cx,268,40,40,"Hof",()=>landCentre=default,blocked:landCentre==default?"Der Hof liegt schon in der Mitte.":null,size:15,control:"Landkarte Hof",advice:"Den Hof in die Mitte der Karte rücken.");  // ↳ Zurück zur Mitte.
+        PageButton(cx+46,268,40,40,"→",()=>Move(1,0),blocked:Edge(1,0),control:"Landkarte Osten",advice:"Ausschnitt nach Osten verschieben.");  // ↳ Rechts.
+        PageButton(cx,314,40,40,"↓",()=>Move(0,1),blocked:Edge(0,1),control:"Landkarte Süden",advice:"Ausschnitt nach Süden verschieben.");  // ↳ Unten.
         DrawLine(new(LandX,368),new(LandX+LandW,368),Line,1);  // ↳ Trennt Steuerung und Legende.
     }  // ↳ Ende von LandControls
 

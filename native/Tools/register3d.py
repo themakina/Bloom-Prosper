@@ -2361,6 +2361,10 @@ EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse 
 LOG.update(Egozeigen="Sammlung30-Linux")  # ↳ Zeigeprobe samt Ring aus einem Lauf.
 EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, ein Ring markiert ihn in der Bildmitte und verschwindet nach vier Sekunden, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus und setzt den Ring dort, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht ohne Ring, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-105.02 und BP-012.01: Zustandszeichen schmaler Schaltflächen rücken auf die Oberkante oder vor die Beschriftung, Regel
+# „Zeichen verdeckt“ in jedem Fenster. Das Steuerkreuz der Landkarte blättert wie die Zoomtasten und ist am Rand nur matt.
+LOG.update(Schalterspiel="Fensteroptik14-Linux", Landkartespiel="Fensteroptik14-Linux")  # ↳ Musterbogen, Regeln und Landkarte aus dem Lauf von Paket 14.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Zustandszeichen auf schmalen Schaltflächen
+
+[Spielcode 232b752905b0](https://github.com/themakina/Bloom-Prosper/commit/232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972) · [Prüfstand 4b07f52d46c7](https://github.com/themakina/Bloom-Prosper/commit/4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik14-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik14-Linux.txt 'Fensteroptik Paket 14: Zustandszeichen schmaler Schaltflächen auf der Oberkante oder vor der Beschriftung statt auf dem Wortende, Regel Zeichen verdeckt, Steuerkreuz der Landkarte am Rand matt; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. War eine Schaltfläche zu schmal, um ihr Zustandszeichen vor die Beschriftung zu setzen, zeichnete sie Schloss, Warnzeichen, Haken oder Verarbeitung in ihre rechte obere Ecke. Bei langen Beschriftungen lag das Zeichen dort auf dem Wortende, etwa bei „Rückgängig“ und „Wiederholen“ im Hausbau oder bei gesperrten Aufgaben im Personal. Das Steuerkreuz der Landkarte trug am Rand der Reichweite ein Schloss, für das neben „Hof“ kein Platz war.
+
+- **Ecke, Oberkante oder vorn.** `CornerSign` in [Faces.cs](../../native/Tal/Faces.cs) zeichnet das Zeichen nach der Beschriftung. Würde sein Feld in der Ecke die eigene Beschriftung berühren und ist die Oberkante frei, sitzt es dort als Marke von 16 Punkten in Fläche und Rand der Platte. `FaceInfo.Badge` hält die Lage im Bild fest. Sind Ecke und Oberkante belegt, etwa im engen Raster der Aufgaben im Personal bei großer Schrift, entscheidet `SignAhead` vor dem Zeichnen, dass das Zeichen vor der Beschriftung steht, sofern sie daneben in eine Zeile passt. `FitLabel` passt die Beschriftung dafür wie `Label` ein. `SignTouches` misst gegen den Schriftkörper der Zeilen und gegen fremde Flächen, Rahmen um die eigene Fläche zählen nicht.
+- **Regel „Zeichen verdeckt“.** `LintFaces` in [FaceChecks.cs](../../native/Tal/FaceChecks.cs) meldet in jedem offenen Fenster ein Zeichen in der Ecke oder auf der Oberkante, das eine Zeile oder eine fremde Fläche berührt, mit Ansicht und Schaltfläche. Zeichen vor der Beschriftung, außerhalb der Fenster und die Punkte für Aufmerksamkeit, neu, Erfolg und Fehler prüft sie nicht.
+- **Steuerkreuz der Landkarte.** Pfeile und „Hof“ in [LandMap.cs](../../native/Tal/LandMap.cs) sind Blättertasten wie die Zoomtasten. Am Rand der Reichweite und mit dem Hof in der Mitte sind sie matt ohne Schloss, der Grund steht am Zeiger.
+- **Proben.** `OK SCHALTFLÄCHEN MUSTER` zeigt den Musterbogen mit allen Rollen und Zuständen auf 44 und auf 36 Punkte hohen Platten. `Badges` zählt dabei alle Zeichen im Bild, keines darf eine Zeile oder fremde Fläche berühren. Auf den 44 Punkte hohen Platten bleibt jedes Zeichen in der Ecke, auf den 36 Punkte hohen rückt es bei langen Beschriftungen wie „Nach Bedarf“ auf die Oberkante, bei „Bestätigen“ bleibt es in der Ecke. `OK LANDKARTE IM SPIEL` prüft „Hof“ in der Mitte als matt ohne Schloss. Die Regel läuft in jeder Clientprobe mit.
+- **Gegenproben.** Vier Gegenproben scheitern. Steht jedes Zeichen wie bisher in der Ecke, scheitert der Musterbogen an „Zeichen auf flachen Platten (18, 0, 3)“: Drei Zeichen berühren auf den 36 Punkte hohen Platten ihre Beschriftung. Ist dann auch die Probe am Musterbogen still, scheitert die Schalterprobe an neun Befunden „Zeichen verdeckt“: „Rückgängig“ und „Wiederholen“ im Hausbau, „Schenken“ in der Freundschaft, „Anheften“ in der Talgeschichte, „Sofort“ und „Spezialisieren“ sowie drei gesperrte Hühneraufgaben im Personal. Ohne `SignAhead` bleiben die drei Hühneraufgaben. Trägt das Steuerkreuz der Landkarte wieder ein Schloss, meldet die Landkartenprobe den Pfeil nach Süden.
+- **Übrige Prüfzeilen.** Der Lauf hat 1503 OK-Zeilen. Gegenüber Sammlung28-Linux fehlen nur die Zeilen der Grafikprobe, die dieser Lauf nicht startet. Anders sind nur die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich` und `OK SCHALTFLÄCHEN MUSTER`, das nun die Zeichen auf 36 Punkte hohen Platten nennt. `OK SCHALTFLÄCHEN REGELN` meldet wie bisher 57 Ansichten ohne Befund, also auch kein „Zeichen verdeckt“. `OK LANDKARTE IM SPIEL` und `OK MISCHBEET` sind grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 30 mit Rindern und Kuhmilch, Hilfe zu den Steuern, laufendem Hof, Folgen und Zielring in der Ego-Ansicht
 
 [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7) · [Prüfstand 128875780a32](https://github.com/themakina/Bloom-Prosper/commit/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung30-Linux.txt)

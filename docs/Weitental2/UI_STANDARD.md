@@ -15,7 +15,7 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 | Auswahl | `ChoiceButton(…, selected)` | Eine von mehreren Möglichkeiten, etwa Regelstufe oder Profil | Messingrahmen und Marke unter dem Text |
 | Umschalter | `SwitchButton(…, on)`, im engen Raster `ToggleButton(…, on)` | An oder aus. Mehrere gleich große Umschalter nebeneinander, etwa Wochentage, nutzen `ToggleButton` | Schieber links, Messing bei an. Im Raster ohne Schieber mit Messingrahmen und Marke |
 | Reiter | `TabButton`, `TabStrip` | Seiten eines Fensters | Hellere Fläche und Messinglinie |
-| Blättern | `PageButton` | Seiten einer Liste | Am Anschlag matt, der Grund steht im Hinweis |
+| Blättern | `PageButton` | Seiten einer Liste, Zoom und Steuerkreuz der Landkarte | Am Anschlag matt ohne Schloss, der Grund steht im Hinweis |
 | Hinweis | `NoticeButton(…, due)` | Ziel, bei dem gerade etwas ansteht | Ruhige Hervorhebung, solange `due` gilt |
 | Verweis | `LinkButton`, `NoticeLink(…, due)` | Weg in ein anderes Fenster oder zurück, vor allem im Fensterkopf | Ohne Fläche, leise wie ein Reiter, Pfeil ↗ hinüber oder ← zurück |
 | Zeile | `RowCard`, `RowFace` | Listenzeile als Auswahl. Der Inhalt folgt vom Aufrufer | Hellere Fläche und Messingbalken links |
@@ -27,7 +27,7 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 
 **Zustände.** Zeiger, gedrückt, ausgewählt, Tastaturfokus, deaktiviert, gesperrt, Verarbeitung, Erfolg, Fehler, neu und Aufmerksamkeit entstehen zentral. Der Fokus ist ein äußerer Elfenbeinring und bleibt neben einer Auswahl sichtbar. Jeder Zustand trägt zusätzlich zur Farbe eine Form, einen Rahmen oder ein Zeichen.
 
-- **Gesperrt** · `blocked:"Grund"` übergeben. Die Schaltfläche zeigt ein Schloss, der Klick nennt den Grund und F8 springt zu ihr. Sie zählt nicht als ausführbare Handlung.
+- **Gesperrt** · `blocked:"Grund"` übergeben. Die Schaltfläche zeigt ein Schloss, der Klick nennt den Grund und F8 springt zu ihr. Sie zählt nicht als ausführbare Handlung. Passt das Schloss nicht vor die Beschriftung, steht es in der rechten oberen Ecke. Würde es dort die Beschriftung berühren, sitzt es als kleine Marke auf der Oberkante. Ist auch dort kein Platz, steht es doch vor der Beschriftung, die dafür kleiner wird. Warnzeichen, Haken und Verarbeitung folgen derselben Regel (*in Entwicklung auf main*).
 - **Deaktiviert** · `enabled:false` ohne Grund, nur wenn es nichts zu erklären gibt.
 - **Erledigt** · `DoneButton(…, title, note)` für bereits Getanes. Matt und ohne Schloss.
 - **Aufmerksamkeit, neu, Verarbeitung** · `Attend(name)`, `Fresh(name)` und `Busy(name)` je Bild aufrufen, solange der Zustand gilt. Während der Verarbeitung nimmt die Schaltfläche keine Eingabe an.
@@ -54,6 +54,7 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 | Zeile gekürzt | Eine Zeile im Fenster oder in seiner Meldung passt auch in 13 Punkten nicht und endet mit „…“. *In Entwicklung auf main* | Abstände und Text kürzen, sonst `Twofold` für zwei Zeilen, `Listed` für Namenslisten mit gezähltem Rest oder `Gist` für eine Kurzfassung am Satzende mit vollem Text am Zeiger |
 | Kleinstschrift | Eine Zeile im Fenster oder in seiner Meldung soll in 16 Punkten oder größer stehen und passt bei Textgröße 100 erst in 13 Punkten. *In Entwicklung auf main* | Eine eigene Zeile je Angabe oder `Twofold` für zwei Zeilen zu 15 Punkten, wie im Kamerafenster und am Offenstall |
 | Leerer Fensterboden | Ein offenes Seitenfenster endet mehr als 90 Punkte unter seinem untersten Inhalt, gemessen an Zeilen, Flächen und Kästen. *In Entwicklung auf main* | Die Höhe in `Side` nach dem Zustand wählen, rund 30 Punkte unter dem untersten Inhalt |
+| Zeichen verdeckt | Das Zustandszeichen einer Schaltfläche, etwa ein Schloss, berührt in der Ecke oder auf der Oberkante eine Zeile oder eine andere Fläche im Fenster. *In Entwicklung auf main* | Über der Platte Platz für die Marke lassen oder die Platte verbreitern, Blättertasten als `PageButton` führen, sie sind am Anschlag matt ohne Schloss |
 
 **Textregeln.** *In Entwicklung auf main.* Text in Fläche und Text über Text messen den Schriftkörper einer Zeile ohne den Freiraum für Ober- und Unterlängen. Sie gelten in Seitenfenstern und großen Fenstern. Marken und Schilder der Hofansicht unter einem Seitenfenster, das Weltmenü und die Zeigerschicht mit Hinweis und Fokusring zählen nicht. Die Hilfeprobe (`--tal-check --tal-hilfeziele`) misst außerdem jede Anleitung aus `Wegweiser.psv` an ihren Feldern im Hilfefenster: höchstens fünf Zeilen „So geht’s“ und vier Zeilen „Folgen und Alternativen“. „Zeile gekürzt“ zählt jede Zeile von `T`, die `WriteSized` mit „…“ beendet, im Fenster und in seiner Meldung. „Kleinstschrift“ zählt nur bei Textgröße 100 und nur Zeilen ab 16 Punkten. Kleinere Zeilen wie die Kopfzeile eines Seitenfensters und Zeilen bei größerer Textgröße dürfen bis 13 Punkte nachgeben. Absätze mit Höchstzahl an Zeilen (`Paragraph`) enden bewusst mit „ …“ und zählen nicht.
 
