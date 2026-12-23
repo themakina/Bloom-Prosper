@@ -973,143 +973,158 @@ Ton und Animation	4	0	0,0 %	0	0,0 %	szene.baum	Baum pflanzen	1	Katalogisiert	ohn
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.glas	Gebinde abstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.hof	Morgendämmerung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.obst	Apfelernte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.barsch	Flussbarsch	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.biene	Honigbiene	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Bienenvolk
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.carp	Karpfen	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Karpfen
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.forelle	Bachforelle	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.huhn	Haushuhn	7	Funktional geprüft	Bedienweg offen				native/TalTests/FlockTests.cs · Hühnerstall Haushuhn
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.hund	Hofhund	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.rind	Hausrind	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.schaf	Hausschaf	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausschaf
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.tench	Schleie	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Schleie
-Nutz- und Haustiere	10	8	80,0 %	0	0,0 %	tier.ziege	Hausziege	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausziege
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apfelgelee	Apfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apfelkraut	Apfelkraut	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apfelmus	Apfelmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apfelsaft	Apfelsaft	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apple	Apfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Handstart Discovery
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.apricot	Aprikose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.aprikosenkonfituere	Aprikosenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.aprikosenmus	Aprikosenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.aspic	Schleie in Aspik	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.aubergine	Aubergine	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Aubergine
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.auberjar	Eingelegte Auberginen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegte Auberginen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.baerlauch	Bärlauch	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Bärlauch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.baerlauchpesto	Bärlauchpesto	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Bärlauchpesto
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.barsch	Flussbarsch	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.basil	Basilikum	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.bean	Buschbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Buschbohne
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.beanjar	Bohnen im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bohnen im Glas
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.beet	Rote Bete	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Rote Bete
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.beetjar	Bete im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.berry	Erdbeere	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Erdbeere
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.birnenkompott	Birnenkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Birnenkompott
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.broadbean	Ackerbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ackerbohne
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.broccoli	Brokkoli	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.brocsoup	Brokkolisuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.broth	Karpfenfond	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Karpfenfond
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.bund	Wiesenstrauß	7	Funktional geprüft	Bedienweg offen				native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.carp	Karpfen	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Karpfen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.carrot	Möhre	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Karotte
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.celery	Sellerie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.celerysalad	Selleriesalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.chard	Mangold	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Mangold
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.cherry	Kirsche	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.chili	Cayenne-Chili	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Cayenne-Chili
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.chiliflakes	Chiliflocken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Chiliflocken
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.chive	Schnittlauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schnittlauch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.cosmos	Schmuckkörbchen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schmuckkörbchen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.cucjar	Gewürzgurken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Gewürzgurken
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.cucumber	Gurke	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Gurke
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.egg	Hühnerei	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/FlockTests.cs · Hühnerstall Hühnerei
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.fennel	Fenchel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Fenchel
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.forelle	Bachforelle	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.forellencreme	Forellencreme	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.garlic	Knoblauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.garlicjar	Eingelegter Knoblauch	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.garn	Wollgarn	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Wollgarn
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.granatapfelgelee	Granatapfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.hagebutte	Hagebutten	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Hagebutten
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.hagebuttenmark	Hagebuttenmark	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.heidelbeere	Heidelbeeren	7	Funktional geprüft	Bedienweg offen	Anbau, Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Heidelbeeren
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.heidelbeerkonfituere	Heidelbeerkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Heidelbeerkonfitüre
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.holunderbeere	Holunderbeeren	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Holunderbeeren
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.holunderbluete	Holunderblüten	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Holunderblüten
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.holunderbluetensirup	Holunderblütensirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.holundergelee	Holundergelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.honig	Blütenhonig	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Blütenhonig
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.jam	Erdbeerkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.joghurt	Ziegenjoghurt	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenjoghurt
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kaese	Ziegenfrischkäse	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenfrischkäse
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kale	Grünkohl	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kalejar	Grünkohl im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kerze	Stabkerze	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Stabkerze
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kirschkonfituere	Kirschkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Kirschkonfitüre
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.kohlrabi	Kohlrabi	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Kohlrabi
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.korb	Weidenkorb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.lambslettuce	Feldsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Feldsalat
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.lavender	Lavendel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Lavendel
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.leek	Lauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lauch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.lettuce	Kopfsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Salat
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.lily	Lilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lilie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.loewenzahn	Löwenzahn	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Löwenzahn
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.loewenzahnhonig	Löwenzahnhonig	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.marone	Maronenpilze	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Maronenpilze
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.meadow	Wiesenblumen	7	Funktional geprüft	Bedienweg offen	Wiese	Markt, Abnehmer		native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.milch	Ziegenmilch	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenmilch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.mint	Pfefferminze	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.mintsyrup	Minzsirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Minzsirup
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.oilradish	Ölrettich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ölrettich
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.onion	Zwiebel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zwiebel
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.onionjar	Zwiebelconfit	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.paprika	Paprika	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Paprika
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.paprikaspice	Paprikagewürz	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Paprikagewürz
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.parsley	Petersilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Petersilie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.parsnip	Pastinake	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Pastinake
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pea	Erbse	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Erbse
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.peach	Pfirsich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pear	Birne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Williams Christ
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.peasoup	Erbsensuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Erbsensuppe
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pesto	Basilikumpesto	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pfirsichkompott	Pfirsichkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pflaumenkonfituere	Pflaumenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pflaumenmus	Pflaumenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.phacelia	Rainfarn-Phacelia	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rainfarn-Phacelia
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.plum	Zwetschge	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pomegranate	Granatapfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.potato	Kartoffel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Kartoffel
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.potsalad	Kartoffelsalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.pumpkin	Kürbis	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Kürbis
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.quince	Quitte	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.quittenbrot	Quittenbrot	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.quittengelee	Quittengelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.radicchio	Radicchio	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Radicchio
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.radish	Radieschen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Radieschen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.raeucherbarsch	Räucherbarsch	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.raeucherforelle	Räucherforelle	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherforelle
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.raeucherkarpfen	Räucherkarpfen	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherkarpfen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.raeucherschleie	Räucherschleie	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherschleie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.romanesco	Romanesco	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Romanesco
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.rose	Rose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rose
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.rute	Weidenruten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.sauce	Tomatensoße	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.saurerbarsch	Saurer Barsch	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.schlehe	Schlehen	7	Funktional geprüft	Bedienweg offen	Anbau, Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Schlehen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.schlehengelee	Schlehengelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.scorzonera	Schwarzwurzel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schwarzwurzel
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.spinach	Spinat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Spinat
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.sunflower	Sonnenblume	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Sonnenblume
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.tench	Schleie	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Schleie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.tomato	Tomate	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Tomate
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.trockenpflaumen	Trockenpflaumen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.trockenpilze	Trockenpilze	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Trockenpilze
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.wachs	Bienenwachs	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Bienenwachs
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.watermelon	Wassermelone	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Wassermelone
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.wolle	Schurwolle	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Schurwolle
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.zinnia	Zinnie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Zinnie
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.zucchini	Zucchini	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zucchini
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.zucjar	Zucchinirelish	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
-Waren und Produkte	127	125	98,4 %	0	0,0 %	ware.zwetschgenroester	Zwetschgenröster	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.aesche	Äsche	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Äsche
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.barsch	Flussbarsch	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.biene	Honigbiene	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Bienenvolk
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.carp	Karpfen	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Karpfen
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.forelle	Bachforelle	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.hecht	Hecht	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Hecht
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.huhn	Haushuhn	7	Funktional geprüft	Bedienweg offen				native/TalTests/FlockTests.cs · Hühnerstall Haushuhn
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.hund	Hofhund	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.rind	Hausrind	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.saibling	Bachsaibling	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.schaf	Hausschaf	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausschaf
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.tench	Schleie	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Schleie
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.wels	Wels	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Wels
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.zander	Zander	7	Funktional geprüft	Bedienweg offen				native/TalTests/OutskirtsTests.cs · Streifzug Zander
+Nutz- und Haustiere	15	13	86,7 %	0	0,0 %	tier.ziege	Hausziege	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausziege
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.aesche	Äsche	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Streifzug Äsche
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apfelgelee	Apfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apfelkraut	Apfelkraut	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apfelmus	Apfelmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apfelsaft	Apfelsaft	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apple	Apfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Handstart Discovery
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.apricot	Aprikose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.aprikosenkonfituere	Aprikosenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.aprikosenmus	Aprikosenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.aspic	Schleie in Aspik	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.aubergine	Aubergine	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Aubergine
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.auberjar	Eingelegte Auberginen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegte Auberginen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.baerlauch	Bärlauch	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Bärlauch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.baerlauchpesto	Bärlauchpesto	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Bärlauchpesto
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.barsch	Flussbarsch	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.basil	Basilikum	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.bean	Buschbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Buschbohne
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.beanjar	Bohnen im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bohnen im Glas
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.beet	Rote Bete	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Rote Bete
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.beetjar	Bete im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.berry	Erdbeere	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Erdbeere
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.birnenkompott	Birnenkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Birnenkompott
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.broadbean	Ackerbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ackerbohne
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.broccoli	Brokkoli	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.brocsoup	Brokkolisuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.broth	Karpfenfond	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Karpfenfond
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.bund	Wiesenstrauß	7	Funktional geprüft	Bedienweg offen				native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.carp	Karpfen	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Karpfen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.carrot	Möhre	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Karotte
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.celery	Sellerie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.celerysalad	Selleriesalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.chard	Mangold	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Mangold
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.cherry	Kirsche	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.chili	Cayenne-Chili	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Cayenne-Chili
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.chiliflakes	Chiliflocken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Chiliflocken
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.chive	Schnittlauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schnittlauch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.cosmos	Schmuckkörbchen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schmuckkörbchen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.cucjar	Gewürzgurken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Gewürzgurken
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.cucumber	Gurke	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Gurke
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.egg	Hühnerei	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/FlockTests.cs · Hühnerstall Hühnerei
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.fennel	Fenchel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Fenchel
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.forelle	Bachforelle	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.forellencreme	Forellencreme	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.garlic	Knoblauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.garlicjar	Eingelegter Knoblauch	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.garn	Wollgarn	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Wollgarn
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.granatapfelgelee	Granatapfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.hagebutte	Hagebutten	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Hagebutten
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.hagebuttenmark	Hagebuttenmark	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.hecht	Hecht	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Streifzug Hecht
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.heidelbeere	Heidelbeeren	7	Funktional geprüft	Bedienweg offen	Anbau, Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Heidelbeeren
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.heidelbeerkonfituere	Heidelbeerkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Heidelbeerkonfitüre
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.holunderbeere	Holunderbeeren	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Holunderbeeren
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.holunderbluete	Holunderblüten	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Holunderblüten
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.holunderbluetensirup	Holunderblütensirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.holundergelee	Holundergelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.honig	Blütenhonig	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Blütenhonig
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.jam	Erdbeerkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.joghurt	Ziegenjoghurt	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenjoghurt
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kaese	Ziegenfrischkäse	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenfrischkäse
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kale	Grünkohl	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kalejar	Grünkohl im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kerze	Stabkerze	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Stabkerze
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kirschkonfituere	Kirschkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Kirschkonfitüre
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.kohlrabi	Kohlrabi	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Kohlrabi
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.korb	Weidenkorb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.lambslettuce	Feldsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Feldsalat
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.lavender	Lavendel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Lavendel
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.leek	Lauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lauch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.lettuce	Kopfsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Salat
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.lily	Lilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lilie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.loewenzahn	Löwenzahn	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Löwenzahn
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.loewenzahnhonig	Löwenzahnhonig	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.marone	Maronenpilze	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Maronenpilze
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.meadow	Wiesenblumen	7	Funktional geprüft	Bedienweg offen	Wiese	Markt, Abnehmer		native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.milch	Ziegenmilch	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenmilch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.mint	Pfefferminze	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.mintsyrup	Minzsirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Minzsirup
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.oilradish	Ölrettich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ölrettich
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.onion	Zwiebel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zwiebel
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.onionjar	Zwiebelconfit	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.paprika	Paprika	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Paprika
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.paprikaspice	Paprikagewürz	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Paprikagewürz
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.parsley	Petersilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Petersilie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.parsnip	Pastinake	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Pastinake
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pea	Erbse	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Erbse
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.peach	Pfirsich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pear	Birne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Williams Christ
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.peasoup	Erbsensuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Erbsensuppe
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pesto	Basilikumpesto	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pfirsichkompott	Pfirsichkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pflaumenkonfituere	Pflaumenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pflaumenmus	Pflaumenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.phacelia	Rainfarn-Phacelia	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rainfarn-Phacelia
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.plum	Zwetschge	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pomegranate	Granatapfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.potato	Kartoffel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Kartoffel
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.potsalad	Kartoffelsalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.pumpkin	Kürbis	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Kürbis
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.quince	Quitte	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.quittenbrot	Quittenbrot	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.quittengelee	Quittengelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.radicchio	Radicchio	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Radicchio
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.radish	Radieschen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Radieschen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucheraesche	Räucheräsche	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucheräsche
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherbarsch	Räucherbarsch	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherforelle	Räucherforelle	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherforelle
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherhecht	Räucherhecht	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherhecht
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherkarpfen	Räucherkarpfen	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherkarpfen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeuchersaibling	Räuchersaibling	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räuchersaibling
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherschleie	Räucherschleie	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherschleie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherwels	Räucherwels	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherwels
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.raeucherzander	Räucherzander	7	Funktional geprüft	Bedienweg offen	Räucherkammer	Markt, Abnehmer		native/TalTests/SmokeryTests.cs · Räuchern Räucherzander
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.romanesco	Romanesco	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Romanesco
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.rose	Rose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rose
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.rute	Weidenruten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.saibling	Bachsaibling	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.sauce	Tomatensoße	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.saurerbarsch	Saurer Barsch	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.schlehe	Schlehen	7	Funktional geprüft	Bedienweg offen	Anbau, Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Schlehen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.schlehengelee	Schlehengelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.scorzonera	Schwarzwurzel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schwarzwurzel
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.spinach	Spinat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Spinat
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.sunflower	Sonnenblume	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Sonnenblume
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.tench	Schleie	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Schleie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.tomato	Tomate	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Tomate
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.trockenpflaumen	Trockenpflaumen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.trockenpilze	Trockenpilze	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Trockenpilze
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.wachs	Bienenwachs	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Bienenwachs
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.watermelon	Wassermelone	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Wassermelone
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.wels	Wels	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Streifzug Wels
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.wolle	Schurwolle	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Schurwolle
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.zander	Zander	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Streifzug Zander
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.zinnia	Zinnie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Zinnie
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.zucchini	Zucchini	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zucchini
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.zucjar	Zucchinirelish	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
+Waren und Produkte	137	135	98,5 %	0	0,0 %	ware.zwetschgenroester	Zwetschgenröster	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.akkuschrauber	Akkuschrauber	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Akkuschrauber
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.angel	Angel	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Angel kaufen und am Dorfsee angeln
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.anzuchtschale	Anzuchtschale	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–

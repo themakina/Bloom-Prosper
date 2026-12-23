@@ -501,6 +501,61 @@ ware.hagebutte · Frischware · Katalogisiert · Datenstruktur vollständig · S
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · hagebutte · native/TalTests/OutskirtsTests.cs · Streifzug Hagebutten
 
+<a id="ware.saibling"></a>
+## Bachsaibling
+
+ware.saibling · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+10,20 € Grundpreis. Fang aus dem Talbach. Frühling bis Herbst, nur morgens vor 9 Uhr. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Bachsaibling](tier.md#tier.saibling) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · saibling · native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling
+
+<a id="ware.aesche"></a>
+## Äsche
+
+ware.aesche · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+11,80 € Grundpreis. Fang aus dem Talbach. Sommer und Herbst, nur bei Sonne oder Wolken. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Äsche](tier.md#tier.aesche) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · aesche · native/TalTests/OutskirtsTests.cs · Streifzug Äsche
+
+<a id="ware.hecht"></a>
+## Hecht
+
+ware.hecht · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+12,60 € Grundpreis. Fang aus dem Auensee. Herbst und Winter, am Tag von 9 bis 18 Uhr. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Hecht](tier.md#tier.hecht) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · hecht · native/TalTests/OutskirtsTests.cs · Streifzug Hecht
+
+<a id="ware.zander"></a>
+## Zander
+
+ware.zander · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+15,40 € Grundpreis. Fang aus dem Auensee. Sommer und Herbst in der Dämmerung, bei Regen und Nebel auch am Tag. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Zander](tier.md#tier.zander) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · zander · native/TalTests/OutskirtsTests.cs · Streifzug Zander
+
+<a id="ware.wels"></a>
+## Wels
+
+ware.wels · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+19,90 € Grundpreis. Seltener Fang aus dem Auensee an trockenen Sommerabenden ab 18 Uhr. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Wels](tier.md#tier.wels) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · wels · native/TalTests/OutskirtsTests.cs · Streifzug Wels
+
 <a id="ware.baerlauchpesto"></a>
 ## Bärlauchpesto
 
@@ -654,6 +709,61 @@ ware.raeucherbarsch · Räucherware · Katalogisiert · Datenstruktur vollständ
 **Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Flussbarsch](tier.md#tier.barsch) · [Lotte](firma.md#firma.market)
 
 **Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherbarsch · native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch
+
+<a id="ware.raeuchersaibling"></a>
+## Räuchersaibling
+
+ware.raeuchersaibling · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+12,90 € Grundpreis. Bachsaibling aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Bachsaibling](tier.md#tier.saibling) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeuchersaibling · native/TalTests/SmokeryTests.cs · Räuchern Räuchersaibling
+
+<a id="ware.raeucheraesche"></a>
+## Räucheräsche
+
+ware.raeucheraesche · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+14,80 € Grundpreis. Äsche aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Äsche](tier.md#tier.aesche) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucheraesche · native/TalTests/SmokeryTests.cs · Räuchern Räucheräsche
+
+<a id="ware.raeucherhecht"></a>
+## Räucherhecht
+
+ware.raeucherhecht · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+15,60 € Grundpreis. Hecht aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Hecht](tier.md#tier.hecht) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherhecht · native/TalTests/SmokeryTests.cs · Räuchern Räucherhecht
+
+<a id="ware.raeucherzander"></a>
+## Räucherzander
+
+ware.raeucherzander · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+18,90 € Grundpreis. Zander aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Zander](tier.md#tier.zander) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherzander · native/TalTests/SmokeryTests.cs · Räuchern Räucherzander
+
+<a id="ware.raeucherwels"></a>
+## Räucherwels
+
+ware.raeucherwels · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+24,40 € Grundpreis. Wels aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Wels](tier.md#tier.wels) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherwels · native/TalTests/SmokeryTests.cs · Räuchern Räucherwels
 
 <a id="ware.chard"></a>
 ## Mangold

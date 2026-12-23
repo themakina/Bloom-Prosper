@@ -232,7 +232,7 @@ bau.smoke · Planbar · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Fische aus Teich, Dorfsee und Talbach heiß räuchern. Bis zu sechs je Gang, zehn Tage haltbar. Grundpreis 145,00 €
 
-**Siehe auch** [Räucherkarpfen](ware.md#ware.raeucherkarpfen) · [Räucherschleie](ware.md#ware.raeucherschleie) · [Räucherforelle](ware.md#ware.raeucherforelle) · [Räucherbarsch](ware.md#ware.raeucherbarsch)
+**Siehe auch** [Räucherkarpfen](ware.md#ware.raeucherkarpfen) · [Räucherschleie](ware.md#ware.raeucherschleie) · [Räucherforelle](ware.md#ware.raeucherforelle) · [Räucherbarsch](ware.md#ware.raeucherbarsch) · [Räuchersaibling](ware.md#ware.raeuchersaibling) · [Räucheräsche](ware.md#ware.raeucheraesche) · [Räucherhecht](ware.md#ware.raeucherhecht) · [Räucherzander](ware.md#ware.raeucherzander) · [Räucherwels](ware.md#ware.raeucherwels)
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · smoke · native/TalTests/SmokeryTests.cs · Räucherkammer bauen und räuchern
 

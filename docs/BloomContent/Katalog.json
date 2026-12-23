@@ -599,7 +599,12 @@
             "ware.raeucherkarpfen",
             "ware.raeucherschleie",
             "ware.raeucherforelle",
-            "ware.raeucherbarsch"
+            "ware.raeucherbarsch",
+            "ware.raeuchersaibling",
+            "ware.raeucheraesche",
+            "ware.raeucherhecht",
+            "ware.raeucherzander",
+            "ware.raeucherwels"
           ],
           "source": "spiel",
           "description": "Fische aus Teich, Dorfsee und Talbach heiß räuchern. Bis zu sechs je Gang, zehn Tage haltbar. Grundpreis 145,00 €",
@@ -4776,11 +4781,19 @@
             "ware.forelle",
             "ware.barsch",
             "ware.loewenzahn",
+            "ware.saibling",
+            "ware.aesche",
+            "ware.hecht",
+            "ware.zander",
+            "ware.wels",
             "ware.baerlauchpesto",
             "ware.loewenzahnhonig",
             "ware.forellencreme",
             "ware.raeucherschleie",
             "ware.raeucherforelle",
+            "ware.raeuchersaibling",
+            "ware.raeucheraesche",
+            "ware.raeucherzander",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4851,6 +4864,8 @@
             "ware.saurerbarsch",
             "ware.raeucherkarpfen",
             "ware.raeucherbarsch",
+            "ware.raeucherhecht",
+            "ware.raeucherwels",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -23917,6 +23932,131 @@
           "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch",
           "playable": true,
           "key": "barsch"
+        },
+        {
+          "id": "tier.saibling",
+          "name": "Bachsaibling",
+          "section": "Wildfisch",
+          "links": [
+            "ware.saibling"
+          ],
+          "source": "spiel",
+          "description": "Salvelinus fontinalis · Wildfang im Talbach mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · saibling",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling",
+          "playable": true,
+          "key": "saibling"
+        },
+        {
+          "id": "tier.aesche",
+          "name": "Äsche",
+          "section": "Wildfisch",
+          "links": [
+            "ware.aesche"
+          ],
+          "source": "spiel",
+          "description": "Thymallus thymallus · Wildfang im Talbach mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · aesche",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Äsche",
+          "playable": true,
+          "key": "aesche"
+        },
+        {
+          "id": "tier.hecht",
+          "name": "Hecht",
+          "section": "Wildfisch",
+          "links": [
+            "ware.hecht"
+          ],
+          "source": "spiel",
+          "description": "Esox lucius · Wildfang im Auensee mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · hecht",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Hecht",
+          "playable": true,
+          "key": "hecht"
+        },
+        {
+          "id": "tier.zander",
+          "name": "Zander",
+          "section": "Wildfisch",
+          "links": [
+            "ware.zander"
+          ],
+          "source": "spiel",
+          "description": "Sander lucioperca · Wildfang im Auensee mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · zander",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Zander",
+          "playable": true,
+          "key": "zander"
+        },
+        {
+          "id": "tier.wels",
+          "name": "Wels",
+          "section": "Wildfisch",
+          "links": [
+            "ware.wels"
+          ],
+          "source": "spiel",
+          "description": "Silurus glanis · Wildfang im Auensee mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · wels",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Wels",
+          "playable": true,
+          "key": "wels"
         }
       ]
     },
@@ -25046,6 +25186,131 @@
           "key": "hagebutte"
         },
         {
+          "id": "ware.saibling",
+          "name": "Bachsaibling",
+          "section": "Frischware",
+          "links": [
+            "tier.saibling"
+          ],
+          "source": "spiel",
+          "description": "10,20 € Grundpreis. Fang aus dem Talbach. Frühling bis Herbst, nur morgens vor 9 Uhr. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · saibling",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling",
+          "playable": true,
+          "key": "saibling"
+        },
+        {
+          "id": "ware.aesche",
+          "name": "Äsche",
+          "section": "Frischware",
+          "links": [
+            "tier.aesche"
+          ],
+          "source": "spiel",
+          "description": "11,80 € Grundpreis. Fang aus dem Talbach. Sommer und Herbst, nur bei Sonne oder Wolken. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · aesche",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Äsche",
+          "playable": true,
+          "key": "aesche"
+        },
+        {
+          "id": "ware.hecht",
+          "name": "Hecht",
+          "section": "Frischware",
+          "links": [
+            "tier.hecht"
+          ],
+          "source": "spiel",
+          "description": "12,60 € Grundpreis. Fang aus dem Auensee. Herbst und Winter, am Tag von 9 bis 18 Uhr. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · hecht",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Hecht",
+          "playable": true,
+          "key": "hecht"
+        },
+        {
+          "id": "ware.zander",
+          "name": "Zander",
+          "section": "Frischware",
+          "links": [
+            "tier.zander"
+          ],
+          "source": "spiel",
+          "description": "15,40 € Grundpreis. Fang aus dem Auensee. Sommer und Herbst in der Dämmerung, bei Regen und Nebel auch am Tag. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · zander",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Zander",
+          "playable": true,
+          "key": "zander"
+        },
+        {
+          "id": "ware.wels",
+          "name": "Wels",
+          "section": "Frischware",
+          "links": [
+            "tier.wels"
+          ],
+          "source": "spiel",
+          "description": "19,90 € Grundpreis. Seltener Fang aus dem Auensee an trockenen Sommerabenden ab 18 Uhr. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · wels",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Wels",
+          "playable": true,
+          "key": "wels"
+        },
+        {
           "id": "ware.baerlauchpesto",
           "name": "Bärlauchpesto",
           "section": "Küchenware",
@@ -25398,6 +25663,136 @@
           "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch",
           "playable": true,
           "key": "raeucherbarsch"
+        },
+        {
+          "id": "ware.raeuchersaibling",
+          "name": "Räuchersaibling",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.saibling"
+          ],
+          "source": "spiel",
+          "description": "12,90 € Grundpreis. Bachsaibling aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeuchersaibling",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räuchersaibling",
+          "playable": true,
+          "key": "raeuchersaibling"
+        },
+        {
+          "id": "ware.raeucheraesche",
+          "name": "Räucheräsche",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.aesche"
+          ],
+          "source": "spiel",
+          "description": "14,80 € Grundpreis. Äsche aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucheraesche",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucheräsche",
+          "playable": true,
+          "key": "raeucheraesche"
+        },
+        {
+          "id": "ware.raeucherhecht",
+          "name": "Räucherhecht",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.hecht"
+          ],
+          "source": "spiel",
+          "description": "15,60 € Grundpreis. Hecht aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherhecht",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherhecht",
+          "playable": true,
+          "key": "raeucherhecht"
+        },
+        {
+          "id": "ware.raeucherzander",
+          "name": "Räucherzander",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.zander"
+          ],
+          "source": "spiel",
+          "description": "18,90 € Grundpreis. Zander aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherzander",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherzander",
+          "playable": true,
+          "key": "raeucherzander"
+        },
+        {
+          "id": "ware.raeucherwels",
+          "name": "Räucherwels",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.wels"
+          ],
+          "source": "spiel",
+          "description": "24,40 € Grundpreis. Wels aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherwels",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherwels",
+          "playable": true,
+          "key": "raeucherwels"
         },
         {
           "id": "ware.chard",
