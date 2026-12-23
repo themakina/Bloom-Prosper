@@ -2680,6 +2680,15 @@ EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit ei
                 Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
                 Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
 
+# Gaben und Einweihung der Dorfprojekte im Gedächtnis (BP-083.05 mit BP-088.05): Kern und Anzeige aus dem Einzellauf
+# Erinnerung-Dorfprojekte-Sammlung36-Linux auf dem Stand nach der Sammellandung 36. Spätere Einträge derselben Belegart
+# gewinnen, darum steht der Block hinter dem Gedächtnis der Orte (BP-012.06), das dieselben Arten auf den Sammellauf 36 setzt.
+LOG.update(Gedaechtniskern="Erinnerung-Dorfprojekte-Sammlung36-Linux", Gedaechtnisspiel="Erinnerung-Dorfprojekte-Sammlung36-Linux")  # ↳ Kern und Anzeige der Erinnerungen aus dem Lauf mit den Dorfprojekten.
+EVIDENCE.update(Gedaechtniskern="28 Arten in vier Kreisen mit Verfall in Tausendstel Punkten, Höfe ohne Dorfleben unverändert, Gegenproben beim Laden, sechs neue Erinnerungen je Person und Tag, "
+                "Wirkung ab dem nächsten Morgen auf Gebot, Aufschlüsselung und Haustür, frischer gegen alten Vorfall, echte Anlässe an Hofstand, Vorrat, Absage, Lieferverträgen und Angestellten, "
+                "Lieferbeschwerde in relations.talk und market.counter bis zur nächsten Übergabe, Aussprache, getrenntes Löschen, Gaben und Einweihung eines Dorfprojekts bei den drei Haushalten "
+                "ohne den bittenden mit höchstens doppelter Gabe am Tag und zehn Spieljahre Speicherbedarf je Person")  # ↳ Ergänzt die Dorfprojekte im Umfang der Kernprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

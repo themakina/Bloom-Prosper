@@ -30,8 +30,9 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
         string sales=Sales();  // ↳ Hofstand, Absage, Verderb, Beschwerde in Gespräch und Gebot.
         string firms=Firms();  // ↳ Lieferverträge und Sperre.
         string crew=Crew();  // ↳ Angestellte und Überstunden.
+        string projects=Projects();  // ↳ Gaben und Einweihung eines Dorfprojekts.
         string size=TenYears();  // ↳ Speicherbedarf über zehn Spieljahre.
-        Console.WriteLine($"OK GEDÄCHTNIS · 26 Arten in vier Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {size}");  // ↳ Ergebnis in einer Zeile.
+        Console.WriteLine($"OK GEDÄCHTNIS · 28 Arten in vier Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {projects} · {size}");  // ↳ Ergebnis in einer Zeile.
     }  // ↳ Ende von Run
 
     // Für den Preisschutz: ein neuer Hof mit Dorfleben, Hofstand, Ware und wirksamen Erinnerungen in allen drei Kreisen.
@@ -63,13 +64,13 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
             ("Prämie",x=>x.PayBonus("tomke")),("Vergessen",x=>x.ForgetPeople(Valley.HomeCircle,"4"))];  // ↳ Neue Erinnerung und Löschung.
     }  // ↳ Ende von Decisions
 
-    // Tabelle: achtzehn Arten, jeder Satz passt mit dem längsten Warennamen in eine Gesprächszeile. Verfall in ganzen
+    // Tabelle: achtundzwanzig Arten, jeder Satz passt mit dem längsten Warennamen in eine Gesprächszeile. Verfall in ganzen
     // Tausendstel Punkten, je Halbwertszeit die Hälfte, dazwischen gleichmäßig, nie zurück über null.
     static void Catalog()  // ↳ Stammdaten ohne Spielhandlung.
     {  // ↳ Beginn von Catalog
         var kinds=MemoryCatalog.Kinds;  // ↳ Alle Arten nach Schlüssel.
-        Check(kinds.Count==26&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==6&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Sechs Haushalts-, fünf Betriebs-, sieben Personal- und acht Ortsarten.
-            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7&&kinds.Values.Count(k=>k.Circle==Valley.TownCircle)==8,"Sechsundzwanzig Arten in vier Kreisen");  // ↳ Vier getrennte Kreise, die Nachbarorte seit BP-012.06.
+        Check(kinds.Count==28&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==8&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Acht Haushalts-, fünf Betriebs-, sieben Personal- und acht Ortsarten.
+            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7&&kinds.Values.Count(k=>k.Circle==Valley.TownCircle)==8,"Achtundzwanzig Arten in vier Kreisen");  // ↳ Vier getrennte Kreise, die Nachbarorte seit BP-012.06.
         int longest=Valley.Content.Goods.Values.Max(g=>g.Name.Length);  // ↳ Längster Warenname im Katalog.
         Check(kinds.Values.All(k=>k.Saying.Replace("{ware}","",StringComparison.Ordinal).Length+(k.Ware?longest:0)<=Valley.FriendLineLength),"Sätze passen in eine Gesprächszeile");  // ↳ Auch mit langem Namen.
         var premium=new Recollection(10,"premium",3);  // ↳ Drei Punkte, Halbwertszeit zwanzig Tage.
@@ -292,6 +293,31 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
 
     // Zehn Spieljahre mit täglich sechs Anlässen je Haushalt, Betrieb und Angestelltem: Zahl der Einträge und Bytes je Person
     // bleiben fest begrenzt, getrennt von der Hofchronik gemessen.
+    // Dorfprojekt (BP-088.05): Gaben und Einweihung merken sich die drei Haushalte, die nicht um Hilfe gebeten haben. Gaben
+    // eines Tages zählen höchstens doppelt, die Einweihung wiegt schwerer und hält länger. Der bittende Haushalt dankt mit
+    // Freundschaft und bekommt dafür keine Erinnerung, so wirkt dieselbe Tat für niemanden zweimal.
+    static string Projects()  // ↳ Gaben und Einweihung.
+    {  // ↳ Beginn von Projects
+        var v=ProjectTests.Collecting();var spec=v.ProjectNow!.Spec;int asker=spec.Person;  // ↳ Neuer Hof mit Dorfplatz am Morgen des ersten Aufrufs.
+        int[] others=[..Enumerable.Range(2,4).Where(id=>id!=asker)];  // ↳ Die drei übrigen Haushalte.
+        Check(v.MemoryOn&&asker is >=2 and <=5&&others.Length==3&&v.S.Memory==null,"Aufruf ohne Erinnerung");  // ↳ Vor der ersten Gabe merkt sich niemand etwas.
+        ProjectTests.Supply(v);Yes(v.GiveProjectMoney(Valley.ProjectStep),"Kleine Geldgabe");  // ↳ Erste Gabe über den Befehl des Fensters.
+        Check(others.All(id=>Kinds(v,id).SequenceEqual(["projektgabe/"])&&v.Recollections(id)[0] is {Weight:1,Active:false}&&v.Attitude(id)==0)&&  // ↳ Heute noch ohne Wirkung.
+            v.Recollections(asker).Count==0,"Gabe merken sich drei Haushalte ab morgen");  // ↳ Der bittende Haushalt ohne Erinnerung.
+        string cls=spec.Baskets[0].Class;Yes(v.GiveProjectGoods(cls,1),"Ein Stück Hofware");Yes(v.GiveProjectGoods(cls,1),"Noch ein Stück");  // ↳ Zwei weitere Gaben am selben Tag.
+        Check(others.All(id=>v.Recollections(id) is [{Kind:"projektgabe",Weight:2}]),"Gaben eines Tages höchstens doppelt");  // ↳ Zusammengefasst bis zum doppelten Gewicht.
+        v=Night(v);int gift=v.Attitude(others[0]);  // ↳ Ab heute wirksam.
+        Check(gift==2&&others.All(id=>v.Attitude(id)==gift)&&v.Attitude(asker)==0,$"Haltung nach den Gaben · {gift}");  // ↳ Zwei Punkte, noch neutral.
+        ProjectTests.GiveAll(v);int ready=v.ProjectNow!.Ready;  // ↳ Alles beisammen, die Einweihung folgt nach den Bautagen.
+        while(v.F.Day<ready)v=Night(v);  // ↳ Bis zum Morgen der Einweihung.
+        Check(v.ProjectOpened(spec.Key)&&others.All(id=>v.Recollections(id).Count(x=>x is {Kind:"einweihung",Weight:4,Active:false})==1)&&  // ↳ Einmal je Haushalt, wirksam ab morgen.
+            v.Recollections(asker).Count==0,"Einweihung ohne den bittenden Haushalt");  // ↳ Er dankt mit Freundschaft.
+        v=Night(v);int opened=v.Attitude(others[0]);string ware=ProjectTests.Ware(cls);  // ↳ Am Tag nach der Einweihung.
+        Check(opened==7&&others.All(id=>v.Attitude(id)==opened&&v.MemoryPoints(id,ware)==1)&&v.AttitudeName(others[0])=="zufrieden"&&v.MemoryPoints(asker,ware)==0&&  // ↳ Ein Prozentpunkt auf Gebote und Haustür.
+            v.MemoryRemark(others[0])=="Dass wir einweihen konnten, verdanken wir auch dir.",$"Haltung nach der Einweihung · {opened} · {v.MemoryRemark(others[0])}");  // ↳ Die Einweihung ist die stärkste Erinnerung.
+        Check(Valley.Strength(new(ready,"einweihung",4),ready+42)==2000&&Valley.Strength(new(ready,"projektgabe",2),ready+42)<500,"Einweihung hält länger als eine Gabe");  // ↳ Nach sechs Wochen ist die Gabe unter einem halben Punkt und damit vergessen.
+        return $"Dorfprojekt {spec.Name}: drei Haushalte ohne {v.S.People[asker].Name} merken sich Gaben höchstens doppelt am Tag und die Einweihung, Haltung danach +{opened} „zufrieden“ und Gebote +1 Prozentpunkt";  // ↳ Ergebnis für die Ergebniszeile.
+    }  // ↳ Ende von Projects
     static string TenYears()  // ↳ Speicherbedarf.
     {  // ↳ Beginn von TenYears
         var v=Valley.NewFarm(263);v.F.Money=1000;Yes(v.Engage("tomke",Contract.Aushilfe),"Aushilfe");  // ↳ Hof mit einer Aushilfe ohne festen Lohn.
