@@ -73,7 +73,7 @@
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
-091 087 043 044 068 021 134 014 018 086|Client|native/Tal|Operations
+091 087 043 044 068 021 134 014 018 086 012|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish FruitForms
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion BodyLanguage
 102 035 030|Client|native/Tal|WorkView
@@ -316,7 +316,7 @@
 136 137 094 038|Client|native/Tal|StartGuide
 136 102|Client|native/Tal|BedStep
 136 137 094 006 103|Clienttest|native/Tal|StartChecks
-136 137 032 038 134|Kern|native/TalCore|FirstSale
+136 137 032 038 134 012|Kern|native/TalCore|FirstSale
 136 137 043 044|Kern|native/TalCore|FarmDay
 136 137|Kern|native/TalCore|FarmGrowth
 136 137|Kerntest|native/TalTests|StartTests
@@ -375,10 +375,10 @@
 012 093|Kern|native/TalCore|Relics
 012 093|Kerntest|native/TalTests|RelicTests
 012 093 105|Clienttest|native/Tal|RelicMapChecks
-012 058 064 065 066 093|Kern|native/TalCore|Townships TownTrade TownWishes
-012 064 066|Kerntest|native/TalTests|TownTests
-012 058 105 138|Client|native/Tal|TownView
-012 105|Clienttest|native/Tal|TownMapChecks
+012 058 061 064 065 066 071 083 093 137|Kern|native/TalCore|Townships TownTrade TownWishes TownMemory TownCarter Fuhrmann.psv
+012 061 064 066 071 083|Kerntest|native/TalTests|TownTests TownMemoryTests TownCarterTests
+012 058 083 105 138|Client|native/Tal|TownView
+012 083 105 137|Clienttest|native/Tal|TownMapChecks TownMemoryChecks TownCarterChecks
 012 010 034 047 052 071 093|Kern|native/TalCore|Outfields OutfieldWork
 012 010 052 071|Kerntest|native/TalTests|OutfieldTests
 012 093 105 138|Client|native/Tal|OutfieldView
@@ -490,7 +490,7 @@
 105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Atlas
 105 106 130 134 032|Client|native/Tal|Navigation
 139 138|Client|native/Tal|ModelPreview ProductSheet
-137 105|Client|native/Tal|BulletinCard
+137 105 012|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 103 046 106|Clienttest|native/Tal|AirCargoChecks
 103 106|Clienttest|native/Tal|GroundMoistureChecks
@@ -630,7 +630,7 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
-083 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
+083 012 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
 083 066 025|Kerntest|native/TalTests|MemoryTests
 083 090 105 058 025|Client|native/Tal|MemoryBoard
 083 105|Clienttest|native/Tal|MemoryChecks
