@@ -2351,6 +2351,17 @@ EVIDENCE.update(Mitbewerberkern="27 Leute und 40 Sonderpreise ohne doppelten Nam
                 Mitbewerberspiel="Karte am Vorabend und alle 40 Karten in der Meldung, Unterseite Mitbewerber vor und nach der Einreichung mit Platz und Vergabe, Rückmeldung wie bisher, andere Klasse nennt "
                 "die Preisklasse, Lesen ohne Buchung und Zufallszug, nach dem Laden gleich, alle Zeilen der Unterseite ohne Kürzung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+# BP-137.02: Wechselnde Einleitungen der Warnungen. 52 Einleitungen aus TalCore/Warnungen.psv für fünf Warnungen der Hofpost,
+# Kopf und Handlungsanweisung bleiben wörtlich. Die Probe der Lieferkette erwartet den Lieferwagen bei Schnee mit der Einleitung
+# des Tages, darum zieht Lieferkern mit auf den Lauf.
+LOG.update(Warnungenkern="Warnungen-Linux", Warnungenspiel="Warnungen-Linux", Lieferkern="Warnungen-Linux")  # ↳ Neue Arten und die geänderte Lieferprobe aus einem Lauf.
+PROBE_TYPES.update(Warnungenkern="Kern", Warnungenspiel="Spiel")  # ↳ Trennt Tabelle, Folge und Hofpost im Kern von Karte und Posteingang im Fenster.
+EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortregeln je Warnung, Kopf und Handlungsanweisung wörtlich wie bisher, jede Einleitung an erster Stelle erreichbar, "
+                "200 verschiedene Folgen auf 200 Höfen, Regen über dem Gewächshaus, drei Schneetage mit drei Einleitungen, Trockene und Nasse Tage, derselbe Text über den Tag, "
+                "gleich nach dem Laden, ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Warnungenspiel="Alle 52 Einleitungen mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit dem dreizeiligen Satz zu den Lieferwagen, "
+                "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

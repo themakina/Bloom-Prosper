@@ -626,3 +626,6 @@
 051 050 052 053 054|Client|native/Tal|BreedPage
 051 050 052 053|Clienttest|native/Tal|BreedChecks
 051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests
+137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
+137|Kerntest|native/TalTests|WarningTests
+137 105|Clienttest|native/Tal|WarningChecks

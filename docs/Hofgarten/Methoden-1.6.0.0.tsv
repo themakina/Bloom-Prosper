@@ -500,11 +500,12 @@ geändert	native/Tal/BuildingSurfaces.cs	Tal.Architecture.Material(Coat)	native/
 neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.ForgetAnnouncements()	15	–	BP-137 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.Announce(Bulletin)	18	–	BP-137 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.Present(Bulletin)	24	–	BP-137 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.NoticeSymbol(Bulletin)	29	–	BP-137 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.SeasonNote(Bulletin)	42	–	BP-137 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.SeasonLines(Bulletin)	48	–	BP-137 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.LatestNotice(Bulletin)	49	–	BP-137 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.BulletinCard()	54	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.CardLines(string)	31	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.NoticeSymbol(Bulletin)	32	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.SeasonNote(Bulletin)	45	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.SeasonLines(Bulletin)	51	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.LatestNotice(Bulletin)	52	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.BulletinCard()	57	–	BP-137 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks()	8	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks().FocusValue()	15	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks().Smear()	16	–	BP-100	Fachvergleich offen
@@ -2954,10 +2955,11 @@ neu	–	–	native/Tal/Operations.cs	Tal.Hud.PumpSolar(StationDraft,StationEstim
 geändert	native/Tal/Operations.cs	Tal.Hud.Supply()	native/Tal/Operations.cs	Tal.Hud.Supply()	290	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/Operations.cs	Tal.Hud.Paper()	native/Tal/Operations.cs	Tal.Hud.Paper()	325	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Operations.cs	Tal.Hud.StationPanel().Page(bool)	165	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/Operations.cs	Tal.Hud.Inbox()	native/Tal/Operations.cs	Tal.Hud.Inbox()	385	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/Operations.cs	Tal.Hud.Inbox()	native/Tal/Operations.cs	Tal.Hud.Inbox()	388	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Operations.cs	Tal.Hud.DetailedWork()	209	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Operations.cs	Tal.Hud.PaperRows(string)	320	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Operations.cs	Tal.Hud.PaperFit(string)	321	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/Operations.cs	Tal.Hud.PostLines(string)	387	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/OrchardInputChecks.cs	Tal.Main.OrchardInput()	6	–	BP-034 BP-017	Fachvergleich offen
 neu	–	–	native/Tal/OrchardInputChecks.cs	Tal.Main.OrchardInput().Point(float,float)	12	–	BP-034 BP-017	Fachvergleich offen
 neu	–	–	native/Tal/OrchardTree.cs	Tal.OrchardTree.Windfall(Node3D,int,float,int,int,string)	77	–	BP-034	Fachvergleich offen
@@ -3177,7 +3179,7 @@ neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-1
 geändert	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	32	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	44	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	89	–	BP-003 BP-117 BP-018	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	530	–	BP-003 BP-117 BP-018	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	532	–	BP-003 BP-117 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.HeaderEdge	8	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.SeedSightTrace(int,float,float,float,float)	9	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Main.PointSeedChecks(byte [  ])	13	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
@@ -4267,6 +4269,10 @@ neu	–	–	native/Tal/VisualSettings.cs	Tal.VisualSettings.Changed(int)	100	–
 geändert	native/Tal/VisualWindow.cs	Tal.Hud.VisualWindow()	native/Tal/VisualWindow.cs	Tal.Hud.VisualWindow()	51	–	BP-120	Fachvergleich offen
 neu	–	–	native/Tal/Wardrobe.cs	Tal.Person.FitSample(bool,int)	13	–	BP-102	Fachvergleich offen
 geändert	native/Tal/Wardrobe.cs	Tal.Person.Tailoring()	native/Tal/Wardrobe.cs	Tal.Person.Tailoring()	91	–	BP-102	Fachvergleich offen
+neu	–	–	native/Tal/WarningChecks.cs	Tal.Main.WarningChecks()	13	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/WarningChecks.cs	Tal.Main.WarningChecks().Do(Result)	15	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/WarningChecks.cs	Tal.Main.WarningChecks().Night(string)	16	–	BP-137 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/WarningChecks.cs	Tal.Main.WarningChecks().Snow()	17	–	BP-137 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/WaterBook.cs	Tal.Hud.FilterView	18	–	BP-042 BP-043	Fachvergleich offen
 geändert	native/Tal/WaterBook.cs	Tal.Hud.OpenWater(int,int)	native/Tal/WaterBook.cs	Tal.Hud.OpenWater(int,int)	23	–	BP-042 BP-043	Fachvergleich offen
 neu	–	–	native/Tal/WaterBook.cs	Tal.Hud.FilterNight	19	–	BP-042 BP-043	Fachvergleich offen
@@ -9989,6 +9995,16 @@ neu	–	–	native/TalCore/Walkthrough.cs	Tal.Valley.RecordStep(string,string)	1
 geändert	native/TalCore/Walkthrough.cs	Tal.Valley.CheckLesson()	native/TalCore/Walkthrough.cs	Tal.Valley.CheckLesson()	277	–	BP-136 BP-138 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.Valley.Harvested()	243	–	BP-136 BP-138 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.Valley.RecallLesson()	279	–	BP-136 BP-138 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningFrame.ctor(string,string,string)	12	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningRow.ctor(string,string)	14	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningBook.Frame(string)	31	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningBook.Leads(string)	33	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningBook.Compose(string,string)	35	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningBook.Read()	37	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.WarningBook.Read().Bad(string,string)	42	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.Valley.WarningBag(uint,string)	66	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.Valley.WarningLead(string)	72	–	BP-137 BP-065 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/WarningTexts.cs	Tal.Valley.WarningText(string)	77	–	BP-137 BP-065 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/WaterQuality.cs	Tal.FilterPower.ctor(int,int,decimal,decimal,bool)	80	–	BP-043 BP-042	Fachvergleich offen
 neu	–	–	native/TalCore/WaterQuality.cs	Tal.FilterPower.Recipe	82	–	BP-043 BP-042	Fachvergleich offen
 neu	–	–	native/TalCore/WaterQuality.cs	Tal.FilterPower.Valid	83	–	BP-043 BP-042	Fachvergleich offen
@@ -12467,6 +12483,18 @@ neu	–	–	native/TalTests/VillageTests.cs	VillageTests.QuarterChecks()	118	–
 neu	–	–	native/TalTests/VillageTests.cs	VillageTests.LocalNameChecks()	179	–	BP-058 BP-103 BP-110	Fachvergleich offen
 neu	–	–	native/TalTests/VillageTests.cs	VillageTests.LocalNameChecks().Reject(Action < State >)	212	–	BP-058 BP-103 BP-110	Fachvergleich offen
 neu	–	–	native/TalTests/VillageTests.cs	VillageTests.Run().RejectTown(Valley)	287	–	BP-058 BP-103 BP-110	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Check(bool,string)	15	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Yes(Result)	16	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Done(Valley)	17	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Work(Valley,Result)	18	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Plant(Valley,Cell,string)	19	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Today(Valley,BulletinKind,string)	24	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Night(Valley,string)	25	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Run()	46	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Starts(string,string)	58	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Catalogue()	61	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Bags()	87	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/WarningTests.cs	Tal.WarningTests.Hofpost()	107	–	BP-137	Fachvergleich offen
 geändert	native/TalTests/WaterBookTests.cs	WaterBookTests.Run()	native/TalTests/WaterBookTests.cs	WaterBookTests.Run()	39	–	BP-043 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/TalTests/WaterBookTests.cs	WaterBookTests.PumpSafeguards()	44	–	BP-043 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/TalTests/WaterBookTests.cs	WaterBookTests.PumpSafeguards().Invalid(StationDraft)	54	–	BP-043 BP-044 BP-068	Fachvergleich offen

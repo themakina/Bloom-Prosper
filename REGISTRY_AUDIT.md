@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...725265951ba468b63e8b22dfb01f5e3f625df1f53df0ab1f39a001bb59fc17eb) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/9fa719be19cd495719c27e166ce7d4e7c7a13a0bcdcd82ec105f6fcd1d1f20f0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...4175398553a949f3e4f16d94b985e83e06102960b8ad59c55a5534b44ee9b8d6) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 760 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 763 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15682 |
-| Eigene Unterfunktions-IDs | 168 | 809 |
+| Roslyn-Einträge | 4231 | 15710 |
+| Eigene Unterfunktions-IDs | 168 | 810 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1018, neu 11593, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1018, neu 11621, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1456 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2759 | 185 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1458 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2762 | 186 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 266 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Warnungen mit wechselnder Einleitung](https://github.com/themakina/Bloom-Prosper/blob/7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f/docs/Weitental2/Tests31/Warnungen-Linux.txt) · [Spielcode 4175398553a9](https://github.com/themakina/Bloom-Prosper/commit/4175398553a949f3e4f16d94b985e83e06102960b8ad59c55a5534b44ee9b8d6). 52 Einleitungen für fünf Warnungen, Kopf und Handlungsanweisung wörtlich gleich, feste Folge je Hof ohne Wiederholung innerhalb von zehn beziehungsweise zwölf Tagen, alle in zwei Zeilen von Karte und Posteingang, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Mitbewerber und Sonderpreise der Dorfschau](https://github.com/themakina/Bloom-Prosper/blob/9fa719be19cd495719c27e166ce7d4e7c7a13a0bcdcd82ec105f6fcd1d1f20f0/docs/Weitental2/Tests31/Mitbewerber-Linux.txt) · [Spielcode 725265951ba4](https://github.com/themakina/Bloom-Prosper/commit/725265951ba468b63e8b22dfb01f5e3f625df1f53df0ab1f39a001bb59fc17eb). 27 Leute aus dem Dorf und 40 Sonderpreise ohne doppelten Namen, 33600 Felder über 200 Höfe, Stücke im ersten Jahr im Schnitt 69,6 Punkte mit 9 % Gold und ab dem fünften 79,8 Punkte mit 31 % Gold, Platz und Vergabe in Hofpost und Unterseite gleich, Rückmeldung beim Einreichen wie bisher, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Anlass und Festprogramm im Dorfkalender](https://github.com/themakina/Bloom-Prosper/blob/77124640b6df8bb6610f40527a8336732c82faae7e0fdd6e9cf2287ce10a6ac6/docs/Weitental2/Tests31/Dorfkalender-Linux.txt) · [Spielcode 27761d21db5a](https://github.com/themakina/Bloom-Prosper/commit/27761d21db5ab4d6adcfb2fae3be8ae5b6d1d3088d42cc3d74e2c755ec9d12f1). 88 Sätze: 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften mit eigenen Sätzen, keine Wiederholung in Jahreszeiten von 7 und 14 Tagen, Programmpunkte am Vorabend und am Schautag verschieden, ohne Zufallszug und Buchung, alle Sätze auch in der längsten Meldung. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Geschichten nach der Haltung](https://github.com/themakina/Bloom-Prosper/blob/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8/docs/Weitental2/Tests31/Sammlung29-Linux.txt) · [Spielcode 0234539c33b8](https://github.com/themakina/Bloom-Prosper/commit/0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117). 24 Fassungen für zufriedene und skeptische Haushalte nur vor der Grundfassung, Haltung ab dem Morgen danach, drei Ausgänge aus demselben Hof, ohne Dorfleben Grundfassung, alle 161 Kapiteltexte in drei Zeilen. Nur Linux, Windows und persönliche Abnahme offen.
