@@ -74,6 +74,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // unten eine leere Fläche, wie früher beim Sitzplatz ohne Vorschlag. Die Höhe folgt dann dem Inhalt (BP-105.05).
         if(InPanel&&!folded&&paneFloor>=0&&panelRect.End.Y-paneFloor>FloorGap*panelScale)  // ↳ Gemessen in diesem Bild.
             faceIssues.Add($"Leerer Fensterboden · {view} · {(panelRect.End.Y-paneFloor)/panelScale:0} Punkte");  // ↳ Nennt Ansicht und Höhe der leeren Fläche.
+        // Regel „Weltmarke im Fenster“: Ein Seitenfenster zeichnet keine Umrisse auf den Boden. Unter dem Fenstertransform verrutschen sie
+        // im vergrößerten oder links angedockten Fenster und liegen über der Fensterkarte. Das Fenster meldet sie mit PanelForm an (BP-105.05).
+        if(InPanel&&!folded&&strayMarks>0)faceIssues.Add($"Weltmarke im Fenster · {view} · {strayMarks}");  // ↳ Nennt Ansicht und Zahl der Umrisse.
         // Im offenen Fenster ragt keine Beschriftung in eine Schaltfläche und keine Zeile in eine andere. Beides entsteht, wenn ein
         // Absatz mehr Zeilen braucht als vorgesehen. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor: Namen über Figuren
         // und Hinweise am Zeiger liegen dort bewusst über anderen Flächen. Im Seitenfenster zählen nur Zeilen und Flächen ab seinem
@@ -101,6 +104,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var (ink,text) in cutInk)  // ↳ Jede Zeile, die T in diesem Bild gekürzt hat.
                 if(ink>=firstInk&&ink<inks&&(pane.HasPoint(inked[ink].GetCenter())||ToastShown&&ToastRect.Intersects(inked[ink])))  // ↳ Im Fenster oder in seiner Meldung, vor der Zeigerschicht.
                     faceIssues.Add($"Zeile gekürzt · {view} · {text}");  // ↳ Nennt Ansicht und vollen Text (BP-105.05).
+            // Regel „Kleinstschrift“: Bei Textgröße 100 schrumpft keine Zeile ab 16 Punkten im Fenster oder in seiner Meldung auf 13 Punkte.
+            // Kleine Zeilen wie die Kopfzeile eines Seitenfensters dürfen bis 13 nachgeben. Bei Enge helfen schmalere Abstände, eine eigene
+            // Zeile je Angabe oder zwei Zeilen zu 15 Punkten mit Twofold (BP-105.06).
+            foreach(var (ink,text) in tinyInk)  // ↳ Jede Zeile ab 16 Punkten, die T in diesem Bild bis auf 13 Punkte verkleinert hat.
+                if(ink>=firstInk&&ink<inks&&(pane.HasPoint(inked[ink].GetCenter())||ToastShown&&ToastRect.Intersects(inked[ink])))  // ↳ Im Fenster oder in seiner Meldung, vor der Zeigerschicht.
+                    faceIssues.Add($"Kleinstschrift · {view} · {text}");  // ↳ Nennt Ansicht und Text.
         }  // ↳ Ende der Textregeln.
         foreach(var f in faces){  // ↳ Verarbeitet jedes f aus faces
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))  // ↳ Ergänzt $"Kleine Trefferfläche · {view}… in faceIssues, falls f.Hit>=0&&Math.Min(f.Bounds.Size.X,f…
@@ -127,7 +136,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von PaneFloor
     const float SideHeadBand=94;  // ↳ Kopf eines Seitenfensters von der Oberkante bei 116 bis zur Linie unter dem Titel bei 210.
     // Das Fenster einer Ansicht: die größte Karte unterhalb der Abdunklung der Welt.
-    Rect2? WindowCard(){  // ↳ Definiert WindowCard mit Rückgabetyp Rect2?
+    internal Rect2? WindowCard(){  // ↳ Karte des offenen großen Fensters, auch für Proben wie die Lage des Hilfestreifens.
         Rect2? best=null;float area=0,screen=ScreenSize.X*ScreenSize.Y*.97f;  // ↳ Initialisiert best mit null
         foreach(var d in dead){  // ↳ Verarbeitet jedes d aus dead
             float a=d.Size.X*d.Size.Y;  // ↳ Initialisiert a mit d.Size.X*d.Size.Y

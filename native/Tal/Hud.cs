@@ -280,7 +280,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }  // ↳ Ende von Bedingung Explaining
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(App.Panel is "" or "context"||InPanel){  // ↳ Führt den Zweig aus, wenn App.Panel is "" or "context"||InPanel
-            Marks();StartMarks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Ruft Marks auf
+            Marks();StartMarks();DrawSeatAccess();DrawSplitPreview();DrawPanelForms();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Weltmarken samt Sitzplatzzugang, Vorschau der Mischkultur, Umrissen aus Seitenfenstern, Gartenrunde und Weg zum Fachmarkt, dann Kopfleiste und Legende, alles unter den Fenstern.
             float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
             BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);  // ↳ Ruft BeginBlock auf
             Status();PhaseTray();  // ↳ Ruft Status auf
@@ -325,7 +325,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.

@@ -222,7 +222,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{d.Free} frei   ·   {d.Ordered} bezahlt, noch offen",Left,306,Span,16,Ink);  // ↳ Bereits entladene Ware zählt nur noch zum freien Vorrat.
             T($"{d.Basket} im Wagen   ·   {review.Preordered} vorbestellt",Left,335,Span,16,Ink);  // ↳ Unbezahlte Packungen sind noch nicht nutzbar.
             T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,369,Span,17,Green);  // ↳ Zeigt nur den ungedeckten Rest.
-            if(b.Form is {} shape)MarkForm(shape,Mint,.36f,3,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche bei einem geteilten Beet.
+            if(b.Form is {} shape)PanelForm(shape,Mint,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche eines geteilten Beets. Der Weltdurchgang zeichnet sie unter dem Fenster auf das Beet.
             if(d.Target.Length>0)T($"Saatliste {Euro.Show(d.Price)}   ·   Budget {Euro.Show(F.Money)}",Left,400,Span,16,d.Price>F.Money?Rust:Ink);  // ↳ Prüft die aktuellen Preise und den Kassenstand.
             if(V.PendingPurchase!=null)Pickup();  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
             else if(d.Missing>0&&d.Uncovered<d.Missing)Button(Left,507+dy,Span,40,"Einkaufsliste prüfen",()=>{  // ↳ Öffnet nur für zusätzlich verfügbare Mengen eine Liste.

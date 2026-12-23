@@ -101,7 +101,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
+        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -520,8 +520,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");  // ↳ Initialisiert PenMarks mit System.Buffers.SearchValues.Create…
     static string PenKey(char c)=>c switch{'→'=>"arrow",'←'=>"arrowleft",'↑'=>"up",'↓'=>"down",'↗'=>"open",'✓'=>"check",'★'=>"star",'●'=>"dot",_=>"shift"};  // ↳ PenKey liefert den passenden Fall für c
     bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
-        bool cut=WriteSized(font,text,x,y,w,Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f)),TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Verkleinert bis 13 Punkte und kürzt erst danach mit „…“.
+        int want=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Größe in der gewählten Textgröße.
+        bool cut=WriteSized(font,text,x,y,w,want,TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Verkleinert bis 13 Punkte und kürzt erst danach mit „…“.
         if(cut)cutInk.Add((inked.Count-1,text));  // ↳ WriteSized hat die Zeile eben als letzte in inked gemerkt. Die Regel „Zeile gekürzt“ nennt sie mit vollem Text (BP-105.05).
+        else if(written==13&&want>=16&&StylePrefs.Text==100)tinyInk.Add((inked.Count-1,text));  // ↳ Bei Textgröße 100 ab 16 Punkten gewünscht und bis auf 13 verkleinert: Die Regel „Kleinstschrift“ nennt die Zeile (BP-105.06).
         return cut;  // ↳ Liefert, ob gekürzt wurde.
     }  // ↳ Ende von Write
     // Schreibt eine Zeile. Pfeile, Haken, Sterne und Punkte sind eigene
@@ -552,6 +554,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly List<Rect2> inked=[];  // ↳ Wird in BeginFaces und vor großen Fenstern geleert.
     // Zeilen von T in diesem Bild, die auch in 13 Punkten nicht passten und mit „…“ enden: Platz in inked und voller Text (BP-105.05).
     readonly List<(int Ink,string Text)> cutInk=[];  // ↳ Wird mit inked geleert und behält seine Größe von Bild zu Bild.
+    // Zeilen von T in diesem Bild, die bei Textgröße 100 in 16 Punkten oder größer gewünscht waren und erst in 13 passten (BP-105.06).
+    readonly List<(int Ink,string Text)> tinyInk=[];  // ↳ Wird mit inked geleert und behält seine Größe von Bild zu Bild.
+    int written;  // ↳ Schriftgröße der zuletzt gezeichneten Zeile nach dem Verkleinern, setzt Inked.
     // Anzahl der Beschriftungen vor Zeiger, Hinweis und Fokusring. Was danach kommt, liegt bewusst über dem Fenster und zählt in der Regelprüfung nicht.
     int overlayInk=int.MaxValue;  // ↳ int.MaxValue, solange in diesem Bild noch keine Zeigerschicht begonnen hat.
     // Erste Beschriftung des Seitenfensters. Marken der Hofansicht davor liegen unter dem Fenster und zählen in der Regelprüfung nicht.
@@ -562,6 +567,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Inked(float x,float y,float w,int size,float width,HorizontalAlignment align){  // ↳ Merkt eine gezeichnete Zeile.
         float left=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Linker Rand der Schrift je nach Ausrichtung.
         inked.Add(ScreenRect(new Rect2(left,y-size*.5f,width,size*1.1f)));  // ↳ Höhe von Ober- bis Unterlänge um die Mittellinie y.
+        written=size;  // ↳ Für die Regel „Kleinstschrift“ in Write.
     }  // ↳ Ende von Inked
     void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Definiert die Aktion WriteMarked
         float Measure(int s){  // ↳ Definiert die lokale Funktion Measure

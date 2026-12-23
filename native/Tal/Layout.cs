@@ -75,7 +75,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    internal static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or Main.HouseTool or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement"; // ↳ Seitenfenster neben dem Hof, auch für das Gamepad: Daneben klickt A am Fadenkreuz in die Welt (BP-100.08).
+    internal static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or Main.HouseTool or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement" or "mixed"; // ↳ Seitenfenster neben dem Hof mit Kopf- und Werkzeugleiste, Lage und Größe nach den Einstellungen, auch die Mischkultur. Für das Gamepad: Daneben klickt A am Fadenkreuz in die Welt (BP-100.08).
     bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
     Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an
@@ -106,6 +106,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
         side=true;hitStart=hits.Count;deadStart=dead.Count;paneInk=inked.Count;paneFace=faces.Count;panePaper=paper.Count;  // ↳ Ab hier zählen Treffer, Sperrflächen, Beschriftungen, Flächen und Kästen zum Seitenfenster.
+        strayMarks=0;  // ↳ Ab hier zählen auch Umrisse, die das Fenster selbst auf den Boden zeichnet.
         PositionPanel(590);  // ↳ Die Standardhöhe hält den bisherigen Rand zur Werkzeugleiste frei.
         if(folded){  // ↳ Führt den Zweig aus, wenn folded
             Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf
@@ -118,7 +119,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string PanelTitle()=>App.Panel switch{  // ↳ PanelTitle liefert den passenden Fall für App.Panel
         "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände",Main.HouseTool=>"Hausbau","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
         "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",  // ↳ Für "nature" gilt "Vegetation"
-        "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung","sky"=>"Wetterstation","story"=>"Talgeschichte","boerse"=>"Börse im Tal","events"=>"Dorfkalender","friends"=>"Freunde im Dorf","rivals"=>"Nachbarhöfe am Markt","rain"=>"Regenmesser","hose"=>"Schlauchwagen","umland"=>"Umland","soil"=>"Bodenarten",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
+        "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung","sky"=>"Wetterstation","story"=>"Talgeschichte","boerse"=>"Börse im Tal","events"=>"Dorfkalender","friends"=>"Freunde im Dorf","rivals"=>"Nachbarhöfe am Markt","rain"=>"Regenmesser","hose"=>"Schlauchwagen","umland"=>"Umland","soil"=>"Bodenarten","mixed"=>"Mischkultur",_=>"Grundstück"  // ↳ Titel des eingeklappten Seitenfensters, für die Mischkultur „Mischkultur“ statt des Ersatztitels „Grundstück“.
     };  // ↳ Ende von PanelTitle
     void FinishPanel(){  // ↳ Definiert die Aktion FinishPanel
         if(!side)return;  // ↳ Beendet den Aufruf, falls !side
