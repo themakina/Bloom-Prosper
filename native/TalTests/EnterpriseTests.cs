@@ -659,6 +659,115 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Console.WriteLine($"OK KOSTENRECHNUNG STALL · Futter {Euro.Show(wheat)} wird zum Ei · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Huhn {Euro.Show(Flock.HenPrice)} und Stall {Euro.Show(Spec.All["coop"].Price)} als Anlage");  // ↳ Gibt $"OK KOSTENRECHNUNG STALL ·… aus
     }  // ↳ Ende von Eggs
 
+    // Verkauft aus einer Charge so viel am Dorfmarkt, wie ein Haushalt auf einmal bezahlt, höchstens sechs Stück.
+    static Trade SellSome(Valley v,Lot lot){  // ↳ Für Waren in größeren Chargen wie Honig und Käse.
+        for(int n=Math.Min(lot.N,6);n>0;n--)  // ↳ Von der größten Portion abwärts.
+            if(v.Offer(v.Market.Id,lot.K,lot.Q,n) is {} t){Work(v,v.Ship(t));return t;}  // ↳ Erstes bezahlbares Angebot mit Weg.
+        throw new InvalidOperationException("Betriebsrechnung · kein Käufer für "+lot.K);  // ↳ Ohne Käufer keine Probe.
+    }  // ↳ Ende von SellSome
+
+    // Paket 10 · Imkerei (BP-052.01): Das Winterfutter liegt auf dem Stand, bis der nächste Honig es trägt. Gläser gehören
+    // zur Charge ihrer Ernte, Dochte zu den Kerzen ihres Gangs. Ein abgegebenes Volk lässt sein Futter als Verlust des Honigs
+    // zurück. Bis dahin waren Futter, Gläser und Dochte laufender Aufwand des Tages, der Honig stand ohne Kosten im Buch.
+    static void Honey(){  // ↳ Ein Volk vom Kauf bis zur Abgabe.
+        var v=Valley.Create(263);decimal paidIn=1000-v.F.Money;v.F.Money=1000;  // ↳ Geld für Stand, Volk, Futter, Gläser und Dochte, eingelegt ohne Buchung.
+        int id=0;  // ↳ Nummer des Bienenstands.
+        foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Feste Suchordnung wie die Imkereiprobe.
+            if(v.Build("hive",c).Ok){id=v.At(c)!.Id;break;}  // ↳ Der erste Platz, den der Bau annimmt.
+        Check(id>0,"Platz für den Bienenstand");  // ↳ Ohne Stand keine Probe.
+        Work(v,v.Beekeeping(id,"bee_buy"));Work(v,v.Beekeeping(id,"bee_feed"));Do(v.BuyBarrow());  // ↳ Volk einsetzen, eine Gabe Zuckerlösung und die Schubkarre für eine volle Ernte.
+        decimal feed=Apiary.FeedPrice;string honey=Valley.Content.Goods["honig"].Name;  // ↳ Preis einer Gabe und Name im Buch.
+        Check(v.GrowingCosts().SingleOrDefault()==new AmountLine(honey,feed)&&v.Earnings(1).Running.All(x=>x.Name!="Bienenfutter"),"Futter liegt auf dem Stand");  // ↳ Bestand statt Tagesaufwand.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Buch und Kassenbrücke auch nach dem Laden.
+        Do(v.Finish());  // ↳ Eine Nacht mit gefüttertem Volk.
+        Check(v.GrowingCosts().SingleOrDefault()==new AmountLine(honey,feed),"Futter bleibt über Nacht auf dem Volk");  // ↳ Ein lebendes Volk hält seine Kostenstelle.
+        var h=v.Colony(id)!;h.Bees=30000;h.Stores=Apiary.StoreTarget;h.Honey=Apiary.SuperLimit;v.S.Apiary!.Wax=6*Apiary.PlateGrams;  // ↳ Voller Honigraum und Wachsrest für Platten, ein gültiger Spielstand wie in der Kerzenprobe.
+        var plan=v.PreviewBees(id,"bee_harvest");  // ↳ Gläser und Platten der Ernte.
+        Work(v,v.Beekeeping(id,"bee_harvest"));  // ↳ Ernte mit Heimweg.
+        var jars=v.S.Lots.Single(l=>l.K=="honig");var wax=v.S.Lots.Single(l=>l.K=="wachs");  // ↳ Honig und Wachsplatten dieser Ernte.
+        Check(plan.Ok&&plan.Units>6&&plan.Cost>0&&v.CostOf(jars)==feed+plan.Cost&&v.CostOf(wax)==0&&v.GrowingCosts().Count==0,$"Honig trägt Futter und Gläser · {v.CostOf(jars)} statt {feed+plan.Cost}");  // ↳ Wachs bleibt Nebenerzeugnis ohne Kosten.
+        Check(v.Earnings(1).Running.All(x=>x.Name is not ("Bienenfutter" or "Imkereibedarf")),"Kein Tagesaufwand der Imkerei");  // ↳ Futter und Gläser stehen im Bestand.
+        var cast=v.PreviewBees(id,"bee_candle");  // ↳ Dochte des ersten Kerzengangs.
+        Work(v,v.Beekeeping(id,"bee_candle"));  // ↳ Kerzen ziehen mit Heimweg.
+        var candles=v.S.Lots.Single(l=>l.K=="kerze");  // ↳ Die neue Kerzencharge.
+        Check(cast.Ok&&cast.Cost>0&&v.CostOf(candles)==cast.Cost&&v.Earnings(1).Running.All(x=>x.Name!="Imkereibedarf"),"Kerzen tragen ihre Dochte");  // ↳ Das Wachs kostet nichts.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Neue Chargen mit Kosten gültig gespeichert.
+        jars=v.S.Lots.Single(l=>l.K=="honig");decimal all=v.CostOf(jars);  // ↳ Herstellkosten der ganzen Ernte.
+        var sale=SellSome(v,jars);  // ↳ Ein Teil der Gläser am Dorfmarkt.
+        var r=v.ProductResultOf("honig",1)!;decimal left=v.S.Lots.Where(l=>l.K=="honig").Sum(v.CostOf);  // ↳ Verkauf und Rest im Lager.
+        Check(r.Sold==sale.Units&&r.Revenue==sale.Price&&r.Cost+left==all&&r.Costs.Select(x=>x.Name).Order(StringComparer.Ordinal).SequenceEqual(new[]{Valley.FodderPart,Valley.PackPart}.Order(StringComparer.Ordinal))&&  // ↳ Futter und Gebinde anteilig im Wareneinsatz.
+            r.Margin==sale.Price-r.Cost,$"Deckungsbeitrag des Honigs · {r.Cost} + {left} statt {all}");  // ↳ Erlös minus Wareneinsatz.
+        Do(v.Finish());h=v.Colony(id)!;h.Stores=Apiary.StartStores;h.Honey=0;  // ↳ Am nächsten Tag mit knappem Vorrat und leerem Honigraum, ein gültiger Spielstand.
+        Work(v,v.Beekeeping(id,"bee_feed"));  // ↳ Eine zweite Gabe vor der Abgabe.
+        decimal lost=v.ProductResultOf("honig",1)?.Loss??0;  // ↳ Verlust des Honigs vor der Abgabe.
+        Work(v,v.Beekeeping(id,"bee_give"));  // ↳ Das Volk geht an den Imkerverein.
+        Check(v.ProductResultOf("honig",1)!.Loss==lost+feed&&v.GrowingCosts().Count==0&&!v.Books.Centres.ContainsKey(id),"Abgabe lässt das Futter als Verlust zurück");  // ↳ Sofort, ein neues Volk beginnt ohne fremde Kosten.
+        Work(v,v.Beekeeping(id,"bee_buy"));  // ↳ Neues Volk am selben Tag.
+        Check(!v.Books.Centres.ContainsKey(id),"Neues Volk ohne fremde Kosten");  // ↳ Keine Kosten des alten Volks.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Buch nach Verkauf, Abgabe und Neukauf gültig.
+        Console.WriteLine($"OK KOSTENRECHNUNG BIENENSTAND · Futter {Euro.Show(feed)} und {plan.Units} Gläser {Euro.Show(plan.Cost)} im Honig · {plan.Plates} Wachsplatten ohne Kosten · Dochte {Euro.Show(cast.Cost)} in {cast.Units} Kerzen · {sale.Units} von {plan.Units} Gläsern verkauft für {Euro.Show(sale.Price)}, Deckungsbeitrag {Euro.Show(r.Margin,true)} · Abgabe mit Futter als Verlust");  // ↳ Ergebniszeile.
+    }  // ↳ Ende von Honey
+
+    // Paket 10 · Weidetiere (BP-052.02, BP-054.01): Gekauftes Heu ist Vorrat, bis eine Gruppe es frisst. Dann liegt es nach
+    // Futterbedarf auf den Tieren und geht mit der Schur in die Wolle und mit dem Melken in die Milch. Garn, Käse und Joghurt
+    // übernehmen den Anteil ihrer Wolle oder Milch, Käse und Joghurt dazu Lab und Salz oder Kultur und Gläser. Ein abgegebenes
+    // Tier lässt sein Heu als Verlust zurück. Bis dahin war Heu laufender Aufwand und Wolle wie Milch standen ohne Kosten im Buch.
+    static void Herd(){  // ↳ Ein voll belegter Offenstall vom Heukauf bis zum verkauften Käse.
+        var v=Valley.Create(783);decimal paidIn=2000-v.F.Money;v.F.Money=2000;  // ↳ Geld für Stall, Tiere und Heu, eingelegt ohne Buchung.
+        foreach(var c in new Cell[]{new(-8,6),new(-8,-7),new(6,7),new(7,-7),new(-6,8),new(5,8)})if(v.Build(Pasture.Kind,c).Ok)break;  // ↳ Dieselben Plätze wie die Weidetierprobe.
+        int id=v.S.Sites.Single(b=>b.Kind==Pasture.Kind).Id;  // ↳ Der Offenstall.
+        foreach(string kind in new[]{"schaf","schaf","ziege","ziege"})Work(v,v.Herding(id,"pas_buy",kind));  // ↳ Volle Belegung wie in der Weideprobe.
+        Work(v,v.Herding(id,"pas_hay","",0,4));decimal bales=4*Pasture.BalePrice;  // ↳ Vier Ballen auf den Heuboden.
+        Check(v.SupplyCosts().SingleOrDefault(x=>x.Name=="Heu")?.Amount==bales&&v.GrowingCosts().Count==0&&v.Earnings(1).Running.All(x=>x.Name!="Heu"),"Heu ist Vorrat");  // ↳ Wie Hühnerfutter nach dem Kauf.
+        Audit(v,paidIn);  // ↳ Bilanz mit Heu im Vorrat.
+        void Tend(){  // ↳ Tränke füllen, pflegen und ausmisten wie ein aufmerksamer Spieler.
+            var herd=v.HerdAt(id)!;  // ↳ Tiergruppe des Stalls.
+            for(int i=0;i<3&&herd.Missing>0&&v.PreviewHerding(id,"pas_water").Problem=="";i++)Work(v,v.Herding(id,"pas_water"));  // ↳ Bis zu drei Kannen.
+            if(!herd.Cared)Work(v,v.Herding(id,"pas_care"));  // ↳ Einmal am Tag pflegen.
+            if(herd.Dung>=Pasture.MuckMin&&v.PreviewHerding(id,"pas_muck").Problem=="")Work(v,v.Herding(id,"pas_muck"));  // ↳ Saubere Einstreu.
+            Do(v.Finish());  // ↳ Die Nacht versorgt die Tiere.
+        }  // ↳ Ende von Tend
+        decimal value=0,growing=0;int before=0,fed=0,nights=0;  // ↳ Vorrat, Kostenstellen und gekauftes Heu vor der letzten Nacht.
+        while(v.HerdAt(id)!.Animals.Any(a=>!v.Books.Centres.ContainsKey(a.Id))){  // ↳ Erst die Weide, dann frisst die Gruppe Heu, bis jedes Tier einen Anteil trägt.
+            Check(v.S.Pasture!.Purchased>0&&++nights<60,"Jedes Tier trägt Heu, bevor der Vorrat endet");  // ↳ Ohne Kostenstelle je Tier liefe die Schleife bis zum Hungertod der Gruppe, zugleich Schutz vor einer Endlosschleife.
+            value=v.Books.Inputs.GetValueOrDefault(Pasture.HayKey);before=v.S.Pasture!.Purchased;growing=v.Balance().Growing;  // ↳ Stand vor der Nacht.
+            Tend();fed=v.HerdAt(id)!.Fed;  // ↳ Heu dieser Nacht in Gramm.
+        }  // ↳ Ende der Nächte.
+        var animals=v.HerdAt(id)!.Animals;decimal eaten=value-v.Books.Inputs.GetValueOrDefault(Pasture.HayKey),hay=bales-v.Books.Inputs.GetValueOrDefault(Pasture.HayKey);  // ↳ Buchwert des Heus der letzten Nacht und aller Nächte.
+        Check(fed>0&&eaten==Euro.Round(value*fed/before)&&v.Balance().Growing-growing==eaten,$"Gefressenes Heu wandert auf die Tiere · {eaten} bei {fed} von {before} g");  // ↳ Anteil nach Gramm, nichts geht verloren.
+        Check(animals.All(a=>v.Books.Centres.GetValueOrDefault(a.Id)?.K==a.Profile.Product)&&animals.Sum(a=>v.Books.Centres.GetValueOrDefault(a.Id)?.Value??0)==hay&&v.Balance().Growing==hay,"Kostenstelle je Tier");  // ↳ Schafe zur Wolle, Ziegen zur Milch.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Kostenstellen der Tiere gültig gespeichert.
+        for(int i=0;i<3;i++)Tend();  // ↳ Drei weitere Heunächte.
+        var goat=v.HerdAt(id)!.Animals.First(a=>a.Kind=="ziege");decimal gone=v.Books.Centres.GetValueOrDefault(goat.Id)?.Value??0;  // ↳ Heu auf der Ziege, die abgegeben wird.
+        Work(v,v.Herding(id,"pas_give",goat.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));Tend();  // ↳ Abgabe an einen Nachbarhof, die Nacht schließt das Buch.
+        Check(gone>0&&!v.Books.Centres.ContainsKey(goat.Id)&&v.ProductResultOf("milch",2)?.Loss==gone,$"Abgabe lässt das Heu als Verlust der Milch zurück · {gone}");  // ↳ Wie ein abgeräumtes Beet in der Nacht.
+        while(v.HerdAt(id)!.Animals.All(a=>a.Kind!="schaf"||a.Wool<Pasture.ShearMin)||v.HerdAt(id)!.Animals.Any(a=>a.Kind=="ziege"&&a.Udder<3*Pasture.MilkUnit))Tend();  // ↳ Bis ein Vlies voll ist und drei Liter im Euter stehen.
+        animals=v.HerdAt(id)!.Animals;  // ↳ Die drei übrigen Tiere.
+        var centres=animals.ToDictionary(a=>a.Id,a=>v.Books.Centres.GetValueOrDefault(a.Id)?.Value??0);var yields=animals.ToDictionary(a=>a.Id,a=>a.Wool+a.Udder);  // ↳ Kosten, Vlies und Euter je Tier.
+        Work(v,v.Herding(id,"pas_shear"));Work(v,v.Herding(id,"pas_milk"));  // ↳ Schur und Melken am selben Tag.
+        var wool=v.S.Lots.Single(l=>l.K=="wolle");var milk=v.S.Lots.Single(l=>l.K=="milch");  // ↳ Die neuen Chargen.
+        decimal shorn=animals.Where(a=>a.Kind=="schaf"&&yields[a.Id]>a.Wool).Sum(a=>centres[a.Id]),milked=animals.Where(a=>a.Kind=="ziege"&&yields[a.Id]>a.Udder).Sum(a=>centres[a.Id]);  // ↳ Kosten der geschorenen Schafe und der gemolkenen Ziege.
+        Check(shorn>0&&milked>0&&v.CostOf(wool)==shorn&&v.CostOf(milk)==milked,$"Heu in Wolle und Milch · {v.CostOf(wool)} und {v.CostOf(milk)} statt {shorn} und {milked}");  // ↳ Jedes Tier gibt seine Kostenstelle ab.
+        Check(animals.All(a=>yields[a.Id]>a.Wool+a.Udder!=v.Books.Centres.ContainsKey(a.Id)),"Nur abgebende Tiere leeren ihre Kostenstelle");  // ↳ Ein Schaf mit halbem Vlies behält sein Heu.
+        decimal woolCost=v.CostOf(wool),milkCost=v.CostOf(milk);int litres=milk.N;  // ↳ Ausgangswerte der Verarbeitung.
+        Check(litres>=3,"Drei Liter Milch für Käse und Joghurt");  // ↳ Zwei Liter Käse, ein Liter Joghurt.
+        Work(v,v.Herding(v.Home.Id,"pas_spin","",wool.Q,1));  // ↳ Eine Portion Wolle zu Garn.
+        var yarn=v.S.Lots.Single(l=>l.K=="garn");  // ↳ Das Garn.
+        Check(v.CostOf(yarn)==Euro.Round(woolCost/wool.N)&&v.S.Lots.Where(l=>l.K=="wolle").Sum(v.CostOf)==woolCost-v.CostOf(yarn),"Garn übernimmt seine Wolle");  // ↳ Anteil einer Portion.
+        Work(v,v.Herding(v.Home.Id,"pas_cheese","",milk.Q,1));  // ↳ Ein Frischkäse aus zwei Litern.
+        var cheese=v.S.Lots.Single(l=>l.K=="kaese");decimal curd=Euro.Round(milkCost*Pasture.MilkPerCheese/litres);  // ↳ Käse und sein Milchanteil.
+        Check(v.CostOf(cheese)==curd+Pasture.CheeseCost,$"Käse trägt Milch, Lab und Salz · {v.CostOf(cheese)} statt {curd+Pasture.CheeseCost}");  // ↳ Wie Zutaten und Verarbeitung am Herd.
+        Work(v,v.Herding(v.Home.Id,"pas_yogurt","",milk.Q,1));  // ↳ Ein Liter zu zwei Gläsern Joghurt.
+        decimal cup=Euro.Round((milkCost-curd)/(litres-Pasture.MilkPerCheese));  // ↳ Ein Liter der übrigen Milch.
+        Check(v.S.Lots.Where(l=>l.K=="joghurt").Sum(v.CostOf)==cup+Pasture.JarsPerLitre*Pasture.YogurtCost&&v.Earnings(1).Running.All(x=>x.Name is not ("Heu" or "Verarbeitung")),"Joghurt trägt Milch, Kultur und Gläser");  // ↳ Kein Tagesaufwand mehr.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Verarbeitete Chargen gültig gespeichert.
+        cheese=v.S.Lots.Single(l=>l.K=="kaese");decimal made=v.CostOf(cheese);var sale=SellSome(v,cheese);  // ↳ Den Käse verkaufen.
+        var r=v.ProductResultOf("kaese",1)!;  // ↳ Produktzeile des Käses.
+        Check(r.Costs.Single(x=>x.Name==Valley.InputPart).Amount==curd&&r.Costs.Single(x=>x.Name==Valley.ProcessPart).Amount==Pasture.CheeseCost&&r.Cost==made&&r.Margin==sale.Price-made,"Deckungsbeitrag des Käses");  // ↳ Milch als Zutat, Lab und Salz als Verarbeitung.
+        Audit(v,paidIn);v=Reload(v);  // ↳ Buch nach dem Verkauf gültig.
+        Console.WriteLine($"OK KOSTENRECHNUNG OFFENSTALL · {Euro.Show(bales)} Heu im Vorrat · nach {nights} Nächten erstes Heu für {Euro.Show(hay)} auf allen vier Tieren · Abgabe einer Ziege mit {Euro.Show(gone)} Heu als Verlust der Milch · Wolle {Euro.Show(woolCost)}, Milch {Euro.Show(milkCost)} · Garn, Käse {Euro.Show(made)} und Joghurt mit Zutat und Verarbeitung · Käse verkauft für {Euro.Show(sale.Price)}, Deckungsbeitrag {Euro.Show(r.Margin,true)}");  // ↳ Ergebniszeile.
+    }  // ↳ Ende von Herd
+
     // From purchase to balance sheet on an honest farm with 32 €: seed with discount, compost from the
     // garden centre, a loan, three beds, Mira's shift, one night in store and the sale by hand.
     static void Cycle(){  // ↳ Definiert die Aktion Cycle
@@ -1649,6 +1758,8 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Storage();  // ↳ Ruft Storage auf
         Kitchen();  // ↳ Ruft Kitchen auf
         Eggs();  // ↳ Ruft Eggs auf
+        Honey();  // ↳ Futter, Gläser und Dochte der Imkerei folgen dem Honig und den Kerzen (Paket 10).
+        Herd();  // ↳ Heu, Wolle, Milch und ihre Verarbeitung im Offenstall (Paket 10).
         Cycle();  // ↳ Ruft Cycle auf
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf

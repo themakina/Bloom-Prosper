@@ -1,5 +1,264 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit Obstblüten, Streuobst und Baumschnitt für jede Obstart
+
+[Spielcode 84cf710c1ff9](https://github.com/themakina/Bloom-Prosper/commit/84cf710c1ff9b5bc53d90f56aed41f40546a5b394064e01b5f78fdd6de4e32c2) · [Prüfstand 4dc1557c115f](https://github.com/themakina/Bloom-Prosper/commit/4dc1557c115fa4b7f06e1e0fd81e3d1fe91dde7f4307c707766419e37579b813) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik16-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik16-Linux.txt 'Spiellogik beim Durchspielen: Das Glied Erfrorene Obstblüten der Spätfrostkette nennt Bäume und Früchte jeder Obstart mit passender Zahl, die frühere Schwelle von Aprikose, Pfirsich und Granatapfel und den Mehrertrag eines Pollenspenders je nach Sorte, Streuobst zählt und heißt nach den Früchten aller Obstbäume, und keine Auszeichnung verspricht alles, ohne alles zu verlangen (BP-032.17, BP-094.01, BP-034.03). Kernlauf, Clientlauf und alle Hilfeziele.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1395 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit der Tageskarte am Talbach auf dem Fang](#spiellogik-beim-durchspielen-mit-der-tageskarte-am-talbach-auf-dem-fang) mit 1394. `OK OBSTSCHNITT` ist neu, `OK SPÄTFROST BLÜTEN` und `OK Auszeichnungskatalog` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Die Spätfrostkette kannte nur Äpfel
+
+**Befund (BP-032.17, BP-034.03).** Blütenfrost trifft jeden Obstbaum, Aprikose, Pfirsich und Granatapfel schon in einer einfachen Frostnacht. Das Glied der Kette hieß trotzdem „Erfrorene Apfelblüten“, erklärte nur Apfelbäume und versprach für einen zweiten Baum „zwei Äpfel mehr je Ansatz“. Der Mehrertrag hängt aber von der Sorte ab, eine bis drei Früchte, und nur ein Pollenspender derselben Frucht bestäubt. Die Zeile schrieb „bis 1 Äpfel weniger“, am Aprikosenbaum „bis 1 Aprikosen weniger“.
+
+Jetzt heißt das Glied „Erfrorene Obstblüten“. Zahl und Fruchtwort passen zusammen, etwa „bis 1 Aprikose weniger je Ansatz“, bei verschiedenen Obstarten steht „Früchte“. Die Erklärung nennt die wärmeliebenden Obstarten aus dem Pflanzenatlas, der Rat den Mehrertrag aus den Sorten. Regeltexte und Kettenübersicht sprechen von Obstblüten und Obst.
+
+### Auszeichnungen versprachen mehr, als sie verlangten
+
+**Befund (BP-094.01).** Die Wertung Streuobst zählt die Früchte aller Obstbäume, ihre Stufen hießen aber „Erster Apfel“, „100 Äpfel gepflückt“ und „Apfelreich“. „Alles, was das Tal hergibt“ verlangte 22 Erzeugnisse, das Tal kennt inzwischen 78. „Vollständiger Betrieb“ verlangte acht der zwölf Anlagen. Jetzt heißen die Stufen „Erste Baumfrucht“, „Streuobstwiese“ und „Obstreich“ und zählen Früchte, die beiden anderen „Breit aufgestellt“ und „Vielseitiger Betrieb“. Schwellen, Ansehen und erreichte Auszeichnungen bleiben.
+
+### Schnitt und Pflücken verlangten einen Apfelbaum
+
+**Befund (BP-034.01).** Nach dem Schnitt einer Kirsche meldete das Spiel „Apfelbaum ausgelichtet“. Die Gründe beim Schnitt, Pflücken und Wurzelgießen verlangten einen Apfelbaum, obwohl jeder Obstbaum geht. Jetzt nennt die Meldung den Baum nach seiner Frucht, die Gründe sprechen vom Obstbaum.
+
+### So prüfen die Proben Blüten, Auszeichnungen und Schnitt
+
+Die Frostprobe liest nach dem Spätfrost am Apfelbaum „1 von 1 Apfelbäumen mit Blütenfrost · bis 1 Apfel weniger je Ansatz“ und nach dem Sommer „bisher 1 Apfel weniger“. Am Aprikosenbaum erwartet sie „bis 1 Aprikose weniger je Ansatz“, die drei wärmeliebenden Obstarten, „Mindestens eine Frucht bleibt.“, einen Mehrertrag von 1 bis 3 Früchten und kein Wort von Äpfeln. Die Chronikprobe sucht jede Stufe, die alle, alles, jede oder das ganze Tal verspricht, und verlangt dort die ganze Menge ihrer Wertung, also alle Erzeugnisse, Flurstücke, Haushalte, Anlagen, Orte, Schauklassen oder Anliegen. Streuobst muss in Früchten zählen und darf keine Obstart nennen. Die Landschaftsprobe schneidet eine Hedelfinger Riesenkirsche und liest „Kirschbaum ausgelichtet · die Krone treibt nach.“, beim Pflücken ohne Baum und beim Schnitt am Brunnen die Gründe für jeden Obstbaum.
+
+Mit den alten Texten scheitern die Proben an elf Stellen: „Alles heißt alles“ an der höchsten Stufe der Vielfalt und am vollständigen Betrieb, „Streuobst für alle Obstarten“ an der Einheit und an der ersten Stufe in Äpfeln, „Glied Blütenfrost“ an „bis 1 Äpfel“, „Glied Blütenfrost an der Aprikose“ am alten Rat und an der Erklärung ohne wärmeliebende Obstarten, „Blütenfrost nach dem Ansatz“ an „bisher 1 Äpfel“, „Gründe für jeden Obstbaum“ an beiden alten Gründen und „Schnitt am Kirschbaum“ an der alten Meldung.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --frost
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --chronicle
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --habitat
+```
+## Spiellogik beim Durchspielen mit der Tageskarte am Talbach auf dem Fang
+
+[Spielcode 2ec34038085d](https://github.com/themakina/Bloom-Prosper/commit/2ec34038085d99c460f217570bcbc860c6d3cefebb19732efd0b2a56cb6a0f8a) · [Prüfstand 69fc798214e0](https://github.com/themakina/Bloom-Prosper/commit/69fc798214e05372e77440e5282a6111429e34de52ad31daf47e749af065ba24) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik15-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik15-Linux.txt 'Spiellogik beim Durchspielen: Die Tageskarte am Talbach liegt wie am Dorfsee als Gebühr auf den Fischen des Gangs, ohne Fang bleibt sie Aufwand des Tages, und die Werkzeuggründe im Fachmarkt passen auch zu Namen in der Mehrzahl (BP-093.01, BP-071.01, BP-065.23). Kernlauf, Clientlauf und alle Hilfeziele.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1394 OK-Zeilen, so viele wie die [Spiellogik beim Durchspielen mit Börsenmeldungen für Waren in Einzahl und Mehrzahl](#spiellogik-beim-durchspielen-mit-börsenmeldungen-für-waren-in-einzahl-und-mehrzahl). `OK UMLAND` und `OK GARTENGERÄTE` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Die Fische vom Talbach kosteten nichts
+
+**Befund (BP-093.01, BP-071.01).** Am Dorfsee trägt der Fang seine Tageskarte: Die Buchung hält die Gebühr während des Angelns zurück und legt sie auf die neue Charge, verkauft wird sie mit dem Fisch. Die Tageskarte am Talbach dagegen, 4,50 € je Streifzug, lief in der Betriebsrechnung als Aufwand des Tages. Bachforelle und Flussbarsch kamen ohne Kosten ins Lager, ihr Deckungsbeitrag war um die Karte zu hoch, und Forellencreme, saurer Barsch oder Räucherfisch daraus erbten nichts.
+
+Jetzt hält `PostEntry` die Karte während des Streifzugs als Gebühr zurück wie am Dorfsee. Nach dem Gang verteilt sie sich nach Stück auf die Fische, die er bringt. Beißt kein Fisch, bleibt sie Aufwand des Tages. Im Haushaltsbuch steht die Karte wie bisher unter „Tageskarte“, Kasse und Preise bleiben unverändert.
+
+### Zwei Gründe im Fachmarkt passten nicht zu jedem Werkzeug
+
+**Befund (BP-065.23).** Der Fachmarkt führt ein Werkzeug mit einem Namen in der Mehrzahl: Saatgutsiebe. Der Doppelkauf meldete „Saatgutsiebe ist schon im Einsatz“, die Rückgabe „Saatgutsiebe ist vom Umtausch ausgeschlossen“. Jetzt stehen beide Gründe wie die übrigen am Regal hinter dem Namen: „… · schon im Einsatz.“ und „… · vom Umtausch ausgeschlossen.“
+
+### So prüfen die Proben Fang und Werkzeug
+
+Die Umlandprobe fängt im Frühling eine Bachforelle und einen Flussbarsch. Beide tragen je 2,25 €, zusammen genau die Karte, und unter den laufenden Kosten des Tages steht keine Tageskarte. Auf einer Kopie im Winter sucht die Probe den ersten Tag, an dem kein Barsch beißt, geht an den Bach und findet die 4,50 € unter den laufenden Kosten des Tages. Die Markthallenprobe kauft die Gießbrause ein zweites Mal und erwartet „Feine Gießbrause · schon im Einsatz.“, die Rückgabeprobe den neuen Grund für ein Werkzeug.
+
+Ohne die zurückgehaltene Karte und ohne ihre Verteilung auf den Fang scheitert die Umlandprobe an „Tageskarte liegt auf dem Fang“ mit „1 × forelle 0,00 €, 1 × barsch 0,00 €“. Mit den alten Gründen scheitert die Markthallenprobe an „Doppelkauf“ und „ohne Beleg keine Rückgabe“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --umland
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --centre
+```
+## Spiellogik beim Durchspielen mit Börsenmeldungen für Waren in Einzahl und Mehrzahl
+
+[Spielcode df75dd1dbbb5](https://github.com/themakina/Bloom-Prosper/commit/df75dd1dbbb5c0dc57d0ccd676875de63e5266bbfa982abac60b2e0f751b5246) · [Prüfstand 65fa840db5d7](https://github.com/themakina/Bloom-Prosper/commit/65fa840db5d77b20ef8d1d87b96c78be40dd4c82104d027611699efdf737264e) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik14-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik14-Linux.txt 'Spiellogik beim Durchspielen: Marktmeldungen der Börse und Anlässe der KI-Spielleitung nennen jede Ware ohne Verb oder Zahlwort, das sich nach ihrem Namen richten müsste, weil Warennamen teils in der Einzahl, teils in der Mehrzahl stehen. Die Börsenprobe rechnet an jedem Warentag den Preis aus Kurs, Liefermenge und Knappheit nach (BP-066.11, BP-088.03). Kernlauf, Clientlauf und alle Hilfeziele.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1394 OK-Zeilen, so viele wie die [Spiellogik beim Durchspielen mit Vertragsstrafe und Löhnen im Geld des Abends](#spiellogik-beim-durchspielen-mit-vertragsstrafe-und-löhnen-im-geld-des-abends). `OK BÖRSE` und `OK SPIELLEITUNG` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Meldungen bogen Verb und Zahlwort nicht nach der Ware
+
+**Befund (BP-066.11, BP-088.03).** Ein Mitschnitt der Hofpost aus einem Dauerlauf über zwei Spieljahre zeigte Sätze wie „Saisonauftakt: erste Wassermelone sind gefragt“ und „Wiesenblumen steht an der Börse bei −4,2 %“. Waren haben nur einen Namen, teils in der Einzahl (Möhre, Wassermelone), teils in der Mehrzahl (Heidelbeeren, Wiesenblumen, Holunderbeeren). Die Vorlagen der Börse („… wird knapp“, „Viel … auf dem Markt“, „erste … sind gefragt“, „… wird reichlich angeboten“) und der Spielleitung („… steht an der Börse“, „… liegt dann auf dem Hof“, „Viel … am Markt“) passten jeweils nur zu einer der beiden Formen.
+
+Jetzt nennen alle Anlässe die Ware ohne Verb oder Zahlwort, das sich nach ihr richten müsste: „Ernteausfälle im Tal: Knappheit bei …“, „Überangebot bei …, Händler halten sich zurück“, „Saisonauftakt: … wieder gefragt“ und „Gute Ernte im Umland: großes Angebot an …“, in der Spielleitung „… an der Börse bei −4,2 %“, „Bis dahin … auf dem Hof“ und „Überangebot bei …“. Gespeicherte Meldungen behalten ihren Wortlaut, das Laden älterer Spielstände bleibt unverändert.
+
+### Das Zusammenspiel von Kurs und Mengenfaktor war ungeprüft
+
+**Befund (BP-066.11).** Knappheit und Überangebot wirken zweifach: als Marktmeldung über den Kurs und direkt über `Game.SupplyFactor`. Das Register führte als offenen Punkt, dass keine Probe prüft, ob einer der beiden Wege doppelt oder gar nicht zählt.
+
+Jetzt rechnet die Kernprobe an jedem Tag der vier Höfe für jede Ware mit Kurs den Preis nach: Grundpreis mal Nachfrage aus Kurs und Saison mal genau einem Mengenfaktor aus Liefermenge und Knappheit des Tals. Beide Wege kamen vor, an 343 Warentagen das Angebot und an 5792 die Knappheit.
+
+### So prüfen die Proben Wortlaut und Preis
+
+Die Börsenprobe prüft den Wortlaut aller Anlässe der täglichen Auswahl auf vier Höfen über 120 Tage, dazu den genauen Anlass nach zwanzig verkauften Stück und am ersten Tag einer Jahreszeit. Die Probe der Spielleitung prüft die Anlässe jeder Auswahl über 120 Tage, 53 davon nennen eine Ware, und je einen Termin mit tiefem Kurs, Vorrat und Überangebot. Im Client passen alle Anlässe mit dem längsten Warennamen ohne Kürzung.
+
+Mit den alten Vorlagen scheitert die Börsenprobe an „Anlass passt nicht zu jeder Ware“ mit „Saisonauftakt: erste Wassermelone sind gefragt“, „Ernteausfälle im Tal: Basilikum wird knapp“ und „Gute Ernte im Umland: Brokkoli wird reichlich angeboten“, die Probe der Spielleitung an „Wiesenblumen steht an der Börse bei −4,2 %“, „Ziegenfrischkäse liegt dann auf dem Hof“ und „Viel Ziegenfrischkäse am Markt“. Ohne Knappheit im Mengenfaktor und mit doppelter Knappheit scheitert die Börsenprobe am selben Tag an „Preis aus Kurs, Liefermenge und Knappheit“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --boerse
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --spielleitung
+```
+## Spiellogik beim Durchspielen mit Vertragsstrafe und Löhnen im Geld des Abends
+
+[Spielcode 138ac3dac4b7](https://github.com/themakina/Bloom-Prosper/commit/138ac3dac4b772a78a11d27c3e7c65fe7e541aab954da8c273569a367936d398) · [Prüfstand da415278ca8f](https://github.com/themakina/Bloom-Prosper/commit/da415278ca8f1e6655e706a76fff11d5fe9444300c4ce806bbaa64bddaf6b2c6) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik13-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik13-Linux.txt 'Spiellogik beim Durchspielen: Hofkasse, Heute am Hof, Kreditwarnung, Ruhefenster und Betriebsregeln rechnen die Vertragsstrafe einer verpassten Abholung nach Löhnen und Kühlstrom vor Police, Rate und Steuern ein, der Kopf der Hofkasse zieht offene Löhne ab, und Kostenhinweis, Hofrat und Nachtvorschau warnen vor einem Kauf in der Reihenfolge des Abends (BP-071.10, BP-131.01, BP-079.01, BP-072.01). Kernlauf, Clientlauf und alle Hilfeziele. Neu sind OK STEUERN ABHOLABEND und OK REGELABHOLUNG.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1394 OK-Zeilen, zwei mehr als die [Spiellogik beim Durchspielen mit dem Geld des Abends vor Rate und Steuern](#spiellogik-beim-durchspielen-mit-dem-geld-des-abends-vor-rate-und-steuern) mit 1392. `OK STEUERN ABHOLABEND` und `OK REGELABHOLUNG` sind neu, `OK STEUERN FENSTER` prüft mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Hofkasse und „Heute am Hof“ rechneten verschiedene Abende
+
+**Befund (BP-071.10, BP-136.10, BP-072.01, BP-079.01).** Ist heute eine Abholung aus dem Liefervertrag fällig und fehlt die Ware, nimmt der Abend nach Löhnen und Kühlstrom eine Vertragsstrafe, soweit Geld da ist. Erst danach folgen Police, Rate und Steuern. Der Kopf der Hofkasse zog die Strafe vor der Rate ab, „Heute am Hof“, die Kreditwarnung, das Ruhefenster und die Betriebsregeln nicht. Reichte die Kasse für die Rate, aber nicht nach der Strafe, schwiegen sie, und am Abend blieb die Rate offen. Umgekehrt ließ der Kopf der Hofkasse die Löhne der Schichten weg, die heute noch beginnen, obwohl „Heute am Hof“ sie seit dem letzten Paket abzieht.
+
+Jetzt nennt `AheadOfCredit` die Posten in der Reihenfolge des Abends: Löhne, Kühlstrom, die Vertragsstrafe aus der Kasse danach (`MissedPickupRisk`) und die Police. Zeile, Kreditwarnung, Ruhefenster, Betriebsregeln und der Kopf der Hofkasse (`EveningCosts`) lesen dieselben Beträge. Der Kassenstand zeigt offene Löhne als erste Zeile unter „Heute Nacht“, ohne Police warnt er nicht mehr vor einem ungedeckten Beitrag. Weil die Strafe höchstens nimmt, was in der Kasse liegt, zählt eine Betriebsregel sie nur, wenn danach noch Police, Rate oder Steuern folgen.
+
+### Der Kostenhinweis kannte Löhne und Police nicht
+
+**Befund (BP-131.01, BP-091.01).** Der Kostenhinweis im Fensterkopf von Fachmarkt, Markthalle und Baumenü warnte vor den Steuern des Abends und der nächsten Rate. Ein Kauf, nach dem der Lohn einer Schicht am Abend oder die Police nicht mehr gedeckt war, hieß „Danach …“. Hofrat und Nachtvorschau zogen Löhne und Police ebenso wenig ab.
+
+Jetzt warnt `SpendingRisk` in der Reihenfolge des Abends: „Guthaben reicht nicht“, „Löhne heute gefährdet“ (auch mit Kühlstrom), „Police heute gefährdet“, „Steuern heute Abend gefährdet“ und „Nächste Rate gefährdet“. Eine Vertragsstrafe allein warnt nie, sie rückt nur die folgenden Zahlungen näher an die Grenze. Der Hofrat nennt unter „Budget vor dem Kauf“ dieselben Posten, die Nachtvorschau (`NightRest`) zieht sie ab und nennt sie.
+
+### So prüfen die Proben
+
+Die Kernprobe spielt Hof 263 mit einem kleinen Kredit über 24 € und einem Liefervertrag über Radieschen, dessen Abholung am Ratentag fällig ist. Die Strafe beträgt 30,30 €, die Rate 12,24 €. Ein Cent unter beiden nennen Zeile, Kreditwarnung und Ruhefenster „fehlen 0,01 €“, und der bis Mitternacht gespielte Abend nimmt die Strafe und lässt die Rate offen. Genau gedeckt zahlt er beides. Derselbe Hof ohne Kredit warnt nie. Mit Ennos Schicht für 6,68 € am Abend warnt der Kostenhinweis einen Cent nach „Nächste Rate gefährdet“ mit „Löhne heute gefährdet“, der Hofrat nennt die offenen Löhne, die Nachtvorschau zieht den Lohn ab. Ein Hof mit einer Police von 0,22 € hört „Police heute gefährdet“. Die Regelprobe lässt die Brunnenregel am ersten Abholabend ohne Ware für 4,50 € selbst liefern, danach nimmt die Strafe nur, was bleibt. Am Ratentag wartet dieselbe Lieferung als Vorschlag, solange danach Strafe und Rate offen blieben, mit einem Cent mehr liefert die Regel selbst. Im Client warnt der Kostenhinweis am Hofstand zuerst vor dem Lohn, der Kassenkopf zieht ihn ab, und der Kassenstand nennt Löhne, Kühlung, Versicherung, Fällige Rate, Steuern und Fehlbetrag ohne Überlagerung.
+
+Ohne die Strafe in `AheadOfCredit` scheitert die Kernprobe an „Strafe vor der Rate“ und die Regelprobe an „Strafe allein hält die Regel nicht auf“, eine Regel, die die Strafe immer zählt, an derselben Stelle. Ohne Lohn und Kühlstrom im Kostenhinweis scheitert die Kernprobe an „Kostenhinweis nach der Strafe“, ohne Police die Regelprobe an „Kostenhinweis vor der Police“. Ohne Löhne in der Nachtvorschau scheitert sie an „Nachtvorschau mit Lohn“, ohne Lohn im Hofrat an „Hofrat mit Lohn“, mit der Strafe aus der Kasse vor dem Kauf an „Strafe allein ohne Warnung“. Im Client scheitert der Kassenkopf ohne Löhne an „Kassenkopf mit Lohn“, der Kostenhinweis mit der alten Reihe an „Kostenhinweis warnt zuerst vor dem Lohn“ und der Kassenstand ohne Zeile an „Kassenstand nennt den Lohn zuerst“. Mögliche Erlöse einer Teilabholung rechnet keine Warnung ein, Löhne und Strafen späterer Abende zeigt die Kassenprognose.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regeln
+```
+## Spiellogik beim Durchspielen mit dem Geld des Abends vor Rate und Steuern
+
+[Spielcode 744cc37bc3a0](https://github.com/themakina/Bloom-Prosper/commit/744cc37bc3a0c95087e15bbb82d8a57c16e95626315dd1a258873feaf239bb1f) · [Prüfstand a2d5f49ccd3c](https://github.com/themakina/Bloom-Prosper/commit/a2d5f49ccd3c381d229188ffe38a71ba321b0bf370d80e1ccf85ada3a01755b7) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik12-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik12-Linux.txt 'Spiellogik beim Durchspielen: Heute am Hof und die Kreditwarnung der Hofkasse rechnen Löhne, Kühlstrom und Police des Abends vor Rate und Steuern ein wie das Ruhefenster, vor einer Rate an einem späteren Tag auch die Steuern von heute, und nennen denselben Fehlbetrag (BP-071.10, BP-136.10). Kernlauf, Clientlauf und alle Hilfeziele. Neu ist OK STEUERN ABENDFOLGE.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1392 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit dem Geld des Abends in den Betriebsregeln](#spiellogik-beim-durchspielen-mit-dem-geld-des-abends-in-den-betriebsregeln) mit 1391. `OK STEUERN ABENDFOLGE` ist neu. Windows und die persönliche Abnahme stehen aus.
+
+### „Heute am Hof“ und Kreditwarnung übersahen die Zahlungen vor der Rate
+
+**Befund (BP-071.10, BP-136.10).** Am Abend bucht der Hof zuerst offene Löhne, Kühlstrom und die Police der Ernteversicherung, dann die Rate der Bank und zuletzt die Steuern. Das Ruhefenster rechnet so, „Heute am Hof“ und die Kreditwarnung der Hofkasse verglichen Rate und Steuern aber nur mit der heutigen Kasse. Reichte das Geld für die Rate allein, aber nicht nach dem Lohn einer Schicht am Abend, sagte die Zeile nichts, und die Hofkasse nannte keinen Fehlbetrag. Am Abend blieb die Rate dann offen.
+
+Jetzt ziehen Zeile, Kreditwarnung und der Schritt zu den Steuern vorher ab, was der heutige Abend bucht, mit denselben Beträgen wie das Ruhefenster (`BeforeCredit`). Vor einer Rate an einem späteren Tag zählen auch die Steuern von heute, denn das Finanzamt zieht sie heute Abend ein (`RateGap`). Die Kreditwarnung sagt dann „Nach den Zahlungen von heute Abend fehlen …“, am Tag der Rate „Nach den übrigen Zahlungen des Abends fehlen …“ wie das Ruhefenster. Der Schritt zu den Steuern nennt Betrag und Posten: „Davor gehen heute Abend 6,68 € für Löhne ab.“ Die Betriebsregeln lesen dieselben Posten (`AheadOfCredit`).
+
+Die Probe spielt Hof 263 mit Steuerpflicht, einem kleinen Kredit über 20 € und der Aushilfe Enno von 20 bis 22 Uhr. Am Tag 63, dem Vortag der Rate von 10,20 €, fällt die Nachzahlung von 214,64 € an, Ennos Lohn beträgt 6,68 €. Mit 231,51 € in der Kasse nennen Zeile und Kreditwarnung „Für die Rate fehlen 0,01 €“, das Ruhefenster schweigt, weil Lohn und Steuern selbst gedeckt sind. Der bis Mitternacht gespielte Abend zahlt Lohn und Steuern, an Tag 64 fehlt der Cent, und die Rate bleibt offen. Mit dem Cent mehr bezahlt der Hof alles. Am Tag 64 arbeitet Enno wieder, Zeile, Kreditwarnung und Ruhefenster nennen nach dem Lohn denselben Cent, und wieder bestätigt der gespielte Abend die Ansage. Derselbe Hof ohne Kredit nennt am Tag 63 „Für die Steuern fehlen 0,01 €“ mit dem Lohn als Posten, und die Nachzahlung bleibt am Abend offen.
+
+Ohne die Zahlungen des Abends in `RateGap` scheitert die Probe an „Rate morgen nach Lohn und Steuern“, ebenso ohne die Steuern von heute vor einer späteren Rate, mit dem alten Fehlbetrag in der Kreditwarnung und mit dem alten Vergleich in der Zeile. Ohne den Lohn im Schritt zu den Steuern scheitert sie an „Steuern nach dem Lohn“, ohne den Lohn im Ruhefenster an „Lohn vor der Rate“ in der Abendprobe der Steuern. `Finish` schließt in den Proben einen Tag sofort, eine später am Tag gebuchte Schicht entfällt dann ohne Lohn. Die Probe lässt den Tag deshalb wie die Ruhe im Spiel bis Mitternacht laufen. Löhne, Kühlstrom und Police späterer Abende vor einer Rate in ein oder zwei Tagen zählen Zeile und Warnung nicht, die nennt die Kassenprognose.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+```
+## Spiellogik beim Durchspielen mit dem Geld des Abends in den Betriebsregeln
+
+[Spielcode 468e75e96a69](https://github.com/themakina/Bloom-Prosper/commit/468e75e96a69ea23695bc43be1631cb9b2393751af30f12a923ab2176ade41a3) · [Prüfstand 9f00dcd1f7be](https://github.com/themakina/Bloom-Prosper/commit/9f00dcd1f7bee4bb9b274f2be311391efa01ffc0f2000e084e8a96068651c731) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik11-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik11-Linux.txt 'Spiellogik beim Durchspielen: Betriebsregeln, die selbst handeln, lassen das Geld des Abends in der Kasse. Bevor eine Regel Wasser liefern lässt, eine Vertretung bucht oder Vlies kauft, zieht sie Löhne, Kühlstrom, Police, Rate und Steuern des Abends ab wie das Ruhefenster. Fehlt danach Geld, wird der Auftrag ein Vorschlag mit Betrag, Posten und Fehlbetrag, und Vlies deckt nur so viele Beete, wie Kostenlimit und Kasse bezahlen, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1391 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit Kosten in Honig, Wolle, Milch und Räucherfisch](#spiellogik-beim-durchspielen-mit-kosten-in-honig-wolle-milch-und-räucherfisch) mit 1390. `OK REGELABEND` ist neu. Windows und die persönliche Abnahme stehen aus.
+
+### Betriebsregeln gaben das Geld des Abends aus
+
+**Befund (BP-079.01, BP-071.10).** Eine Regel, die selbst handelt, gab bis zu ihrem Kostenlimit aus, ohne auf den Abend zu sehen. Vor einem Kauf warnen Kostenhinweis und Hofrat, wenn danach Rate, Steuern oder Kühlstrom des Abends nicht mehr gedeckt sind, und das Ruhefenster rechnet Löhne, Kühlstrom und Police vor Rate und Steuern. Eine Wasserlieferung, eine Vertretung oder Vlies aus einer Regel konnte die Kasse dagegen so weit leeren, dass am Abend Rate oder Steuern offen blieben.
+
+Jetzt zieht die Regel vor einem Auftrag, der Geld kostet, dieselben Beträge ab wie das Ruhefenster: offene Löhne, Kühlstrom der Nachtvorschau, Police, die fällige Rate und die Steuern des Abends. Fehlt danach Geld, wird der Auftrag ein Vorschlag, und die Hofpost nennt Betrag, Posten und Fehlbetrag. Ein höheres Kostenlimit hilft dann nicht, deshalb nennt die Meldung diesen Grund vor dem Kostenlimit. Vlies deckt nur so viele Beete, wie Kostenlimit und Kasse nach dem Abend bezahlen. Von Hand bleibt jeder Vorschlag ausführbar. Den Lohn einer Vertretung zahlt der Hof zu Schichtbeginn, die Regel hält ihn deshalb über den Abend hinaus in der Kasse.
+
+Die Probe nimmt drei Fälle. Hof 1 hat eine Schicht von 20 bis 22 Uhr, ein versichertes Beet und die erste Rate eines kleinen Kredits heute Abend, zusammen 17,10 €, und in einer Trockenzeit fehlen dem Brunnen 15 l für 4,50 €. Mit einem Cent zu wenig wird die Lieferung ein Vorschlag mit „Heute Abend braucht die Kasse 17,10 € für Löhne, Police und Rate. Mit diesem Auftrag fehlten 0,01 €.“ Von Hand geliefert nennt das Ruhefenster den Cent, mit dem Cent liefert die Regel selbst und lässt genau den Betrag des Abends in der Kasse. Auf Hof 263 ist Tomke krank und Enno vertritt morgen für 13,36 €, heute Abend sind Rate und 40 € Steuern fällig: Mit einem Cent zu wenig wartet die Vertretung als Vorschlag, mit dem Cent bucht die Regel selbst. In der Frostnacht der Frostprobe reicht das Kostenlimit von 9 € für drei Beete, die Kasse nach der Rate für eines: Die Regel legt Vlies über ein Beet und schlägt zwei weitere vor. Mit 2 € nach der Rate legt sie nichts, schlägt alle drei vor und nennt den Abend statt des Kostenlimits von 5 €.
+
+Ohne die Prüfung des Abends scheitert die Probe an „Lieferung wartet auf das Geld des Abends“, ohne Löhne, Police oder Rate im Betrag ebenso, ohne Steuern an „Vertretung wartet auf das Geld des Abends“. Kauft die Regel Vlies nur nach dem Kostenlimit, scheitert sie an „Vlies nur so weit, wie die Kasse nach der Rate reicht“, und nennt sie das Kostenlimit vor dem Abend, an „Ohne Geld für ein Beet der ganze Bedarf mit dem Grund des Abends“. Den Kühlstrom liest die Regel aus derselben Nachtvorschau wie das Ruhefenster, die Probe hat keinen. Was während einer Sanierung abends an den Fonds geht, rechnen weder Ruhefenster noch Regel ein.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regeln
+```
+
+## Spiellogik beim Durchspielen mit Kosten in Honig, Wolle, Milch und Räucherfisch
+
+[Spielcode 5b3f7772742c](https://github.com/themakina/Bloom-Prosper/commit/5b3f7772742c767e535b78791ec06b3455f443b3ddbb55f677a1eb649dc60f90) · [Prüfstand bbe4ca2900e8](https://github.com/themakina/Bloom-Prosper/commit/bbe4ca2900e8a44b0e85189345f28d752184809bcacd2533d3d17258dc342088) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik10-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik10-Linux.txt 'Spiellogik beim Durchspielen: Die Kosten von Honig, Kerzen, Wolle, Milch, Garn, Käse, Joghurt und Räucherfisch folgen der Ware wie bei Beet, Hühnerstall und Teich. Winterfutter liegt auf dem Volk bis zur Ernte, gekauftes Heu ist Vorrat bis zum Fressen und liegt dann auf den Tieren, Gläser, Dochte, Lab, Kultur und Späne tragen die neue Charge, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1390 OK-Zeilen, zwei mehr als die [Spiellogik beim Durchspielen mit Tieren und Steuern in der Hofübergabe](#spiellogik-beim-durchspielen-mit-tieren-und-steuern-in-der-hofübergabe) mit 1388. `OK KOSTENRECHNUNG BIENENSTAND` und `OK KOSTENRECHNUNG OFFENSTALL` sind neu, `OK RÄUCHERGANG` und `OK Weidetiere · Heu hält` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Honig, Wolle, Milch und ihre Waren trugen keine Herstellkosten
+
+**Befund (BP-071.01, BP-052.01).** Die Betriebsrechnung legt Saat, Kompost, Hühnerfutter, Besatz und Zutaten auf Beet, Stall, Teich oder Herd und mit der Ernte in die Ware. Die Spieltipps versprechen das für jeden Einkauf. Am Bienenstand dagegen standen Winterfutter, Gläser und Dochte als laufende Kosten des Tages im Hofbuch, und der Honig ging ohne Herstellkosten in den Deckungsbeitrag.
+
+Jetzt liegt Winterfutter auf dem Volk, bis die nächste Ernte es mit ihren Gläsern in den Honig trägt. Kerzen tragen ihre Dochte, Wachsplatten bleiben ohne Kosten. Gibt man das Volk ab, steht sein Futter sofort als Verlust des Honigs unter Verderb, und ein neues Volk am selben Stand beginnt ohne fremde Kosten. Stirbt es, schließt die Nacht seine Kostenstelle ebenso. Die Probe setzt auf Hof 263 ein Volk ein und füttert es für 4,50 €. Das Futter liegt über Nacht auf dem Stand und nicht unter den laufenden Kosten. Mit vollem Honigraum und Schubkarre erntet die Hofperson 18 Gläser: Der Honig trägt Futter und 11,70 € Gläser, die sechs Wachsplatten tragen nichts, acht Kerzen tragen 2,00 € Dochte. Sechs verkaufte Gläser bringen ihren Anteil an Futter und Gebinde in den Wareneinsatz, der Rest bleibt mit seinem Anteil im Lager. Nach einer zweiten Gabe am nächsten Tag gibt sie das Volk ab. Liegt das Futter nicht auf dem Volk, scheitert die Probe an „Futter liegt auf dem Stand“, hält ein lebendes Volk seine Kosten nicht über Nacht, an „Futter bleibt über Nacht auf dem Volk“. Tragen Ernte oder Gläser nicht in den Honig, scheitert sie an „Honig trägt Futter und Gläser“, ohne Dochte auf den Kerzen an „Kerzen tragen ihre Dochte“ und mit Futter auf dem Stand nach der Abgabe an „Abgabe lässt das Futter als Verlust zurück“.
+
+**Befund (BP-052.02, BP-052.04, BP-054.01).** Gekauftes Heu stand am Kauftag als laufende Kosten im Hofbuch. Wolle und Milch gingen ohne Herstellkosten in Garn, Käse und Joghurt, und Lab, Salz, Kultur und Gläser blieben Tagesaufwand.
+
+Jetzt ist gekauftes Heu Vorrat zum Kaufpreis, jedes Gramm mit demselben Anteil, Heu aus der Mahd ohne Wert. Frisst eine Gruppe nachts Heu, geht der Anteil des gefressenen gekauften Heus nach dem Futterbedarf auf ihre Tiere. Schur und Melken tragen die Kosten der Tiere, die Wolle oder Milch gaben, in die neue Charge. Garn, Käse und Joghurt übernehmen den Anteil ihrer Wolle oder Milch, Käse dazu Lab und Salz, Joghurt Kultur und Gläser. Ein abgegebenes oder gestorbenes Tier lässt sein Heu in der Nacht als Verlust seiner Ware zurück, aussortiertes gekauftes Heu geht mit seinem Anteil unter Verderb. Die Probe baut auf Hof 783 einen Offenstall mit zwei Schafen und zwei Ziegen und kauft vier Ballen für 27,60 €. Das Heu steht im Vorrat, die ersten Nächte weiden die Tiere, ab der sechsten fressen sie Heu, und jedes gefressene Gramm trägt seinen Anteil auf die Tiere. Eine abgegebene Ziege lässt nach der Nacht 2,11 € Heu als Verlust der Milch zurück. Schur und Melken tragen 14,46 € in die Wolle und 7,95 € in die Milch, nur Tiere, die Wolle oder Milch gaben, leeren ihre Kostenstelle. Garn übernimmt den Anteil seiner Portion Wolle, ein Frischkäse zwei Liter Milch und 0,40 € Lab und Salz, zwei Gläser Joghurt einen Liter mit Kultur und Gläsern. Der verkaufte Käse trägt Milch als Zutat und Lab und Salz als Verarbeitung im Wareneinsatz. Ist das Heu kein Vorrat oder fehlt ihm der Name, scheitert die Probe an „Heu ist Vorrat“. Geht das gefressene Heu nicht auf jedes Tier oder hält ein Tier seine Kosten nicht über Nacht, scheitert sie an „Jedes Tier trägt Heu, bevor der Vorrat endet“. Ohne Kostenübergang bei Schur und Melken scheitert sie an „Heu in Wolle und Milch“, ohne die Wolle im Garn an „Garn übernimmt seine Wolle“, mit Lab und Salz als Tagesaufwand an „Käse trägt Milch, Lab und Salz“ und mit einem Spielstand, der den Heuvorrat nicht annimmt, an „Form des Betriebsbuchs“. `OK Weidetiere · Heu hält` scheitert mit Wert auf dem Mahdheu an „Mahdheu ohne Buchwert“ und ohne den Verderb des aussortierten Ballens an „Verdorbener Ballen mit seinem Buchwert unter Verderb“.
+
+**Befund (BP-047.13).** Die Räucherkammer legte die Kosten des Fangs auf den Räucherfisch, die Späne blieben laufende Kosten, anders als Zutaten und Kochkosten am Herd. Jetzt trägt der Räucherfisch Fang und Späne, und der Warenwert des Hofs wächst genau um die Späne. Mit den Spänen als Tagesaufwand scheitert `OK RÄUCHERGANG` an „Fang und Späne liegen auf dem Räucherfisch“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --enterprise
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weidetiere
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --raeucherkammer
+```
+## Spiellogik beim Durchspielen mit Tieren und Steuern in der Hofübergabe
+
+[Spielcode 1506de096bd7](https://github.com/themakina/Bloom-Prosper/commit/1506de096bd752b30ee6aad7a6d75b067eee0a33510228826617100ee28d59c3) · [Prüfstand ad8ec87dfab8](https://github.com/themakina/Bloom-Prosper/commit/ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik9-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik9-Linux.txt 'Spiellogik beim Durchspielen: Die Hofübergabe nennt Schafe, Ziegen und Bienenvölker unter Eigentum und die Steuern beim Finanzamt unter Verpflichtungen, die volle Gegenüberstellung rückt bei Bedarf enger zusammen, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1388 OK-Zeilen, zwei mehr als die [Spiellogik beim Durchspielen mit Rate und Steuern des Abends](#spiellogik-beim-durchspielen-mit-rate-und-steuern-des-abends) mit 1386. `OK HOFUEBERGABE TIERE` und `OK HOFUEBERGABE STEUERN` sind neu, `OK HOFUEBERGABE SPIEL` und `OK KERZEN` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Die Hofübergabe kennt Weidetiere, Bienenvölker und Steuern nicht
+
+**Befund (BP-072.04, BP-052.01, BP-052.02).** Die Gegenüberstellung der Hofübergabe zählte unter Eigentum Flurstücke, Beete, Bauten, Obstbäume, Hühner, Teichfische und Ware. Schafe und Ziegen im Offenstall und Bienenvölker fehlten, obwohl die Übergabe sie wie alle Tiere beim Hof lässt.
+
+Jetzt nennt die Zeile Schafe, Ziegen und Bienenvölker nach Art und Zahl wie das Fenster am Offenstall. Eine leere Beute zählt nur als Bau. Die Probe baut auf einem Hof einen Offenstall und einen Bienenstand: Ohne Tiere nennt die Zeile keine Tiere, mit zwei Schafen, einer Ziege und einem Volk „2 Schafe · 1 Ziege · 1 Bienenvolk“. Die Übergabe lässt den Spielstand bis auf die Leitung gleich, auch nach dem Laden, und nach der Abgabe des Volks an den Imkerverein fehlt es in der Zeile. Ohne Weidetiere oder ohne Volk scheitert die Probe an „Eigentum mit Weidetieren und Volk“, zählt eine leere Beute mit, an „Leere Ställe und Beute“.
+
+**Befund (BP-072.04, BP-071.10).** Unter Verpflichtungen standen Kredit, Liefervertrag, Vorbestellungen, Lieferung, Police und Personal, die Steuern fehlten. Eine Nachzahlung mit Säumniszuschlag oder eine Erklärung mit Frist ging so ohne Hinweis an die neue Leitung.
+
+Jetzt nennt die Zeile die Steuerpflicht beim Finanzamt mit offenem Betrag und frühestem Termin, mit einer Erklärung bis zum Fristende, dem Bescheid am Abend der Abgabe oder der Schätzung nach Fristende. Nach dem Ende der Pflicht bleiben Forderungen und die Erklärung für die gezählten Tage des Jahres stehen, ohne Rest verschwindet die Angabe. Die Probe spielt den Hof aus dem Steuerjahreslauf: Pflicht allein, Erklärung für Jahr 1 bis Tag 70, Bescheid am Abend, 214,64 € fällig an Tag 63, heute fällig und fällig seit Tag 63, nach dem Ende Forderung und Erklärung für Jahr 2. Ohne die Steuern scheitert sie an „Laufende Pflicht“, mit einem heutigen Termin als überfällig an „Heute fällig“, ohne Bescheid an „Bescheid am Abend“, ohne Erklärung nach dem Ende an „Nach dem Ende“ und mit einer Angabe ohne Rest an „Beendete Pflicht ohne Rest“.
+
+**Befund (BP-072.04).** Mit Steuern und Tieren passte die volle Gegenüberstellung eines ausgebauten Hofs mit dem längsten erlaubten Namen nicht mehr auf die Karte, die letzte Zeile wurde gekürzt. Jetzt rücken erst die Abstände zwischen den Themen von 10 bis auf 6 Punkte und dann die Zeilen von 20 bis auf 17 Punkte zusammen, bevor die Karte kürzt. Im Client scheitert `OK HOFUEBERGABE SPIEL` ohne diese Anpassung an „Volle Gegenüberstellung ohne Kürzung“.
+
+`OK KERZEN` prüft dazu, dass Kerzen wie jedes Hoferzeugnis als Geschenk wählbar sind. Die offenen Risiken sagten bisher das Gegenteil.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --hofuebergabe
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-uebergabe
+```
+
+## Spiellogik beim Durchspielen mit Rate und Steuern des Abends
+
+[Spielcode d727bebdeace](https://github.com/themakina/Bloom-Prosper/commit/d727bebdeace69e14d13d014894eee082cf55b3256468cbdf9296e06205e1116) · [Prüfstand c9b3329be60b](https://github.com/themakina/Bloom-Prosper/commit/c9b3329be60b22476446a19c66312c588a39143619cd696e83eb5c2947413ede) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik8-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik8-Linux.txt 'Spiellogik beim Durchspielen: Ein Kauf hält die Steuern des Abends frei wie die nächste Rate, Heute am Hof rechnet die Kreditrate vor den Steuern, und das Ruhefenster nennt Rate und Steuern des Abends ohne Deckung und führt zur Hofkasse, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1386 OK-Zeilen, zwei mehr als die [Sammellandung 21 mit Heu aus der Mahd, Bienenfutter, Steuern und F1 in der Ego-Ansicht](#sammellandung-21-mit-heu-aus-der-mahd-bienenfutter-steuern-und-f1-in-der-ego-ansicht) mit 1384. `OK STEUERN BUDGET` und `OK STEUERN ABEND` sind neu, `OK STEUERN FENSTER` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Ein Kauf übersieht die Steuern des Abends
+
+**Befund (BP-071.10, BP-091.01, BP-131.01).** Vor einer Ausgabe hielten der Hofrat mit „Budget vor dem Kauf“, der Kostenhinweis im Fensterkopf, „Kosten und Folgen“ und die Nachtvorschau nur die nächste Kreditrate und den Kühlstrom frei. Am Fälligkeitstag einer Nachzahlung ließ sich so ein Kauf ohne Warnung abschließen, nach dem das Geld für das Finanzamt fehlte, und am Abend kam der Säumniszuschlag.
+
+Jetzt bindet `Valley.BoundCash` die nächste Rate und die Steuern des Abends aus `Valley.TaxTonight`, wie Hofkasse und Prognose sie rechnen. Der Hofrat warnt vor einem solchen Kauf und nennt die Steuern als Grund, „Kosten und Folgen“ nennt „Steuern heute Abend“, der Kostenhinweis zeigt „Steuern heute Abend gefährdet“ vor „Nächste Rate gefährdet“, und die Nachtvorschau zieht die Steuern ab. Ohne Steuerbuch und nach der Zahlung bleiben alle Texte wie bisher. Die Probe nimmt den Hof aus dem Steuerjahreslauf am Fälligkeitstag der Nachzahlung von 214,64 € mit 400 € in der Kasse: Bis zu einem Kauf von 185,36 € bleibt der Hofrat still, bei 200 € warnt er. Ohne die Steuern im gebundenen Geld oder ohne ihren Satz in „Kosten und Folgen“ scheitert sie an „Gebundenes Geld mit Steuern“, mit einem Hofrat, der nur die Rate prüft oder die Steuern nicht nennt, an „Kauf gefährdet die Steuern“. Im Client scheitert `OK STEUERN FENSTER` ohne den neuen Kostenhinweis an „Kostenhinweis warnt vor den Steuern“ und mit einer Nachtvorschau ohne Steuern an „Nachtvorschau zieht die Steuern ab“.
+
+### Rate und Steuern am selben Abend
+
+**Befund (BP-071.10, BP-136.10).** Am Abend bucht die Bank die Kreditrate vor dem Finanzamt, und zwar nur ganz. „Heute am Hof“ verglich die Steuern der nächsten drei Abende aber allein mit der Kasse. Deckte die Kasse Rate und Nachzahlung jeweils für sich, beide zusammen jedoch nicht, schwieg die Zeile, die Bank nahm die Rate, und die Nachzahlung blieb mit Säumniszuschlag offen. Das Ruhefenster nannte vor der Nacht weder Rate noch Steuern.
+
+Jetzt zählt `Valley.RateOn` die fällige oder überfällige Rate ab ihrem Abend vor den Steuern, und die Zeile nennt sie im Text. Das Ruhefenster zeigt nach Ställen und Bienen `Valley.NightBill`: Rate und Steuern des Abends, den Fehlbetrag nach Löhnen, Kühlstrom und Police in derselben Rechnung wie die Kassenprognose und die Folge in der Reihenfolge des Abends. „Hofkasse öffnen“ führt zum Ratenplan oder ohne fällige Rate zur Seite **Steuern**. Die Probe leiht auf demselben Hof 20 € für zwei Wochen, die erste Rate von 10,20 € fällt mit der Nachzahlung auf Tag 63. Mit 220 € meldet die Zeile zwei Tage vorher 4,84 € Fehlbetrag mit der Rate davor, das Ruhefenster am Abend ebenso, ohne Geld für die Rate meldet zuerst die Bank, mit 224,84 € bleibt alles still, und der gespielte Abend zahlt die Rate und lässt die Nachzahlung offen. Eigene Texte gelten für einen Abend nur mit Steuern, nur mit Rate und für eine überfällige Rate. Ein versichertes Beet und eine Abendschicht einer Aushilfe zeigen, dass Police und Lohn wie in der Prognose vor der Rate abgehen, bis auf den Cent. Ohne die Rate in der Zeile scheitert die Probe an „Rate vor den Steuern“, mit dem Kühlstrom allein oder ohne Police an „Police vor der Rate“, ohne Lohn an „Lohn vor der Rate“, mit einer immer gedeckten Rate an „Beides offen“ und ohne überfällige Raten an „Überfällige Rate“. Rechnet die gemeinsame Police der Prognose nichts mehr, scheitern Steuer- und Betriebsprobe. Im Client scheitert `OK STEUERN FENSTER` ohne den Hinweis an „Ruhefenster nennt die Steuern des Abends“ und mit einem Weg nur zum Ratenplan an „Ruhefenster führt zu den Steuern“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-steuern
+```
+
 ## Nachbardörfer, Kleinstadt und Wunsch der Woche
 
 [Spielcode 4f309a7edbf4](https://github.com/themakina/Bloom-Prosper/commit/4f309a7edbf423b08cbb967d7c03e405824cac31719ef057d69e12406836cbb0) · [Prüfstand 1baab9ace26e](https://github.com/themakina/Bloom-Prosper/commit/1baab9ace26e65e04dbe5d40e8bab0cd9abcd0324ad1ea48f88d74e6add40631) · [Vollständiger Prüflauf unter Linux](Tests31/Nachbardoerfer-Linux.txt)
@@ -1177,7 +1436,7 @@ Der Lauf hat 1407 OK-Zeilen, 58 mehr als die [Sammellandung 10 mit Speichern am 
 
 **Katalog und Wanderweg.** Der [Kern](../../native/TalTests/OutskirtsTests.cs) prüft sechs Waren mit Wochennachfrage, Käufern, Jahreszeiten und eigener Frist, ohne Beet und mit Herkunft „Umland“ im Ressourcenregister. Ein neuer Hof hat leere Plätze für Preis, Korb und Lager, aber keinen Abschnitt für das Umland im Spielstand. Auf Hof 263 liegt der Wanderweg am Nordrand bei 17/-36, frei und vom Landhaus aus erreichbar.
 
-**Talwald und Talbach.** Im Frühling bietet der Talwald 3 bis 6 Bund Bärlauch ohne Kosten, die Vorschau ändert nichts. Die Figur geht zum Wanderweg, der Spielstand wird nach fünf Spielminuten draußen gespeichert und geladen. Danach liegen genau die festen Funde mit der Frist der Ware im Lager, hier 5 Bund, die Kasse bleibt gleich und Zähler und Hofchronik zählen den Fund. Ein zweiter Gang am selben Tag ist gesperrt. Ohne Angel ist der Talbach gesperrt. Mit Angel kostet die Tageskarte einmal 4,50 € als laufender Aufwand im Haushaltsbuch, gefangen werden höchstens drei Fische, hier 2.
+**Talwald und Talbach.** Im Frühling bietet der Talwald 3 bis 6 Bund Bärlauch ohne Kosten, die Vorschau ändert nichts. Die Figur geht zum Wanderweg, der Spielstand wird nach fünf Spielminuten draußen gespeichert und geladen. Danach liegen genau die festen Funde mit der Frist der Ware im Lager, hier 5 Bund, die Kasse bleibt gleich und Zähler und Hofchronik zählen den Fund. Ein zweiter Gang am selben Tag ist gesperrt. Ohne Angel ist der Talbach gesperrt. Mit Angel kostet die Tageskarte einmal 4,50 € im Haushaltsbuch, gefangen werden höchstens drei Fische, hier eine Forelle und ein Barsch. In der Betriebsrechnung tragen die beiden Fische die Karte wie der Fang am Dorfsee, als Aufwand des Tages erscheint sie nicht mehr. Nur an einem Wintertag, an dem kein Barsch beißt, bleibt sie Aufwand des Tages.
 
 **Verkauf, Jahreszeiten und Grenzen.** Auf einer Kopie des Hofs gehen Bärlauch, Bachforelle und Flussbarsch über den Dorfmarkt, 7 Stück für 36,54 €, Bestand und Kasse ändern sich genau einmal. Volles Lager, Dämmerung um 21 Uhr, laufende Arbeit und ein erschöpfter Vorrat sperren den Gang. In Sommer, Herbst und Winter bietet der Wald Heidelbeeren, Maronenpilze und Schlehen mit neuem Vorrat, die Forelle nur im Frühling und Sommer. Ein Hof ohne Streifzug und ein echter Spielstand aus 0.2.0.14 laden ohne Abschnitt für das Umland, elf falsche Speicherteile lehnt das Laden ab. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --umland`. Die [Probe gegen Preismanipulation](../../native/TalTests/PriceGuard.cs) prüft fünf Vorschauen ohne Wirkung und je Ort einen Streifzug nach dem Laden mit denselben Funden und genau der angezeigten Zahlung. Ein zweiter Gang am selben Tag ist auch dort gesperrt.
 
@@ -1312,7 +1571,7 @@ Der echte Abruf bei Eurostat, die Prüfung unter Windows und die persönliche Ab
 
 ### KI-Spielleitung im Dorfkalender
 
-**Planung im Kern.** Der [Kern](../../native/TalTests/DirectorTests.cs) spielt `Tal.Tests --spielleitung` 120 Tage mit Bloom Dynamics täglich automatisch. Die Spielleitung trägt Markttage und Wanderhändler mit mindestens zwei freien Tagen zu Festen und anderen Terminen ein, der Dorfrat schweigt. Vorschläge liegen drei bis vierzehn Tage voraus, „kein neuer Termin“ ist immer dabei. Das Modell wählt einmal am Tag aus der gespeicherten Auswahl, bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel. Klassisch gibt am nächsten Morgen an den Dorfrat zurück, eingetragene Termine bleiben. Laden behält Auswahl und Verlauf, beschädigte Spielstände werden abgelehnt. Preise, Bestände und die Zufallsfolge des Hofs bleiben wie ohne Spielleitung.
+**Planung im Kern.** Der [Kern](../../native/TalTests/DirectorTests.cs) spielt `Tal.Tests --spielleitung` 120 Tage mit Bloom Dynamics täglich automatisch. Die Spielleitung trägt Markttage und Wanderhändler mit mindestens zwei freien Tagen zu Festen und anderen Terminen ein, der Dorfrat schweigt. Vorschläge liegen drei bis vierzehn Tage voraus, „kein neuer Termin“ ist immer dabei. Jeder Anlass passt zu jeder gefragten Ware in Einzahl und Mehrzahl. Tiefer Kurs, Vorrat und Überangebot heben einen Termin mit „… an der Börse bei −15,0 %“, „Bis dahin … auf dem Hof“ und „Überangebot bei …“. Das Modell wählt einmal am Tag aus der gespeicherten Auswahl, bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel. Klassisch gibt am nächsten Morgen an den Dorfrat zurück, eingetragene Termine bleiben. Laden behält Auswahl und Verlauf, beschädigte Spielstände werden abgelehnt. Preise, Bestände und die Zufallsfolge des Hofs bleiben wie ohne Spielleitung.
 
 **Im Kalender.** Im [Spiel](../../native/Tal/DirectorChecks.cs) prüft `--tal-check --tal-spielleitung` die Fußzeile des Dorfkalenders für Dorfrat, Spielleitung und lokales Modell, den Anlass am Termintag und die Rückgabe an den Dorfrat. Alle Fassungen der Fußzeile und jeder Anlass mit jeder Ware passen ohne Kürzung. Ansehen ändert den Spielstand nicht.
 
@@ -1848,7 +2107,7 @@ Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetisc
 
 ### Börse im Tal
 
-**Im Kern.** Die [Kernprobe](../../native/TalTests/MarketTests.cs) prüft zuerst die Gründung: `Valley.Create` bleibt ohne Börse, `Valley.NewFarm` beginnt mit ihr und mit einer Auswahl für morgen. Derselbe Hof läuft 40 Nächte neben einer Kopie ohne Börse. Wetter, Vorhersage und Zufallsfolge bleiben gleich, Wochenmarktware hat die Nachfrage der Kopie mal ihrem Kursfaktor, an zwölf Freitagen und Samstagen höher und an fünf Montagen niedriger. Ein Dorftermin hebt oder senkt die Nachfrage nur im Band. Zwei gleiche Höfe schreiben gleiche Kurse, auch nach dem Laden. Danach spielen vier neue Höfe je 120 Tage. Nach jeder Nacht liegt jeder Kurs höchstens 18 % vom Mittel und hat sich höchstens 6 % bewegt, die Bewegung ist als Schwung gespeichert, die Nachfrage folgt aus Kurs und Wochenmarkt im Band 0,82 bis 1,18, Eingekochtes folgt seiner Zutat, und zehn Spielstunden ändern die Nachfrage des Tages nicht. Jede beginnende Marktmeldung steht in der Hofpost, der Talbote zeigt die Börsenzeile. Eine gewählte Meldung verschiebt den Kurs ihrer Ware in der ersten Nacht genau um ihren Schub gegen einen ruhigen Markttag und erreicht etwa die angekündigte Spitze, andere Waren bleiben unberührt. Viel verkaufte Ware ergibt ein Überangebot. Ein Gegenmodell wählt einmal am Tag eine andere Meldung aus der Auswahl. Bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel und ist für den Tag abgeschlossen. Anhalten lässt die Preise von heute stehen und stellt ab der Nacht die Nachfrage des Kerns her. Fortsetzen nach dem Laden setzt Kurse und Schwung fort, ein bestehender Hof schaltet die Börse ein. 30 beschädigte Spielstände lehnt das Laden ab.
+**Im Kern.** Die [Kernprobe](../../native/TalTests/MarketTests.cs) prüft zuerst die Gründung: `Valley.Create` bleibt ohne Börse, `Valley.NewFarm` beginnt mit ihr und mit einer Auswahl für morgen. Derselbe Hof läuft 40 Nächte neben einer Kopie ohne Börse. Wetter, Vorhersage und Zufallsfolge bleiben gleich, Wochenmarktware hat die Nachfrage der Kopie mal ihrem Kursfaktor, an zwölf Freitagen und Samstagen höher und an fünf Montagen niedriger. Ein Dorftermin hebt oder senkt die Nachfrage nur im Band. Zwei gleiche Höfe schreiben gleiche Kurse, auch nach dem Laden. Danach spielen vier neue Höfe je 120 Tage. Nach jeder Nacht liegt jeder Kurs höchstens 18 % vom Mittel und hat sich höchstens 6 % bewegt, die Bewegung ist als Schwung gespeichert, die Nachfrage folgt aus Kurs und Wochenmarkt im Band 0,82 bis 1,18, Eingekochtes folgt seiner Zutat, und zehn Spielstunden ändern die Nachfrage des Tages nicht. Der Preis jeder Ware ergibt sich an jedem dieser Tage aus Grundpreis, Nachfrage aus dem Kurs, Saison und genau einem Mengenfaktor aus Liefermenge und Knappheit des Tals (`Game.SupplyFactor`). Kein Weg zählt doppelt, und beide Wege kommen vor. Jede beginnende Marktmeldung steht in der Hofpost, der Talbote zeigt die Börsenzeile. Kein Anlass der Auswahl biegt ein Verb oder Zahlwort nach der Ware, weil Namen wie Möhre in der Einzahl und Heidelbeeren in der Mehrzahl stehen. Eine gewählte Meldung verschiebt den Kurs ihrer Ware in der ersten Nacht genau um ihren Schub gegen einen ruhigen Markttag und erreicht etwa die angekündigte Spitze, andere Waren bleiben unberührt. Viel verkaufte Ware ergibt ein Überangebot mit dem Anlass „Überangebot bei …, Händler halten sich zurück“, der erste Tag einer Jahreszeit einen „Saisonauftakt: … wieder gefragt“. Ein Gegenmodell wählt einmal am Tag eine andere Meldung aus der Auswahl. Bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel und ist für den Tag abgeschlossen. Anhalten lässt die Preise von heute stehen und stellt ab der Nacht die Nachfrage des Kerns her. Fortsetzen nach dem Laden setzt Kurse und Schwung fort, ein bestehender Hof schaltet die Börse ein. 30 beschädigte Spielstände lehnt das Laden ab.
 
 **Kasse.** `--boerse-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre, jede Welt einmal mit und einmal ohne Börse, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert die Börse im Tal?“. Die Messung gehört nicht zum Prüflauf.
 

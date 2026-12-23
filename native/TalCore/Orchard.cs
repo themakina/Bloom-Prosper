@@ -60,6 +60,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var kinds=trees.Select(FruitOn).Distinct().ToList();  // ↳ Initialisiert kinds mit eine Liste aus trees.Select(FruitOn).Distinct()
         return kinds.Count==1?(kinds[0].Tree[..^4]+"bäume",kinds[0].Plural):("Obstbäume","Früchte");  // ↳ Liefert je nach kinds.Count==1 entweder (kinds[0].Tree[.… oder ("Obstbäume"…
     }  // ↳ Ende von TreeWords
+    // Zahl mit dem Fruchtwort der genannten Bäume, etwa „1 Apfel“, „3 Kirschen“ oder bei gemischten Bäumen „1 Frucht“.
+    string FruitCount(IEnumerable<FruitTree> trees,int n){  // ↳ Für die Spätfrostkette (BP-032.17), die verlorene Früchte zählt.
+        var kinds=trees.Select(FruitOn).Distinct().ToList();  // ↳ Früchte der genannten Bäume, wie in TreeWords.
+        return $"{n} {(kinds.Count==1?(n==1?kinds[0].Name:kinds[0].Plural):n==1?"Frucht":"Früchte")}";  // ↳ Einzahl nur bei genau einer Frucht, so steht nie „1 Äpfel“ da.
+    }  // ↳ Ende von FruitCount
+    // Obstarten, deren Blüten schon in einer einfachen Frostnacht erfrieren, wie BlossomStage sie bestimmt, etwa „Aprikose, Pfirsich und Granatapfel“.
+    static string TenderBlossoms=>WareList([..TreeFruits.Where(t=>Atlas.Profiles.TryGetValue(t.Key,out var p)&&p.Climate=="warm").Select(t=>t.Key)]);  // ↳ Aus dem Klima im Pflanzenatlas, eine neue wärmeliebende Obstart steht damit von selbst im Text.
+    // Mehrertrag je Fruchtansatz durch einen passenden Pollenspender über alle Sorten, etwa „1 bis 3“.
+    static string PollenBonus{get{  // ↳ Für den Rat der Spätfrostkette, der früher pauschal zwei Äpfel versprach.
+        int[] bonus=[..Library.Varieties.Values.Where(v=>v.Orchard!=null).Select(v=>v.Orchard!.Bonus)];  // ↳ Bonus jeder Obstsorte aus Inhalte/sort.json.
+        return bonus.Min()==bonus.Max()?$"{bonus.Min()}":$"{bonus.Min()} bis {bonus.Max()}";  // ↳ Eine Zahl, wenn alle Sorten gleich viel gewinnen.
+    }}  // ↳ Ende von PollenBonus
     public static TreeFruit FruitOf(string? cultivar)=>  // ↳ FruitOf liefert Array.Find(TreeFruits,t=>t.Key==(cultivar…
         Array.Find(TreeFruits,t=>t.Key==(cultivar is {} id&&Library.Varieties.TryGetValue(id,out var card)?card.Orchard!.Fruit:"apple"))!;  // ↳ Ruft Array.Find auf
     // Keep 3D-only goods and prices out of desktop games, even inside the same process.

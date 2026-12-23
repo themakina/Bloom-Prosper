@@ -398,7 +398,7 @@ BP-091.06	Fünf Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftr
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-103.12	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-032.17	Erfrorene Triebe und Apfelblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-032.17	Erfrorene Triebe und Obstblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.06	Vlies gegen Spätfrost	resources	Bloom Resources	Kein Modellauftrag	–
 BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–

@@ -165,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly (string Title,string Detail)[] chainRules=[  // ↳ Initialisiert chainRules mit [ ("Trockenperioden","Tage ohne…
         ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),  // ↳ Ergänzt das Feld chainRules
         ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),  // ↳ Ergänzt das Feld chainRules
-        ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")  // ↳ Ergänzt das Feld chainRules
+        ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Obstblüten und verknappen junge Ware.")  // ↳ Obstblüten aller Obstarten wie in der Spätfrostkette, bis zum 23.12. „Apfelblüten“.
     ];  // ↳ Ergänzt das Feld chainRules
     int meadowRoutePage=-1;  // ↳ Nur die sichtbare Seite der vergangenen Nacht merken.
     internal Cell SeedLocation=>sampleCell;  // ↳ Prüft die tatsächlich gewählte Karte nach dem Sprung aus einer Zeile.

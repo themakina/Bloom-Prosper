@@ -89,11 +89,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(rich.RememberSowing(rich.F.Tiles.Single().Id,"pea",0).Ok&&rich.SignDeal(rich.DealQuote("pea",new(3,1),true)).Ok,"Liefervertrag");  // ↳ Abnehmer mit Abholterminen.
         Must(rich.Engage("tomke",Contract.Teilzeit).Ok&&rich.Appoint("tomke").Ok&&rich.PlanMira(1|4).Ok&&rich.AddRule("dry",95).Ok,"Personal und Regel");  // ↳ Zuständigkeiten.
         Must(rich.SetMoneyRules(new(CreditRisk.Normal,true,false,false)).Ok&&rich.AcceptFinance(rich.FinancePlan(CreditAction.Borrow,25,2)).Ok&&rich.TakeCover().Ok,"Kredit und Police");  // ↳ Gläubiger und Police.
+        // Dazu Steuern mit offener Nachzahlung, ein Offenstall mit vier Weidetieren und ein Bienenvolk: Auch die längsten
+        // Zeilen für Eigentum und Verpflichtungen passen ohne Kürzung (BP-071.10, BP-052.01, BP-052.02).
+        Must(rich.SetTaxRule(true).Ok,"Steuerpflicht");rich.S.Taxes!.Open.Add(new(1,TaxClaim.Settlement,214.64m,rich.F.Day+5));  // ↳ Offene Nachzahlung, nur für diese Probe.
+        rich.F.Money+=3_000;int stall=0,stand=0;  // ↳ Geld für Stall, Tiere, Stand und Volk.
+        foreach(var c in new Cell[]{new(-8,6),new(-8,-7),new(6,7),new(7,-7),new(-6,8),new(5,8)})  // ↳ Feste Plätze wie in der Weidetierprobe.
+            if(rich.Build(Pasture.Kind,c).Ok){stall=rich.S.Sites.Single(b=>b.Kind==Pasture.Kind).Id;break;}  // ↳ Der erste freie Platz.
+        foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Suchordnung der Imkereiprobe.
+            if(rich.Build("hive",c).Ok){stand=rich.At(c)!.Id;break;}  // ↳ Der erste freie Platz.
+        Must(stall!=0&&stand!=0,"Offenstall und Bienenstand");  // ↳ Beide Bauten stehen.
+        foreach(var kind in new[]{"schaf","schaf","ziege","ziege"}){Must(rich.Herding(stall,"pas_buy",kind).Ok,"Weidetier "+kind);Drain();}  // ↳ Ein voller Offenstall.
+        Must(rich.Beekeeping(stand,"bee_buy").Ok,"Bienenvolk");Drain();  // ↳ Ein Volk in der Beute.
         LoadWorld(rich);Open("");yield return 0;  // ↳ Der ausgebaute Hof im Spiel.
         foreach(var f in Page())yield return f;  // ↳ Hofübergabe auf dem ausgebauten Hof.
         Name("Johanna-Friederike Ost");yield return 0;  // ↳ 22 Zeichen, die längste erlaubte Eingabe.
-        Must(Ui.TakeoverDraft is {Ok:true,To:"Johanna-Friederike Ost"} full&&full.Lines[3].Before.Contains("Liefervertrag")&&full.Lines[3].Before.Contains("Mira")&&!Ui.TakeoverCut,  // ↳ Alle Verpflichtungen sichtbar.
-            "Volle Gegenüberstellung ohne Kürzung · "+Ui.TakeoverDraft?.Lines[3].Before);  // ↳ Nennt die längste Zeile im Fehlerfall.
+        Must(Ui.TakeoverDraft is {Ok:true,To:"Johanna-Friederike Ost"} full&&full.Lines[3].Before.Contains("Liefervertrag")&&full.Lines[3].Before.Contains("Mira")&&  // ↳ Alle Verpflichtungen sichtbar.
+            full.Lines[3].Before.Contains($"Steuerpflicht beim Finanzamt, 214,64 € fällig an Tag {rich.F.Day+5}")&&full.Lines[1].Before.Contains(" · 2 Schafe · 2 Ziegen · 1 Bienenvolk")&&!Ui.TakeoverCut,  // ↳ Steuern und Tiere ohne Kürzung.
+            "Volle Gegenüberstellung ohne Kürzung · "+Ui.TakeoverDraft?.Lines[1].Before+" / "+Ui.TakeoverDraft?.Lines[3].Before);  // ↳ Nennt die längsten Zeilen im Fehlerfall.
         Ui.AuditPremium();Ui.AuditFaces();  // ↳ Regeln der Bedienelemente auch auf der vollen Seite.
         Hit("Übergabe bestätigen");yield return 0;  // ↳ Übergabe auf dem ausgebauten Hof.
         var entry=V.ChronicleLines().Single(l=>l.Kind=="Hofübergabe");  // ↳ Die neue Chronikzeile.
@@ -101,6 +113,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Chronikzeile mit langem Namen · "+entry.Text);  // ↳ Nennt den Text im Fehlerfall.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe und Hofsuche „Nachfolge“ · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe und Hofsuche „Nachfolge“ · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit Steuern, vier Weidetieren, Bienenvolk und 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TakeoverChecks
 }  // ↳ Ende von Main

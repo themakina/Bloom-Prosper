@@ -64,6 +64,7 @@ public sealed record ManureLot(int Grams,int Day);  // ↳ Mist auf dem Misthauf
 public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem Heuboden und Misthaufen.
 {  // ↳ Beginn von Pasture
     public const string Kind="weidestall";  // ↳ Bauart des Offenstalls, gleich der Katalogkarte bau.weidestall.
+    public const string HayKey="mittel.heu";  // ↳ Katalogkarte des Heus, zugleich Schlüssel des Heuvorrats in der Betriebsrechnung.
     public const int Places=4,TroughLitres=24,RainLitres=8;  // ↳ Plätze je Stall, Fassung der Tränke und Regenwasser je Regentag.
     public const int BaleGrams=15000,LoftGrams=120000,HayKeep=42,MaxBales=4;  // ↳ Ein Ballen wiegt 15 kg, ein Heuboden fasst 120 kg, Heu hält 42 Tage, höchstens vier Ballen je Kauf.
     public const int HayLots=256;  // ↳ Höchstens so viele Heupartien liegen im Spielstand, auch wenn jeden Tag gemäht wird (BP-052.05).
@@ -139,6 +140,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
 
     public static bool Spoiled(HayLot h,int day)=>day-h.Day>HayKeep;  // ↳ Nach 42 Tagen auf dem Boden ist Heu verdorben.
     public int Stored=>Hay.Sum(h=>h.Grams);  // ↳ Alles Heu auf dem Boden in Gramm.
+    public int Purchased=>Hay.Where(h=>h.Origin=="Kauf").Sum(h=>h.Grams);  // ↳ Gekauftes Heu auf dem Boden in Gramm. Nur dieses hat in der Betriebsrechnung einen Buchwert, die eigene Mahd kostet nichts.
     public int Usable(int day)=>Hay.Where(h=>!Spoiled(h,day)).Sum(h=>h.Grams);  // ↳ Fütterbares Heu ohne verdorbene Partien.
     public int Waste(int day)=>Stored-Usable(day);  // ↳ Verdorbenes Heu, das nur noch auf den Misthaufen darf.
     public int Loft=>LoftGrams*Herds.Count;  // ↳ Jeder Offenstall bringt einen eigenen Heuboden mit.
@@ -451,7 +453,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 return Yes($"{animal.Title} lebt jetzt auf einem Nachbarhof.");  // ↳ Rückmeldung.
             }  // ↳ Ende der Abgabe.
             case "pas_hay":  // ↳ Heu kaufen und auf den Boden bringen.
-                Pay("Heu",cost,"mittel.heu",units);  // ↳ Futter als Betriebsausgabe.
+                Pay("Heu",cost,Pasture.HayKey,units);  // ↳ Vorrat in der Betriebsrechnung, zu Kosten wird das Heu erst beim Fressen.
                 StoreHay(amount,"Kauf");  // ↳ Gemeinsamer Weg mit dem Heu aus der Mahd.
                 return Yes($"{units} Heuballen auf dem Heuboden   ·   {Pasture.Weight(p.Usable(F.Day))} fütterbar   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Vorrat.
             case "pas_water":  // ↳ Tränke füllen.
@@ -506,12 +508,12 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 FoldLot("garn",grade,units,0,false);p.Spun+=j.Units;p.Yarn+=units;Revision++;  // ↳ Garn in derselben Güte.
                 return Yes($"{units} Stränge {Content.Goods["garn"].Name} gesponnen   ·   Güte {Content.Quality[grade]}");  // ↳ Rückmeldung.
             case "pas_cheese":  // ↳ Milch zu Frischkäse.
-                Pay("Verarbeitung",cost,"kaese",units);  // ↳ Lab und Salz.
+                Pay("Verarbeitung",cost,"kaese",units);  // ↳ Lab und Salz, der neue Käse trägt sie zusammen mit seiner Milch.
                 Withdraw("milch",grade,amount);  // ↳ Milch aus Hauslager und Chargen.
                 FoldLot("kaese",grade,units,0,false);p.Curdled+=amount;p.Cheese+=units;Revision++;  // ↳ Käse in derselben Güte.
                 return Yes($"{units} × {Content.Goods["kaese"].Name}   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Kosten.
             case "pas_yogurt":  // ↳ Milch zu Joghurt.
-                Pay("Verarbeitung",cost,"joghurt",units);  // ↳ Kultur und Gläser über den gemeinsamen Buchungsweg.
+                Pay("Verarbeitung",cost,"joghurt",units);  // ↳ Kultur und Gläser über den gemeinsamen Buchungsweg, der neue Joghurt trägt sie zusammen mit seiner Milch.
                 Withdraw("milch",grade,amount);  // ↳ Milch aus Hauslager und Chargen.
                 FoldLot("joghurt",grade,units,0,false);p.Cultured+=amount;p.Yogurt+=units;Revision++;  // ↳ Joghurt in derselben Güte.
                 return Yes($"{units} Gläser {Content.Goods["joghurt"].Name}   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Kosten.
@@ -569,7 +571,9 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         int lost=0,hungry=0,thirsty=0;  // ↳ Ereignisse der Nacht.
         for(int i=0;i<living.Count;i++){  // ↳ Gruppen in Bauordnung.
             var h=living[i];  // ↳ Eine Gruppe.
+            int stored=p.Purchased;  // ↳ Gekauftes Heu vor dieser Gruppe für die Betriebsrechnung.
             h.Fed=TakeHay(p,shares[i]);h.Short=needs[i]-h.Fed;  // ↳ Heu vom ältesten fütterbaren Ballen.
+            HayEaten(h,stored);  // ↳ Der Buchwert des gefressenen Heus geht auf die Tiere dieser Gruppe (BP-052.02).
             int water=h.Animals.Sum(a=>a.Profile.Water+(heat?1:0));  // ↳ Wasserbedarf, im Sommer mehr.
             water-=(int)((long)h.Animals.Sum(a=>a.Profile.Water)*h.Grazed/(2L*Math.Max(1,h.Need)));  // ↳ Frisches Gras deckt bis zur Hälfte des Wassers.
             int drank=Math.Min(h.Trough,water);h.Trough-=drank;h.Thirst=water-drank;  // ↳ Aus der Tränke.
