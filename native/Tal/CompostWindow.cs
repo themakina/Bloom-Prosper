@@ -6,6 +6,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     static readonly string[] compostTabs=["Komposter","Sieb und Karre","Wurmkiste"];  // ↳ Drei Seiten der Kompostecke (BP-048.01, 048.05, 048.03)
     int compostPage;Valley? compostFarm;  // ↳ Gewählte Seite, gilt nur für den Hof, auf dem sie gewählt wurde.
+    // Zähler der Kompostecke, Rückbaufrage und fehlende Reste. Ein einzelner Rest und eine einzelne Portion stehen in der
+    // Einzahl (BP-105.06), die Proben lesen dieselben Sätze.
+    internal static string CompostTally(int recovered,int made,int litres)=>$"{Many(recovered,"Rest","Reste")} gesichert    ·    {Many(made,"Portion","Portionen")} gesiebt    ·    {litres} l Wasser verbraucht";  // ↳ Etwa „1 Rest gesichert · 1 Portion gesiebt“.
+    internal static string CompostRemoval(int waiting)=>waiting switch{0=>"Komposter ohne Erstattung entfernen?",1=>"Komposter und den übrigen Rest ohne Erstattung entfernen?",  // ↳ Ohne Reste nur der Komposter, ein Rest in der Einzahl.
+        _=>$"Komposter und {waiting} übrige Reste ohne Erstattung entfernen?"};  // ↳ Mehrere Reste wie bisher.
+    internal static string MissingRests(int n)=>n==1?"Es fehlt noch 1 Rest.":$"Es fehlen noch {n} Reste.";  // ↳ Verb und Rest folgen derselben Zahl.
     void RecyclingWindow(){  // ↳ Definiert die Aktion RecyclingWindow
         var bin=V.Bin;  // ↳ Initialisiert bin mit V.Bin
         var spec=Valley.Composting;  // ↳ Initialisiert spec mit Valley.Composting
@@ -50,9 +56,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Meter(1052,502,360,bin.Progress/(double)spec.Maturity,Green);  // ↳ Ruft Meter auf
         int items=u.Count;  // ↳ Initialisiert items mit u.Count
         T((bin.Running?"Ansatz seit Tag "+bin.Start:"Sammelbox")+"   /   "+(items==0?"leer":string.Join("   ·   ",u.GroupBy(x=>x.K).Select(g=>$"{g.Sum(i=>i.N)} × {Product(g.Key)}"))),637,549,775,18,Ink);  // ↳ Ruft T auf
-        T($"{bin.Recovered} Reste gesichert    ·    {bin.Made} Portionen gesiebt    ·    {(bin.Made+(bin.Running?1:0))*spec.Water} l Wasser verbraucht",637,596,776,17,Green);  // ↳ Ruft T auf
+        T(CompostTally(bin.Recovered,bin.Made,(bin.Made+(bin.Running?1:0))*spec.Water),637,596,776,17,Green);  // ↳ Gesicherte Reste, gesiebte Portionen und verbrauchtes Wasser.
         if(removeCell){  // ↳ Führt den Zweig aus, wenn removeCell
-            Hint($"Komposter und {bin.Waiting} übrige Reste ohne Erstattung entfernen?"+(bin.Sieve||bin.Worms!=null?" Sieb und Wurmkiste gehen mit.":""),637,659,725,Rust);  // ↳ Nennt auch das Zubehör der Kompostecke.
+            Hint(CompostRemoval(bin.Waiting)+(bin.Sieve||bin.Worms!=null?" Sieb und Wurmkiste gehen mit.":""),637,659,725,Rust);  // ↳ Nennt die übrigen Reste und das Zubehör der Kompostecke.
             CancelButton(637,729,353,48,"Abbrechen",()=>removeCell=false);  // ↳ Ruft CancelButton auf
             RiskButton(1004,729,412,48,"Rückbau bestätigen",()=>{App.Act(V.RemoveBin());removeCell=false;},true);return;  // ↳ Ruft RiskButton auf
         }  // ↳ Ende von Bedingung removeCell
@@ -61,7 +67,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool enough=bin.Waiting>=spec.Portions;  // ↳ Initialisiert enough mit bin.Waiting>=spec.Portions
         string why=busy?"Schließe die laufende Arbeit ab.":bin.Ready?"Reif. Nach dem Sieben kannst du die nächste Mischung ansetzen.":  // ↳ Initialisiert why mit je nach busy entweder "Schließe die… oder bin.Ready?"Reif.…
             bin.Running?$"Reift selbstständig. Heute kommen bis zu {Valley.BatchRate(bin,F.Season)} Punkte hinzu.":  // ↳ Holzreste aus dem Sieb beschleunigen den laufenden Ansatz.
-            !enough?$"Es fehlen noch {spec.Portions-bin.Waiting} Reste.":!water?"Zu wenig Wasser. Warte auf den Brunnen.":  // ↳ Ergänzt den Wert für why
+            !enough?MissingRests(spec.Portions-bin.Waiting):!water?"Zu wenig Wasser. Warte auf den Brunnen.":  // ↳ Fehlende Reste vor fehlendem Wasser.
             $"Beim Mischen werden {spec.Portions} Reste und {spec.Water} l verbraucht. Wasser wird bei Bedarf am Brunnen geholt.";  // ↳ Ergänzt den Wert für why
         if(rate!=Valley.BatchRate(bin,F.Season)&&!busy&&bin.Running&&!bin.Ready)why+=" Die Holzreste aus dem Sieb lockern den Ansatz.";  // ↳ Erklärt den zusätzlichen Reifepunkt.
         Hint(why,637,651,752,Fade,18,25);  // ↳ Ruft Hint auf

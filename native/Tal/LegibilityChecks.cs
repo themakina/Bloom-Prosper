@@ -7,7 +7,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
     // Lesbare Texte aus Spielersicht (BP-105.06). Einheiten bleiben beim Umbruch bei ihrer Zahl, in Wörtern, in Zeilen
     // mit der Spielschrift und in den zweizeiligen Kurzangaben. Navigation, „Mehr“ und die Kartenansicht erklären jeden
     // Eintrag mit einem eigenen Satz statt des allgemeinen Hinweises zur Auswahl. Der Kompass nennt Blickrichtung und
-    // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet in der Einzahl.
+    // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet und in den Fenstern der Tiere,
+    // des Komposts, des Teichs, des Zuchtbuchs, des Hofrats und der Morgenrunde bei einem Stück in der Einzahl.
     IEnumerable<int> LegibilityChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Lesbarkeit";  // ↳ Benennt Fehlermeldungen dieser Probe.
         int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
@@ -202,6 +203,38 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         V.F.Stats["sold"]=sold;V.S.Distance=walked;  // ↳ Der Schaugarten bleibt unverändert.
         Must(since.Contains("1.234 verkauft",StringComparison.Ordinal)&&since.EndsWith("10.777 m zu Fuß",StringComparison.Ordinal),"Tausenderpunkt in der Hofübersicht · "+since);  // ↳ Vorher „10777 m zu Fuß“.
         GD.Print("OK ZAHLEN IM SPIEL · deutsches Zahlenformat unabhängig vom Rechner, 9,8 h · Hofübersicht mit 1.234 verkauft und 10.777 m zu Fuß");  // ↳ Eigene Zeile für das Register.
+
+        // 7 · Zähltexte in Fenstern (BP-105.06): Kompostecke, Hühnerstall, Offenstall, Teich, Zuchtbuch, Hofrat und Morgenrunde
+        // nennen ein einzelnes Stück in der Einzahl, das Verb folgt derselben Zahl. Die Fenster zeichnen genau diese Sätze.
+        Must(Hud.CompostTally(1,1,3)=="1 Rest gesichert    ·    1 Portion gesiebt    ·    3 l Wasser verbraucht"&&  // ↳ Zähler der Kompostecke nach dem ersten Ansatz.
+            Hud.CompostTally(2,0,0).StartsWith("2 Reste gesichert    ·    0 Portionen gesiebt",StringComparison.Ordinal),"Kompostecke · "+Hud.CompostTally(1,1,3));  // ↳ Vorher „1 Reste gesichert · 1 Portionen gesiebt“.
+        Must(Hud.CompostRemoval(0)=="Komposter ohne Erstattung entfernen?"&&Hud.CompostRemoval(1)=="Komposter und den übrigen Rest ohne Erstattung entfernen?"&&  // ↳ Rückbaufrage ohne und mit einem Rest.
+            Hud.CompostRemoval(2)=="Komposter und 2 übrige Reste ohne Erstattung entfernen?","Rückbau der Kompostecke · "+Hud.CompostRemoval(1));  // ↳ Vorher „0 übrige Reste“ und „1 übrige Reste“.
+        Must(Hud.MissingRests(1)=="Es fehlt noch 1 Rest."&&Hud.MissingRests(3)=="Es fehlen noch 3 Reste.","Fehlende Reste · "+Hud.MissingRests(1));  // ↳ Vorher „Es fehlen noch 1 Reste.“
+        Flock hen=new(){Birds=[new Bird{Id=1}],Water=1},three=new(){Birds=[new Bird{Id=1},new Bird{Id=2},new Bird{Id=3}],Water=2};  // ↳ Ein Haushuhn braucht eine Portion, drei brauchen zwei.
+        Flock brood=new(){Birds=[new Bird{Id=1}],Feed=1,Water=1,Brood=1};  // ↳ Versorgter Stall in der letzten Brutnacht.
+        Must(Hud.FlockHint(hen)=="Noch 1 Portion Futter nötig"&&Hud.FlockHint(three)=="Noch 2 Portionen Futter nötig"&&Hud.FlockHint(brood)=="Brut läuft   ·   noch 1 Nacht",  // ↳ Zustand im Stallfenster.
+            "Hühnerstall · "+Hud.FlockHint(hen)+" | "+Hud.FlockHint(brood));  // ↳ Vorher „1 Portionen Futter“ und „noch 1 Nächte“.
+        Must(Hud.FeedShortage(1)=="Es fehlt 1 Portion Futter. Kaufe sie im Fachmarkt."&&Hud.FeedShortage(2)=="Es fehlen 2 Portionen Futter. Kaufe sie im Fachmarkt.","Sperrgrund beim Füttern · "+Hud.FeedShortage(1));  // ↳ Vorher „Es fehlen 1 Portionen“.
+        Must(Hud.ShearLabel(1)=="Scheren   ·   1 Portion"&&Hud.ShearLabel(3)=="Scheren   ·   3 Portionen"&&Hud.ShearLabel(0)=="Scheren","Schur im Offenstall · "+Hud.ShearLabel(1));  // ↳ Vorher „Scheren · 1 Portionen“.
+        string ration=Hud.RationTip(1),release=Hud.ReleaseNote(1);  // ↳ Hinweis am Regler bei einer Portion und Abgabe des einzigen Fischs.
+        Must(ration.StartsWith("100 % entsprechen 1 Portion zu je ",StringComparison.Ordinal)&&!ration.Contains("(en)",StringComparison.Ordinal)&&  // ↳ Gabe am Teich ohne Klammerform.
+            Hud.RationTip(2).StartsWith("100 % entsprechen 2 Portionen zu je ",StringComparison.Ordinal),"Gabe am Teich · "+ration);  // ↳ Vorher „1 Portion(en)“.
+        Must(release=="Die Teichwirtschaft übernimmt das einzige Tier ohne Bezahlung. Die Abgabe wird am Ufer ausgeführt. Danach kannst du den Teich versetzen oder abbauen."&&  // ↳ Ein Fisch im Teich.
+            Hud.ReleaseNote(5).StartsWith("Die Teichwirtschaft übernimmt alle 5 Tiere ohne Bezahlung. Die Abgabe beider Arten ",StringComparison.Ordinal),"Abgabe am Teich · "+release);  // ↳ Vorher „alle 1 Tiere“ und „beider Arten“.
+        Must(Hud.LoadNote(1)=="Wasserqualität −1 Punkt."&&Hud.LoadNote(4)=="Wasserqualität −4 Punkte.","Belastung am Teich · "+Hud.LoadNote(1));  // ↳ Vorher „−1 Punkte“.
+        BreedingTally bookOne=new(1,1,1,1,1,0,1),bookTwo=new(2,0,0,0,1,0,0);  // ↳ Zuchtbuch mit je einer Linie, Kreuzung, Hofsorte und Mutation, dazu eines mit zwei Linien ohne Hofsorte.
+        Must(Hud.BookCount(bookOne)=="1 Linie   ·   1 Hofsorte"&&Hud.BookCount(bookTwo)=="2 Linien   ·   0 Hofsorten"&&  // ↳ Titel des Zuchtbuchs.
+            Hud.BookSummary(bookOne)=="1 Linie gezogen   ·   1 Kreuzung   ·   1 Hofsorte   ·   1 samenfest   ·   höchste Generation 1   ·   0 selten   ·   1 Mutation","Zuchtbuch · "+Hud.BookSummary(bookOne));  // ↳ Vorher „1 Linien“, „1 Kreuzungen“ und „1 Mutationen“.
+        Must(Hud.CarryNote(12,1)=="Tragkraft 12 Stück · 1 Lagerplatz frei."&&Hud.CarryNote(12,4)=="Tragkraft 12 Stück · 4 Lagerplätze frei.","Tragkraft im Hofrat · "+Hud.CarryNote(12,1));  // ↳ Vorher „1 Lagerplätze frei“.
+        var haul=V.EstimateHaul(V.QuoteBasket([new("pea",1)]),false);  // ↳ Echte Prognose für eine Portion Erbsensaat, ohne Kauf und ohne Buchung.
+        string route=haul.Loads.Length>0?Hud.HaulNote(haul):haul.Block;  // ↳ Satz des Hofrats oder der Grund ohne Prognose.
+        Must(haul.Loads.Length==1&&route.StartsWith("Transportprognose · 1 Ladung, ",StringComparison.Ordinal)&&route.EndsWith(" Verfügbar nach Entladung.",StringComparison.Ordinal),"Transportprognose im Hofrat · "+route);  // ↳ Vorher „1 Ladungen“.
+        string left=Hud.LeftOver(2m,1);  // ↳ Rest nach der Morgenrunde mit einem freien Lagerplatz.
+        Must(left.StartsWith("Übrig  ",StringComparison.Ordinal)&&left.EndsWith(" Wasser   ·   1 Lagerplatz",StringComparison.Ordinal)&&Hud.LeftOver(2m,3).EndsWith("   ·   3 Lagerplätze",StringComparison.Ordinal),"Morgenrunde · "+left);  // ↳ Vorher „1 Lagerplätze“.
+        GD.Print("OK ZÄHLTEXTE IM SPIEL · Kompostecke mit 1 Rest gesichert und 1 Portion gesiebt, Es fehlt noch 1 Rest, Rückbau mit dem übrigen Rest · Hühnerstall mit Noch 1 Portion Futter nötig, noch 1 Nacht Brut "+  // ↳ Eigene Zeile für das Register.
+            "und Es fehlt 1 Portion Futter · Scheren · 1 Portion · Teich mit 1 Portion am Regler, dem einzigen Tier und −1 Punkt · Zuchtbuch mit 1 Linie, 1 Kreuzung, 1 Hofsorte und 1 Mutation · "+  // ↳ Zweiter Teil der Zusammenfassung.
+            "Hofrat mit 1 Lagerplatz frei und Transportprognose · 1 Ladung · Morgenrunde mit 1 Lagerplatz");  // ↳ Dritter Teil der Zusammenfassung.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 

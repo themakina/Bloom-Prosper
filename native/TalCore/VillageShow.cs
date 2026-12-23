@@ -201,7 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             bool growing=BedsOf("pea",line).Any();  // ↳ Auch ohne übrige Saat kann diese Linie noch auf einem Beet stehen.
             int seed=FreeOf("pea",line);  // ↳ Wartende Aussaaten zählen nicht als freie Saat.
             bool empty=F.Tiles.Any(t=>t.Crop==""&&By(t.Id) is {Grows:true,Owner:0});  // ↳ Prüft den aktuellen Pflanzenbestand, ohne einen freien Arbeitsweg zu versprechen.
-            advice=growing?"Diese Linie wächst bereits auf deinem Hof.":"Für diese Linie "+(seed==0?"ist keine freie Saat vorhanden.":empty?$"sind {seed} Saatportionen frei. Prüfe Beet und Saatbedarf.":"fehlt ein leeres Beet.");  // ↳ Eine fehlende Portion wird niemals durch eine andere Linie ersetzt.
+            advice=growing?"Diese Linie wächst bereits auf deinem Hof.":"Für diese Linie "+(seed==0?"ist keine freie Saat vorhanden.":empty?$"{(seed==1?"ist":"sind")} {Measures.Count(seed,"Saatportion","Saatportionen")} frei. Prüfe Beet und Saatbedarf.":"fehlt ein leeres Beet.");  // ↳ Eine fehlende Portion wird niemals durch eine andere Linie ersetzt, eine freie Portion steht in der Einzahl.
             if(entry.Pending&&!growing&&(seed==0||!empty)&&end>0)advice+=$" Du kannst ab Tag {end-F.Options.Length+1} erneut prüfen.";  // ↳ Das Angebot bleibt ohne Annahme auch später erreichbar.
         }  // ↳ Ende der Anbauauskunft.
         return new(entry,F.Day,end,name,advice);  // ↳ Die Anzeige enthält auch den aktuellen Namen zur Bestätigung.

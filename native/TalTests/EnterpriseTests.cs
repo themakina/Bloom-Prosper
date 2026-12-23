@@ -1168,6 +1168,68 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(v.F.Tiles.Single(t=>t.Id==v.At(p)!.Id).Crop=="radish"&&v.F.Seeds["radish"]==0,"Aussaat mit genau einer Portion");  // ↳ Die Meldung nannte die tatsächlich nötige Menge.
         Console.WriteLine("OK ZÄHLTEXTE IM BETRIEB · Aussaat ohne Saat nennt „1 Portion“ für 4 m² Radieschen, mit genau einer Portion gelingt sie");  // ↳ Eigene Zeile für das Register.
     }  // ↳ Ende von CountTexts
+    // Zähltexte am Hof (BP-105.06): Mit genau einem Stück stehen Glas, Wachsplatte, Kerze, Fisch, Beet, Ladung, Linie,
+    // Hofsorte, Lagerplatz, Frucht, Apfel und Saatportion in der Einzahl, ein Verb im selben Satz ebenso. Jeder Satz
+    // entsteht im laufenden Spiel und wird wörtlich gelesen. Bis zum 23.12. stand dort etwa „1 Wachsplatten geschmolzen“.
+    static void FarmCounts(){  // ↳ Einzahl in Meldungen, Weltmenü, Rat, Bloom Intelligence und Möglichkeiten am Hof.
+        Check(Measures.Count(1,"Glas","Gläser")=="1 Glas"&&Measures.Count(0,"Glas","Gläser")=="0 Gläser"&&Measures.Count(1200,"Glas","Gläser")=="1.200 Gläser","Gemeinsamer Zähltext");  // ↳ Einzahl nur bei genau eins, große Zahlen mit Tausenderpunkt.
+        // 1 · Ein Beet in Kultur: Beetprognose, Pflegerunde, Sprechstunde und Erntehinweis. Das Gespräch im Dorf prüft die Freundschaftsprobe.
+        var v=Valley.Create(263);var p=new Cell(0,0);  // ↳ Frischer Prüfhof ohne Beet.
+        Work(v,v.Order("hoe",p));v.F.Seeds["radish"]=1;Work(v,v.Order("sow",p,"radish"));  // ↳ Genau ein Beet mit Radieschen.
+        var bed=v.F.Tiles.Single(t=>t.Crop!="");bed.Soil.SetMoisture(0);  // ↳ Trocken, damit Pflegerunde und Sprechstunde es nennen.
+        string outlook=v.Brain.Prepare(new(SiteOutlook.Key,0))!.State.Condition;  // ↳ Lage der Beetprognose.
+        string round=v.Brain.Prepare(new("botany.route",0))!.State.Options.Single(o=>o.Id=="all").Label;  // ↳ Ganze Runde der Pflegeplanung.
+        string triage=v.Brain.Prepare(new(PlantTriage.Key,0))!.State.Condition;  // ↳ Lage der Sprechstunde.
+        Check(outlook.Contains(" · 1 Beet · ",StringComparison.Ordinal)&&  // ↳ Vorher „1 Beete“.
+            round.StartsWith("Runde · 1 Beet · ",StringComparison.Ordinal)&&triage.StartsWith("1 Beet mit Befund · ",StringComparison.Ordinal),  // ↳ Vorher „Runde · 1 Beete“ und „1 Beete mit Befund“.
+            $"Ein Beet · {outlook} · {round} · {triage}");  // ↳ Nennt alle drei Sätze im Fehlerfall.
+        for(int i=0;i<16&&!bed.Ready;i++){if(!v.Game.Wet(bed))Work(v,v.Order("water",p));Do(v.Finish());v.FlushNotes();}  // ↳ Bis zur Reife mit Wasser in jeder Nacht.
+        v.F.House["carrot"][0]+=v.Capacity-v.Stock-1;  // ↳ Im Lager bleibt genau ein Platz frei.
+        string pick=v.ConsultBed(bed.Id)!.FollowUp!.Description;  // ↳ Erntehinweis des Pflanzenrats.
+        Check(bed.Ready&&pick.Contains(" · 1 Lagerplatz frei. ",StringComparison.Ordinal),"Ein freier Lagerplatz · "+pick);  // ↳ Vorher „1 Lagerplätze frei“.
+        // 2 · Eine Ladung aus dem Fachmarkt.
+        var shop=Valley.Create(263);Do(shop.Checkout(shop.QuoteBasket([new("pea",1)])));  // ↳ Eine Saatportion wartet auf die Abholung.
+        string haul=shop.Counsel().Single(x=>x.Topic=="pickup").Effect;  // ↳ Rat zur Abholung.
+        Check(haul.StartsWith("Geplant ist 1 Ladung über ",StringComparison.Ordinal),"Eine Ladung · "+haul);  // ↳ Vorher „Geplant sind 1 Ladungen“.
+        // 3 · Ein Glas, eine Wachsplatte und eine Kerze am Bienenstand.
+        var bees=Valley.Create(263);bees.F.Money=1000;int hive=ApiaryTests.Stand(bees);  // ↳ Stand wie in der Imkereiprobe.
+        Work(bees,bees.Beekeeping(hive,"bee_buy"));var colony=bees.Colony(hive)!;  // ↳ Ein Volk zieht ein.
+        colony.Bees=30000;colony.Stores=Apiary.StoreTarget;colony.Honey=Apiary.SuperLimit;bees.S.Apiary!.Wax=Apiary.PlateGrams;  // ↳ Voller Honigraum und Wachsrest für genau eine Platte.
+        bees.F.House["carrot"][0]+=bees.Capacity-bees.Stock-2;  // ↳ Zwei freie Plätze für ein Glas und eine Platte.
+        string honey=bees.ActionsAt(hive).Single(a=>a.Key=="bee_harvest").Effect;  // ↳ Weltmenü vor der Ernte.
+        Work(bees,bees.Beekeeping(hive,"bee_harvest"));string jar=bees.S.Journal.First(j=>j.Contains("Blütenhonig",StringComparison.Ordinal));  // ↳ Rückmeldung der Ernte im Tagebuch.
+        string wick=bees.ActionsAt(hive).Single(a=>a.Key=="bee_candle").Effect;  // ↳ Weltmenü vor dem Kerzenziehen, im Lager ist kein Platz mehr frei.
+        Work(bees,bees.Beekeeping(hive,"bee_candle"));string candle=bees.S.Journal.First(j=>j.Contains("Stabkerze",StringComparison.Ordinal));  // ↳ Rückmeldung des Gangs.
+        Check(honey.StartsWith("+1 Glas · +1 Wachsplatte · Güte ",StringComparison.Ordinal)&&jar.Contains("  ·  1 Glas Blütenhonig und 1 × Bienenwachs   ·   Güte ",StringComparison.Ordinal)&&  // ↳ Vorher „+1 Gläser · +1 Wachsplatten“ und „1 Gläser Blütenhonig“.
+            wick=="+1 Kerze · −1 Wachsplatte"&&candle.Contains("  ·  1 × Stabkerze gezogen   ·   1 Wachsplatte geschmolzen   ·   −",StringComparison.Ordinal),  // ↳ Vorher „+1 Kerzen · −1 Wachsplatten“ und „1 Wachsplatten geschmolzen“.
+            $"Bienenstand · {honey} · {jar} · {wick} · {candle}");  // ↳ Nennt alle vier Sätze im Fehlerfall.
+        // 4 · Ein Fisch geht an die Teichwirtschaft.
+        var pond=Valley.Create(77);pond.F.Money=400;Do(pond.Build("pond",new(1,2)));int water=pond.At(new(1,2))!.Id;  // ↳ Teich wie in der Teichprobe.
+        Work(pond,pond.Fish(pond.PreviewFishing(water,"fish_stock","carp",1)));  // ↳ Genau ein Karpfen.
+        Work(pond,pond.Fish(pond.PreviewFishing(water,"fish_give","carp",1)));  // ↳ Der ganze Besatz geht ohne Erlös.
+        string given=pond.S.Journal.First(j=>j.Contains("Teichwirtschaft",StringComparison.Ordinal));  // ↳ Rückmeldung im Tagebuch.
+        Check(given.EndsWith("  ·  1 Fisch unentgeltlich an die Teichwirtschaft abgegeben.",StringComparison.Ordinal),"Ein Fisch · "+given);  // ↳ Vorher „1 Fische“.
+        // 5 · Eine Linie, eine Hofsorte und eine freie Saatportion für das Gasthaus.
+        var show=ShowTests.Farm(19);var own=ShowTests.Bred(show,"pea",2);Do(show.NameLine(own.Id,"Talperle"));  // ↳ Eigene Erbse mit Namen wie in der Schauprobe.
+        string book=show.Possibilities().Single(x=>x.Key=="breeding").Detail;  // ↳ Möglichkeiten am Hof zum Zuchtbuch.
+        Do(show.Finish());Do(show.Finish());int lot=ShowTests.Supply(show,"pea",0,2);  // ↳ Am Schautag liegt eine Erbse dieser Linie im Lager.
+        show.S.Lots[^1]=show.S.Lots[^1] with{Line=own.Id};Do(show.EnterShow("frucht",lot));  // ↳ Die Schau lädt ins Gasthaus ein.
+        Work(show,show.Order("hoe",new Cell(0,0)));string inn=show.PreviewInn(own.Id)!.Advice;  // ↳ Mit leerem Beet nennt der Brief die freie Saat.
+        Check(book.StartsWith("1 Linie im Zuchtbuch, 1 Saatposten mit Vorrat, 1 Hofsorte.",StringComparison.Ordinal)&&  // ↳ Vorher „1 Linien“ und „1 Hofsorten“.
+            inn=="Für diese Linie ist 1 Saatportion frei. Prüfe Beet und Saatbedarf.",$"Zuchtbuch · {book} · {inn}");  // ↳ Vorher „sind 1 Saatportionen frei“.
+        // 6 · Eine Frucht nach starkem Blütenfrost, die eine Woche später fällt.
+        var trees=WindfallTests.Plant();var orchard=trees.V;var apple=orchard.Fruit(trees.Early)!;  // ↳ Discovery mit Bestäuber am Morgen nach dem ersten Fallen.
+        (orchard.S.Frost??=new()).Rule=3;apple.Frost=2;  // ↳ Strenge Frostregel und zwei Frostnächte auf den Blüten, vier der fünf Früchte fehlen.
+        for(int i=0;i<30&&apple.Fruit==0;i++){apple.Moisture=4;Do(orchard.Finish());}  // ↳ Bis zum nächsten Ansatz, der Baum bleibt feucht.
+        string ripe=orchard.F.Reports[^1].Log.Events.Single(e=>e.Contains("weniger nach Blütenfrost",StringComparison.Ordinal));  // ↳ Meldung des Ansatzes.
+        for(int i=0;i<10&&apple.Fruit>0;i++){apple.Moisture=4;Do(orchard.Finish());}  // ↳ Niemand pflückt, nach einer Woche fällt der Apfel.
+        bool fallen=orchard.F.Reports[^1].Log.Events.Contains("1 Apfel ist vom Baum gefallen und liegt darunter.");  // ↳ Meldung des Fallens.
+        Check(ripe=="Apfelernte bereit   ·   1 Frucht   ·   4 weniger nach Blütenfrost"&&fallen,  // ↳ Vorher „1 Früchte“ und „1 Äpfel sind vom Baum gefallen und liegen darunter“.
+            $"Eine Frucht · {ripe} · "+string.Join(" / ",orchard.F.Reports[^1].Log.Events));  // ↳ Nennt den Tagesbericht im Fehlerfall.
+        Console.WriteLine("OK ZÄHLTEXTE AM HOF · ein Beet in Beetprognose, Pflegerunde und Sprechstunde, 1 Lagerplatz frei, Geplant ist 1 Ladung, "+  // ↳ Eigene Zeile für das Register.
+            "+1 Glas · +1 Wachsplatte, 1 Glas Blütenhonig, +1 Kerze · −1 Wachsplatte, 1 Wachsplatte geschmolzen, 1 Fisch abgegeben, "+  // ↳ Imkerei und Teich.
+            "1 Linie im Zuchtbuch und 1 Hofsorte, Für diese Linie ist 1 Saatportion frei, 1 Frucht nach Blütenfrost und 1 Apfel gefallen");  // ↳ Zuchtbuch, Gasthaus und Obstbaum.
+    }  // ↳ Ende von FarmCounts
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
     static void SplitHarvest(){  // ↳ Prüft die vollständige Ernterunde mit und ohne Stopp zwischen mehreren Körben.
@@ -1765,6 +1827,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         CoolingAfterWages();  // ↳ Prüft die Kühlung in der Kassenprognose nach dem Lohn des Tages.
         CountTexts();  // ↳ Prüft Einzahl und Mehrzahl in Meldungen des Betriebs.
+        FarmCounts();  // ↳ Prüft die Einzahl in Imkerei, Teich, Zuchtbuch, Obstbau, Rat und Beetprognose (BP-105.06).
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
         PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.

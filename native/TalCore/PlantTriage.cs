@@ -61,7 +61,7 @@ public sealed class PlantTriage:IBloomAdapter  // ↳ Definiert die Klasse Plant
         var options=cases.Select(Note).ToList();  // ↳ Initialisiert options mit eine Liste aus cases.Select(Note)
         var w=v.S.Water;  // ↳ Initialisiert w mit v.S.Water
         string habit=v.HabitNote(Key,Name);  // ↳ Initialisiert habit mit v.HabitNote(Key,Name)
-        string facts=$"{cases.Count} Beete mit Befund · {v.PublicWeather} · Wasser {Measures.Show(w.Can+w.Well,Unit.Litre)}"+  // ↳ Zeigt den gemeinsamen Wasservorrat
+        string facts=$"{Measures.Count(cases.Count,"Beet","Beete")} mit Befund · {v.PublicWeather} · Wasser {Measures.Show(w.Can+w.Well,Unit.Litre)}"+  // ↳ Zählt die Beete mit Befund, eines in der Einzahl, und zeigt den gemeinsamen Wasservorrat.
             (cases.Any(c=>c.Tool=="feed")?$" · Kompost {v.F.Items["compost"]}":"")+$" · {1440-v.F.Minutes:0} Min. bis Mitternacht"+  // ↳ Bindet jedes Kompostangebot an denselben aktuellen Bestand
             (habit==""?"":" · "+habit);  // ↳ Ergänzt den Wert für facts
         string seal=facts+"/"+string.Join("|",cases);  // ↳ Initialisiert seal mit facts+"/"+string.Join("|",cases)

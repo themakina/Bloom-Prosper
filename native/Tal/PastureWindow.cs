@@ -122,6 +122,8 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Button(824,y+16,120,44,"Öffnen",()=>{App.Open("flock");App.Selected=b.Id;},false,control:"Betreten "+b.Id);  // ↳ Öffnet das Fenster am Offenstall.
     }  // ↳ Ende von FoldRow
 
+    // Beschriftung beim Scheren mit dem Ertrag des Gangs. Eine einzelne Portion steht in der Einzahl (BP-105.06).
+    internal static string ShearLabel(int units)=>units>0?$"Scheren   ·   {Many(units,"Portion","Portionen")}":"Scheren";  // ↳ Ohne Wolle nur die Arbeit.
     void PastureWindow(Site stall)  // ↳ Fenster der Tierhaltung für einen Offenstall.
     {  // ↳ Beginn von PastureWindow
         if(V.HerdAt(stall.Id) is not {} h||S.Pasture is not {} p||V.ViewFold(stall.Id) is not {} view)return;  // ↳ Ohne Tiergruppe kein Fenster.
@@ -245,7 +247,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         string shown=shear.Units>0?$"{shear.Units} × Wolle":h.Animals.Any(a=>a.Kind=="schaf")?"Vlies wächst":"keine Schafe";  // ↳ Wolle der nächsten Schur.
         string milked=milk.Units>0?$"{milk.Units} l Milch":h.Animals.Any(a=>Pasture.Dairy(a.Kind))?"Euter füllen sich":"keine Ziegen oder Kühe";  // ↳ Milch des nächsten Melkens. Ziegen und Kühe geben Milch (BP-051.03).
         T($"{shown}   ·   {milked}"+(n>0?$"   ·   Güte {Valley.Content.Quality[h.Grade]}":""),937,537,470,16,Sub);  // ↳ Mengen und Güte nach dem Wohlbefinden, bündig mit dem Titel.
-        Button(876,556,257,45,shear.Units>0?$"Scheren   ·   {shear.Units} Portionen":"Scheren",()=>Work(stall.Id,"pas_shear"),blocked:Block(shear),primary:lead=="Schafe scheren",dark:true,size:17,control:"Schafe scheren");  // ↳ Ganze Vliese ab einem Kilogramm.
+        Button(876,556,257,45,ShearLabel(shear.Units),()=>Work(stall.Id,"pas_shear"),blocked:Block(shear),primary:lead=="Schafe scheren",dark:true,size:17,control:"Schafe scheren");  // ↳ Ganze Vliese ab einem Kilogramm, die Beschriftung nennt den Ertrag in passender Zahl.
         Button(1150,556,257,45,milk.Units>0?$"Melken   ·   {milk.Units} l":"Melken",()=>Work(stall.Id,"pas_milk"),blocked:Block(milk),primary:lead=="Melken",dark:true,size:17,control:"Melken");  // ↳ Ganze Liter von Ziegen und Kühen in einem Gang, Kennung seit BP-051.03 „Melken“.
         DrawLine(new(876,619),new(1407,619),Slate,2);  // ↳ Trennlinie.
         T("Misthaufen",876,646,160,19,Milk);  // ↳ Bezeichnung.

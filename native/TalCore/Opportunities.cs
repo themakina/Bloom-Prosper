@@ -298,7 +298,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         int lots=v.SeedLines().Count(l=>l.Seeds>0);  // ↳ Initialisiert lots mit v.SeedLines().Count(l=>l.Seeds>0)
         return new("breeding",garden,"Züchten und Saatgutbank","Eigene Saat von Erbse oder Buschbohne",  // ↳ Liefert eine neue Instanz mit ("breeding",garden,"Züchten und…
             book.Lines==0?"Handelssaat ist Hybridsaat: Ihre Nachkommen fallen verschieden aus. Lies die besten Linien aus, bis eine Sorte stabil ist und einen Namen tragen darf.":  // ↳ Übergibt book.Lines==0?"Handelssaat ist Hybridsaat:…
-            $"{book.Lines} Linien im Zuchtbuch, {lots} Saatposten mit Vorrat, {book.Named} Hofsorten."+  // ↳ Verknüpft die Teilausdrücke mit +
+            $"{Measures.Count(book.Lines,"Linie","Linien")} im Zuchtbuch, {lots} Saatposten mit Vorrat, {Measures.Count(book.Named,"Hofsorte","Hofsorten")}."+  // ↳ Zuchtbuch in Zahlen, eine Linie und eine Hofsorte in der Einzahl.
             (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":  // ↳ Vervollständigt den Rückgabewert von Breeding
             v.VarietyPair() is {} pair?$" Beet {pair.A.Id} und Beet {pair.B.Id} tragen verschiedene Saat. Der Beetvergleich mit der Frage Sorte misst den Unterschied.":  // ↳ Ruft v.VarietyPair auf
             " Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),  // ↳ Vervollständigt den Rückgabewert von Breeding

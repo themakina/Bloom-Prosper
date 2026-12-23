@@ -67,7 +67,7 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
                 if(quick.Block=="")yield return Option("near",$"Nah · Beet {id}",quick);  // ↳ Gibt Option("near",$"Nah · Beet {id}",quick) als nächsten Wert aus, falls quick.Block==""
             }  // ↳ Ende von Bedingung nearest is {} at&&plots[at].Id!…
         }  // ↳ Ende von Bedingung beds.Count>1
-        yield return Option("all",$"Runde · {beds.Count} Beete",all);  // ↳ Gibt Option("all",$"Runde · {beds.Count} Beete"… als nächsten Wert aus
+        yield return Option("all",$"Runde · {Measures.Count(beds.Count,"Beet","Beete")}",all);  // ↳ Bietet die ganze Runde an, ein einzelnes Beet steht in der Einzahl.
     }  // ↳ Ende von Choices
     public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
         if(i.Actor!=0||!v.Policy("logistics").CanRead)return Snapshot.Refuse("Kein Zugriff auf die Wege.","Logistik und Hofleitung prüfen.");  // ↳ Liefert Snapshot.Refuse("Kein Zugriff auf die Wege…, falls i.Actor!=0||!v.Policy("logistics")…

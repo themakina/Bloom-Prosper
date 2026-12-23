@@ -146,7 +146,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung salty!=null
         if(PendingPurchase is {} p){  // ↳ Führt den Zweig aus, wenn PendingPurchase is {} p
             var route=EstimateHaul(null,false);  // ↳ Initialisiert route mit EstimateHaul(null,false)
-            string effect=route.Block!=""?route.Block:$"Geplant sind {route.Loads.Length} Ladungen über {route.Metres:F0} m in etwa {route.Minutes:F1} Spielminuten.";  // ↳ Initialisiert effect mit je nach route.Block!="" entweder route.Block oder $"Geplant sind…
+            string effect=route.Block!=""?route.Block:$"Geplant {(route.Loads.Length==1?"ist":"sind")} {Measures.Count(route.Loads.Length,"Ladung","Ladungen")} über {route.Metres:F0} m in etwa {route.Minutes:F1} Spielminuten.";  // ↳ Nennt Sperre oder Plan, eine einzelne Ladung mit „ist“ in der Einzahl.
             // BP-065.23 · Bei der Rückgabe führt der Weg vom Hauslager zum Markt.
             yield return new(AdviceGroup.Transport,1,"pickup",Returning?route.Loads.Length>1?"Mehrere Wege zum Markt":"Rückgabe unterwegs":  // ↳ Gibt new(AdviceGroup.Transport,1,"pickup"… als nächsten Wert aus
                 route.Loads.Length>1?"Mehrere Wege zur Ausgabe":"Einkauf unterwegs",  // ↳ Verknüpft die Teilausdrücke mit >
