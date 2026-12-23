@@ -8731,8 +8731,10 @@ neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizePrice(int,string,d
 neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeSpoiled(IEnumerable < Grocery >)	302	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeCancelledRound(Freight)	307	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeDelivery(SupplyDeal,DealPickup)	312	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeTalk(int)	317	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemoryFacts(int)	324	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeProjectGift(VillageProjectSpec)	319	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeOpening(VillageProjectSpec)	321	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemorizeTalk(int)	323	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/PeopleMemory.cs	Tal.Valley.MemoryFacts(int)	330	–	BP-083 BP-066 BP-025 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/Placement.cs	Tal.Footprint.Intersects(Footprint)	7	–	BP-014	Fachvergleich offen
 neu	–	–	native/TalCore/Placement.cs	Tal.Footprint.Contains(double,double,double)	16	–	BP-014	Fachvergleich offen
 neu	–	–	native/TalCore/Placement.cs	Tal.Footprint.Interval(double,double,double,refdouble,refdouble)	20	–	BP-014	Fachvergleich offen
@@ -10344,53 +10346,53 @@ neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsSituation	137	–	BP-08
 neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.VillageNews()	142	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.HarvestLine(string)	154	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.LocalNews(int)	159	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.ctor(string,string,string,int,int,decimal,IReadOnlyList < ( string Class , int Count ) >,string,int,string,string,string,string,string,string,string,int)	19	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Pieces	23	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Need(string)	24	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Where	25	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Spot	26	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.ctor(VillageProjectSpec,int,string,int,decimal,IReadOnlyDictionary < string , int >,int,int)	31	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.MoneyLeft	34	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.Left(string)	35	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.PiecesLeft	36	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectCatalog	64	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectSpec(string ?)	65	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ReadProjects()	68	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpens(VillageProjectBook ?,int)	99	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.Opened(State,int,int)	107	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectsOpened(State)	109	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEffect(State,string)	111	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEffect(string)	116	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpened(string)	118	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMost(string)	120	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectState(int)	123	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNow.get	130	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectsDone	137	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectText(VillageProjectSpec,string)	140	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNeeds(VillageProjectSpec)	142	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectBlock()	146	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectPick(string,int)	158	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectAvailable(string)	171	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectWares(IEnumerable < ( Lot Lot , int N ) >)	173	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEntry(VillageProjectState)	176	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectFinish(VillageProject,VillageProjectSpec)	182	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMoneyBlock(decimal)	190	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectGoodsBlock(string,int)	200	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.GiveProjectMoney(decimal)	213	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.GiveProjectGoods(string,int)	226	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMorning()	247	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpenedToday()	254	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNotice()	262	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectHeadline()	274	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectTalk(int)	284	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectSite(VillageProjectSpec)	295	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectProps()	303	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectLights()	335	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontStep(Site)	337	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.CellsNear(double,double,double)	339	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontSpot(Site,string,int,int,Dictionary < Cell , Site >,HashSet < Cell >)	345	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontSpot(Site,string,int,int,Dictionary < Cell , Site >,HashSet < Cell >).Lawn(Cell)	346	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ValidProjects(VillageProjectBook,int)	362	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.ctor(string,string,string,int,int,decimal,IReadOnlyList < ( string Class , int Count ) >,string,int,string,string,string,string,string,string,string,int)	21	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Pieces	25	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Need(string)	26	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Where	27	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectSpec.Spot	28	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.ctor(VillageProjectSpec,int,string,int,decimal,IReadOnlyDictionary < string , int >,int,int)	33	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.MoneyLeft	36	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.Left(string)	37	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.VillageProjectState.PiecesLeft	38	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectCatalog	66	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectSpec(string ?)	67	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ReadProjects()	70	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpens(VillageProjectBook ?,int)	101	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.Opened(State,int,int)	109	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectsOpened(State)	111	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEffect(State,string)	113	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEffect(string)	118	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpened(string)	120	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMost(string)	122	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectState(int)	125	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNow.get	132	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectsDone	139	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectText(VillageProjectSpec,string)	142	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNeeds(VillageProjectSpec)	144	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectBlock()	148	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectPick(string,int)	160	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectAvailable(string)	173	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectWares(IEnumerable < ( Lot Lot , int N ) >)	175	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectEntry(VillageProjectState)	178	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectFinish(VillageProject,VillageProjectSpec)	184	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMoneyBlock(decimal)	192	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectGoodsBlock(string,int)	202	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.GiveProjectMoney(decimal)	215	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.GiveProjectGoods(string,int)	229	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectMorning()	251	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectOpenedToday()	259	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectNotice()	267	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectHeadline()	279	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectTalk(int)	289	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectSite(VillageProjectSpec)	300	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectProps()	308	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ProjectLights()	340	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontStep(Site)	342	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.CellsNear(double,double,double)	344	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontSpot(Site,string,int,int,Dictionary < Cell , Site >,HashSet < Cell >)	350	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.FrontSpot(Site,string,int,int,Dictionary < Cell , Site >,HashSet < Cell >).Lawn(Cell)	351	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageProjects.cs	Tal.Valley.ValidProjects(VillageProjectBook,int)	367	–	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.Affords(Agent,decimal)	15	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageGoods(SupplyKind)	16	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageVisit(int)	19	–	BP-065 BP-062 BP-066	Fachvergleich offen
@@ -12147,19 +12149,20 @@ neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Kinds(Valley,int)	20	
 neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Refused(Valley)	21	–	BP-083 BP-066 BP-025	Fachvergleich offen
 neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Name(string)	22	–	BP-083 BP-066 BP-025	Fachvergleich offen
 neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Run()	24	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Remembered()	38	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Views(Valley)	48	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decisions(Valley)	57	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Catalog()	68	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.OldFarms()	90	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Limits()	117	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decay()	150	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decay().Bid(Valley)	160	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Sales()	171	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Firms()	233	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Firms().Quote(Valley,string,string)	248	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Crew()	265	–	BP-083 BP-066 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.TenYears()	295	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Remembered()	39	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Views(Valley)	49	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decisions(Valley)	58	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Catalog()	69	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.OldFarms()	91	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Limits()	118	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decay()	151	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Decay().Bid(Valley)	161	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Sales()	172	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Firms()	234	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Firms().Quote(Valley,string,string)	249	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Crew()	266	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.Projects()	299	–	BP-083 BP-066 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/MemoryTests.cs	Tal.MemoryTests.TenYears()	321	–	BP-083 BP-066 BP-025	Fachvergleich offen
 geändert	native/TalTests/MigrationTests.cs	MigrationTests.Edit(byte [  ],string,string,string)	native/TalTests/MigrationTests.cs	MigrationTests.Edit(byte [  ],string,string,string)	22	–	BP-111	Fachvergleich offen
 geändert	native/TalTests/MigrationTests.cs	MigrationTests.Run()	native/TalTests/MigrationTests.cs	MigrationTests.Run()	40	–	BP-111	Fachvergleich offen
 neu	–	–	native/TalTests/MorningTests.cs	MorningTests.DrawnWater()	24	–	BP-024 BP-115 BP-042	Fachvergleich offen
