@@ -129,7 +129,7 @@ native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
 native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	2	–
 native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	11	–
 native/Tal/EgoLookChecks.cs	Clienttest	BP-100	5	–
-native/Tal/EgoPad.cs	Client	BP-100 BP-105	12	–
+native/Tal/EgoPad.cs	Client	BP-100 BP-105	15	–
 native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	9	–
 native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	4	–
 native/Tal/EgoShowChecks.cs	Clienttest	BP-100 BP-105 BP-134	6	–
@@ -165,7 +165,7 @@ native/Tal/FoliageFrameChecks.cs	Clienttest	BP-101 BP-034 BP-120	3	–
 native/Tal/ForecastPage.cs	Client	BP-071 BP-069	16	–
 native/Tal/FreeBeds.cs	Client	BP-030 BP-031 BP-101 BP-035	30	–
 native/Tal/FreeBuildChecks.cs	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135 BP-021 BP-101 BP-068	38	–
-native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	11	–
+native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	12	–
 native/Tal/FreeLanes.cs	Client	BP-015 BP-016 BP-017 BP-140	20	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068 BP-065 BP-136 BP-133 BP-134 BP-066 BP-038 BP-115 BP-044 BP-043 BP-071 BP-014	39	–
 native/Tal/FreightWindow.cs	Client	BP-064 BP-133 BP-134 BP-136 BP-065 BP-070 BP-094 BP-066 BP-038 BP-043 BP-044	28	–
@@ -205,7 +205,7 @@ native/Tal/HouseModel.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140
 native/Tal/HouseTool.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	28	–
 native/Tal/Hud.cs	Client	BP-105 BP-132	26	–
 native/Tal/Infiltration.cs	Client	BP-032 BP-042 BP-101	19	–
-native/Tal/InkPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	7	–
+native/Tal/InkPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	8	–
 native/Tal/InkStroke.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	10	–
 native/Tal/InspectionWindow.cs	Client	BP-063	8	–
 native/Tal/IntelligenceWindow.cs	Client	BP-081 BP-132 BP-084 BP-082	21	–
@@ -321,7 +321,7 @@ native/Tal/ShedFittings.cs	Client	BP-021 BP-068	6	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	38	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
 native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	9	–
-native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	64	–
+native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	65	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	37	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	23	–
 native/Tal/SkillChecks.cs	Clienttest	BP-056 BP-094 BP-090	1	–
