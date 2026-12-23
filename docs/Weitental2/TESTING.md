@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Schaltflächen einer Reihe in einem Grad
+
+[Spielcode cbe92345ac4e](https://github.com/themakina/Bloom-Prosper/commit/cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749) · [Prüfstand c99a66007d2a](https://github.com/themakina/Bloom-Prosper/commit/c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik18-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik18-Linux.txt 'Fensteroptik Paket 18: Schaltflächen einer Reihe in einem Grad, Regenstation und Zonenfenster mit Reihen in 16 Punkten; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Jede Schaltfläche passte ihre Beschriftung für sich ein, erst mit engeren Trennern, dann kleiner. Standen zwei Platten nebeneinander und war eine davon knapp, zeigte die Reihe zwei Schriftgrade, an der Regenstation etwa „Programm aktiv“ in 18 und „Zurücksetzen“ in 15 Punkten. Bei 100 % Textgröße fand die Sichtprüfung zwölf solcher Reihen, unter anderem an der Regenstation, in den Spielständen, im Inspektor und im Hausbau.
+
+- **Reihen.** `Label` in [Faces.cs](../../native/Tal/Faces.cs) meldet für jede Platte, deren Beschriftung in eine Zeile passt, den eigenen Grad mit ihrer Fläche im Bild. `SettleRows` fasst zu Beginn des nächsten Bildes Platten mit gleicher Ober- und Unterkante und höchstens 24 Punkten Abstand (`SameRow`) zu Reihen und merkt je Platte den kleinsten Grad ihrer Reihe. `FitLabel` setzt die Beschriftung höchstens in diesem Grad, `SignAhead` rechnet mit derselben Obergrenze. Platten sind Neben- und Haupthandlungen, Bestätigen, Abbrechen und kritische Handlungen. Reiter, Verweise, Werkzeuge, Mengentasten und Zeichen bilden keine Reihe.
+- **Ein Bild später.** Wie Aufmerksamkeit und Sperren über `Carry` gilt der gemeinsame Grad ab dem nächsten Bild. Ein ruhendes Fenster steht ab dem zweiten Bild einheitlich.
+- **Regenstation und Zonenfenster.** In [Operations.cs](../../native/Tal/Operations.cs) ist „Zurücksetzen“ 20 Punkte breiter, beide Schaltflächen stehen in 16 Punkten. In [Planner.cs](../../native/Tal/Planner.cs) heißt „Gruppierung auflösen“ jetzt „Gruppe auflösen“ und passt neben „Morgenrunde“ in 16 Punkten, die Kennung für Proben bleibt.
+- **Probe.** `OK SCHALTFLÄCHEN EINER REIHE IN EINEM GRAD` öffnet 24 Seitenfenster bei 100 und 120 % Textgröße, liest den gezeichneten und den eigenen Grad jeder einzeiligen Platte (`PlateInk`) und verlangt je Reihe einen Grad, den kleinsten eigenen. Sie verlangt mindestens acht Reihen, darunter zwei mit verschiedenen eigenen Graden, Regenstation und Zonenfenster bei 100 % in 16 Punkten und keine neuen Befunde der Regelprüfung.
+- **Gegenproben.** Drei Gegenproben auf dem Paketcode scheitern wie erwartet. Ohne die Obergrenze der Reihe meldet `--tal-lesbar` „Reihe in einem Grad · camera bei 100 %: Nach Norden 16 / Zum Hof 18“. Mit den alten Breiten der Regenstation meldet sie „Regenstation und Zonen bei 100 % in 16 Punkten · 15 und 16 Punkte“, mit dem alten Titel „Gruppierung auflösen“ im Zonenfenster „16 und 14 Punkte“.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf haben 1479 OK-Zeilen, eine mehr als [Absätze in einem Grad und Fähnchen auf dem Fenster](#absätze-in-einem-grad-und-fähnchen-auf-dem-fenster) mit 1478, die Gartenprobe hat 54 wie dort. Neu ist `OK SCHALTFLÄCHEN EINER REIHE IN EINEM GRAD`. Die übrigen OK-Zeilen gleichen dem Lauf von Paket 17 bis auf gemessene Zeiten der Bodenfeuchte, der KI-Skala und des Routenvergleichs. Der Leerlauf der Hofansicht bleibt bei 5368 Bytes je Bild.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Mehr eigene Sätze beim Plaudern
 
 [Spielcode 8cad2b76cfcb](https://github.com/themakina/Bloom-Prosper/commit/8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a) · [Prüfstand 1162b56b3760](https://github.com/themakina/Bloom-Prosper/commit/1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966) · [Vollständiger Prüflauf unter Linux](Tests31/Plaudersaetze-Linux.txt)
