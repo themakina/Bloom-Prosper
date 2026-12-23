@@ -2889,12 +2889,20 @@
           "results": "388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "028d8bd6cc8bc4820f18d0da15022f3fb77fe0cc150d5946eecbfb9b1f90a479",
+      "results": "2bf73c6b53a7168876a8a7c6db882a60c22fee5062ded5a5c85bfd77745d5073",
+      "supplement": [
+        "Spiellogik19-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "028d8bd6cc8bc4820f18d0da15022f3fb77fe0cc150d5946eecbfb9b1f90a479",
-  "results": "2bf73c6b53a7168876a8a7c6db882a60c22fee5062ded5a5c85bfd77745d5073",
+  "code": "bf9c17c48b2d2e9af642c710d7f8b493625fb2f6b94c239eaa9fa369e5292816",
+  "results": "1dd3971bac9f372a31c1a25734dd162df0038f50380efa89f4ee14642cbd8f77",
   "supplement": [
-    "Spiellogik19-Linux.txt"
+    "Spiellogik20-Linux.txt"
   ]
 }
