@@ -49,8 +49,8 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         if(HouseMode=="treppe")return StairTarget!=null&&StairTry is {Reason:""} fit?fit.Plan:HouseDraft;  // ↳ Die Treppe am Zeiger, solange sie dort passt.
         if(HouseFrom is not {} a||HouseCorner is not {} b||a==b||HouseMode is not ("raum" or "wand" or "abriss"))return HouseDraft;  // ↳ Ohne Zug der Entwurf selbst.
         if(houseGhost is {} g&&ReferenceEquals(g.Base,HouseDraft)&&g.Mode==HouseMode&&g.A==a&&g.B==b)return g.Plan;  // ↳ Unveränderter Zug.
-        var plan=HouseMode switch{"raum"=>a.X==b.X||a.Z==b.Z?HouseDraft:HouseDraft.WithRoom(new(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z)),new(Math.Max(a.X,b.X)-1,Math.Max(a.Z,b.Z)-1)),  // ↳ Raum zwischen zwei Ecken.
-            "wand"=>HouseDraft.WithWall(a,b),_=>HouseDraft.WithoutLine(a,b)};  // ↳ Gerade Wand oder Abriss entlang der Linie.
+        var plan=HouseMode switch{"raum"=>a.X==b.X||a.Z==b.Z?HouseDraft:HouseDraft.WithRoom(new(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z)),new(Math.Max(a.X,b.X)-1,Math.Max(a.Z,b.Z)-1),HouseLevel),  // ↳ Raum zwischen zwei Ecken im gewählten Geschoss (BP-021.31).
+            "wand"=>HouseDraft.WithWall(a,b,HouseLevel),_=>HouseDraft.WithoutLine(a,b,HouseLevel)};  // ↳ Gerade Wand oder Abriss entlang der Linie, ebenfalls im gewählten Geschoss.
         houseGhost=(HouseDraft,HouseMode,a,b,plan);return plan;  // ↳ Für die nächsten Bilder merken.
     }}  // ↳ Ende von HouseShown
 
@@ -258,7 +258,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         T($"{Euro.Show(rate)} je m²",Left+176,y+66,171,16,Fade,false,false,true);  // ↳ Rechtsbündig neben der Richtung.
         Materials("hausdach",form.Flat?flatKinds:roofKinds,form.Flat?HouseCatalog.FlatRoofRanges:HouseCatalog.RoofRanges,plan.RoofMaterial,App.SetHouseRoof,"Dachdeckung",y+96);  // ↳ Deckung passend zur Form.
     }  // ↳ Ende von RoofChoices
-    // Treppenwerkzeug (BP-021.31): Form und Ausführung, darunter Drehen wie mit R und die Preise für Treppe und Decke.
+    // Treppenwerkzeug (BP-021.31): Form und Ausführung, darunter Drehen wie mit R sowie Maß und Preis der Form.
     void StairChoices(){  // ↳ Zwei Auswahllisten, eine Schaltfläche und eine Preiszeile.
         StairCatalog.TryParse(App.HouseStair,out var kind,out var finish);const int y=396+HouseDown;  // ↳ Gewählte Form und Ausführung, erste Zeile.
         Choice("haustreppe",Left,y,171,stairKinds,Array.IndexOf(StairCatalog.Kinds,kind),i=>App.SetHouseStair(StairCatalog.Kinds[i].Id+"."+finish.Id),$"Treppenform wählen. {kind.Advice}");  // ↳ Vier Formen, die Ausführung bleibt.
@@ -322,7 +322,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
             ChoiceButton(Left+135,444+HouseDown,90,35,"Einzeln",()=>App.HouseWhole=false,selected:!App.HouseWhole,size:16,control:"Einzeln",advice:mode=="boden"?"Ein Klick gilt für einen Meter, Ziehen für eine Fläche.":"Ein Klick gilt für ein Wandstück.");  // ↳ Nur das angeklickte Stück.
             var ranges=mode=="boden"?HouseCatalog.FloorRanges:HouseCatalog.CoveringRanges;string chosen=mode switch{"boden"=>App.HouseFloor,"wandbelag"=>App.HouseCover,_=>App.HouseFacade};  // ↳ Gewählter Belag des Werkzeugs.
             T(Priced(ranges[HouseCatalog.RangeIndex(ranges,chosen)],"m²"),Left+230,462+HouseDown,117,16,Fade,false,false,true);  // ↳ Preis rechtsbündig neben der Reichweite.
-        }else if(mode is not ("dach" or "treppe"))T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz"+(App.HouseLevel>0?$", Decke {Euro.Show(HouseCatalog.SlabPrice)} je m²":""),"abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",  // ↳ Preis des Werkzeugs, oben mit der Decke darunter.
+        }else if(mode is not ("dach" or "treppe"))T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand"+(App.HouseLevel>0?$", Decke {Euro.Show(HouseCatalog.SlabPrice)} je m²":" mit Grundputz"),"abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",  // ↳ Preis des Werkzeugs, oben statt des Grundputzes die Decke darunter, damit die Zeile in voller Größe passt.
             _=>""},Left,462+HouseDown,Span,16,Fade);  // ↳ Dach und Treppe nennen ihren Preis selbst.
         Button(Left,490+HouseDown+lift,111,36,"Rückgängig",App.UndoHouse,blocked:App.CanUndoHouse?null:"Noch kein Schritt im Entwurf.",size:16,control:"Rückgängig",advice:"Nimmt den letzten Schritt zurück   ·   Strg + Z");  // ↳ Schritt zurück.
         Button(Left+118,490+HouseDown+lift,111,36,"Wiederholen",App.RedoHouse,blocked:App.CanRedoHouse?null:"Nichts zum Wiederholen.",size:16,control:"Wiederholen",advice:"Stellt den zurückgenommenen Schritt wieder her   ·   Strg + Y");  // ↳ Schritt wieder vor.

@@ -240,12 +240,13 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             foreach(var child in model.GetChildren()){  // ↳ Verarbeitet jedes child aus model.GetChildren()
                 if(child is Label3D sign)signs.Add(sign);  // ↳ Ergänzt sign in signs, falls child is Label3D sign
                 // Only structural parts. Plants and their soil keep their own shaders.
-                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm" or "Schattiergewebe" or "Gewebekassette")  // ↳ Auch Gewebe und Kassette weichen aus der Blicklinie.
+                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm" or "Schattiergewebe" or "Gewebekassette" or "Einrichtung")  // ↳ Auch Gewebe und Kassette weichen aus der Blicklinie, im Eigenheim die Möbel mit ihrem Boden.
                     Register(part);  // ↳ Ruft Register mit part auf
             }  // ↳ Ende von Schleife über model.GetChildren()
         }  // ↳ Ende von Cover
         void Register(MeshInstance3D model)  // ↳ Definiert die Aktion Register
         {  // ↳ Beginn von Register
+            if(model.Mesh==null)return;  // ↳ Ohne Netz nichts auszublenden, etwa ohne Möbel im gezeigten Geschoss (BP-021.31).
             for(int i=0;i<model.Mesh.GetSurfaceCount();i++){  // ↳ Wiederholt den Schritt, solange i<model.Mesh.GetSurfaceCount()
                 var original=model.GetActiveMaterial(i);  // ↳ Initialisiert original mit model.GetActiveMaterial(i)
                 var source=original as StandardMaterial3D;  // ↳ Initialisiert source mit original as StandardMaterial3D
@@ -274,13 +275,17 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         {  // ↳ Beginn von Restore
             bool live=IsInstanceValid(Model);  // ↳ Initialisiert live mit IsInstanceValid(Model)
             foreach(var s in surfaces){  // ↳ Verarbeitet jedes s aus surfaces
-                if(live&&IsInstanceValid(s.Part)&&s.Index<s.Part.GetSurfaceOverrideMaterialCount())s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);  // ↳ Nach einem Netztausch mit weniger Flächen nur die vorhandenen zurücksetzen.
+                if(live&&IsInstanceValid(s.Part)&&s.Part.Mesh!=null&&s.Index<s.Part.GetSurfaceOverrideMaterialCount())s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);  // ↳ Nach einem Netztausch mit weniger Flächen nur die vorhandenen zurücksetzen, ohne Netz keine.
                 s.Copy.Dispose();  // ↳ Gibt s.Copy frei
             }  // ↳ Ende von Schleife über surfaces
         }  // ↳ Ende von Restore
     }  // ↳ Ende von Cover
 
     readonly Dictionary<int,Cover> covers=[];  // ↳ Initialisiert covers mit []
+    // Vor einem Netztausch am Eigenheim die Kopien noch auf den alten Flächen zurücksetzen. Ein leeres Möbelnetz im
+    // gezeigten Geschoss behielte sonst die Kopien und gäbe sie an die nächsten Möbel weiter (BP-021.31).
+    void Uncover(int site){if(covers.Remove(site,out var cover))cover.Restore();}  // ↳ Die nächste Sichtprüfung blendet das neue Netz bei Bedarf wieder aus.
+    internal bool HomeFaded(Valley v)=>v.OwnHouse is {} home&&covers.ContainsKey(home.Id);  // ↳ Für Proben: Das Eigenheim ist gerade ganz oder teilweise ausgeblendet.
     readonly List<int> restored=[];  // ↳ Initialisiert restored mit []
     public override void _ExitTree()  // ↳ Definiert die Aktion _ExitTree
     {  // ↳ Beginn von _ExitTree
@@ -289,6 +294,17 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         foreach(var cover in covers.Values)cover.Restore();  // ↳ Verarbeitet jedes cover aus covers.Values
         covers.Clear();  // ↳ Leert covers
     }  // ↳ Ende von _ExitTree
+    // Punkt der gefolgten Figur für die Sichtlinie: Brusthöhe über ihrem Boden, auf der Treppe und oben im Eigenheim samt Geschoss.
+    Vector3 Chest(Valley v,Agent a){var p=Person.Drawn(v,a);return OnGround(p with{Y=0})+Vector3.Up*(p.Y+.55f);}  // ↳ Gezeichneter Ort der Figur, die Höhe über dem Gelände kommt aus Treppe und Geschoss (BP-021.31).
+    // Ob die Sichtlinie das offene Eigenheim nach oben verlässt: Sie kreuzt die Oberkante der Hülle innerhalb ihres Grundrisses.
+    // Dann steht keine Wand zwischen Figur und Kamera. Sonst blendet das Haus wie jedes Gebäude aus (BP-021.31).
+    static bool OpenAbove(MeshInstance3D model,Vector3 from,Vector3 to){  // ↳ Prüft die Sichtlinie im Modell.
+        var box=model.GetAabb();var a=model.ToLocal(from);var b=model.ToLocal(to);float top=box.End.Y;  // ↳ Hülle und Sichtlinie im Modell.
+        if(b.Y<=top)return false;  // ↳ Das Auge liegt nicht über der Hülle.
+        if(a.Y>=top)return true;  // ↳ Die Figur ist schon über der Hülle.
+        var p=a.Lerp(b,(top-a.Y)/(b.Y-a.Y));  // ↳ Durchstoßpunkt in Höhe der Oberkante.
+        return p.X>=box.Position.X&&p.X<=box.End.X&&p.Z>=box.Position.Z&&p.Z<=box.End.Z;  // ↳ Innerhalb des Grundrisses verlässt die Linie das Haus nach oben.
+    }  // ↳ Ende von OpenAbove
     void RevealPlayer(Valley v,Vector3 eye,float dt,bool instant)  // ↳ Definiert die Aktion RevealPlayer
     {  // ↳ Beginn von RevealPlayer
         Site? bed=null;  // ↳ Initialisiert bed mit null
@@ -301,7 +317,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         if(!Follow&&bed==null&&covers.Count==0)return;  // ↳ Beendet den Aufruf, falls !Follow&&bed==null&&covers.Count==0
         foreach(var cover in covers.Values)cover.Blocking=false;  // ↳ Verarbeitet jedes cover aus covers.Values
         if(Follow||bed!=null){  // ↳ Führt den Zweig aus, wenn Follow||bed!=null
-            var player=bed==null?OnGround(Locate(Someone(v,tracked??0)??v.Player))+Vector3.Up*.55f:  // ↳ Initialisiert player mit je nach bed==null entweder OnGround(Locate… oder OnGround(Locate…
+            var player=bed==null?Chest(v,Someone(v,tracked??0)??v.Player):  // ↳ Brusthöhe der gefolgten Figur, auf der Treppe und oben im Eigenheim samt Geschoss (BP-021.31).
                 OnGround(Locate(bed))+Vector3.Up*facadeHeight;  // ↳ Verknüpft die Teilausdrücke mit +
             foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
                 if(site.Id==bed?.Id&&site.Kind!="glass")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls site.Id==bed?.Id&&site.Kind!="glass"
@@ -310,6 +326,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
                 if(!site.Angled&&!box.IntersectsSegment(player,eye))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Angled&&!box.IntersectsSegment…
                 // The actual rotated visible mesh can be shorter than its planning volume.
                 if(!model.GetAabb().Grow(.13f).IntersectsSegment(model.ToLocal(player),model.ToLocal(eye)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !model.GetAabb().Grow(.13f)…
+                if(site.Id==v.OwnHouse?.Id&&HomeRoofLifted&&OpenAbove(model,player,eye))continue;  // ↳ Ohne Decke und Dach sieht die Kamera von oben in das Geschoss der Figur, das Haus bleibt sichtbar (BP-021.31).
                 if(!covers.TryGetValue(site.Id,out var cover)||cover.Model!=model||!cover.Current){  // ↳ Neues Modell oder getauschtes Netz: neu ausblenden.
                     cover?.Restore();  // ↳ Setzt RevealPlayer fort
                     covers[site.Id]=cover=new Cover(model);  // ↳ Setzt covers[site.Id] auf cover=new Cover(model)

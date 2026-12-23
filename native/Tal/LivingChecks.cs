@@ -137,7 +137,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Wohnen.
 
     // Sitzen im Eigenheim: Hingehen, Hinsetzen mit Blick in die Richtung des Stücks, Sitzhöhe und Bodenkontakt, Laden mitten in der
     // Pause und Aufstehen am Platz. Seat ist die Mitte der Sitzzelle, top die Sitzhöhe des Möbelmodells, view der Name der Bildprobe.
-    IEnumerable<int> SeatCheck(string name,string view,Vector3 seat,Vector3 front,float top){  // ↳ Gemeinsam für Stuhl und Sessel.
+    // Oben im Haus nennt floorY die Höhe des Geschossbodens im Hof, auf der die Figur stehen und sitzen muss (BP-021.31).
+    IEnumerable<int> SeatCheck(string name,string view,Vector3 seat,Vector3 front,float top,float floorY=float.NaN){  // ↳ Gemeinsam für Stuhl und Sessel in jedem Geschoss.
         var job=V.Player.Jobs[0];double length=Valley.Length(job);  // ↳ Laufender Auftrag am Stück.
         void AdvanceTo(double part){for(int i=0;i<80000&&!(V.Player.Next==null&&V.Player.Action==job.Tool&&V.Player.Work>=length*part);i++)V.Advance(.02/Valley.ClockRate);}  // ↳ Die Figur geht und setzt sich selbst.
         void Sitting(string when){  // ↳ Liest die gezeichnete Figur.
@@ -146,9 +147,10 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Wohnen.
                 $"{name} · {when} · sitzt {actor.Seated} · {actor.DrawnPose} · {actor.Position} statt {hip} · Blick {actor.Basis.Z}");  // ↳ Meldet die Lage.
             Must(Math.Abs(actor.HipHeight-top-.085f)<.02f&&Math.Abs(actor.BootSole(0).Y-actor.Position.Y)<.025f&&Math.Abs(actor.BootSole(1).Y-actor.Position.Y)<.025f,  // ↳ Becken auf dem Polster, Stiefel auf dem Boden.
                 $"{name} · {when} · Hüfte {actor.HipHeight} statt {top+.085f} · Sohlen {actor.BootSole(0).Y - actor.Position.Y}, {actor.BootSole(1).Y - actor.Position.Y}");  // ↳ Meldet die Höhen.
+            Must(float.IsNaN(floorY)||Math.Abs(actor.Position.Y-floorY)<.03f,$"{name} · {when} · Boden {actor.Position.Y} statt {floorY}");  // ↳ Oben steht der Sessel auf dem Boden des Geschosses, nicht auf dem Gelände.
         }  // ↳ Ende von Pose
         AdvanceTo(.5);for(int i=0;i<12;i++)yield return 0;Sitting("Mitte der Pause");  // ↳ Mitten in der Pause.
-        World.Focus(seat,5);World.Pitch=1.25f;World.Yaw=-.35f;World.Camera(V,0,true);yield return 0;Shot(view);  // ↳ Bildprobe des Sitzplatzes, steil von Süden über die Wand.
+        World.Focus(seat,5);if(!float.IsNaN(floorY))World.Track(V.Player);World.Pitch=1.25f;World.Yaw=-.35f;World.Camera(V,0,true);yield return 0;Shot(view);  // ↳ Bildprobe des Sitzplatzes, steil von Süden über die Wand, oben mit der Kamera an der Figur im Geschoss.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");for(int i=0;i<12;i++)yield return 0;Sitting("nach dem Laden");  // ↳ Figur neu gebaut, derselbe Sitz.
         Paused=false;Drain();for(int i=0;i<12;i++)yield return 0;  // ↳ Bis zum Ende der Pause.
         Must(!World.Actor(V.Player).Seated&&V.Player.At==job.Goal&&V.Message.Contains("beendet",StringComparison.Ordinal),$"{name} · aufgestanden · {V.Message}");  // ↳ Steht wieder am Platz.

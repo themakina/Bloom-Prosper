@@ -435,6 +435,7 @@ public partial class WorldView  // ↳ Zeigt Entwurf und gebautes Eigenheim in d
         int floor=Person.Stairway(v,v.Player)?.Level??0;  // ↳ Geschoss der Hofperson, oben nur während einer Tätigkeit dort.
         var want=!Ego&&(floor>0||plan.Inside(v.Player.At))?HouseView.Open:HouseView.Full;int level=want==HouseView.Open?floor:HouseCatalog.MaxStoreys-1;  // ↳ Von außen in ihr Geschoss sehen, aus den Augen der Hofperson mit Decke.
         if(want==cutView&&level==cutLevel)return;  // ↳ Nur beim Betreten, Verlassen und Wechsel des Geschosses tauschen.
+        Uncover(built.Id);  // ↳ Ausgeblendete Flächen vor dem Tausch zurücksetzen, solange die alten Netze noch hängen.
         cutView=want;cutLevel=level;home.Mesh=Architecture.HomeMesh(plan,want,level).Mesh;  // ↳ Hülle aus dem Vorrat.
         if(home.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {} inside)inside.Mesh=Architecture.Furnishing(plan,want,level);  // ↳ Möbel über dem Schnitt verschwinden mit ihrem Geschoss.
     }  // ↳ Ende von HomeCutaway
