@@ -73,6 +73,10 @@ public static class AlbumTests  // ↳ Kurzlauf Tal.Tests --sammelbuch.
         Check(AlbumBook.Hint("lettuce")=="Beet im Winter und Frühling"&&AlbumBook.Hint("forelle")=="Talbach im Frühling und Sommer"&&  // ↳ Stichproben im Wortlaut.
             AlbumBook.Hint("garn")=="Offenstall aus Wolle"&&AlbumBook.Hint("kerze")=="Bienenstand aus Wachs"&&AlbumBook.Hint("egg")=="Hühnerstall"&&  // ↳ Weiterverarbeitetes nennt den Rohstoff.
             AlbumBook.Hint("apple")=="Obstbaum, Ernte im Sommer und Herbst"&&AlbumBook.Hint("barsch")=="Talbach ganzjährig","Hinweise im Wortlaut");  // ↳ Ganzjährige Fische.
+        // Tag eines Fundstücks der Landkarte: der Tag seines durchsuchten Behältnisses, ohne Fund 0.
+        var finder=Valley.Create(61);Check(finder.RelicDay("taler")==0,"ohne Landkarte kein Fundtag");  // ↳ Vor dem ersten Gang.
+        finder.S.Survey=new(){Searched=new(){["2,1|0"]=7,["2,1|1"]=9},Relics=new(){["taler"]="2,1|1"}};  // ↳ Ein Stück aus dem zweiten Behältnis.
+        Check(finder.RelicDay("taler")==9&&finder.RelicDay("goldgulden")==0,"Fundtag aus dem Behältnis");  // ↳ Tag des richtigen Behältnisses.
         return $"{AlbumBook.Total} Erzeugnisse in {AlbumBook.Sections.Count} Abschnitten mit Hinweis, "+  // ↳ Zusammenfassung der Tabelle.
             string.Join(", ",groups.OrderByDescending(x=>x.Value).ThenBy(x=>x.Key,StringComparer.Ordinal).Select(x=>$"{x.Value} {x.Key}"))+$", dazu {Relics.Items.Length} Fundstücke";  // ↳ Gruppen nach Größe.
     }  // ↳ Ende von Table
@@ -120,7 +124,14 @@ public static class AlbumTests  // ↳ Kurzlauf Tal.Tests --sammelbuch.
             "mehrere neue Einträge · "+multi.Text);  // ↳ Wortlaut im Fehlertext.
         v=Reload(v);  // ↳ Buch im Spielstand.
         Check(v.AlbumCount==4&&v.Album.Keys.SequenceEqual(["radish","carrot","tomato","egg"])&&v.AlbumOf("radish")!.Best==2&&v.Album.Values.All(e=>!e.Late),"nach dem Laden");  // ↳ Folge des Eintragens bleibt.
-        return $"erste Ernte an Tag {day} in Güte {Quality(lot.Q)} mit einer Meldung am Abend, drei neue an einem Tag in einer Meldung, die Güte steigt nur, der erste Tag bleibt, Collect ändert nur das Buch";  // ↳ Satz der Ergebniszeile.
+        // Sechs neue an einem Tag stehen alle in der Meldung, ab sieben die ersten fünf und die Zahl der übrigen.
+        string[] six=["beet","kohlrabi","potato","celery","fennel","onion"],seven=["garlic","parsnip","scorzonera","lettuce","chard","spinach","kale"];  // ↳ Wurzeln und Blätter in der Folge des Buchs.
+        string Named(IEnumerable<string> keys)=>string.Join(", ",keys.Select(k=>$"{Valley.Content.Goods[k].Name} in Güte {Quality(1)}"));  // ↳ Erwartete Namen.
+        foreach(var k in six)v.Collect(k,1);Night(v);  // ↳ Sechs am selben Tag.
+        Check(Notes(v)[0].Text==$"Sammelbuch · 6 neue Einträge · Heute zum ersten Mal auf deinem Hof: {Named(six[..5])} und {Valley.Content.Goods["onion"].Name} in Güte {Quality(1)}.","sechs Namen · "+Notes(v)[0].Text);  // ↳ Alle mit Namen.
+        foreach(var k in seven)v.Collect(k,1);Night(v);  // ↳ Sieben am selben Tag.
+        Check(Notes(v)[0].Text==$"Sammelbuch · 7 neue Einträge · Heute zum ersten Mal auf deinem Hof: {Named(seven[..5])} und 2 weitere."&&v.AlbumCount==17,"sieben und mehr · "+Notes(v)[0].Text);  // ↳ Fünf Namen und der Rest als Zahl.
+        return $"erste Ernte an Tag {day} in Güte {Quality(lot.Q)} mit einer Meldung am Abend, drei neue an einem Tag in einer Meldung, ab sieben fünf Namen und die Zahl der übrigen, die Güte steigt nur, der erste Tag bleibt, Collect ändert nur das Buch";  // ↳ Satz der Ergebniszeile.
     }  // ↳ Ende von FirstHarvest
 
     // Ältere Spielstände: Laden und Beobachten schreiben nichts, das Fenster zeigt die Belege als Vorschau, die Nacht

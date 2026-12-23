@@ -101,6 +101,9 @@ public sealed partial class Valley  // ↳ Sammelbuch als Teil des Tals.
         ShowBook.Class(section)?.Items.Select(k=>new AlbumCard(k,Content.Goods[k].Name,AlbumOf(k),AlbumBook.Hint(k))).ToArray()??[];  // ↳ Name, Eintrag und Hinweis.
     // Stand des Buchs in einem Satz für Hofchronik, Hofpost und Hinweiszeile.
     public string AlbumLine()=>$"{AlbumCount} von {AlbumBook.Total} Erzeugnissen und {RelicCount} von {Relics.Items.Length} Fundstücken im Sammelbuch.";  // ↳ Zahlen wie im Fenster.
+    // Tag eines Fundstücks der Landkarte: der Tag, an dem sein Behältnis durchsucht wurde, ohne Fund 0.
+    public int RelicDay(string key)=>S.Survey is {Relics:{} found,Searched:{} searched}&&found.TryGetValue(key,out var box)&&  // ↳ Behältnis des Fundstücks.
+        searched.TryGetValue(box,out int day)?day:0;  // ↳ Tag der Durchsuchung, SurveyBook.Valid verlangt ihn zu jedem Fund.
 
     // Trägt ein Erzeugnis ein, bevor seine Charge entsteht. Der erste Tag bleibt, die beste Güte steigt nur. Ein Glas zählt
     // mit dem Tag, an dem es aus der Küche ins Lager kommt. Hat der Hof noch kein Buch, trägt Collect zuerst alles nach, was
@@ -165,8 +168,12 @@ public sealed partial class Valley  // ↳ Sammelbuch als Teil des Tals.
         if(book.Album is not {} album)return;  // ↳ Noch kein Erzeugnis.
         var fresh=album.Where(x=>x.Value.First==day&&!x.Value.Late).Select(x=>x.Key).ToArray();  // ↳ Heute zum ersten Mal, in der Folge des Eintragens.
         if(fresh.Length==0)return;  // ↳ Nichts Neues.
-        var parts=fresh.Select(k=>$"{Content.Goods[k].Name} in Güte {Content.Quality[album[k].Best]}").ToArray();  // ↳ Name und beste Güte des Tages.
-        string list=parts.Length==1?parts[0]:string.Join(", ",parts[..^1])+" und "+parts[^1];  // ↳ Aufzählung mit „und“ vor dem letzten.
+        // Höchstens sechs Namen, bei mehr die ersten fünf und die Zahl der übrigen. So bleibt die Meldung unter der Grenze von
+        // 512 Zeichen der Hofpost und endet nie mitten in einem Namen, auch wenn ein Tag viele neue Gläser bringt.
+        const int Named=5;  // ↳ Namen vor „und n weitere“.
+        var parts=fresh.Take(fresh.Length>Named+1?Named:fresh.Length).Select(k=>$"{Content.Goods[k].Name} in Güte {Content.Quality[album[k].Best]}").ToArray();  // ↳ Name und beste Güte des Tages.
+        string list=fresh.Length>parts.Length?string.Join(", ",parts)+$" und {fresh.Length-parts.Length} weitere":  // ↳ Viele neue Einträge an einem Tag.
+            parts.Length==1?parts[0]:string.Join(", ",parts[..^1])+" und "+parts[^1];  // ↳ Aufzählung mit „und“ vor dem letzten.
         string title=fresh.Length==1?Content.Goods[fresh[0]].Name:$"{fresh.Length} neue Einträge";  // ↳ Titel der Karte ohne Trennzeichen.
         AddNotice($"Sammelbuch · {title} · Heute zum ersten Mal auf deinem Hof: {list}.",BulletinKind.Honour,path:AlbumBook.Topic);  // ↳ Eine Meldung je Abend.
     }  // ↳ Ende von AlbumNight
