@@ -155,6 +155,7 @@
 094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv
 094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
+094 063 068|Kern|native/TalCore|JuryVerdicts Jury.psv
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
@@ -231,6 +232,7 @@
 094 090|Kerntest|native/TalTests|StoryTests
 094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
+094|Kerntest|native/TalTests|JuryTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests

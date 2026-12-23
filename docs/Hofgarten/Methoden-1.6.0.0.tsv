@@ -723,43 +723,45 @@ neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.SelectInn(int)	74	–	BP-090 B
 neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.MissingInnDay(InnInvitation)	80	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnAtDoor()	82	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ReturnToInn(int)	92	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleView	100	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowView	102	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ResetChronicle()	110	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.OpenChronicle(int,string)	116	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.OpenChronicle(Bulletin)	127	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourNote(Bulletin)	137	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourCard(( string Head , string Title , string Body ))	143	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSection(int)	164	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSelection.get	174	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSelection.set	174	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleWindow()	175	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleWindow().Row(int,string,string)	196	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourMisfit()	234	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourMisfit().Fit(string,string,int,int,bool)	236	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourBoard(IReadOnlyList < TrackState >,Chronicle)	256	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleList()	292	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.YearBook(Chronicle)	330	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.YearBook(Chronicle).Line(int,string,string,Color ?)	337	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.PatronBoard()	375	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.MedalTone(int)	404	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.MedalText(ShowScore)	405	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowCard(int,string,ShowScore,bool)	407	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowBonus(ShowScore,bool)	416	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatches.get	424	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatches.set	424	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.CurrentLetter(InnInvitation,bool)	426	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.SelectInnBatch(int)	436	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatch.get	440	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatch.set	440	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnContract.get	441	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnContract.set	441	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnHarvest(InnInvitation,bool)	442	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBoard()	483	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowLotPage(ShowClass,int)	519	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ClassNames(string [  ])	553	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowBoard()	555	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.FocusBoard()	652	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.JuryText.get	98	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.JuryText.set	98	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleView	101	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowView	103	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ResetChronicle()	111	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.OpenChronicle(int,string)	117	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.OpenChronicle(Bulletin)	128	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourNote(Bulletin)	138	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourCard(( string Head , string Title , string Body ))	144	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSection(int)	165	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSelection.get	175	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleSelection.set	175	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleWindow()	176	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleWindow().Row(int,string,string)	197	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourMisfit()	235	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourMisfit().Fit(string,string,int,int,bool)	237	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.HonourBoard(IReadOnlyList < TrackState >,Chronicle)	257	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ChronicleList()	293	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.YearBook(Chronicle)	331	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.YearBook(Chronicle).Line(int,string,string,Color ?)	338	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.PatronBoard()	376	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.MedalTone(int)	405	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.MedalText(ShowScore)	406	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowCard(int,string,ShowScore,bool)	408	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowBonus(ShowScore,bool)	417	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatches.get	425	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatches.set	425	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.CurrentLetter(InnInvitation,bool)	427	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.SelectInnBatch(int)	437	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatch.get	441	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBatch.set	441	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnContract.get	442	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnContract.set	442	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnHarvest(InnInvitation,bool)	443	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.InnBoard()	484	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowLotPage(ShowClass,int)	520	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ClassNames(string [  ])	554	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.ShowBoard()	556	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ChronicleWindow.cs	Tal.Hud.FocusBoard()	660	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 geändert	native/Tal/ColdWindow.cs	Tal.Hud.CoolingRoom()	native/Tal/ColdWindow.cs	Tal.Hud.CoolingRoom()	22	–	BP-068 BP-044 BP-043 BP-071 BP-014	Fachvergleich offen
 neu	–	–	native/Tal/ColdWindow.cs	Tal.Hud.BatteryView.get	7	–	BP-068 BP-044 BP-043 BP-071 BP-014	Fachvergleich offen
 neu	–	–	native/Tal/ColdWindow.cs	Tal.Hud.BatteryView.set	7	–	BP-068 BP-044 BP-043 BP-071 BP-014	Fachvergleich offen
@@ -2714,7 +2716,7 @@ neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-1
 geändert	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	32	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	44	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	89	–	BP-003 BP-117 BP-018	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	502	–	BP-003 BP-117 BP-018	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	504	–	BP-003 BP-117 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.HeaderEdge	8	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.SeedSightTrace(int,float,float,float,float)	9	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Main.PointSeedChecks(byte [  ])	13	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
@@ -3084,6 +3086,7 @@ neu	–	–	native/Tal/ShowChecks.cs	Tal.Main.ShowChecks().Notes(string)	58	–	
 neu	–	–	native/Tal/ShowChecks.cs	Tal.Main.ShowChecks().Put(string,int,int,bool,string ?,int)	185	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ShowChecks.cs	Tal.Main.ShowChecks().LotRow(int)	402	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ShowChecks.cs	Tal.Main.ShowChecks().AmountShown(Shipment,int)	431	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/ShowChecks.cs	Tal.Main.JuryChecks()	572	–	BP-090 BP-094 BP-038 BP-064 BP-066	Fachvergleich offen
 geändert	native/Tal/Sketch.cs	Tal.Main.ConfirmStroke()	native/Tal/Sketch.cs	Tal.Main.ConfirmStroke()	21	–	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	Fachvergleich offen
 geändert	native/Tal/Sketch.cs	Tal.Main.Drawing	native/Tal/Sketch.cs	Tal.Main.Drawing	54	–	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/Tal/Sketch.cs	Tal.Main.Radial	34	–	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	Fachvergleich offen
@@ -6722,6 +6725,21 @@ neu	–	–	native/TalCore/Irrigation.cs	Tal.StationEstimate.PowerReason.init	28
 neu	–	–	native/TalCore/Irrigation.cs	Tal.Valley.DisconnectStation(int)	338	–	BP-042 BP-043 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/TalCore/Irrigation.cs	Tal.Valley.StationPreview(StationDraft,Action < Tile > ?)	350	–	BP-042 BP-043 BP-044 BP-068	Fachvergleich offen
 neu	–	–	native/TalCore/Irrigation.cs	Tal.Valley.EvaluateStation(StationDraft,decimal,Action < Tile > ?)	358	–	BP-042 BP-043 BP-044 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryLine.ctor(JuryPart,string [  ],string [  ],string [  ],string)	14	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryLine.Fit(string,string)	17	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryView.ctor(string,string,string,int,string)	22	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.State(ShowScore)	34	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Medal(ShowScore)	36	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Lever(ShowScore,bool)	40	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.View(ShowScore,bool)	47	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Condition(JuryLine,JuryView)	54	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Candidates(JuryPart,string,string,JuryView)	69	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Pick(JuryPart,string,string,JuryView,uint)	81	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Fill(string,JuryView)	94	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Read()	97	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Read().Bad(string,string)	102	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.JuryBook.Read().Valid(string)	128	–	BP-094 BP-063 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/JuryVerdicts.cs	Tal.Valley.JuryVerdict(ShowEntry)	142	–	BP-094 BP-063 BP-068	Fachvergleich offen
 neu	–	–	native/TalCore/KitchenPlan.cs	Tal.BatchWish.ctor(string,int)	4	–	BP-070 BP-065 BP-068 BP-071	Fachvergleich offen
 neu	–	–	native/TalCore/KitchenPlan.cs	Tal.BatchPreview.ctor(BatchWish,IReadOnlyList < int >,int,string ?,bool,int)	5	–	BP-070 BP-065 BP-068 BP-071	Fachvergleich offen
 neu	–	–	native/TalCore/KitchenPlan.cs	Tal.KitchenPreview.ctor(IReadOnlyList < BatchPreview >,int,decimal,decimal,decimal,decimal,bool)	6	–	BP-070 BP-065 BP-068 BP-071	Fachvergleich offen
@@ -9840,6 +9858,15 @@ neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.MarketGuardCh
 neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.PairChecks()	95	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
 neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.CompareHouseholds()	126	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
 neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.RoundBenefit()	147	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Check(bool,string)	9	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Ok(Result)	12	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Reload(Valley)	13	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Run()	15	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Views()	25	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Catalogue()	45	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Better(ShowScore,string,string)	80	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.Weights()	86	–	BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/JuryTests.cs	JuryTests.FirstVerdict()	115	–	BP-094	Fachvergleich offen
 geändert	native/TalTests/LinearBuildTests.cs	LinearBuildTests.Run()	native/TalTests/LinearBuildTests.cs	LinearBuildTests.Run()	27	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge()	45	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge().Line(int,int,int,int)	46	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen

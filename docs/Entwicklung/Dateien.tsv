@@ -375,6 +375,7 @@ docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Inspektorordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Integritaet-Preiswege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Jury-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/KI-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kassenweg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Katalognachweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1824,6 +1825,8 @@ native/TalCore/Inhalte/ware.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON
 native/TalCore/Inhalte/werk.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Inhalte/wild.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Irrigation.cs	Quelle	Hofsimulation	Kern	BP-042 BP-043 BP-044 BP-068	Quelltext	–
+native/TalCore/Jury.psv	Quelle	Hofsimulation	Kern	BP-094 BP-063 BP-068	UTF-8	–
+native/TalCore/JuryVerdicts.cs	Quelle	Hofsimulation	Kern	BP-094 BP-063 BP-068	Quelltext	–
 native/TalCore/KitchenPlan.cs	Quelle	Hofsimulation	Kern	BP-070 BP-065 BP-068 BP-071	Quelltext	–
 native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
@@ -2013,6 +2016,7 @@ native/TalTests/HoseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-042
 native/TalTests/HouseFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-134 BP-115	Quelltext	–
 native/TalTests/IntegrityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
 native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/JuryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094	Quelltext	–
 native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Quelltext	–
 native/TalTests/LogicYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-111 BP-025 BP-121	Quelltext	–

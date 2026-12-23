@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 698 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 700 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14056 |
-| Eigene Unterfunktions-IDs | 168 | 779 |
+| Roslyn-Einträge | 4231 | 14083 |
+| Eigene Unterfunktions-IDs | 168 | 780 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9964, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9991, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1331 | 130 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2483 | 167 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2484 | 168 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 227 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Urteile der Jury bei der Dorfschau](https://github.com/themakina/Bloom-Prosper/blob/0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746/docs/Weitental2/Tests31/Jury-Linux.txt) · [Spielcode 48cd9b31b7ad](https://github.com/themakina/Bloom-Prosper/commit/48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5). 262 Sätze für Befund und Urteil, je Ware und erreichbarer Wertung mindestens drei zur Wahl, Versprechen mit Medaille und Hebel nachgerechnet, Wahl genau nach Gewicht ohne Zufallszug und Buchung, Anzeige auf der Schauseite in allen sieben Klassen, nach dem Laden gleich. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Anlässe der Anfragen](https://github.com/themakina/Bloom-Prosper/blob/d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4/docs/Weitental2/Tests31/Anlaesse-Linux.txt) · [Spielcode 626e49942f96](https://github.com/themakina/Bloom-Prosper/commit/626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2). 167 Anlässe nach Ware, Jahreszeit und Spieljahr, Wahl genau nach Gewicht ohne Zufallszug und Buchung, Jahreszeit vom Ausgabetag, Anzeige im Dorfhandel und im Talboten. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Das fünfte Jahr der Talgeschichte](https://github.com/themakina/Bloom-Prosper/blob/ba359026124a2c7459e0c98a80dff54cc05f77e001db2951135bcda13372cad8/docs/Weitental2/Tests31/Fuenftesjahr-Linux.txt) · [Spielcode 8cef73f4dafa](https://github.com/themakina/Bloom-Prosper/commit/8cef73f4dafa08a127faf0785e3a103af187a6f9a0e07133c2ce62108db83588). Kapitel 17 bis 20 mit vier Orten der Region über reguläre Streifzüge und vier Freundschaften über echte Gespräche, Meldung am Ende des vierten Jahres, Übersicht in drei Abschnitten. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Das vierte Jahr der Talgeschichte](https://github.com/themakina/Bloom-Prosper/blob/ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b/docs/Weitental2/Tests31/Viertesjahr-Linux.txt) · [Spielcode cba5fa646d78](https://github.com/themakina/Bloom-Prosper/commit/cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab). Kapitel 13 bis 16 mit Bienenstand, Offenstall, Räucherkammer, Streifzügen, Honig, Milch und Wolle über die regulären Befehle, Meisterbrief weiter nach Kapitel 12, Übersicht in zwei Abschnitten mit Pfeilen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

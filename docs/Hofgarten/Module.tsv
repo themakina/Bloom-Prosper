@@ -98,7 +98,7 @@ native/Tal/ChainWindow.cs	Client	BP-091 BP-103 BP-042 BP-066	26	–
 native/Tal/ChairChecks.cs	Clienttest	BP-018 BP-021 BP-101 BP-134 BP-138 BP-014 BP-046	95	–
 native/Tal/ChairFinishView.cs	Client	BP-018 BP-021 BP-101 BP-134 BP-014	46	–
 native/Tal/ChronicleChecks.cs	Clienttest	BP-090 BP-094	3	–
-native/Tal/ChronicleWindow.cs	Client	BP-090 BP-094 BP-038 BP-064 BP-066	53	–
+native/Tal/ChronicleWindow.cs	Client	BP-090 BP-094 BP-038 BP-064 BP-066	55	–
 native/Tal/ColdWindow.cs	Client	BP-068 BP-044 BP-043 BP-071 BP-014	19	–
 native/Tal/CompostKitChecks.cs	Clienttest	BP-048 BP-041 BP-061	6	–
 native/Tal/CompostWindow.cs	Client	BP-041 BP-048	5	–
@@ -311,7 +311,7 @@ native/Tal/SettlementPanel.cs	Client	BP-058 BP-106 BP-100 BP-081 BP-084	17	–
 native/Tal/ShedFittings.cs	Client	BP-021 BP-068	6	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	38	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
-native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	9	–
+native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	10	–
 native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	64	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	37	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	23	–
@@ -529,6 +529,8 @@ native/TalCore/Inhalte/ware.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/werk.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/wild.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Irrigation.cs	Kern	BP-042 BP-043 BP-044 BP-068	82	–
+native/TalCore/Jury.psv	Kern	BP-094 BP-063 BP-068	0	–
+native/TalCore/JuryVerdicts.cs	Kern	BP-094 BP-063 BP-068	15	–
 native/TalCore/KitchenPlan.cs	Kern	BP-070 BP-065 BP-068 BP-071	23	–
 native/TalCore/Klang/Foley.cs	Kern	BP-104	20	–
 native/TalCore/Klang/Songbook.cs	Kern	BP-104	71	–
@@ -709,6 +711,7 @@ native/TalTests/HoseTests.cs	Kerntest	BP-042 BP-022 BP-024	7	–
 native/TalTests/HouseFinishTests.cs	Kerntest	BP-018 BP-021 BP-134 BP-115	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	7	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	12	–
+native/TalTests/JuryTests.cs	Kerntest	BP-094	9	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015 BP-016 BP-134 BP-014	34	–
 native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	77	–
 native/TalTests/LogicYears.cs	Kerntest	BP-115 BP-111 BP-025 BP-121	28	–

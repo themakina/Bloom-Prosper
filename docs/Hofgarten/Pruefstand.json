@@ -2321,12 +2321,20 @@
       "supplement": [
         "Fuenftesjahr-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2",
+      "results": "d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4",
+      "supplement": [
+        "Anlaesse-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2",
-  "results": "d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4",
+  "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
+  "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746",
   "supplement": [
-    "Anlaesse-Linux.txt"
+    "Jury-Linux.txt"
   ]
 }

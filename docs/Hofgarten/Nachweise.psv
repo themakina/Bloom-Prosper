@@ -1453,3 +1453,5 @@ fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TAL
 fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
 anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
+jury|TalCore/JuryVerdicts.cs|TalTests/JuryTests.cs|Jurykern|OK JURYURTEILE ·|Run
+juryspiel|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Juryspiel|OK URTEILE DER JURY 3D ·|JuryChecks
