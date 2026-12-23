@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Zeichen einer Reihe an einer Stelle
+
+[Spielcode 359bc85ccbdc](https://github.com/themakina/Bloom-Prosper/commit/359bc85ccbdcaf233b586662dd5d44c8c8b9eb75c1a87413dfd6eb5c06a2ccf7) · [Prüfstand 030c13581da3](https://github.com/themakina/Bloom-Prosper/commit/030c13581da3553d574bd7bd72d7ce4cd8a7509b2bb693f1f247a623efb3b07e) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik19-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik19-Linux.txt 'Fensteroptik Paket 19: Zustandszeichen einer Reihe an einer Stelle, Stand der Nachbarhöfe ohne Börse in einer Zeile, Talbote-Meldungen bei großer Schrift in ihren freigehaltenen Zeilen; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Ein Zustandszeichen, also Schloss, Haken, Warnzeichen oder Verarbeitung, steht vor der Beschriftung, wenn sie daneben Platz hat, sonst in der Ecke oder auf der Oberkante. In einer Reihe von Schaltflächen standen die Zeichen darum an zwei Stellen, an der Regenstation etwa das Schloss vor „Programm aktiv“ und in der Ecke von „Zurücksetzen“.
+
+- **Zeichen einer Reihe.** `FaceButton` in [Faces.cs](../../native/Tal/Faces.cs) meldet je Platte, wo ihr Zeichen von sich aus stünde. `SettleRows` fasst die Platten wie bei den Graden zu Reihen und merkt sich die vorderen Zeichen einer Reihe, in der zugleich ein Zeichen in der Ecke stünde. Im nächsten Bild rücken sie in die Ecke, `CornerSign` wählt wie bisher Ecke oder Oberkante. Gemerkt wird die natürliche Lage, so wechselt sie nicht von Bild zu Bild. Betroffen waren Plaudern und Schenken unter Freunde im Dorf, die Regenstation und Verwerfen und Bauen im Hausbau.
+- **Stand der Nachbarhöfe.** In [RivalBoard.cs](../../native/Tal/RivalBoard.cs) heißt der Stand ohne Börse „Ohne Börse kein Nachbarhof am Markt.“ und passt in einer Zeile zu 17 Punkten, der alte Satz schrumpfte auf etwa 14 Punkte. Die fünf Stände stehen als Liste `RivalStates`.
+- **Talbote bei großer Schrift.** `Hint` in [Hud.cs](../../native/Tal/Hud.cs) nimmt mit `rows` die freigehaltenen Zeilen eines Absatzes an, `Paper` in [Operations.cs](../../native/Tal/Operations.cs) gibt sie für jede Meldung mit. Eine einzeilige Meldung wie die Preiszeile steht bei 120 % in ihren zwei Zeilen zu 19 Punkten wie die übrigen Meldungen, vorher allein in einer Zeile zu 16.
+- **Proben.** `OK ZEICHEN EINER REIHE AN EINER STELLE` läuft in denselben 24 Seitenfenstern bei 100 und 120 % wie die Reihenprobe, liest gezeichnete und natürliche Lage jeder Platte (`SignInk`) und verlangt je Reihe mit mindestens zwei Zeichen eine Lage. Sie verlangt mindestens zwei solche Reihen, darunter eine, deren Zeichen von sich aus an zwei Stellen stünden. `OK ABSÄTZE IN EINEM GRAD` setzt die Preiszeile an die erste Stelle der Marktmeldungen, öffnet den Talboten bei 120 % und liest die Grade dieser Meldung (`PaperInk`). `OK NACHBARHÖFE FENSTER` misst alle fünf Stände in der Titelschrift.
+- **Gegenproben.** Drei Gegenproben auf dem Paketcode scheitern wie erwartet. Ohne das Rücken in die Ecke meldet `--tal-lesbar` „Zeichen einer Reihe an einer Stelle · friends bei 100 %: Freundschaft plaudern vorn / Freundschaft schenken Ecke“. Ohne die freigehaltenen Zeilen im Talboten meldet sie „Preiszeile des Talboten in zwei Zeilen · 16 Punkte statt 1 Zeile zu 16“. Mit dem alten Satz ohne Börse meldet `--tal-konkurrenz` „Stand passt nicht in eine Zeile · Ohne Börse sind die Nachbarhöfe nicht am Markt. · 398 Punkte“.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf haben 1480 OK-Zeilen, eine mehr als [Schaltflächen einer Reihe in einem Grad](#schaltflächen-einer-reihe-in-einem-grad) mit 1479, die Gartenprobe hat 54 wie dort. Neu ist `OK ZEICHEN EINER REIHE AN EINER STELLE` mit 8 Reihen und 18 Zustandszeichen, 4 Reihen davon stünden von sich aus an zwei Stellen. `OK ABSÄTZE IN EINEM GRAD` nennt zusätzlich die Preiszeile des Talboten in 2 Zeilen zu 19 statt einer zu 16 Punkten, `OK NACHBARHÖFE FENSTER` alle 5 Stände in einer Zeile. In der Reihenprobe stehen 13 statt 14 Reihen mit zwei eigenen Graden, weil eine Beschriftung ohne vorderes Zeichen mehr Platz hat. Die übrigen OK-Zeilen gleichen dem Lauf von Paket 18 bis auf gemessene Zeiten der Bodenfeuchte, der KI-Skala und des Routenvergleichs. Der Leerlauf der Hofansicht bleibt bei 5368 Bytes je Bild.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Schaltflächen einer Reihe in einem Grad
 
 [Spielcode cbe92345ac4e](https://github.com/themakina/Bloom-Prosper/commit/cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749) · [Prüfstand c99a66007d2a](https://github.com/themakina/Bloom-Prosper/commit/c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik18-Linux.txt)

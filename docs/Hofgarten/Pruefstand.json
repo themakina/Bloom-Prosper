@@ -3083,12 +3083,20 @@
       "supplement": [
         "Fensteroptik17-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
+      "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c",
+      "supplement": [
+        "Fensteroptik18-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
-  "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c",
+  "code": "359bc85ccbdcaf233b586662dd5d44c8c8b9eb75c1a87413dfd6eb5c06a2ccf7",
+  "results": "030c13581da3553d574bd7bd72d7ce4cd8a7509b2bb693f1f247a623efb3b07e",
   "supplement": [
-    "Fensteroptik18-Linux.txt"
+    "Fensteroptik19-Linux.txt"
   ]
 }

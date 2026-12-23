@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...359bc85ccbdcaf233b586662dd5d44c8c8b9eb75c1a87413dfd6eb5c06a2ccf7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/030c13581da3553d574bd7bd72d7ce4cd8a7509b2bb693f1f247a623efb3b07e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16187 |
+| Roslyn-Einträge | 4231 | 16189 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1020, neu 12100, nicht zugeordnet 16, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1019, neu 12103, nicht zugeordnet 17, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Zeichen einer Reihe an einer Stelle](https://github.com/themakina/Bloom-Prosper/blob/030c13581da3553d574bd7bd72d7ce4cd8a7509b2bb693f1f247a623efb3b07e/docs/Weitental2/Tests31/Fensteroptik19-Linux.txt) · [Spielcode 359bc85ccbdc](https://github.com/themakina/Bloom-Prosper/commit/359bc85ccbdcaf233b586662dd5d44c8c8b9eb75c1a87413dfd6eb5c06a2ccf7). Zustandszeichen einer Reihe von Schaltflächen stehen an einer Stelle: Steht eines in der Ecke, rücken die übrigen der Reihe auch dorthin. Ein Zeichen, das vor der Beschriftung steht, weil Ecke und Oberkante belegt sind, rückt nicht. Ohne Börse steht der Stand der Nachbarhöfe in einer Zeile zu 17 Punkten, im Talboten nutzt eine kurze Meldung bei großer Schrift ihre zwei Zeilen. Windows und persönliche Abnahme stehen aus.
 - [Schaltflächen einer Reihe in einem Grad](https://github.com/themakina/Bloom-Prosper/blob/c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c/docs/Weitental2/Tests31/Fensteroptik18-Linux.txt) · [Spielcode cbe92345ac4e](https://github.com/themakina/Bloom-Prosper/commit/cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749). Platten nebeneinander stehen in einem Schriftgrad, dem kleinsten, den eine von ihnen braucht. Regenstation und Zonenfenster stehen bei 100 % in 16 Punkten. Die Reihe mit „Eigenbau“ unter einem Bauplan steht dafür oft in 14 Punkten, weil der Eigenbau mit seinem Preis nicht größer passt. Der gemeinsame Grad gilt ab dem zweiten Bild eines Fensters. Windows und persönliche Abnahme stehen aus.
 - [Absätze in einem Grad und Fähnchen auf dem Fenster](https://github.com/themakina/Bloom-Prosper/blob/73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9/docs/Weitental2/Tests31/Fensteroptik17-Linux.txt) · [Spielcode b37bcd2fb8c9](https://github.com/themakina/Bloom-Prosper/commit/b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966). Bei 120 % Textgröße stehen die Zeilen eines Absatzes in einem Grad und in so vielen Zeilen wie bei 100 %, nur der Brief der Talgeschichte wächst. Ware und Menge im Bedarf der Dorfansicht bleiben zusammen, das Fähnchen zum Kauf steht auf dem Fenster hell. Absätze, die schon bei 100 % nur in 13 Punkten passen, bleiben klein. Windows und persönliche Abnahme stehen aus.
 - [Warnungen mit wechselnder Einleitung](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 52 Einleitungen für fünf Warnungen, Kopf und Handlungsanweisung wörtlich gleich, feste Folge je Hof ohne Wiederholung innerhalb von zehn beziehungsweise zwölf Tagen, alle in zwei Zeilen von Karte und Posteingang, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

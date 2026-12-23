@@ -2540,6 +2540,13 @@ LOG.update(Reihenspiel="Fensteroptik18-Linux")  # ↳ Reihenprobe aus dem Lauf v
 PROBE_TYPES.update(Reihenspiel="Spiel")  # ↳ Prüft Reihen im laufenden Spiel.
 EVIDENCE.update(Reihenspiel="In 24 Seitenfenstern stehen bei 100 und 120 % Textgröße alle einzeiligen Platten einer Reihe im kleinsten eigenen Grad der Reihe, auch in Reihen, deren Platten für sich zwei Grade hätten, Regenstation und Zonenfenster stehen bei 100 % in 16 Punkten, die Regelprüfung meldet dabei nichts Neues im Linux-Client ohne Bildausgabe")  # ↳ Reihen in der Lesbarkeitsprobe.
 
+# BP-105.02, BP-105.06 und BP-086.02: Zustandszeichen einer Reihe an einer Stelle, Preiszeile des Talboten bei großer Schrift, Stand der Nachbarhöfe in einer Zeile.
+LOG.update(Zeichenreihespiel="Fensteroptik19-Linux", Reihenspiel="Fensteroptik19-Linux", Absatzspiel="Fensteroptik19-Linux", Konkurrenzspiel="Fensteroptik19-Linux")  # ↳ Zeichen-, Reihen-, Absatz- und Nachbarhöfeprobe aus dem Lauf von Paket 19.
+PROBE_TYPES.update(Zeichenreihespiel="Spiel")  # ↳ Prüft Zeichen im laufenden Spiel.
+EVIDENCE.update(Zeichenreihespiel="In denselben 24 Seitenfenstern wie die Reihenprobe stehen bei 100 und 120 % Textgröße die Zustandszeichen jeder Reihe an einer Stelle, alle vor der Beschriftung oder alle in der Ecke, auch in Reihen, deren Zeichen von sich aus an zwei Stellen stünden, etwa unter Freunde im Dorf und an der Regenstation im Linux-Client ohne Bildausgabe",  # ↳ Zeichen in der Lesbarkeitsprobe.
+    Absatzspiel="Bei 120 % Textgröße stehen Hinweis im Regenmesser und Hinweis der ausgeschalteten Börse in einem Grad und in so vielen Zeilen wie bei 100 %, bei 100 % bricht ein Absatz um wie Rows, der Brief der Talgeschichte wird größer und lässt die letzte seiner sieben Zeilen frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig, Ware und Menge im Bedarf der Dorfansicht bleiben zusammen, die Preiszeile des Talboten steht bei 120 % in ihren zwei freigehaltenen Zeilen im größeren Grad statt allein in einer Zeile im Linux-Client ohne Bildausgabe",  # ↳ Absätze mit der Preiszeile des Talboten.
+    Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Reaktion oder Kredit, Betriebszahlen, Feld und Preiswirkung, dein Marktanteil, Breite aller Waren und Zeilenformen, Haushalte, Haushaltsbuch, Wochenvergleich und Kundschaft nach einem Einkauf am Hoftor, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse, alle fünf Stände in einer Zeile zu 17 Punkten")  # ↳ Fenster der Nachbarhöfe mit allen Ständen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
