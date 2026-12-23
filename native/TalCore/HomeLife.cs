@@ -70,11 +70,14 @@ public static class HomeLife  // ↳ Keine zweite Quelle für Rollen, Komfort un
         "rest"=>PieceRole.Bed,"meal"=>PieceRole.Stove,_=>PieceRole.None};  // ↳ Schlaf am Bett, Kochen am Herd.
     public static int Relief(string tool)=>tool switch{"read"=>ReadRelief,"shower"=>ShowerRelief,"bathe"=>BathRelief,"dine"=>DineRelief,_=>0};  // ↳ Grunderholung in Prozentpunkten Müdigkeit.
     public static int Minutes(string tool)=>tool switch{"read"=>ReadMinutes,"shower"=>ShowerMinutes,"bathe"=>BathMinutes,"dine"=>DineMinutes,_=>LaundryMinutes};  // ↳ Dauer in Spielminuten.
+    // Raumname nach der wichtigsten Nutzung: Küche vor Bad, Schlafzimmer, Wohnzimmer, Esszimmer und Waschküche.
+    public static readonly (RoomUse Use,string Name)[] RoomNames=[(RoomUse.Cook,"Küche"),(RoomUse.Wash,"Bad"),(RoomUse.Sleep,"Schlafzimmer"),(RoomUse.Read,"Wohnzimmer"),(RoomUse.Dine,"Esszimmer"),(RoomUse.Laundry,"Waschküche")];  // ↳ Reihenfolge entscheidet bei mehreren Nutzungen.
+    public static readonly string[] DecorNames=["Teppich","Pflanze","Bild","Leuchte"];  // ↳ Vier Arten Wohnschmuck in der Reihenfolge der Bits von DecorMask.
 }  // ↳ Ende von HomeLife
 
 public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, einmal je Grundriss gerechnet.
 {  // ↳ Beginn des Wohnteils von HousePlan
-    RoomMood[]? moods;RoomUsage[]? usages;  // ↳ Ein Grundriss ist unveränderlich, darum genügt eine Rechnung.
+    RoomMood[]? moods;RoomUsage[]? usages;string[]? names;  // ↳ Ein Grundriss ist unveränderlich, darum genügt eine Rechnung.
     public RoomMood Mood(int room)=>(moods??=Enumerable.Range(0,rooms.Count).Select(MoodOf).ToArray())[room];  // ↳ Wirkung eines Raums.
     [JsonIgnore] public IReadOnlyList<RoomUsage> Usages=>usages??=FindUsages();  // ↳ Alle Nutzungen in Raumreihenfolge.
     public IEnumerable<RoomUsage> UsesIn(int room)=>Usages.Where(u=>u.Room==room);  // ↳ Nutzungen eines Raums.
@@ -82,18 +85,42 @@ public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, ei
     public int Bonus(HouseItem item)=>HomeLife.Comfort(item.Kind)+Mood(RoomAt(item.At)).Percent;  // ↳ Komfort und Raumwirkung zusammen in Prozent.
 
     RoomMood MoodOf(int room){  // ↳ Punkte für Größe, Licht, Beläge und Wohnschmuck.
-        var cells=rooms[room];int area=cells.Length;var sides=RoomSides(room).ToArray();  // ↳ Fläche und Innenseiten des Raums.
-        int windows=sides.Count(s=>OpeningAt(s.Wall)==HouseOpening.Window);  // ↳ Fenster in den Wänden des Raums.
+        var cells=rooms[room];int area=cells.Length;int windows=RoomSides(room).Count(s=>OpeningAt(s.Wall)==HouseOpening.Window);  // ↳ Fläche und Fenster in den Wänden des Raums.
         int size=area<4?-2:area<6?-1:area<12?0:area<20?1:2;  // ↳ Eng unter 4 m², geräumig ab 12 m², weit ab 20 m².
         int light=windows==0?-2:windows*4>=area?2:windows*8>=area?1:0;  // ↳ Ohne Fenster dunkel, hell ab einem Fenster je 8 m², sehr hell je 4 m².
-        decimal floor=cells.Average(c=>HouseCatalog.Find(HouseCatalog.Floors,FloorAt(c))?.Price??0);  // ↳ Mittlerer Bodenpreis je m².
-        decimal wall=sides.Length==0?0:sides.Average(s=>HouseCatalog.Find(HouseCatalog.Coverings,SideAt(s))?.Price??0);  // ↳ Mittlerer Wandbelag, Grundputz kostet nichts.
-        int finish=(floor>=6?1:floor<=3?-1:0)+(wall>=1.5m?1:0);  // ↳ Fliesen heben, Estrich senkt, Farbputz, Tapete oder Holz an den Wänden heben.
-        var kinds=ItemsIn(room).Select(i=>i.Kind).ToArray();  // ↳ Stücke im Raum.
-        int decor=Math.Min(3,(kinds.Any(p=>p.Mount==FurnitureMount.Rug)?1:0)+(kinds.Any(p=>p.Group=="pflanzen")?1:0)+  // ↳ Teppich und Pflanze.
-            (kinds.Any(p=>p.Group=="schmuck"&&p.Mount!=FurnitureMount.Rug||p.Use=="schmuck"&&p.Group!="pflanzen")?1:0)+(kinds.Any(p=>p.Group=="leuchten")?1:0));  // ↳ Wandschmuck und Leuchte, höchstens drei Punkte.
-        return new(room,area,windows,size,light,finish,decor);  // ↳ Wirkung mit allen Teilen für die Anzeige.
+        var (floor,wall)=FinishParts(room);int decor=Math.Min(3,System.Numerics.BitOperations.PopCount((uint)DecorMask(room)));  // ↳ Beläge und höchstens drei Punkte Wohnschmuck.
+        return new(room,area,windows,size,light,floor+wall,decor);  // ↳ Wirkung mit allen Teilen für die Anzeige.
     }  // ↳ Ende von MoodOf
+    (int Floor,int Wall) FinishParts(int room){  // ↳ Belagpunkte getrennt nach Boden und Wänden, für Wirkung und Tipps.
+        var sides=RoomSides(room).ToArray();  // ↳ Innenseiten des Raums.
+        decimal floor=rooms[room].Average(c=>HouseCatalog.Find(HouseCatalog.Floors,FloorAt(c))?.Price??0);  // ↳ Mittlerer Bodenpreis je m².
+        decimal wall=sides.Length==0?0:sides.Average(s=>HouseCatalog.Find(HouseCatalog.Coverings,SideAt(s))?.Price??0);  // ↳ Mittlerer Wandbelag, Grundputz kostet nichts.
+        return (floor>=6?1:floor<=3?-1:0,wall>=1.5m?1:0);  // ↳ Fliesen heben, Estrich senkt, Farbputz, Tapete oder Holz an den Wänden heben.
+    }  // ↳ Ende von FinishParts
+    // Wohnschmuck eines Raums als Bits: 1 Teppich, 2 Pflanze, 4 Bild, Spiegel oder anderer Schmuck, 8 Leuchte.
+    int DecorMask(int room){  // ↳ Eine Quelle für Wirkung und Tipps.
+        var kinds=ItemsIn(room).Select(i=>i.Kind).ToArray();  // ↳ Stücke im Raum.
+        return (kinds.Any(p=>p.Mount==FurnitureMount.Rug)?1:0)|(kinds.Any(p=>p.Group=="pflanzen")?2:0)|  // ↳ Teppich und Pflanze.
+            (kinds.Any(p=>p.Group=="schmuck"&&p.Mount!=FurnitureMount.Rug||p.Use=="schmuck"&&p.Group!="pflanzen")?4:0)|(kinds.Any(p=>p.Group=="leuchten")?8:0);  // ↳ Wandschmuck und Leuchte.
+    }  // ↳ Ende von DecorMask
+    // Was die Wirkung eines Raums noch hebt, leer bei voller Wirkung. Größe zählt nur, solange der Raum eng ist.
+    public string MoodAdvice(int room){  // ↳ Tipps in der Reihenfolge der Teilpunkte.
+        var m=Mood(room);if(m.Percent>=HomeLife.MoodHigh)return "";  // ↳ Mehr als prächtig geht nicht.
+        var (floor,wall)=FinishParts(room);var tips=new List<string>();  // ↳ Höchstens fünf Tipps.
+        if(m.Size<0)tips.Add("mehr Fläche");  // ↳ Unter 6 m² ist der Raum eng.
+        if(m.Light<2)tips.Add(m.Windows==0?"ein Fenster":"mehr Fenster");  // ↳ Ein Fenster je 4 m² macht sehr hell.
+        if(floor<1)tips.Add("Fliesen");  // ↳ Nur Fliesen liegen über 6 € je m².
+        if(wall<1)tips.Add("Farbputz oder Tapete an den Wänden");  // ↳ Grundputz zählt nicht.
+        if(m.Decor<3){int mask=DecorMask(room);tips.Add(string.Join(" oder ",HomeLife.DecorNames.Where((_,i)=>(mask>>i&1)==0)));}  // ↳ Fehlende Arten Wohnschmuck.
+        return tips.Count==0?"":"Heben: "+string.Join("   ·   ",tips);  // ↳ Ein Satz für Fenster und Proben.
+    }  // ↳ Ende von MoodAdvice
+    // Name eines Raums nach seiner Nutzung, gleichnamige mit Nummer, Räume ohne Nutzung als „Raum 1“, „Raum 2“.
+    public string RoomName(int room)=>(names??=NameRooms())[room];  // ↳ Einmal je Grundriss gerechnet.
+    string[] NameRooms(){  // ↳ Namen in Raumreihenfolge.
+        var plain=Enumerable.Range(0,rooms.Count).Select(r=>HomeLife.RoomNames.FirstOrDefault(n=>UsesIn(r).Any(u=>u.Use==n.Use)).Name??"Raum").ToArray();  // ↳ Erste passende Nutzung.
+        var seen=new Dictionary<string,int>();  // ↳ Laufende Nummer je Name.
+        return plain.Select(n=>n!="Raum"&&plain.Count(x=>x==n)==1?n:$"{n} {(seen[n]=seen.GetValueOrDefault(n)+1)}").ToArray();  // ↳ Doppelte und namenlose Räume bekommen eine Nummer.
+    }  // ↳ Ende von NameRooms
 
     // Bestes erreichbares Stück einer Rolle im ganzen Haus: höchster Komfort samt Raumwirkung, bei Gleichstand die kleinere Kennung.
     public HouseItem? Fixture(PieceRole role)=>Furniture.Where(i=>HomeLife.Role(i.Kind)==role&&Reachable(i)&&UseSpot(i)!=null)  // ↳ Nur mit freiem Platz an der Bedienseite.
@@ -175,9 +202,9 @@ public sealed partial class Valley  // ↳ Wohnort, Schlaf am Bett und Pausen im
         S.MovedIn=true;Revision++;  // ↳ Nur der Wohnort ändert sich, kein Geld und keine Ware.
         return Yes("Eingezogen   ·   Du schläfst jetzt im Eigenheim. Das Landhaus bleibt Hauslager und Verkaufsort.");  // ↳ Bestätigung.
     }  // ↳ Ende von MoveIn
+    public string? MoveOutBlock()=>!S.MovedIn?"Du wohnst schon im Landhaus.":Resting?"Steh zuerst auf.":null;  // ↳ Grund gegen den Auszug oder null, die laufende Ruhe behält ihren Platz.
     public Result MoveOut(){  // ↳ Zurück ins Landhaus.
-        if(!S.MovedIn)return No("Du wohnst schon im Landhaus.");  // ↳ Nichts zu tun.
-        if(Resting)return No("Steh zuerst auf.");  // ↳ Die laufende Ruhe behält ihren Platz.
+        if(MoveOutBlock() is {} why)return No(why);  // ↳ Nennt den Grund.
         S.MovedIn=false;Revision++;  // ↳ Der Schlaf kehrt ins Landhaus zurück.
         return Yes("Zurück ins Landhaus   ·   Du schläfst wieder im Landhaus.");  // ↳ Bestätigung.
     }  // ↳ Ende von MoveOut
@@ -186,12 +213,21 @@ public sealed partial class Valley  // ↳ Wohnort, Schlaf am Bett und Pausen im
         plan.Fixture(PieceRole.Bed)==null?"Du wohnst im Eigenheim. Lass ein Bett erreichbar stehen oder ziehe zuerst ins Landhaus.":null;  // ↳ Umbau behält einen Schlafplatz.
 
     // Pausen an einem Stück im Eigenheim: Lesen, Duschen, Baden, Wäsche waschen und Essen am Tisch nach dem Kochen.
+    // Was im Eigenheim für eine Tätigkeit fehlt, null sobald ein passendes Stück erreichbar steht. Eine Quelle für Kern, Fenster und Proben.
+    public string? HomeUseMissing(string tool){  // ↳ Kochen, Trinken, Essen am Tisch, Lesen, Duschen, Baden und Wäsche.
+        if(OwnHouse?.House is not {} plan)return "Baue zuerst ein Eigenheim.";  // ↳ Ohne Haus nichts darin.
+        if(plan.PlaceFor(tool)!=null)return null;  // ↳ Ein Stück steht bereit.
+        return tool switch{"meal"=>plan.Usages.FirstOrDefault(u=>u.Use==RoomUse.Cook)?.Missing is {Length:>0} why?why:"Stelle Herd, Spüle, Kühlschrank und Arbeitsfläche in einen Raum.",  // ↳ Grund der begonnenen Küche.
+            "drink"=>"Stelle eine Spüle oder ein Waschbecken auf.","dine"=>"Stelle einen Stuhl an einen Esstisch.",  // ↳ Wasser und Essplatz.
+            "read"=>plan.Fixture(PieceRole.Lounge)==null?"Stelle einen Sessel oder ein Sofa zum Raum gedreht auf.":"Stelle ein Bücherregal auf.",  // ↳ Sitzplatz und Bücher.
+            "shower"=>"Stelle eine Dusche auf.","bathe"=>"Stelle eine Badewanne auf.","laundry"=>"Stelle eine Waschmaschine auf.",_=>"Unbekannte Tätigkeit im Haus."};  // ↳ Bad und Wäsche.
+    }  // ↳ Ende von HomeUseMissing
+    // Stück, an dem Mahlzeit und Trinken ohne ausdrückliche Wahl stattfinden: im Eigenheim nach dem Umzug, sonst null für Landhaus und Brunnen.
+    public HouseItem? HomeRefresh(string action)=>LivesInHome&&action is "meal" or "drink"?OwnHouse!.House!.PlaceFor(action):null;  // ↳ Für Ruhefenster und Refresh.
     public string? HomeBreakBlock(string tool){  // ↳ Grund gegen die Pause oder null, gleich für Vorschau und Auftrag.
         if(!HomeLife.Break(tool))return "Unbekannte Tätigkeit im Haus.";  // ↳ Nur die fünf Pausen.
-        if(OwnHouse?.House is not {} plan)return "Baue zuerst ein Eigenheim.";  // ↳ Ohne Haus keine Pause darin.
-        if(plan.PlaceFor(tool) is not {} piece)return tool switch{"dine"=>"Stelle einen Stuhl an einen Esstisch.",  // ↳ Nennt das fehlende Stück.
-            "read"=>plan.Fixture(PieceRole.Lounge)==null?"Stelle einen Sessel oder ein Sofa zum Raum gedreht auf.":"Stelle ein Bücherregal auf.",  // ↳ Sitzplatz und Bücher.
-            "shower"=>"Stelle eine Dusche auf.","bathe"=>"Stelle eine Badewanne auf.",_=>"Stelle eine Waschmaschine auf."};  // ↳ Bad und Wäsche.
+        if(HomeUseMissing(tool) is {} missing)return missing;  // ↳ Nennt das fehlende Stück.
+        var plan=OwnHouse!.House!;var piece=plan.PlaceFor(tool)!;  // ↳ Haus und bestes Stück.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Kein Weg wird still abgebrochen.
         if(tool=="laundry"?Player.SoilMarks==0&&Player.StoredMarks==0:S.Body.Fatigue<1)return tool=="laundry"?"Die Kleidung ist sauber.":"Du bist ausgeruht.";  // ↳ Wirkung nur mit Bedarf.
         if(plan.UseSpot(piece) is not Cell spot||Player.At!=spot&&Map.Find(Player.Next??Player.At,spot)==null)return "Kein Zugang.";  // ↳ Weg zum Platz an der Bedienseite.

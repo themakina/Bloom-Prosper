@@ -383,6 +383,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     internal bool HandlingSample=>previousAction=="water_sample"&&implement.Visible;  // ↳ HandlingSample liefert previousAction=="water_sample"&&implement…
     internal bool FillingCan=>previousAction=="fill"&&can.Visible;  // ↳ FillingCan liefert previousAction=="fill"&&can.Visible
     internal bool HandlingCrop=>previousAction=="harvest"&&implement.Visible;  // ↳ HandlingCrop liefert previousAction=="harvest"&&implement…
+    internal string DrawnPose=>previousAction;  // ↳ Für Spielproben: gezeichnete Haltung im letzten Bild, etwa „cook“ am Herd oder „sit“ im Sessel.
     internal bool BasketShown=>basket.IsVisibleInTree();  // ↳ Für Proben: Korb in der Hand, etwa bei Jonas auf der Mehlrunde (BP-058.18).
     internal void PrepareParcel(){  // ↳ Nur die Einräumkraft trägt im Korb ein neutrales Paket aus der heutigen Lieferung.
         var parcel=new Skin();  // ↳ Die eigene Person erhält das Modell einmalig vor dem ersten Gang.

@@ -604,7 +604,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         bool walkers=ShowQuarterPeople(v,dt,paused);  // ↳ Fußgänger vor dem Eingang zusammen mit dem Viertel darstellen
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0],walkers,paused);  // ↳ Türsensor und Kassenanzeige auch ohne eigenen Wagen bedienen
         foreach(var (id,lights) in interiors)  // ↳ Setzt Display fort
-            lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour,lightQuality);  // ↳ Ruft lights.Set auf
+            lights.Set(id==0?!v.Sleeping&&!v.LivesInHome:v.WindowsLit(v.S.People[id]),colour,lightQuality);  // ↳ Das Landhaus bleibt dunkel, solange die Hofperson schläft oder im Eigenheim wohnt (BP-021.41).
         foreach(var pool in v.Waters.Pools){  // ↳ Verarbeitet jedes pool aus v.Waters.Pools
             var water=(PoolView)view[pool.Id].model;  // ↳ Initialisiert water mit (PoolView)view[pool.Id].model
             water.SetLilies(v.F.Season,(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length,colour,v.SnowCover);  // ↳ Ruft water.SetLilies auf
@@ -631,7 +631,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
-            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf und nicht auf dem Streifzug im Umland (BP-093.01), niemand im Haus.
+            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming&&a.Action is not ("shower" or "bathe"))&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf, nicht auf dem Streifzug im Umland (BP-093.01) und nicht unter der Dusche oder in der Wanne (BP-021.41), niemand im Haus.
             person.Place(this,person.BesideSmallBed(v,a,person.WorkPosition(v,a),Eye.GlobalPosition,paused?0:dt,Ego&&a==v.Player));  // ↳ Ort aus dem Kern, ohne Auftrag auf einem kleinen Beet am Rand. Die Ego-Ansicht bleibt an der Zelle (BP-136.07).
             var companion=v.Companion(a);  // ↳ Initialisiert companion mit v.Companion(a)
             // A household in the garden centre looks at its rack, at the till or at the customer ahead.
@@ -657,6 +657,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             else if(person.Fixture is {} tap)direction=tap-person.Position;  // ↳ Sonst gilt die Bedingung person.Fixture is {} tap
             else if(a==v.Player&&a.Jobs.Count>0&&a.Jobs[0] is {Tool:"sit"} pause&&v.By(pause.Id) is {} table&&v.OccupiedChair(table) is (1 or 2) and var seatNumber)  // ↳ Auch beim Übergang in die Pause zählt der tatsächliche Aufenthaltsort.
                 direction=Locate(v.FurnitureLocation(table,seatNumber))-person.Position;  // ↳ Ein entfernter Tisch zieht den Blick nicht vom freien Sitz ab.
+            else if(a.Next==null&&a.Jobs.FirstOrDefault() is {Piece:>0,Tool:not ("dine" or "rest")} use&&v.OwnHouse is {House:{} plan} own&&use.Id==own.Id&&plan.Item(use.Piece) is {} piece)  // ↳ Im Eigenheim blickt die Figur auf das benutzte Stück, nicht auf die Hausmitte (BP-021.41).
+                direction=new Vector3(piece.X+piece.Wide*.5f,0,piece.Z+piece.Deep*.5f)-(person.Position with{Y=0});  // ↳ Mitte der Standfläche, etwa Herd, Spüle oder Waschmaschine.
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;  // ↳ Sonst gilt die Bedingung a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b
             else if(companion!=null)direction=Locate(companion)-Locate(a);  // ↳ Sonst gilt die Bedingung companion!=null
             else if(Ego&&a==v.Player&&a.Jobs.Count==0)direction=EgoFacing;  // ↳ In der Ego-Ansicht dreht sich die stehende Figur mit dem Blick, Hände bleiben vor dem Auge (BP-100.05).
@@ -670,7 +672,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",  // ↳ Für "collect_goods" gilt "load"
                 "blend"=>"cook","sift"=>"hen_feed","packrun"=>"load","handout"=>"sell","unload" or "recall"=>"deliver",  // ↳ Für "blend" gilt "cook"
                 "save_seed" or "cross"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",  // ↳ Für "save_seed" or "cross" gilt "weed"
-                "fish_stock" or "fish_give"=>"fish_pail","fish_probe"=>"water_sample","fish_skim"=>"hoe",_=>a.Action  // ↳ Für "fish_stock" or… gilt "fish_pail". Messen hält das Thermometer wie eine Wasserprobe, der Kescher zieht wie die Hacke.
+                "fish_stock" or "fish_give"=>"fish_pail","fish_probe"=>"water_sample","fish_skim"=>"hoe",  // ↳ Für "fish_stock" or… gilt "fish_pail". Messen hält das Thermometer wie eine Wasserprobe, der Kescher zieht wie die Hacke.
+                "meal" when a.Jobs[0].Piece>0=>"cook","dine" or "read"=>"sit","laundry"=>"load","shower" or "bathe"=>"idle",_=>a.Action  // ↳ Im Eigenheim: am Herd rühren, am Tisch und im Sessel sitzen, die Maschine beladen (BP-021.41).
             };  // ↳ Ende von Schleife über v.S.People
             var job=a.Jobs.FirstOrDefault();  // ↳ Initialisiert job mit den ersten Treffer oder den Standardwert aus a.Jobs
             bool mine=a==v.Player;  // ↳ Initialisiert mine mit a==v.Player

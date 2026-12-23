@@ -73,6 +73,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=65;  // ↳ Ergänzt y um 65
         }  // ↳ Ende von Needs
     }  // ↳ Ende von Needs
+    // Weg zum Schlafplatz unter der Weckzeit, auch für Proben: am Landhaus der Heimweg, nach dem Umzug der Weg zum Bett.
+    internal string RestWay(RestPlan? plan)=>plan==null?"":plan.Walk>.01?$"{(V.LivesInHome?"Weg zum Bett":"Heimweg")} ca. {Math.Ceiling(plan.Walk)} min":V.LivesInHome?"Du bist am Bett":"Du bist am Haus";  // ↳ Dieselbe Vorhersage wie die Ruhe.
     void RestWindow(){  // ↳ Definiert die Aktion RestWindow
         int day=F.Day+(App.Tomorrow?1:0);  // ↳ Initialisiert day mit F.Day+(App.Tomorrow?1:0)
         bool busy=V.Busy||V.Helper.Next!=null||V.Player.Next!=null;  // ↳ Initialisiert busy mit V.Busy||V.Helper.Next!=null||V.Player…
@@ -84,7 +86,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(309,270,533,83,Pine,15);  // ↳ Ruft Box auf
         T(Clock(App.WakeMinute),330,311,203,42,Milk,false,true);  // ↳ Ruft T auf
         T(plan==null?"Zeitraum prüfen":Period(plan.Sleep)+" Ruhe",511,297,303,19,Ochre,false,false,true);  // ↳ Ruft T auf
-        T(plan==null?"":plan.Walk>.01?$"Heimweg ca. {Math.Ceiling(plan.Walk)} min":"Du bist am Haus",511,328,303,16,Sub,false,false,true);  // ↳ Ruft T auf
+        bool bed=V.LivesInHome;  // ↳ Nach dem Umzug schläft die Hofperson im Bett des Eigenheims (BP-021.41).
+        T(RestWay(plan),511,328,303,16,Sub,false,false,true);  // ↳ Weg zum Schlafplatz, im Eigenheim zum Bett.
         WakeControl();  // ↳ Ruft WakeControl auf
         T("Auf dem Hof",309,477,276,22,Ink,false,true);  // ↳ Zeichnet den Text „Auf dem Hof“
         T(F.Stamp,568,477,274,16,Green,false,false,true);  // ↳ Ruft T auf
@@ -116,14 +119,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(879,213),new(879,763),Line,1.4f);  // ↳ Ruft DrawLine auf
         T(plan==null?"Deine Bedürfnisse":"Jetzt und beim Aufstehen",917,231,383,22,Ink,false,true);  // ↳ Ruft T auf
         Needs(S.Body,plan?.AtWake??S.Body,plan!=null);  // ↳ Ruft Needs auf
-        Hint("Über 75 % sinkt das Tempo bei der Gartenarbeit um bis zu 20 %. Schlaf lindert Müdigkeit.",917,486,377,Fade,16,21);  // ↳ Ruft Hint auf
+        Hint(bed?LivingSleep:"Über 75 % sinkt das Tempo bei der Gartenarbeit um bis zu 20 %. Schlaf lindert Müdigkeit.",917,486,377,Fade,16,21);  // ↳ Im Eigenheim Bett, Komfort und Raumwirkung, sonst die Folge hoher Müdigkeit.
         var food=V.Snack();  // ↳ Initialisiert food mit V.Snack()
         Button(917,560,372,44,food==null?"Keine frische Ernte":$"1 × {Valley.Content.Goods[food.K].Name} essen",()=>App.Provision("snack"),  // ↳ Bietet „Ernte essen“ als Aktion an
             blocked:(!busy&&food!=null&&S.Body.Hunger>=1)?null:busy?"Warte bis zum Arbeitsende.":food==null?"Keine freie essbare Ernte am Haus.":"Du hast keinen Hunger.",control:"Ernte essen");  // ↳ Übergibt (!busy&&food!=null&&S.Body.Hunger>=1…
-        Button(917,613,372,44,$"Mahlzeit am Haus   ·   {Euro.Show(Valley.MealPrice)}",()=>App.Provision("meal"),  // ↳ Bietet „Mahlzeit“ als Aktion an
+        var stove=V.HomeRefresh("meal");var tap=V.HomeRefresh("drink");  // ↳ Herd und Spüle im Eigenheim nach dem Umzug, sonst Landhaus und Brunnen.
+        Button(917,613,372,44,$"{(stove!=null?"Kochen im Eigenheim":"Mahlzeit am Haus")}   ·   {Euro.Show(Valley.MealPrice)}",()=>App.Provision("meal"),  // ↳ Gleiche Buchung „Verpflegung“ an Herd oder Landhaus.
             blocked:(!busy&&F.Money>=Valley.MealPrice&&S.Body.Hunger>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Hunger<1?"Du hast keinen Hunger.":$"Es fehlen {Bloom.Euro.Show(Valley.MealPrice-F.Money)}. Prüfe die Hofkasse.",control:"Mahlzeit");  // ↳ Übergibt (!busy&&F.Money>=Valley.MealPrice&&S.Body…
-        Button(917,666,372,44,$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),  // ↳ Bietet „Trinken“ als Aktion an
-            blocked:(!busy&&S.Water.Well>=1&&S.Body.Thirst>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Thirst<1?"Du hast keinen Durst.":"Im Brunnen fehlt ein Liter Wasser.",control:"Trinken");  // ↳ Übergibt (!busy&&S.Water.Well>=1&&S.Body.Thirst>=1…
+        Button(917,666,372,44,tap!=null?$"Trinken   ·   {tap.Label} im Eigenheim":$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),  // ↳ Im Eigenheim Leitungswasser, sonst ein Liter aus dem Brunnen.
+            blocked:(!busy&&(tap!=null||S.Water.Well>=1)&&S.Body.Thirst>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Thirst<1?"Du hast keinen Durst.":"Im Brunnen fehlt ein Liter Wasser.",control:"Trinken");  // ↳ Leitungswasser braucht keinen Brunnen.
         if(forecast.Items.Length>0||forecast.Demand>0||forecast.Denied>0)  // ↳ Ruft NoticeButton auf, falls forecast.Items.Length>0||forecast…
             NoticeButton(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");  // ↳ Ruft NoticeButton auf
         else T("Essen und Trinken sind eigene Aufträge.",917,743,375,16,Fade);  // ↳ Führt den Alternativzweig aus

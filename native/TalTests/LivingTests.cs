@@ -85,8 +85,17 @@ public static class LivingTests  // ↳ Bündelt die Proben des Wohnens.
         var dry=p.WithoutItem(Shower).WithoutItem(Tub);  // ↳ Bad nur mit Waschbecken und Maschine.
         Check(Missing(dry,RoomUse.Wash)=="Zum Duschen oder Baden fehlt eine Dusche oder Wanne."&&dry.PlaceFor("shower")==null&&dry.PlaceFor("bathe")==null&&dry.Tap?.Id==Sink,"Ohne Dusche und Wanne");  // ↳ Waschbecken allein reicht nur zum Trinken.
         Check(HousePlan.Empty.WithRoom(a,a.Offset(2,2)).WithOpening(new(1,3,true),HouseOpening.Door).Usages.Count==0,"Leerer Raum ohne Nutzung");  // ↳ Ohne Möbel keine Nutzung.
+        // Raumnamen nach der Nutzung, im Fenster „Wohnen“ und auf der Karte.
+        string Names(HousePlan q)=>string.Join(",",Enumerable.Range(0,q.RoomCount).Select(q.RoomName));  // ↳ Alle Namen in Raumreihenfolge.
+        Check(new[]{bedroom,bath,living,kitchen}.Select(p.RoomName).SequenceEqual(["Schlafzimmer","Bad","Wohnzimmer","Küche"]),"Raumnamen · "+Names(p));  // ↳ Lesen vor Essen im Wohnraum.
+        Check(p.WithoutItem(Armchair).RoomName(living)=="Esszimmer"&&Names(Shell(a))=="Raum 1,Raum 2,Raum 3,Raum 4",  // ↳ Ohne Sessel ein Esszimmer, ohne Möbel nummeriert.
+            $"Esszimmer und leere Räume · {Names(Shell(a))}");  // ↳ Meldet die Abweichung.
+        var twin=HousePlan.Empty.WithRoom(a,a.Offset(2,2)).WithRoom(a.Offset(3,0),a.Offset(5,2))  // ↳ Zwei Kammern nebeneinander.
+            .WithOpening(new(1,3,true),HouseOpening.Door).WithOpening(new(3,1,false),HouseOpening.Door)  // ↳ Haustür und Verbindungstür.
+            .WithItem(Code("einzelbett"),a,0,out string w1).WithItem(Code("einzelbett"),a.Offset(5,0),0,out string w2);  // ↳ Je ein Bett.
+        Check(w1==""&&w2==""&&Names(twin)=="Schlafzimmer 1,Schlafzimmer 2","Gleichnamige Räume · "+Names(twin)+" · "+w1+w2);  // ↳ Beide nummeriert.
         return "Raumnutzung: Schlafen, Waschen, Wäsche, Essen, Lesen und Kochen in vier Räumen, Wanne vor Dusche, ohne Kühlschrank, Arbeitsfläche, Herd, Spüle, Stuhl, Bücherregal, Dusche und Wanne " +  // ↳ BP-021.29.
-            "je mit Grund und Anschluss gesperrt, Trinken ohne Spüle am Waschbecken, zur Wand gedrehter Sessel nicht erreichbar";  // ↳ Zusammenfassung.
+            "je mit Grund und Anschluss gesperrt, Trinken ohne Spüle am Waschbecken, zur Wand gedrehter Sessel nicht erreichbar, Raumnamen nach der Nutzung mit Nummer für gleiche und leere Räume";  // ↳ Zusammenfassung.
     }  // ↳ Ende von Uses
 
     // Prüffall BP-021.38: Punkte für Größe, Tageslicht, Beläge und Wohnschmuck, sechs Stufen, Kappung der Wirkung.
@@ -115,6 +124,11 @@ public static class LivingTests  // ↳ Bündelt die Proben des Wohnens.
         var bright=hall.Mood(0);  // ↳ Wirkung des Saals ohne Schmuck.
         Check(bright is {Area:20,Windows:5,Size:2,Light:2,Finish:2,Decor:0,Score:6,Percent:18,Name:"prächtig"},$"Saal · {bright}");  // ↳ Obere Kappung schon ohne Schmuck.
         Check(new[]{-3,-1,1,3,5,6}.Select(HomeLife.MoodName).SequenceEqual(["trist","karg","schlicht","wohnlich","gemütlich","prächtig"]),"Sechs Stufen");  // ↳ Grenzen der Stufen.
+        // Tipps nennen genau die Teilpunkte, die noch fehlen.
+        string Tip(HousePlan q,Cell c)=>q.MoodAdvice(q.RoomAt(c));  // ↳ Tipp des Raums an einer Zelle.
+        Check(Tip(p,a)=="Heben: mehr Fenster   ·   Fliesen   ·   Farbputz oder Tapete an den Wänden   ·   Teppich oder Pflanze oder Bild oder Leuchte","Tipp Schlafzimmer · "+Tip(p,a));  // ↳ Alles außer Fläche.
+        Check(Tip(cosy,a)=="Heben: mehr Fenster   ·   Fliesen"&&Tip(cell,a)=="Heben: mehr Fläche   ·   ein Fenster   ·   Fliesen   ·   Farbputz oder Tapete an den Wänden   ·   Teppich oder Pflanze oder Bild oder Leuchte"&&  // ↳ Schmuck und Kammer.
+            hall.MoodAdvice(0)=="",$"Tipps Schmuck, Kammer und Saal · {Tip(cosy,a)} · {Tip(cell,a)}");  // ↳ Der Saal ist schon prächtig.
         return $"Raumwirkung: Schlafzimmer {sleep.Name} {HomeLife.Signed(sleep.Percent)}, Bad {bath.Name}, Wohnraum {living.Name} {HomeLife.Signed(living.Percent)}, mit Tapete und drei Punkten Wohnschmuck {warm.Name} {HomeLife.Signed(warm.Percent)}, " +  // ↳ BP-021.38.
             $"Kammer ohne Fenster {dark.Name} {HomeLife.Signed(dark.Percent)}, heller Saal {bright.Name} {HomeLife.Signed(bright.Percent)}";  // ↳ Beide Kappungen.
     }  // ↳ Ende von Moods
@@ -127,11 +141,16 @@ public static class LivingTests  // ↳ Bündelt die Proben des Wohnens.
         Check(v.MoveInBlock()=="Baue zuerst ein Eigenheim."&&!v.MoveIn().Ok&&!v.LivesInHome&&v.HomeBreakBlock("read")=="Baue zuerst ein Eigenheim."&&  // ↳ Ohne Haus kein Wohnen.
             v.Refresh("meal",true).Message=="Baue zuerst ein Eigenheim.","Ohne Haus");  // ↳ Und kein Kochen.
         var shell=Shell(a);Check(v.BuildHome(shell,v.QuoteHome(shell)).Ok,"Rohbau");  // ↳ Zuerst das leere Haus.
-        Check(v.MoveInBlock()=="Stelle zuerst ein Bett auf."&&v.HomeBreakBlock("shower")=="Stelle eine Dusche auf."&&v.Refresh("drink",true).Message=="Stelle eine Spüle oder ein Waschbecken auf.","Leeres Haus");  // ↳ Nennt das fehlende Stück.
+        Check(v.MoveInBlock()=="Stelle zuerst ein Bett auf."&&v.HomeBreakBlock("shower")=="Stelle eine Dusche auf."&&v.Refresh("drink",true).Message=="Stelle eine Spüle oder ein Waschbecken auf."&&  // ↳ Nennt das fehlende Stück.
+            v.Refresh("meal",true).Message=="Stelle Herd, Spüle, Kühlschrank und Arbeitsfläche in einen Raum."&&v.HomeUseMissing("dine")=="Stelle einen Stuhl an einen Esstisch."&&  // ↳ Ganze Küche und Essplatz.
+            v.HomeUseMissing("read")=="Stelle einen Sessel oder ein Sofa zum Raum gedreht auf."&&v.HomeUseMissing("bathe")=="Stelle eine Badewanne auf."&&v.HomeUseMissing("laundry")=="Stelle eine Waschmaschine auf.","Leeres Haus");  // ↳ Eine Quelle für Kern und Fenster.
+        var half=shell.WithItem(Code("holzherd"),a.Offset(6,4),3,out string halfWhy);Check(halfWhy==""&&v.BuildHome(half,v.QuoteHome(half)).Ok,"Herd allein · "+halfWhy);  // ↳ Begonnene Küche.
+        Check(v.HomeUseMissing("meal")=="Es fehlt eine Spüle mit Wasser an der Rückwand."&&v.HomeRefresh("meal")==null,"Küche ohne Spüle · "+v.HomeUseMissing("meal"));  // ↳ Grund der Küche.
+        Check(v.QuoteHome(shell).Ok&&v.BuildHome(shell,v.QuoteHome(shell)).Ok,"Herd wieder verkauft");  // ↳ Zurück zum leeren Haus, der Rückkauf ändert die Kasse.
         var full=Furnished(a);var quote=v.QuoteHome(full);decimal money=v.F.Money;  // ↳ Voranschlag der Einrichtung.
         Check(quote.Ok&&quote.Cost==SetPrice&&v.BuildHome(full,quote).Ok&&v.F.Money==money-SetPrice,$"Einrichtung · {quote.Reason} · {quote.Cost}");  // ↳ Genau der Katalogpreis.
         var home=v.OwnHouse!;var plan=home.House!;var bedSpot=plan.UseSpot(plan.Item(Bed)!)!.Value;  // ↳ Haus und Platz am Bett.
-        Check(v.MoveInBlock()==null&&!v.LivesInHome&&v.RestBonus==0,"Bereit zum Umzug");  // ↳ Erst der Umzug verlegt den Schlaf.
+        Check(v.MoveInBlock()==null&&!v.LivesInHome&&v.RestBonus==0&&v.HomeRefresh("meal")==null&&v.HomeUseMissing("meal")==null,"Bereit zum Umzug");  // ↳ Erst der Umzug verlegt Schlaf und Mahlzeit.
 
         // Ohne Umzug bleibt alles am Landhaus: Ruhe vor dem Landhaus, Mahlzeit am Landhaus.
         Work(v,v.VisitPiece(Bed));Check(v.Player.At==bedSpot,$"Hingehen zum Bett · {v.Player.At}");  // ↳ Die Figur steht am Bett.
@@ -145,6 +164,7 @@ public static class LivingTests  // ↳ Bündelt die Proben des Wohnens.
         // Umzug: Schlaf am Bett mit Komfort 5 % und Raumwirkung 3 %.
         var moved=v.MoveIn();  // ↳ Hier wohnen.
         Check(moved.Ok&&moved.Message=="Eingezogen   ·   Du schläfst jetzt im Eigenheim. Das Landhaus bleibt Hauslager und Verkaufsort."&&v.S.MovedIn&&v.LivesInHome&&v.HomeBed?.Id==Bed&&v.RestBonus==8&&  // ↳ Bestätigung und Bett.
+            v.HomeRefresh("meal")?.Id==Stove&&v.HomeRefresh("drink")?.Id==Sink&&v.HomeRefresh("snack")==null&&  // ↳ Mahlzeit und Trinken folgen dem Wohnort, der Imbiss nicht.
             v.F.Money==money-SetPrice&&v.MoveInBlock()=="Du wohnst schon im Eigenheim.",$"Umzug · {moved.Message}");  // ↳ Kostet nichts, kein zweites Mal.
         var bed=v.PlanRest(day,wake)!;  // ↳ Vorhersage am Bett.
         Check(bed.Walk==0&&Math.Abs(bed.AtWake.Fatigue-(80-12.5*1.08*bed.Sleep/60))<1e-9&&bed.AtWake.Fatigue<hut.AtWake.Fatigue,$"Ruhe am Bett · {bed.AtWake.Fatigue}");  // ↳ Acht Prozent mehr Erholung je Stunde.

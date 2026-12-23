@@ -60,9 +60,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // A footstep in progress is finished first. Only queued work blocks a break.
         if(Player.Jobs.Count!=0)return No("Erst die aktuelle Arbeit beenden.");  // ↳ Meldet die Ablehnung „Erst die aktuelle Arbeit beenden.“, falls Player.Jobs.Count!=0
         var piece=action is "meal" or "drink"?OwnHouse?.House?.PlaceFor(action):null;  // ↳ Herd einer fertigen Küche oder Spüle und Waschbecken im Eigenheim.
-        bool home=inHome??(LivesInHome&&piece!=null);  // ↳ Wer im Eigenheim wohnt, kocht und trinkt dort, sobald es geht.
-        if(home&&piece==null)return No(action switch{"meal"=>OwnHouse==null?"Baue zuerst ein Eigenheim.":"Zum Kochen fehlt eine Küche mit erreichbarem Herd und Spüle.",  // ↳ Nennt, was im Haus fehlt.
-            "drink"=>"Stelle eine Spüle oder ein Waschbecken auf.",_=>"Die eigene Ernte liegt im Hauslager am Landhaus."});  // ↳ Der Imbiss bleibt am Landhaus.
+        bool home=inHome??HomeRefresh(action)!=null;  // ↳ Wer im Eigenheim wohnt, kocht und trinkt dort, sobald es geht.
+        if(home&&piece==null)return No(action is "meal" or "drink"?HomeUseMissing(action)!:"Die eigene Ernte liegt im Hauslager am Landhaus.");  // ↳ Nennt, was im Haus fehlt, der Imbiss bleibt am Landhaus.
         var target=action=="drink"?Well:Home;  // ↳ Initialisiert target mit je nach action=="drink" entweder Well oder Home
         if(action=="drink"){  // ↳ Führt den Zweig aus, wenn action=="drink"
             if(S.Body.Thirst<1||!home&&S.Water.Well<1)return No(home?"Du hast keinen Durst.":"Kein Durst oder Brunnen leer.");  // ↳ Im Eigenheim kommt Leitungswasser, kein Brunnenwasser.
