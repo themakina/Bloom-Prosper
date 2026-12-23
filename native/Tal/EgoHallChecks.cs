@@ -68,10 +68,26 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Fachmarkt in 
         w.EnterEgo();w.CloseUp(V.Player);  // ↳ Wie „Nahansicht“ in der Personenliste.
         Must(!w.Ego&&w.InCloseUp,"Nahansicht der eigenen Figur verlässt die Ego-Ansicht");  // ↳ Wie bisher.
         w.StopCloseUp();  // ↳ Zurück zur Hofansicht.
+        // Ein ausdrückliches Folgen der eigenen Figur führt wie die Taste F aus der Ego-Ansicht hinter sie (BP-100.07).
+        bool Behind()=>!w.Ego&&w.Follow&&w.Tracking(V.Player);  // ↳ Hofansicht, die der eigenen Figur folgt.
+        w.EnterEgo();Open("jobs");yield return 0;  // ↳ Arbeitsplan mit der Zeile der Hofperson.
+        Must(V.Player.Jobs.Count==0&&Ui.HasAction("Verfolgen")&&!w.Follow,"Verfolgen im Arbeitsplan");  // ↳ Ohne Auftrag bietet die Zeile das Verfolgen an.
+        Hit("Verfolgen");yield return 0;  // ↳ Der Klick des Spielers.
+        Must(Behind(),"Verfolgen der eigenen Figur verlässt die Ego-Ansicht");  // ↳ Bisher blieb die Ansicht unverändert.
+        Open("");w.EnterEgo();Open("find");yield return 0;  // ↳ Hofsuche aus der Ego-Ansicht.
+        var find=Ui.Widget<LineEdit>("global");string self=V.Player.Name;  // ↳ Suchfeld und Name der eigenen Figur.
+        find.GrabFocus();find.Text=self;find.EmitSignal(LineEdit.SignalName.TextChanged,self);yield return 0;  // ↳ Wie eine Eingabe über die Tastatur.
+        Must(Ui.HasAction("Treffer "+self),"Hofsuche findet die eigene Figur");  // ↳ Der Treffer steht in der Liste.
+        Hit("Treffer "+self);yield return 0;  // ↳ Den Treffer wählen.
+        Must(Panel==""&&Behind(),"Treffer der eigenen Figur verlässt die Ego-Ansicht");  // ↳ Wie Verfolgen.
+        w.EnterEgo();Meet(V.Player,GetViewport().GetVisibleRect().Size/2);yield return 0;  // ↳ Personenkarte der eigenen Figur in der Bildmitte.
+        Must(w.Ego&&Panel=="context"&&Met==V.Player,"Personenkarte in der Ego-Ansicht");  // ↳ Die Karte öffnet, ohne die Ansicht zu wechseln.
+        Hit("Person folgen");yield return 0;  // ↳ „Folgen“ auf der Karte.
+        Must(Panel==""&&Behind(),"Folgen auf der eigenen Personenkarte verlässt die Ego-Ansicht");  // ↳ Dieselbe Regel für alle drei Wege.
         LoadWorld(Valley.Create(263));yield return 0;w=World;  // ↳ Frischer Hof ohne Wagen für den Vergleich, mit neu gebauter Hofansicht.
         Ui.VisitMarket();yield return 0;  // ↳ Derselbe Weg aus der Hofansicht.
         Must(!w.Ego&&Panel=="hall"&&Mathf.IsEqualApprox(w.Distance,10)&&Mathf.IsEqualApprox(w.Pitch,1.03f),"Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Unverändertes Verhalten außerhalb der Ego-Ansicht.
         Open("");  // ↳ Fenster schließen.
-        GD.Print($"OK EGOHALLE · Markt öffnet den Fachmarkt und die Hofperson geht in der Ego-Ansicht zur Wagenstation, Blick in Laufrichtung in {along} von {frames} Bildern, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Kompostregal in der Ego-Ansicht ({fetch} Bilder), Wagen- und Kassenschild unter {fade*100:0} cm ausgeblendet (Auge {near*100:0} cm vor dem Wagenschild), Mausblick nach dem Fenster, Schritt mit W durch den Gang, Folgen der eigenen Figur bleibt, Folgen von Mira und Nahansicht verlassen die Ego-Ansicht, Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Ergebniszeile der Probe.
+        GD.Print($"OK EGOHALLE · Markt öffnet den Fachmarkt und die Hofperson geht in der Ego-Ansicht zur Wagenstation, Blick in Laufrichtung in {along} von {frames} Bildern, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Kompostregal in der Ego-Ansicht ({fetch} Bilder), Wagen- und Kassenschild unter {fade*100:0} cm ausgeblendet (Auge {near*100:0} cm vor dem Wagenschild), Mausblick nach dem Fenster, Schritt mit W durch den Gang, Folgen der eigenen Figur nach einem Auftrag bleibt, Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte führen hinter sie, Folgen von Mira und Nahansicht verlassen die Ego-Ansicht, Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Ergebniszeile der Probe.
     }  // ↳ Ende von EgoHallChecks
 }  // ↳ Ende von Main

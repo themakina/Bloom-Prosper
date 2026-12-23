@@ -53,7 +53,7 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         var unnamed=counted.Where(t=>SkillBook.FieldOf(t)==null||Valley.Label(t)=="Bummeln").ToArray();  // ↳ Zählende Handgriffe ohne Fach oder ohne Bezeichnung.
         Check(unnamed.Length==0,"Zählende Handgriffe · "+string.Join(", ",unnamed));  // ↳ Jeder hat Fach und Namen.
         string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules","collect_goods","receive_goods",  // ↳ Schritte ohne Erfahrung.
-            "pas_buy","pas_give","pas_hay","bee_buy","bee_give"];  // ↳ Tiere und Völker einsetzen oder abgeben und Heu kaufen sind Käufe und Übergaben.
+            "pas_buy","pas_give","pas_hay","pas_trough","bee_buy","bee_give"];  // ↳ Tiere und Völker einsetzen oder abgeben, Heu kaufen und die Weidetränke bauen sind Käufe und Übergaben.
         Check(silent.All(t=>SkillBook.FieldOf(t)==null),"Nicht zählende Schritte");  // ↳ Gehen, Holen, Pausen, Käufe, Lernpfad.
         // Ein Streifzug zählt im Fach der gleichen Arbeit auf dem Hof, ohne bekannten Ort gar nicht.
         Check(Outskirts.Places.All(p=>SkillBook.FieldOf(Outskirts.Tool,p.Key)!=null)&&SkillBook.FieldOf(Outskirts.Tool)==null&&SkillBook.FieldOf(Outskirts.Tool,"mond")==null&&  // ↳ Jeder Ort hat ein Fach.

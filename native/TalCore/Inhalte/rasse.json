@@ -136,10 +136,31 @@
       "section": "Rinder",
       "links": [
         "tier.rind",
+        "ware.kuhmilch",
         "region.huegel"
       ],
-      "source": "rind",
-      "description": "Einheimische Mittelgebirgsrasse als Vorbild für extensive Hänge und Grünlandpflege."
+      "source": "hoehe",
+      "description": "Rotes Mittelgebirgsrind. Genügsamer und robuster als das Hausrind, gibt dafür weniger Milch.",
+      "breed": {
+        "short": "Höhenvieh",
+        "origin": "Anfang des 20. Jahrhunderts neun von zehn Rindern im deutschen Mittelgebirge",
+        "lineage": "Einst für Milch, Fleisch und Zug, 1985 aus den regionalen Schlägen vereint",
+        "temper": "Genügsam, langlebig und leichtkalbig, die Kühe sind gute Mütter",
+        "climate": "Mit dunklen, harten Klauen zurück auf den Bergweiden des Mittelgebirges",
+        "range": "Mittelgroß und kräftig, rot bis rotbraun, heute oft in der Landschaftspflege",
+        "price": 720,
+        "male": 0,
+        "ration": 11000,
+        "water": 40,
+        "dung": 11000,
+        "daily": 11000,
+        "lay": 0,
+        "rest": 0,
+        "winter": 90,
+        "calm": 0,
+        "hardy": 5,
+        "wet": 0
+      }
     },
     {
       "id": "rasse.merino",

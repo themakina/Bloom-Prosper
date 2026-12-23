@@ -65,6 +65,24 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um Fadenkreuz und Kame
         DrawCircle(centre,1.9f*scale,new Color(0,0,0,.55f));DrawCircle(centre,1.2f*scale,Milk);  // ↳ Punkt genau in der Mitte.
     }  // ↳ Ende von EgoCrosshair
 
+    // Ring am Ziel nach „Zeigen“, „Zentrieren“ oder H in der Ego-Ansicht (BP-100.09). Er liegt über dem Bild und bleibt darum auch
+    // hinter Wänden und Hecken sichtbar. Ein Strich darüber weist von oben auf das Ziel, wie die Marke beim Folgen.
+    void EgoTargetMark(){  // ↳ Zeichnet den Ring am gezeigten Ziel.
+        EgoMarkAt=null;  // ↳ Ohne Ring in diesem Bild bleibt für die Probe kein alter Punkt stehen.
+        if(View.EgoMark is not Vector3 point||!Visible||View.Eye.IsPositionBehind(point))return;  // ↳ Nur in der Ego-Ansicht, kurz nach dem Zeigen und vor dem Auge.
+        var p=View.Eye.UnprojectPosition(point);  // ↳ Bildpunkt des Ziels.
+        if(p.X<0||p.Y<0||p.X>ScreenSize.X||p.Y>ScreenSize.Y)return;  // ↳ Ein Ziel neben dem Bild bekommt keinen Ring am Rand.
+        DrawSetTransform(Vector2.Zero,0,Vector2.One);  // ↳ Bildschirmpunkte ohne Versatz eines Fensters.
+        float scale=Math.Clamp(ScreenSize.Y/900,.8f,2.4f),fade=View.EgoMarkFade,r=20*scale;  // ↳ Größe nach Bildhöhe wie das Fadenkreuz, Deckkraft nach der Restzeit.
+        DrawArc(p,r,0,Mathf.Tau,48,new Color(0,0,0,.5f*fade),5f*scale,true);  // ↳ Dunkle Kante unter dem Ring, lesbar auf hellem Grund.
+        DrawArc(p,r,0,Mathf.Tau,48,new Color(Ochre,fade),2.8f*scale,true);  // ↳ Ockerfarbener Ring wie die Marke beim Folgen.
+        var top=p+new Vector2(0,-r-3*scale);  // ↳ Oberkante des Rings.
+        DrawLine(top+new Vector2(0,-16*scale),top,new Color(0,0,0,.5f*fade),5f*scale,true);  // ↳ Dunkle Kante unter dem Strich.
+        DrawLine(top+new Vector2(0,-16*scale),top,new Color(Ochre,fade),2.8f*scale,true);  // ↳ Der Strich weist von oben auf das Ziel.
+        EgoMarkAt=p;  // ↳ Für die Probe: Der Ring steht in diesem Bild an dieser Stelle.
+    }  // ↳ Ende von EgoTargetMark
+    internal Vector2? EgoMarkAt {get;private set;}  // ↳ Bildpunkt des Rings im zuletzt gezeichneten Bild, sonst leer.
+
     // Fadenkreuz im Bild: im Mausblick und, wenn zuletzt das Gamepad benutzt wurde, in beiden Ansichten (BP-100.08).
     internal bool CrosshairShown=>(App.EgoLook||App.PadAim)&&Visible;  // ↳ Dieselbe Bedingung für Zeichnen und Probe, beim Gamepad auch in der Hofansicht.
 

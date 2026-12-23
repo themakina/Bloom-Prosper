@@ -110,7 +110,7 @@ public sealed partial class Valley  // ↳ Ergänzt die Börse um den Weltmarkt.
     // Gruppe einer Ware im Weltmarkt oder null. Eingekochtes folgt seiner Zutat wie an der Börse. Neue Waren aus Milch
     // oder Honig brauchen hier einen Eintrag, sonst bleiben sie ohne Grundstimmung.
     public static string? WorldGroup(string key)=>Outskirts.WorldGroup(key) is {} wild?wild:  // ↳ Funde aus dem Umland nach ihrer Art (BP-093.01): Fisch, Obst oder Gemüse samt Pilzen.
-        Fishery.IsFish(key)||Smokery.IsGood(key)?"fisch":key is "egg" or "milch" or "kaese" or "joghurt"?"milch":  // ↳ Teichfisch und Räucherfisch (BP-047.13) unter Fisch, Hühnerei sowie Ziegenmilch, Frischkäse und Joghurt wie bei Eurostat unter Milch, Käse und Eier.
+        Fishery.IsFish(key)||Smokery.IsGood(key)?"fisch":key is "egg" or "milch" or "kaese" or "joghurt" or Pasture.CowMilk?"milch":  // ↳ Teichfisch und Räucherfisch (BP-047.13) unter Fisch, Hühnerei sowie Ziegen- und Kuhmilch, Frischkäse und Joghurt wie bei Eurostat unter Milch, Käse und Eier.
         TreeFruitKey(key)||key=="berry"?"obst":CutFlower(key)?null:Content.Crop(key)?"gemuese":null;  // ↳ Baumobst und Erdbeeren, Schnittblumen ohne, übrige Beetkulturen als Gemüse.
     public static bool WorldFree(string key)=>CutFlower(key)||Apiary.IsGood(key)||Pasture.Durable(key);  // ↳ Bewusst ohne Weltmarkt: Schnittblumen, Honig, Wachs und Kerzen (Eurostat-Gruppe Zucker und Süßwaren wird nicht gelesen) sowie Wolle und Garn.
     public bool WorldOn=>S.Tape is {WorldOn:true};  // ↳ Weltmarkt-Modul für diesen Hof an.

@@ -6,8 +6,8 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
 {  // ↳ Beginn von Main
     // BP-051.03 · Bedient die Seite „Rassen“ im Hühnerstall und im Offenstall mit echten Klicks: Reiter wählen, eine Rasse
     // in der Vergleichsliste auswählen, Henne, Hahn und Waldziege über den Steckbrief kaufen, Sperrgrund aus dem Kern lesen,
-    // Reiter Schafe und Ziegen im Offenstall, Auswahl beim nächsten Besuch, Rassen im Spielstand und Bedienregeln auf allen
-    // Seiten. Einzeln mit --tal-rassen.
+    // Reiter Schafe, Ziegen und Rinder im Offenstall, Auswahl beim nächsten Besuch, Rassen im Spielstand und Bedienregeln auf allen
+    // Seiten. Danach Weidetränke, Rotes Höhenvieh, gemeinsames Melken, Kuhmilch, Hofsuche und Modell mit Kuh. Einzeln mit --tal-rassen.
     IEnumerable<int> BreedChecks(){  // ↳ Definiert BreedChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Probe außerhalb des Testhofs ab
         phase="Tierrassen";  // ↳ Benennt den Abschnitt in Fehlermeldungen
@@ -15,7 +15,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
         int controls=0;  // ↳ Zählt die geprüften Bedienflächen
         void Audit(){controls+=Ui.AuditPremium();Ui.AuditFaces();}  // ↳ Regeln der Bedienelemente auf der sichtbaren Seite
         var hens=Flock.Hens;var grazers=Pasture.Offers;  // ↳ Alle Zeilen der beiden Vergleichslisten aus dem Kern
-        Must(hens.Length==5&&grazers.Length==7,$"Rassen im Katalog · {hens.Length} Hühner, {grazers.Length} Weidetiere");  // ↳ Haushuhn mit vier Rassen, Hausschaf mit drei und Hausziege mit zwei Rassen
+        Must(hens.Length==5&&grazers.Length==9,$"Rassen im Katalog · {hens.Length} Hühner, {grazers.Length} Weidetiere");  // ↳ Haushuhn mit vier Rassen, Hausschaf mit drei, Hausziege mit zwei und Hausrind mit einer Rasse
         var kinds=Pasture.Profiles.Select(k=>(Label:Hud.Kinds(k),Rows:grazers.Where(p=>p.Key==k.Key).ToArray())).ToArray();  // ↳ Reiter des Offenstalls mit Beschriftung wie im Fenster und ihren Zeilen
         Must(hens.Length<=Hud.BreedRows&&kinds.All(k=>k.Rows.Length<=Hud.BreedRows),  // ↳ Mehr Zeilen liefen in den Kasten zum Stall, dann braucht die Seite ein Blättern
             $"Vergleichsliste mit höchstens {Hud.BreedRows} Zeilen · {hens.Length} Hühner, "+string.Join(", ",kinds.Select(k=>$"{k.Rows.Length} {k.Label}")));  // ↳ Nennt die Zahlen im Fehlerfall
@@ -104,7 +104,55 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
         Must(Panel=="flock"&&Selected==stall&&Ui.FoldBreedsShown&&Ui.BreedPicked(false)=="wald"&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Richtiges Fenster, richtige Seite, nichts gebucht
             $"Hofatlas öffnet die Waldziege im Offenstall · {Panel}, Seite Rassen {Ui.FoldBreedsShown}, Auswahl {Ui.BreedPicked(false)}");  // ↳ Nennt den Zustand im Fehlerfall
         Audit();  // ↳ Regeln der Bedienung auf der so geöffneten Seite
-        var foldIssues=Ui.FaceIssues.Except(known).Where(i=>i.Contains(" · flock · ")).ToList();  // ↳ Neue Befunde in beiden Ställen
+
+        // Rinder (BP-051.03): Ohne Weidetränke sperrt der Kern den Kauf und nennt den Grund. Die Seite Tiere baut die Weidetränke,
+        // danach kauft die Seite Rassen ein Rotes Höhenvieh. Die Kuh belegt zwei Plätze und wird mit der Ziege in einem Gang
+        // gemolken, ihre Milch steht auf der Seite Verarbeitung. Hofübersicht, Hofsuche, Modell und Laden laufen mit.
+        Hit("Rassen Rinder");yield return 0;Audit();  // ↳ Reiter Rinder auf der offenen Seite Rassen
+        string closed=V.PreviewHerding(stall,"pas_buy","rind").Problem;  // ↳ Sperrgrund aus dem Kern
+        Must(Ui.BreedPicked(false)=="rind"&&Ui.Locked("Tier dieser Rasse kaufen")&&Ui.TipFor("Tier dieser Rasse kaufen")==closed&&closed.EndsWith("Baue zuerst eine Weidetränke.",StringComparison.Ordinal),  // ↳ Ohne Weidetränke kein Rind
+            $"Hausrind ohne Weidetränke gesperrt · {Ui.TipFor("Tier dieser Rasse kaufen")}");  // ↳ Nennt den Grund im Fehlerfall
+        Open("");yield return 0;Inspect(stall,false);yield return 0;Audit();  // ↳ Fenster schließen, der neue Besuch beginnt auf der Seite Tiere
+        var build=V.PreviewHerding(stall,"pas_trough");  // ↳ Vorschau der Weidetränke aus dem Kern
+        Must(Ui.HasAction("Weidetränke bauen")&&!Ui.HasAction("Rind kaufen")&&!Ui.Locked("Weidetränke bauen")&&build is {Ok:true}&&build.Cost==Pasture.ValvePrice,  // ↳ Der dritte Kaufknopf baut zuerst die Weidetränke
+            $"Seite Tiere bietet die Weidetränke vor dem Rind · {build.Cost} {build.Problem}");  // ↳ Nennt Preis und Grund im Fehlerfall
+        cash=V.F.Money;Hit("Weidetränke bauen");yield return 0;Drain();yield return 0;  // ↳ Die Figur baut die Weidetränke
+        Must(Fold().Valve&&V.F.Money==cash-Pasture.ValvePrice&&V.S.Books!.Assets.Count(a=>a.Name=="Weidetränke"&&a.Site==stall)==1&&  // ↳ Bezahlt und als Anlage des Stalls gebucht
+            Architecture.FoldStock(Fold())==1+Architecture.FoldValve,$"Weidetränke für 68,00 € · Kasse {V.F.Money}, Modell {Architecture.FoldStock(Fold())}");  // ↳ Das Modell zeigt Ziege und Weidetränke
+        Inspect(stall,false);yield return 0;Audit();  // ↳ Fenster mit Weidetränke
+        Must(Ui.HasAction("Rind kaufen")&&!Ui.HasAction("Weidetränke bauen")&&!Ui.Locked("Rind kaufen"),"Nach dem Bau kauft der dritte Knopf ein Rind");  // ↳ Der Knopf wechselt seine Aufgabe
+        Hit("Seite Rassen");yield return 0;Hit("Rassen Rinder");yield return 0;Hit("Rasse Rotes Höhenvieh");yield return 0;Audit();  // ↳ Wählt das Höhenvieh auf dem Reiter Rinder
+        Must(Ui.BreedPicked(false)=="hoehe"&&!Ui.Locked("Tier dieser Rasse kaufen")&&Ui.TipFor("Tier dieser Rasse kaufen")=="Kauft ein Tier der Rasse Rotes Höhenvieh.","Rotes Höhenvieh gewählt");  // ↳ Steckbrief und Kauf folgen der Auswahl
+        cash=V.F.Money;Hit("Tier dieser Rasse kaufen");Drain();yield return 0;  // ↳ Die Figur geht zum Stall und kauft
+        Must(V.F.Money==cash-720m&&Fold().Animals.Count(a=>a.Kind=="rind"&&a.Breed=="hoehe")==1&&Fold().Room==3&&  // ↳ Preis aus rasse.json, zwei Plätze für die Kuh
+            Architecture.FoldStock(Fold())==1+Architecture.FoldCow+Architecture.FoldValve,$"Rotes Höhenvieh für 720,00 € auf zwei Plätzen · Kasse {V.F.Money}, Plätze {Fold().Room}");  // ↳ Das Modell zeigt die Kuh
+        Inspect(stall,false);yield return 0;Audit();  // ↳ Tiere mit Kuh und Ziege
+        string full=V.PreviewHerding(stall,"pas_buy","rind").Problem;  // ↳ Grund aus dem Kern
+        Must(Ui.Locked("Rind kaufen")&&Ui.TipFor("Rind kaufen")==full&&full=="Hausrind braucht 2 Plätze, im Offenstall ist nur noch einer frei.",$"Zweites Rind ohne Platz gesperrt · {full}");  // ↳ Ein Platz bleibt für Schaf oder Ziege
+        var cow=Fold().Animals.Single(a=>a.Kind=="rind");var doe=Fold().Animals.Single(a=>a.Kind=="ziege");  // ↳ Kuh und Ziege des Stalls
+        cow.Udder=4*Pasture.MilkUnit;doe.Udder=Pasture.MilkUnit;Fold().Trough=Fold().Size;  // ↳ Euter wie nach einigen Stunden, fünf Liter passen in die Hände, volle Weidetränke: ein gültiger Stand
+        var milking=V.PreviewHerding(stall,"pas_milk");  // ↳ Vorschau aus dem Kern
+        Inspect(stall,false);yield return 0;Audit();  // ↳ Fenster mit vollen Eutern
+        Must(V.LoadLimit>=5&&milking is {Ok:true,Units:5}&&Ui.RoleOf("Melken")==FaceRole.Primary,$"Melken führt mit 5 l · {milking.Units} {milking.Problem} · {Ui.RoleOf("Melken")}");  // ↳ Ein Gang für beide Tiere
+        Hit("Melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt
+        Must(V.S.Lots.Single(l=>l.K==Pasture.CowMilk) is {N:4}&&V.S.Lots.Single(l=>l.K=="milch") is {N:1}&&Fold().Animals.All(a=>a.Udder==0),"Kuh und Ziege in einem Gang gemolken");  // ↳ Kuhmilch und Ziegenmilch getrennt im Lager
+        Inspect(stall,false);yield return 0;Hit("Seite Verarbeitung");yield return 0;Audit();  // ↳ Sechs Waren auf der Seite Verarbeitung
+        Must(Ui.FoldProductsShown,"Seite Verarbeitung mit Kuhmilch");  // ↳ Die Seite ist offen
+        Open("farm");yield return 0;Audit();  // ↳ Zeile des Stalls in der Hofübersicht mit Rind und Ziege
+        Open("");yield return 0;Open("find");yield return 0;  // ↳ Hofsuche aus der freien Ansicht
+        var find=Ui.Widget<LineEdit>("global");find.GrabFocus();find.Text="Rinder";find.EmitSignal(LineEdit.SignalName.TextChanged,"Rinder");yield return 0;  // ↳ Wie eine Eingabe über die Tastatur
+        Must(Ui.HasAction("Treffer Rinder"),"Hofsuche findet die Rinder");Audit();Hit("Treffer Rinder");yield return 0;  // ↳ Der Spieler wählt den Treffer
+        Must(Panel=="flock"&&Selected==stall,"Hofsuche führt zum Offenstall mit den Rindern");  // ↳ Dasselbe Fenster wie über die Hofübersicht
+        int Faces(int stock){  // ↳ Netz des Offenstalls in einer Belegung, in der Fläche, auf dem Boden und gut zwei Meter hoch
+            var model=(MeshInstance3D)Architecture.Model(Pasture.Kind,stock);var box=model.GetAabb();int n=model.Mesh.GetFaces().Length;model.Free();  // ↳ Hülle und Netz lesen, dann den Knoten freigeben
+            Must(box.Position.X>=-2.7f&&box.End.X<=2.7f&&box.Position.Z>=-2.15f&&box.End.Z<=2.1f&&Math.Abs(box.Position.Y)<.02f&&box.Size.Y is >2f and <2.4f,$"Modell des Offenstalls mit Variante {stock} · {box}");  // ↳ Wie in der Probe der Weidetiere
+            return n;  // ↳ Zahl der Dreiecke
+        }  // ↳ Ende von Faces
+        int empty=Faces(0),trough=Faces(Architecture.FoldValve),one=Faces(1+Architecture.FoldCow+Architecture.FoldValve),two=Faces(2*Architecture.FoldCow+Architecture.FoldValve);  // ↳ Leer, Weidetränke, Kuh mit Ziege, zwei Kühe
+        Must(trough>empty&&one>trough&&two>one,$"Modell mit Weidetränke und Kühen · {empty}, {trough}, {one}, {two} Dreiecke");  // ↳ Jede Belegung hat ihre Teile
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Speichert und lädt den Hof
+        Must(Fold().Valve&&Fold().Animals.Single(a=>a.Kind=="rind") is {Breed:"hoehe"} kept&&kept.Title.StartsWith("Höhenvieh ",StringComparison.Ordinal),"Rotes Höhenvieh und Weidetränke nach dem Laden");  // ↳ Rasse, Name und Weidetränke im Spielstand
+        var foldIssues=Ui.FaceIssues.Except(known).Where(i=>i.Contains(" · flock · ")||i.Contains(" · farm · ")||i.Contains(" · find · ")).ToList();  // ↳ Neue Befunde in beiden Ställen, Hofübersicht und Hofsuche
         Must(foldIssues.Count==0,"Bedienregeln auf den Rassenseiten · "+string.Join(" / ",foldIssues));  // ↳ Gekürzte Beschriftung, Haupthandlungen, Trefferflächen und Kontraste
 
         GD.Print("OK RASSEN IM SPIEL · Seite Rassen im Hühnerstall mit ",hens.Length," Hühnern und im Offenstall mit ",grazers.Length," Weidetieren auf den Reitern ",  // ↳ Gibt das Ergebnis aus
@@ -112,6 +160,9 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
             "Vorwerkhenne 32,00 €, Vorwerkhahn 26,00 € und Sundheimer Henne 36,00 € über den Steckbrief gekauft, zweiter Hahn mit Grund aus dem Kern gesperrt, ",  // ↳ Ergänzt den Hühnerstall
             "Mischung ohne Ruhe und Härte mit Nässe 4 · Waldziege 150,00 € · Auswahl bleibt beim nächsten Besuch, Rassen nach dem Laden erhalten · ",  // ↳ Ergänzt den Offenstall
             "Hofatlas öffnet die Waldziege auf der Seite Rassen ohne Buchung · ",  // ↳ Ergänzt den Weg aus der Karte
+            "Rind ohne Weidetränke mit Grund aus dem Kern gesperrt, Weidetränke 68,00 € über die Seite Tiere, Rotes Höhenvieh 720,00 € auf zwei Plätzen, zweites Rind ohne Platz gesperrt, ",  // ↳ Ergänzt die Rinder
+            "Kuh und Ziege in einem Gang gemolken mit 4 l Kuhmilch, Verarbeitung, Hofübersicht, Hofsuche, Modell mit Kuh und Weidetränke, Laden · ",  // ↳ Ergänzt Melken und Wege
+            $"Modell {empty}, {trough}, {one} und {two} Dreiecke · ",  // ↳ Ergänzt die Netze
             $"Steckbriefe enden bei {deepest:0} über den Kaufknöpfen · ",  // ↳ Ergänzt die tiefste Unterkante
             controls," Bedienflächen ohne Überlagerung");  // ↳ Ergänzt die geprüften Bedienflächen
         Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster

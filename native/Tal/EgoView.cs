@@ -27,6 +27,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         Follow=false;closeBed=0;facadeHeight=0;flight=false;  // ↳ Verfolgung, Beetnähe und Kamerafahrt enden.
         Ego=true;EgoGoal=null;egoWait=0;EgoNote="";EgoPitch=-.12f;  // ↳ Der Blick beginnt leicht gesenkt in der bisherigen Himmelsrichtung.
         ResetEgoGaze();  // ↳ Kein gemerkter Blick und keine Kopfhaltung aus einer früheren Ego-Ansicht (BP-100.05).
+        egoMarkLeft=0;  // ↳ Auch kein Ring an einem früher gezeigten Ziel (BP-100.09).
         Eye.Fov=EgoFov;  // ↳ Ein weiter Bildwinkel wie beim eigenen Blick.
     }  // ↳ Ende von EnterEgo
 
@@ -112,6 +113,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         var feet=drawn?figure!.GlobalPosition:OnGround(Person.Drawn(v,self));  // ↳ Standpunkt genau wie die gezeichnete Figur, auch auf Hochbeet und Hang.
         float head=drawn?figure!.HeadHeight:1.55f;  // ↳ Augenhöhe der jeweiligen Figur.
         FollowPath(v,self,feet,dt,instant);  // ↳ Bei Wegen aus dem Menü und bei der Arbeit dreht der Blick mit.
+        EgoMarkTick(dt);  // ↳ Der Ring am gezeigten Ziel vergeht mit der Zeit (BP-100.09).
         var forward=new Vector3(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Blickrichtung auf dem Boden.
         var eye=feet+EgoLean(drawn?figure:null,head-.05f,dt,instant)+forward*.04f;  // ↳ Auge vor dem Kopfansatz, beim Bücken wandert es mit dem Kopf nach vorn, die Hände liegen davor.
         EgoGaze(self,drawn?figure:null,eye,dt,instant);  // ↳ Bei der Arbeit senkt sich der Blick zu den Händen (BP-100.05).

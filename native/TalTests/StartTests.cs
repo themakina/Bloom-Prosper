@@ -186,6 +186,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Check(Goals()=="beds 1/3 supply 0/1 sales 1/4"&&!v.Established&&!v.HasBought&&  // ↳ Prüft Goals()=="beds 1/3 supply 0/1…
             v.NextStep() is {Stage:StartStage.Expand,Tool:"hoe",Title:"Lege 2 weitere Beete an"},"Ziele nach dem ersten Verkauf · "+Goals());  // ↳ Ruft v.NextStep auf
         Check(ValleyStore.Encode(v).SequenceEqual(saved),"Auskunft zum Hofaufbau verändert den Hof");  // ↳ Prüft „Auskunft zum Hofaufbau verändert den Hof“
+        var young=saved;  // ↳ Stand gleich nach dem ersten Verkauf für die Abbauprobe vor dem Hofaufbau (BP-136.09).
         // Vorgemerkte Beete zählen mit. Danach ist das abgeerntete Beet an der Reihe, noch während gehackt wird.
         Follow(v,v.NextStep(),false);  // ↳ Ruft Follow auf
         Check(v.NextStep() is {Stage:StartStage.Expand,Title:"Lege ein weiteres Beet an"}&&v.F.Tiles.Count==1,"Zweites Beet vorgemerkt");  // ↳ Prüft „Zweites Beet vorgemerkt“
@@ -251,6 +252,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
             Follow(v,step);  // ↳ Ruft Follow auf
         }  // ↳ Ende von while-Schleife
         Check(Goals()=="beds 3/3 supply 1/1 sales 4/4"&&v.GrowthGoals().All(g=>g.Met)&&v.F.Stats["sold"]>=Valley.StarterSales,"Hof läuft · "+Goals());  // ↳ Prüft Goals()=="beds 3/3 supply 1/1…
+        Lean(v,young);  // ↳ Abbau eines Beets vor und nach dem Hofaufbau, der Hof dieser Probe bleibt unverändert (BP-136.09).
         // Danach bleibt nur noch die Routine. Ausbau und Einkauf werden nicht mehr angemahnt.
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.Established,"Laufender Hof nach dem Laden");  // ↳ Prüft „Laufender Hof nach dem Laden“
@@ -268,6 +270,38 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Check(old.Established&&!old.HasBought&&old.NextStep().Stage==StartStage.Seed,"Zwölf Verkäufe gelten als eingespielt");  // ↳ Prüft „Zwölf Verkäufe gelten als eingespielt“
         return wet;  // ↳ Liefert wet
     }  // ↳ Ende von Growth
+
+    // Fällt nach dem Hofaufbau unter zwölf Verkäufen ein Beet weg, bleibt der Hof laufend. Die Zeile nennt weiter den Alltag statt
+    // der Einstiegsziele, auch nach dem Laden. Vor dem Hofaufbau führt sie wie bisher zurück zum Beetschritt (BP-136.09).
+    static void Lean(Valley running,byte[] young){
+        var v=Reload(running);  // ↳ Eine Kopie des eben laufenden Hofs.
+        decimal sold=v.F.Stats["sold"];  // ↳ Vier bis elf verkaufte Stück, also nur über drei Beete laufend.
+        var spare=v.F.Tiles.FirstOrDefault(t=>v.CanRemoveSite(t.Id).Ok);  // ↳ Nach dem Verkauf sind die Beete abgeerntet.
+        Check(sold<Valley.SeasonedSales&&spare!=null&&v.Established&&v.F.Settled==0,"Leeres Beet auf dem laufenden Hof · "+sold);  // ↳ Ohne Abbau steht noch kein Tag im Spielstand.
+        Accept(v.Dismantle(spare!.Id));  // ↳ Derselbe Kernweg wie „Abbauen“ im Fenster des Beets.
+        var step=v.NextStep();  // ↳ Die Auskunft nach dem Abbau.
+        Check(v.F.Tiles.Count==Valley.StarterBeds-1&&v.Established&&v.F.Settled==v.F.Day&&v.GrowthGoals()[0] is {Have:2,Met:false}&&  // ↳ Das Ziel zählt weiter echt, der Hof bleibt trotzdem laufend.
+            step.Stage is not (StartStage.Expand or StartStage.Buy or StartStage.Bed),"Laufender Hof nach dem Abbau eines Beets · "+step.Stage+" · "+step.Title);  // ↳ Kein Ausbauschritt mehr.
+        v=Reload(v);  // ↳ Gespeichert und geladen.
+        Check(v.Established&&v.F.Settled>0&&v.NextStep()==step,"Laufender Hof nach Abbau und Laden · "+v.NextStep().Title);  // ↳ Dieselbe Zeile wie vor dem Speichern.
+        // Ein verfälschter Tag wird beim Laden abgewiesen: nach dem heutigen Tag, negativ oder ohne einen Verkauf.
+        static bool Refused(Valley x){try{ValleyStore.Decode(ValleyStore.Encode(x));return false;}catch(InvalidDataException){return true;}}  // ↳ Wie die übrigen Speicherproben.
+        var late=Reload(v);late.F.Settled=late.F.Day+1;  // ↳ Ein Tag in der Zukunft.
+        var negative=Reload(v);negative.F.Settled=-1;  // ↳ Kein gültiger Tag.
+        var unsold=Farm();unsold.F.Settled=unsold.F.Day;  // ↳ Laufend ohne einen einzigen Verkauf.
+        Check(Refused(late)&&Refused(negative)&&Refused(unsold),"Verfälschter Tag des laufenden Hofs");  // ↳ Alle drei Fälle abgelehnt.
+        // Auch Teilflächen vereinen und ein neuer Einkaufszettel halten den Tag fest, bevor sie Beete oder den Wareneingang ändern.
+        var joined=Reload(running);var halved=joined.F.Tiles.First(t=>joined.CanRemoveSite(t.Id).Ok).Id;  // ↳ Ein leeres Beet des laufenden Hofs.
+        Accept(joined.SplitBed(halved,false,1));Check(joined.F.Tiles.Count==Valley.StarterBeds+1&&joined.F.Settled==0,"Beet geteilt");  // ↳ Teilen allein hält nichts fest.
+        Accept(joined.JoinBed(halved));  // ↳ Vereint die beiden Teilflächen wieder.
+        var bought=Reload(running);Accept(bought.Checkout(bought.QuoteBasket([new("radish",1)])));  // ↳ Ein weiterer Einkauf im Fachmarkt.
+        Check(joined.Established&&joined.F.Settled==joined.F.Day&&bought.Established&&bought.F.Settled==bought.F.Day,"Vereinen und Einkauf halten den laufenden Hof fest");  // ↳ Beide Wege schreiben den Tag.
+        // Vor dem Hofaufbau zählt das Beet wie bisher: Nach dem Abbau nennt die Zeile wieder den Beetschritt, kein Tag im Spielstand.
+        var early=ValleyStore.Decode(young);early.BeginObserving();  // ↳ Stand gleich nach dem ersten Verkauf.
+        var bed=early.F.Tiles.Single();  // ↳ Das abgeerntete erste Beet.
+        Accept(early.Dismantle(bed.Id));  // ↳ Abbau vor dem Hofaufbau.
+        Check(!early.Established&&early.F.Settled==0&&early.NextStep() is {Stage:StartStage.Expand,Tool:"hoe"},"Abbau vor dem Hofaufbau · "+early.NextStep().Title);  // ↳ Die Einstiegsziele bleiben.
+    }  // ↳ Ende von Lean
 
     // Empfohlene Kaufmenge: was den Beeten fehlt, höchstens aber, was am Regal liegt und die Kasse hergibt.
     // Der Entwurf, den die Zeile im Fachmarkt auf die Liste legt, muss sich mit einem Klick bezahlen lassen.
@@ -905,7 +939,8 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Console.WriteLine($"OK ERSTER VERKAUF · {runs.Length} Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag {runs.Max(r=>r.days)} nach höchstens {runs.Max(r=>r.steps)} Handgriffen · "+  // ↳ Gibt $"OK ERSTER VERKAUF · {runs… aus
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");  // ↳ Ergänzt die Argumente von Console.WriteLine
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+  // ↳ Gibt $"OK HOFAUFBAU · {runs.Length}… aus
-            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg geht mit den bestellten Beeten zur Aussaat, nach „Stopp“ zurück zu den Beeten, übersprungen bleibt übersprungen, zwölf Verkäufe ohne Ausbau");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg geht mit den bestellten Beeten zur Aussaat, nach „Stopp“ zurück zu den Beeten, übersprungen bleibt übersprungen, zwölf Verkäufe ohne Ausbau, "+  // ↳ Ergänzt die Argumente von Console.WriteLine
+            "nach dem Hofaufbau bleibt der Hof mit einem abgebauten Beet, vereinten Teilflächen und neuem Einkauf laufend, auch nach dem Laden, vorher führt der Abbau zum Beetschritt, verfälschte Tage abgelehnt");  // ↳ Abbau unter zwölf Verkäufen (BP-136.09).
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+  // ↳ Gibt $"OK HOFALLTAG · Auf dem… aus
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · "+  // ↳ Ergänzt die Argumente von Console.WriteLine

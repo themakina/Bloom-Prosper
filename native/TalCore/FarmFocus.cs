@@ -99,7 +99,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(ShowBook.Class(key) is not {} c)return No("Unbekannte Schauklasse.");  // ↳ Meldet die Ablehnung „Unbekannte Schauklasse.“, falls ShowBook.Class(key) is not {} c
         var list=S.Chronicle?.Focus;  // ↳ Initialisiert list mit S.Chronicle?.Focus
         int i=list?.FindLastIndex(e=>e.Class==key&&e.On(F.Day+1))??-1;  // ↳ Initialisiert i mit list?.FindLastIndex… oder ersatzweise -1
-        if(i<0)return No($"{c.Name} ist kein laufender Schwerpunkt.");  // ↳ Ruft No auf, falls i<0
+        if(i<0)return No($"Für {c.Name} läuft kein Schwerpunkt.");  // ↳ Lehnt ab, wenn die Klasse nicht läuft. Der Satz passt auch zu „Wurzeln und Knollen“ (bis zum 23.12. „… ist kein laufender Schwerpunkt“).
         var e=list![i];  // ↳ Initialisiert e mit list![i]
         if(e.From>F.Day){  // ↳ Führt den Zweig aus, wenn e.From>F.Day
             list.RemoveAt(i);  // ↳ Ruft list.RemoveAt mit i auf
