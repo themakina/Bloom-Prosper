@@ -205,7 +205,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(V!=old&&ValleyStore.Encode(V).SequenceEqual(saved)&&Herd().Animals.Count==2&&V.S.Pasture!.Spun==1&&V.S.Pasture.Cheese==1,"Weidetiere nach dem Laden");  // ↳ Der geladene Hof gleicht dem gespeicherten.
 
         // Ausmisten bei verschmutzter Einstreu: der Mist geht auf den Haufen.
-        var dirty=Herd();var pasture=V.S.Pasture;int extra=dirty.DirtyLimit+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze, für Schafe und Ziegen 4 kg je Tier.
+        var dirty=Herd();var pasture=V.S.Pasture!;int extra=dirty.DirtyLimit+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze, für Schafe und Ziegen 4 kg je Tier.
         if(extra>0){dirty.Dung+=extra;pasture.DungMade+=extra;}  // ↳ Als angefallener Mist gebucht, die Bilanz bleibt geschlossen.
         int dung=dirty.Dung,heap=pasture.HeapGrams;  // ↳ Mengen vor dem Ausmisten.
         Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");Must(Ui.FoldAlarm(Herd()),$"Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger {Herd().Short}, Durst {Herd().Thirst}");  // ↳ Fenster mit verschmutzter Einstreu, Schmutz allein zählt als dringend.
