@@ -267,6 +267,11 @@ LOG.update(Sperlingshaltung="Sammlung28-Linux")  # ↳ Die Haltungsprobe steht a
 PROBE_TYPES.update(Sperlingshaltung="Spiel")  # ↳ Sie läuft im Client am Ende der Grafikprüfung jeder Klickfolge.
 EVIDENCE.update(Sperlingshaltung="Haltung der Sperlinge im Shader und ihre Nachrechnung an jedem Punkt des Modells, kein Punkt unter dem First, waagerecht im Flug, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Haltungsprobe.
 
+# Klares Glas wie im Zielbild (BP-021.04): Glasprobe aus der Grafikprobe im Sammellauf 32.
+LOG.update(Klarglas="Sammlung32-Linux")  # ↳ Die Glasprobe steht auf dem Sammellauf 32 mit angehängter Grafikprobe.
+PROBE_TYPES.update(Klarglas="Spiel")  # ↳ Sie läuft im Client in der Grafikprobe nach dem Pfützenhimmel.
+EVIDENCE.update(Klarglas="Perlenregel und Deckkraft im Shader von Klarglas und Fensterglas, Nachrechnung der Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses in Start- und Nahansicht, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Glasprobe.
+
 LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben an den geprüften Spielcode.
 PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
 EVIDENCE.update(Pinselspiel='Gartenpinsel und Anleitung im Linux-Client ohne Bildausgabe')  # ↳ Trennt die Eingabeprobe von der Sichtprüfung.
@@ -2035,6 +2040,13 @@ PROBE_TYPES.update(Dorfgeschichtenkern="Kern", Dorfgeschichtenspiel="Spiel")  # 
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 137 Fassungen und 44 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe.
 
+# BP-088.05: Dorfprojekte mit Beitrag des Hofs. Sieben Vorhaben des Dorfrats über drei Jahre, Gaben aus Hofkasse und Hoflager,
+# Bau, Einweihung und dauerhafte Wirkung über Markttag, Feste, Gäste, Angeln, Wanderhändler und Freundschaft.
+LOG.update(Dorfprojektkern="Sammlung32-Linux", Dorfprojektspiel="Sammlung32-Linux")  # ↳ Kern, Preisschutz und Fenster der Dorfprojekte aus dem Sammellauf 32.
+PROBE_TYPES.update(Dorfprojektkern="Kern", Dorfprojektspiel="Spiel")  # ↳ Trennt Katalog, Buchung, Bau und Wirkungen im Kern von Fenster, Wegen und Bauten im Client.
+EVIDENCE.update(Dorfprojektkern="Katalog mit sieben Vorhaben, Aufruf mit Hofpost und Talbote, Teilgaben aus Hofkasse und Hoflager mit kürzester Frist zuerst, acht Sperren mit Grund, Bau und Einweihung mit Freundschaft und Gästen, Markttag bei Regen unter den Markthütten, drei Markthütten mit Abstand, Leon an Arbeitstagen in einer davon und die Festtafel großer Feste neben den Hütten in sechs Dörfern, Wirkungen aller sieben Vorhaben, Hofchronik, manipulierte Spielstände, Probenhof ohne Dorfleben und Preisschutz mit Vorschauen und Gaben nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorfprojektspiel="Fenster vor dem Aufruf, Hofpost-Karte, Posteingang, Talbote, Dorfkalender und Hofsuche, Gaben mit Sperrgrund und Rest, Leon in einer Markthütte ohne eigenen Stand, Markthütten am Markttag statt Ständen, Kübel, Tränke, Lichterketten, Terrasse und Gästezimmer im Dorf, Zeilenbreiten aller Vorhaben und Bedienregeln im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 # BP-105.06: Kopfleiste in 22 Punkten, lange Meldungen höchstens bis zur Größe der zweiten Zeile verkleinert und ausgewogen geteilt.
 LOG.update(Lesbarspiel="Sammlung23-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit Kopfleiste und Meldungen.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, im Linux-Client ohne Bildausgabe")  # ↳ Nennt Kopfleiste und Meldungen in gleichbleibender Größe.
@@ -2080,7 +2092,7 @@ PROBE_TYPES.update(Bewerbungskern="Kern", Bewerbungsspiel="Spiel")  # ↳ Trennt
 EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Jahreszeiten, Hofpost je Ankunft einmal, Anlass im Urlaubswunsch, Laden und älterer Spielstand", Bewerbungsspiel="Fenster Personal in drei Jahreszeiten mit allen Seiten in normaler und großer Schrift, 26 Lebensläufe mit Aufenthalt und eine Einstellung")  # ↳ Beschreibt die belegten Fälle.
 
 # Pfützen spiegeln den Himmel: Wiesenwasser blau mit der Sonne im Rücken, Gold nur zur tiefen Sonne (BP-103.03).
-LOG.update(Lichtspiel="Sammlung31-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 31 mit dem Schiefer als Zusatzlauf anhängt.
+LOG.update(Lichtspiel="Sammlung32-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 32 mit dem klaren Glas als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht, Pfützenhimmel nach Sonnenrichtung und Spiegelungsstufe sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
 # Schiefer mit Flechten wie im Zielbild (BP-021.03): Schieferprobe aus jeder Klickfolge im Sammellauf 31.
@@ -2374,6 +2386,76 @@ LOG.update(Schalterspiel="Sammlung31-Linux", Landkartespiel="Sammlung31-Linux") 
 # (BP-100.03). Die Egoprobe prüft das, die Belegart steht darum auf dem Sammellauf 31.
 LOG.update(Egospiel="Sammlung31-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
 EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-012.05: Außenflächen weit draußen kaufen und nutzen. Heuwiese, Streuobstwiese, Waldstück und Fischweiher zum
+# Selbstbewirtschaften, Schafweide und Acker in Pacht, fest je Startwert in erkundeten Gebieten, Kauf über den gemeinsamen
+# Buchungsweg, Weg herrichten, Gang mit Ertrag nach Jahreszeit und Pacht am ersten Morgen. Das Paket ändert Zeichen, Zeiger,
+# Legende und Auswahl der Landkarte, die Meldung nach dem Erkunden, Seitenleiste und Schild am Hofrand, die Hofsuche und die
+# Hilfe zu Landkarte und Grundstücken. Darum stehen Landkarte, Fundstellen, Dörfer, Umland und Fensterhilfe auf demselben Lauf.
+LOG.update(Aussenflaechekern="Sammlung32-Linux", Aussenflaechespiel="Sammlung32-Linux",  # ↳ Ein Lauf für die Außenflächen,
+           Landkartekern="Sammlung32-Linux", Landkartespiel="Sammlung32-Linux", Fundstellenspiel="Sammlung32-Linux",  # ↳ für Landkarte und Fundstellen,
+           Nachbardorfspiel="Sammlung32-Linux", Dorfwunschspiel="Sammlung32-Linux",  # ↳ die Dörfer auf derselben Karte,
+           Umlandkern="Sammlung32-Linux", Umlandspiel="Sammlung32-Linux",  # ↳ das Umland mit Seitenleiste und Schild am Hofrand
+           Fensterhilfekern="Sammlung32-Linux", Fensterhilfespiel="Sammlung32-Linux")  # ↳ und die Hilfe.
+PROBE_TYPES.update(Aussenflaechekern="Kern", Aussenflaechespiel="Spiel")  # ↳ Trennt Erzeugung, Kauf, Ertrag, Pacht, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Aussenflaechekern="Sechs Nutzungen, zwölf Lagen und 14 Verkäufer, Flächen fest je Startwert in fünf Gegenden nur in freien Gebieten, Kauf erst nach dem Erkunden als Grundstück ohne Hoffläche, jede weitere ein Viertel teurer bis acht, Weg mit kürzerem Gang, Heu im späten Frühling auf den Heuboden und an den Nachbarhof, Obst je Baum, Weiher mit Angel, Abfischen und Winter, Pacht am ersten Herbstmorgen, Aufträge unterwegs abgewiesen, falsche Speicherteile abgelehnt, im Preisschutz sieben Vorschauen ohne Wirkung, Kauf, Gänge und Pachtmorgen nach Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Aussenflaechespiel="Texte aller Flächen aus 30 Gegenden in Ansicht und Zeiger, Fähnchen erst nach dem Gang mit Lage am Zeiger und „Zur Fläche“, Kauf, Weg und Laden, Hingehen mit Schild am Ausgang und Speichern unterwegs, Heu für genau den angekündigten Erlös, danach bis morgen gesperrt, verpachtete Fläche ohne Gang mit nächster Pacht, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
+
+# Eigene Stimme beim Plaudern (BP-058.15). Geburtstag, Fest, Wetter, Jahreszeit, Hof, Einkauf und Dorfschau mit eigenen
+# Sätzen je Person. Kern und Fenster der Freundschaft stehen auf dem Sammellauf 32, der auch den Markttipp ohne Verb
+# prüft. Das Paket selbst lief als Stimme-Plaudern-Linux, nach der Sammellandung 30 als Dorfbewohner-S30-Linux.
+LOG.update(Freundschaftkern="Sammlung32-Linux", Freundschaftspiel="Sammlung32-Linux")  # ↳ Eigene Stimme, Markttipp und das Fenster der Freundschaft aus dem Sammellauf 32.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 168 Sätzen in 18 Anlässen, je Person und Anlass mindestens zwei im Wechsel von Tag zu Tag und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Umfang der Kernprobe samt Markttipp aus der Sammellandung 30.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 168 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# Vierter Bogen der Geschichten (BP-058.19). Kapitel 16 bis 20 je Person im Wochenabstand nach dem dritten Bogen.
+# Kern und Fenster der Geschichten stehen auf dem Sammellauf 32, das Paket selbst lief als Vierter-Bogen-Linux.
+LOG.update(Dorfgeschichtenkern="Sammlung32-Linux", Dorfgeschichtenspiel="Sammlung32-Linux")  # ↳ Tabelle, vierter Bogen und Seite Geschichte aus demselben Lauf wie die Freundschaft.
+EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 208 Fassungen und 64 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, der vierte Bogen eine Woche nach Kapitel 15, "
+                "Tomaten und Verkauf ändern die Kapitel 3 und 5, Lauch das Kapitel 18, 16 Bedingungen aus dem Spielstand, 32 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, "
+                "ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 80 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit dem vierten Bogen.
+                Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle 208 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
+                "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
+
+# BP-047.14: Fischarten nach Jahreszeit, Tageszeit und Wetter. Fünf neue Arten an Talbach und Auensee mit Beißzeit, Räucherware,
+# Anlässen und der Wertung Fischarten. Umland, Räucherkammer, Heimatkunde, Anlässe, Freundschaft, Dorfschau und Hofchronik
+# zählen oder zeigen die neuen Arten mit, darum stehen ihre Arten auf demselben Lauf. Seit der Sammellandung 29 teilen
+# die neuen Fische die Echos der Lieferungen über Fisch und Räucherfisch vom Hof, auch das Echo steht auf diesem Lauf.
+# Seit der Sammellandung 30 zählen Anlässe und Echos dazu die Kuhmilch, die Texte nennen beides.
+LOG.update(Fischartenkern="Sammlung32-Linux", Fischartenspiel="Sammlung32-Linux", Umlandkern="Sammlung32-Linux", Umlandspiel="Sammlung32-Linux",  # ↳ Neue Arten und das Umland,
+           Raeucherkammerkern="Sammlung32-Linux", Raeucherkammerspiel="Sammlung32-Linux", Regionkern="Sammlung32-Linux", Anlasskern="Sammlung32-Linux",  # ↳ Räucherkammer, Heimatkunde und Anlässe,
+           Chronikkern="Sammlung32-Linux", Freundschaftkern="Sammlung32-Linux", Echokern="Sammlung32-Linux")  # ↳ Hofchronik mit Dorfschau, Freundschaft und Echos aus demselben Lauf.
+PROBE_TYPES.update(Fischartenkern="Kern", Fischartenspiel="Spiel")  # ↳ Trennt Katalog, Beißregeln, Auftrag und Fang im Kern vom Fenster im Client.
+EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, Käufer, Tierkarte, Räucherware, Dorfschau und Weltmarkt, 75 Beißregeln für drei Tageszeiten und fünf Wetterlagen, "
+                "Tageszeit im Auftrag auch nach dem Laden, drei falsche Aufträge abgelehnt, Arten mit Beißzeit vor Forelle und Barsch an jedem Tag, jede Art über echte Gänge und Tageswechsel gefangen, "
+                "Wels selten, Wertung Fischarten und Abneigung der Marktfrau im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Fischartenspiel="Zeilenbreiten des Talbachs für jede Jahreszeit, Tageszeit und jedes Wetter, Sommermorgen mit Saibling und Ausblick auf den Wels, Beißzeiten im Hinweis, "
+                "Abendfang über das Fenster mit dem Wels im Lager, Räucherkammer mit neun Arten, Hecht ohne Fang gesperrt mit Weg ins Umland, Räucherwels und Laden im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch, "
+                "Schleie, Forelle, Barsch, Saibling, Äsche, Hecht, Zander und Wels über das Weltmenü, Verkauf aller neun Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, "
+                "Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der zehn Karten und Preisschutz im Linux-Kern",  # ↳ Neun Räucherwaren seit BP-047.14.
+                Raeucherkammerspiel="Modell im Bauplatz, Auslage der neun Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, "
+                "Bachforelle über das Weltmenü, F1, Objekthilfe, Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe",  # ↳ Auslage aller neun Räucherfische.
+                Anlasskern="384 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, "
+                "auch für die fünf neuen Fische und ihre Räucherwaren mit je zwei eigenen Anlässen je Jahreszeit im ersten Jahr, der häufigste bei höchstens 29 %, "
+                "ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, Kuhmilch mit vier Anlässen im Café und vier im Gasthof, keine Namen, Termine und Zahlen, "
+                "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst "
+                "und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Anlässe samt neuen Fischen und Kuhmilch.
+                Echokern="251 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, auch für die Kuhmilch in Café und Gasthof "
+                "und für die fünf neuen Fische und ihre Räucherwaren über die Sätze zu Fisch und Räucherfisch vom Hof, jede Zeile erreichbar, kein Satz wie ein Anlass, "
+                "Verteilung genau nach Gewicht, sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, "
+                "fremde und ältere Belege ohne Echo, ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern")  # ↳ Echos samt neuen Fischen und Kuhmilch.
+
+# BP-086.04: Höfe des Tals im Jahresvergleich. Jahresstände, Vergleich, Zeile im Talboten und Seite stammen aus einem Lauf.
+# Die Kernproben der Dorfnachrichten zählen seither die freie Kopfzeile des Jahresvergleichs mit, darum ziehen sie mit.
+LOG.update(Jahresvergleichkern="Sammlung32-Linux", Jahresvergleichspiel="Sammlung32-Linux", Dorfnachrichtenkern="Sammlung32-Linux", Wetterlagekern="Sammlung32-Linux")  # ↳ Jahresvergleich und Dorfnachrichten mit seiner Kopfzeile aus einem Lauf.
+PROBE_TYPES.update(Jahresvergleichkern="Kern", Jahresvergleichspiel="Spiel")  # ↳ Trennt Jahresstände und Vergleich im Kern von der Seite im Talboten.
+EVIDENCE.update(Jahresvergleichkern="Gespielter Hof über vier Jahre mit Börse und drei Nachbarhöfen, jeder Jahresstand deines Hofs unabhängig aus den Tagesberichten nachgerechnet, Rangfolge, Anteile, Medaillen und Ansehen, erste Woche mit Zeile im Talboten und einer Meldung, Honig im Umsatz und Bauteile nur im Ergebnis, angehaltene Nachbarhöfe, Börse mitten im Jahr und nach Lieferungen unter Bloom World, ältere Spielstände mit 14 und 28 Tagen je Jahreszeit, Hof ohne Börse und 17 beschädigte Jahresstände im Linux-Kern",
+                Jahresvergleichspiel="Hofsuche ohne vollständiges Jahr mit Erklärung, Zeile im Talboten mit Verweis zur Seite, gezeichnete Werte gleich dem Kern, Breite aller Zeilen mit längsten Namen und größten Beträgen, Reiter zwischen zwei Jahren, Rückwege, Fensterwechsel, Hofsuche nach der ersten Woche, Bedienregeln und Ansehen ohne Wirkung im Linux-Client")  # ↳ Was die beiden Proben belegen.
+EVIDENCE.update(Dorfnachrichtenkern=EVIDENCE["Dorfnachrichtenkern"].removesuffix(" im Linux-Kern")+", Jahresvergleich nur in einer freien Kopfzeile unter Wetterlage und Jahreszeit im Linux-Kern")  # ↳ Ergänzt den Umfang um den Platz des Jahresvergleichs.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

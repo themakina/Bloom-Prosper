@@ -224,10 +224,17 @@ inn|baerlauchpesto loewenzahnhonig|*|1|Der Gasthof kocht ein Menü mit Wildem au
 inn|beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice|*|1|Für den Stammtisch braucht die Küche Eingelegtes.
 inn|sauce baerlauchpesto loewenzahnhonig forellencreme beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|2|Der neue Saal des Gasthofs ist für eine Feier gebucht.
 inn|sauce baerlauchpesto loewenzahnhonig beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|3|Der Gasthof stellt Gläser aus dem Tal in die Gaststube.
-inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|1|Die Küche im Gasthof plant das Tagesgericht.
+inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|1|Die Küche im Gasthof plant das Tagesgericht.
 inn|carp tench|*|1|Freitags gibt es im Gasthof Fisch aus dem Teich.
-inn|forelle barsch|*|1|Der Gasthof brät Fisch aus dem Talbach.
-inn|raeucherschleie raeucherforelle|*|1|Zur Brotzeit reicht der Gasthof Räucherfisch.
+inn|forelle barsch saibling aesche|*|1|Der Gasthof brät Fisch aus dem Talbach.
+inn|hecht zander wels|*|1|Der Gasthof serviert Fisch aus dem Auensee.
+inn|wels|*|1|Ein großer Wels ist im Gasthof eine kleine Sensation.
+inn|hecht|3|1|Zu Weihnachten steht im Gasthof Hecht auf der Karte.
+inn|saibling|*|1|Die Küche brät Bachsaibling in brauner Butter.
+inn|aesche|*|1|Ein Stammgast wünscht sich Äsche nach Müllerin Art.
+inn|hecht|2 3|1|In der kalten Zeit kocht der Gasthof Hechtklößchen.
+inn|raeucherschleie raeucherforelle raeuchersaibling raeucheraesche raeucherzander|*|1|Zur Brotzeit reicht der Gasthof Räucherfisch.
+inn|zander raeucherzander|*|2|Im neuen Saal gibt es Zander auf Linsen.
 inn|kaese|*|1|Der Gasthof backt Flammkuchen mit Ziegenkäse.
 # Kuhmilch der Rinder (BP-051.03): Nachtisch, Kartoffelbrei im Herbst und Winter, Pfannkuchen im Frühling und Sommer, ab
 #   dem zweiten Jahr für den Saal. Zwei eigene Sätze je Jahreszeit wie im Café.
@@ -235,8 +242,8 @@ inn|kuhmilch|*|1|Der Gasthof kocht Milchreis als Nachtisch.
 inn|kuhmilch|2 3|1|Für den Kartoffelbrei zum Braten fehlt frische Milch.
 inn|kuhmilch|0 1|1|Für Pfannkuchen mit Gartenkräutern fehlt frische Milch.
 inn|kuhmilch|*|2|Für den Saal rührt die Küche eine Vanillecreme an.
-inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|2|Im neuen Saal steht ein Buffet für eine Feier bereit.
-inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|3|Gäste aus der Stadt fragen nach Spezialitäten vom Hof.
+inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|2|Im neuen Saal steht ein Buffet für eine Feier bereit.
+inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|3|Gäste aus der Stadt fragen nach Spezialitäten vom Hof.
 inn|baerlauch loewenzahn|*|1|Die Küche würzt das Tagesgericht mit frischen Kräutern.
 inn|baerlauch loewenzahn|0|1|Der Gasthof kocht eine Suppe aus Frühlingskräutern.
 inn|baerlauch loewenzahn|*|2|Die Küche probiert ein neues Menü mit Wildkräutern.
@@ -342,16 +349,17 @@ market|schlehengelee hagebuttenmark pfirsichkompott|*|1|Der Markt sucht Süßes 
 market|apfelsaft|*|1|Am Marktstand fragen Kinder nach Apfelsaft.
 market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|2|Am Markt gibt es jetzt einen eigenen Tisch für Vorräte.
 market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|3|Der Markt packt Geschenkkörbe mit Gläsern aus dem Tal.
-market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|1|Am Marktstand fragen Kunden nach Waren vom Hof.
+market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|1|Am Marktstand fragen Kunden nach Waren vom Hof.
 market|honig wachs kerze|*|1|Am Markt gibt es einen Tisch mit Bienenwaren.
 market|kerze|2 3|1|In der dunklen Jahreszeit sind Kerzen am Markt gefragt.
 market|honig wachs kerze|*|2|Der Imkertisch am Markt ist jeden Samstag leer gekauft.
 market|wolle garn|*|1|Am Markt sucht eine Strickrunde Wolle aus dem Tal.
 market|wolle garn|*|2|Die Strickrunde vom Markt trifft sich jetzt jede Woche.
 market|kaese joghurt|*|1|Am Kühlstand des Markts fehlen Milchprodukte vom Hof.
-market|raeucherkarpfen raeucherbarsch|*|1|Am Markt fragen Kunden nach Räucherfisch zum Abendbrot.
-market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|2|Am zweiten Marktstand gibt es jetzt Hofwaren aus dem Tal.
-market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|3|Händler aus der Stadt kaufen jetzt am Markt ein.
+market|raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|1|Am Markt fragen Kunden nach Räucherfisch zum Abendbrot.
+market|raeucherwels|*|1|Ein ganzer Räucherwels ist am Markt eine Attraktion.
+market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|2|Am zweiten Marktstand gibt es jetzt Hofwaren aus dem Tal.
+market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|3|Händler aus der Stadt kaufen jetzt am Markt ein.
 market|heidelbeere schlehe holunderbeere hagebutte|*|1|Am Markt gibt es eine Kiste mit Wildfrüchten.
 market|heidelbeere schlehe holunderbeere hagebutte|*|2|Bäcker aus dem Tal kaufen am Markt Wildfrüchte.
 market|heidelbeere schlehe holunderbeere hagebutte|*|3|Ein Laden in der Stadt bestellt Obst über den Markt.

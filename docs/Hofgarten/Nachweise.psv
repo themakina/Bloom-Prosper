@@ -379,6 +379,9 @@ nachbardorfspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Nachbardorfspiel|OK NACH
 dorfwunsch31|TalCore/TownWishes.cs|TalTests/TownTests.cs|Dorfwunschkern|OK DORFWÜNSCHE ·|Wishes
 dorfwunschschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Dorfwunschkern|OK DORFWÜNSCHE IM PREISSCHUTZ ·|Wishes
 dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFWÜNSCHE IM SPIEL ·|TownWishChecks
+aussenflaeche31|TalCore/OutfieldWork.cs|TalTests/OutfieldTests.cs|Aussenflaechekern|OK AUSSENFLÄCHEN ·|Run
+aussenflaecheschutz|TalCore/OutfieldWork.cs|TalTests/PriceGuard.cs|Aussenflaechekern|OK AUSSENFLÄCHEN IM PREISSCHUTZ ·|OwnLand
+aussenflaechespiel31|Tal/OutfieldView.cs|Tal/OutfieldMapChecks.cs|Aussenflaechespiel|OK AUSSENFLÄCHEN IM SPIEL ·|OutfieldMapChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -447,6 +450,7 @@ vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBES
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
 pfuetzenhimmel31|Tal/TerrainSkin.cs|Tal/ArtChecks.cs|Lichtspiel|OK PFÜTZENHIMMEL ·|PuddleSkyChecks
+klarglas31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Klarglas|OK KLARGLAS ·|GlassClarityChecks
 laubgruen31|Tal/LensPass.cs|Tal/ArtChecks.cs|Laubgruen|OK LAUBGRÜN ·|LeafGreenChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 schieferflechten31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Schieferflechten|OK SCHIEFERFLECHTEN ·|SlateLichenChecks
@@ -629,6 +633,8 @@ konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK N
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
 nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK BETRIEBSBUCH ·|Run
 hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
+jahresvergleich|TalCore/RivalYears.cs|TalTests/YearRaceTests.cs|Jahresvergleichkern|OK JAHRESVERGLEICH ·|Run
+jahresvergleichspiel|Tal/YearPaper.cs|Tal/YearPaperChecks.cs|Jahresvergleichspiel|OK JAHRESVERGLEICH SEITE ·|YearPaperChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -1523,3 +1529,8 @@ wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DO
 wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
 echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
 echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks
+dorfprojekte|TalCore/VillageProjects.cs|TalTests/ProjectTests.cs|Dorfprojektkern|OK DORFPROJEKTE ·|Run
+dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektkern|OK DORFPROJEKTE IM PREISSCHUTZ ·|Donated
+dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks
+fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
+fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks

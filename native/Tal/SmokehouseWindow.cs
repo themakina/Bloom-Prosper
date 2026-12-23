@@ -2,9 +2,10 @@ using Godot;  // ↳ Importiert Godot
 using Bloom;  // ↳ Gemeinsame Ergebnisse und Geldanzeige.
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Fenster der Räucherkammer (BP-047.13). Links die vier Fischarten mit dem frischen Fang im Haus und dem Räucherfisch im
+// Fenster der Räucherkammer (BP-047.13). Links die Fischarten mit dem frischen Fang im Haus und dem Räucherfisch im
 // Lager, rechts der gewählte Gang mit Güte, Menge, Spänen, Frist, Marktwert und Weg. Der Gang wird wie am Ufer vorgemerkt
 // und erst an der Kammer bezahlt. Ohne passenden Fisch führen Wege zum Dorfsee und ins Umland.
+// BP-047.14 · Neun Fischarten passen als einzeilige Liste untereinander. Ohne Fang nennt die Tafel die Beißzeit der Art.
 public partial class Hud  // ↳ Teil der Oberfläche.
 {  // ↳ Beginn von Hud
     string smokeFish="carp";  // ↳ Gewählte Fischart im Fenster der Räucherkammer.
@@ -17,7 +18,8 @@ public partial class Hud  // ↳ Teil der Oberfläche.
     }  // ↳ Ende von ResetSmoke
 
     // Zeichen für Räucherkammer und Räucherfische. Die Fische haben den Umriss aus FishIcon, goldbraun geräuchert und mit
-    // dem Faden, an dem sie in der Kammer hingen. Barsch mit Streifen, Forelle mit Tupfen.
+    // dem Faden, an dem sie in der Kammer hingen. Barsch mit Streifen, Forelle mit Tupfen, seit BP-047.14 Saibling mit
+    // hellen Tupfen, Äsche mit Rückenfahne, Hecht mit Schnauze, Zander mit feinen Binden und Wels mit Barteln.
     void SmokeIcon(string key,float x,float y,float size){  // ↳ Aufruf aus Icon.
         float s=size/100;  // ↳ Alle Maße beziehen sich auf ein Feld von 100 Punkten.
         Vector2 At(float u,float v)=>new(x+s*u,y+s*v);  // ↳ Punkt relativ zur Mitte.
@@ -41,12 +43,19 @@ public partial class Hud  // ↳ Teil der Oberfläche.
         Color back=new(key=="raeucherschleie"?"5f3a1c":"7a4a22"),belly=new("d29a48"),fin=new("5c3417");  // ↳ Goldbraun, die Schleie etwas dunkler.
         DrawLine(At(-43,-2),At(-43,-34),new Color("efe3c4"),Math.Max(1,2*s));DrawCircle(At(-43,-36),3*s,new Color("efe3c4"));  // ↳ Hängefaden mit Schlaufe.
         DrawColoredPolygon([At(-22,0),At(-46,-22),At(-41,0),At(-46,21)],fin);  // ↳ Schwanzflosse.
-        DrawColoredPolygon([At(-25,-13),At(3,-30),At(17,-15)],back);  // ↳ Rückenflosse.
+        if(fish?.Fish=="aesche")DrawColoredPolygon([At(-26,-12),At(-22,-38),At(-4,-42),At(12,-33),At(17,-15)],back);  // ↳ Große Rückenfahne der Äsche.
+        else DrawColoredPolygon([At(-25,-13),At(3,-30),At(17,-15)],back);  // ↳ Rückenflosse.
         DrawColoredPolygon([At(-33,0),At(-15,-16),At(12,-21),At(34,-14),At(46,-1),At(37,6),At(17,16),At(-11,14)],back);  // ↳ Körper.
         DrawColoredPolygon([At(-30,0),At(-9,-7),At(24,-9),At(45,-1),At(30,13),At(9,18),At(-13,13)],belly);  // ↳ Goldener Bauch.
         DrawColoredPolygon([At(-15,20),At(-7,1),At(10,4)],fin);  // ↳ Bauchflosse.
         if(fish?.Fish=="barsch")for(int i=0;i<3;i++)DrawLine(At(-12+i*12,-16),At(-9+i*12,6),new Color("4a2a12"),Math.Max(1,3*s));  // ↳ Querstreifen des Barschs.
         if(fish?.Fish=="forelle")foreach(var (u,v) in new[]{(-10f,-8f),(2f,-12f),(14f,-7f),(-2f,2f)})DrawCircle(At(u,v),2.4f*s,new Color("8f2f1c"));  // ↳ Rote Tupfen der Forelle.
+        switch(fish?.Fish){  // ↳ Merkmale der Fische aus Talbach und Auensee (BP-047.14).
+            case "saibling":foreach(var (u,v) in new[]{(-12f,-10f),(0f,-14f),(12f,-10f),(-4f,-2f),(8f,-1f)})DrawCircle(At(u,v),2.2f*s,new Color("e2b46a"));break;  // ↳ Helle Tupfen.
+            case "hecht":DrawColoredPolygon([At(43,-7),At(50,-3),At(50,2),At(43,5)],back);foreach(var (u,v) in new[]{(-12f,-7f),(0f,-9f),(12f,-8f),(-6f,1f),(6f,2f)})DrawCircle(At(u,v),2.2f*s,new Color("c79a52"));break;  // ↳ Lange Schnauze und helle Flecken.
+            case "zander":for(int i=0;i<5;i++)DrawLine(At(-18+i*9,-15),At(-16+i*9,6),new Color("4a2a12"),Math.Max(1,2*s));break;  // ↳ Fünf feine Querbinden.
+            case "wels":foreach(var (u,v) in new[]{(40f,14f),(30f,22f)})DrawLine(At(44,2),At(u,v),new Color("3a2414"),Math.Max(1,1.8f*s));break;  // ↳ Zwei Barteln am Maul.
+        }  // ↳ Ende der Merkmale.
         DrawCircle(At(30,-5),5*s,new Color("3a2414"));  // ↳ Geräuchertes Auge.
     }  // ↳ Ende von SmokeIcon
 
@@ -91,18 +100,18 @@ public partial class Hud  // ↳ Teil der Oberfläche.
         int fresh=Smokery.Goods.Sum(g=>FreshFish(g.Fish));  // ↳ Räucherbarer Fang im Haus.
         T("Fang im Haus",197,220,300,25,Ink,false,true);  // ↳ Überschrift der Liste.
         T(fresh==0?"kein frischer Fisch":Many(fresh,"frischer Fisch","frische Fische"),501,221,338,18,Green,false,true,true);  // ↳ Summe rechts.
-        int y=256;  // ↳ Erste Zeile.
-        foreach(var g in Smokery.Goods){  // ↳ Je Fischart eine Zeile.
+        int y=254;  // ↳ Erste Zeile.
+        foreach(var g in Smokery.Goods){  // ↳ Je Fischart eine Zeile von 44 Punkten, neun passen bis zum Hinweis (BP-047.14).
             bool on=g.Fish==smokeFish;int free=FreshFish(g.Fish),stock=SmokedStock(g.Key);  // ↳ Auswahl, Fang und Lager.
-            RowCard(new Rect2(195,y,646,98),"Fisch "+g.Fish,()=>{smokeFish=g.Fish;smokeGrade=-1;smokeUnits=0;},on,radius:Botanical.Sheet);  // ↳ Wählt die Fischart.
-            Icon(g.Fish,250,y+49,78);  // ↳ Frischer Fisch aus Teich, Dorfsee oder Talbach.
-            T(Valley.Content.Goods[g.Fish].Name,312,y+31,190,22,on?Milk:Ink,false,true);  // ↳ Name des Fischs.
-            T(free==0?"keiner im Haus":$"{free} im Haus",560,y+31,248,18,on?Milk:Ink,false,true,true);  // ↳ Frischer Fang.
-            T($"ergibt {g.Name}   ·   {Euro.Show(Valley.Content.Goods[g.Key].Base)}",312,y+66,330,16,on?Ochre:Green);  // ↳ Räucherware und Grundpreis.
-            if(stock>0)T($"{stock} im Lager",650,y+66,158,16,on?Sub:Fade,false,false,true);  // ↳ Schon geräucherter Vorrat.
-            y+=108;  // ↳ Nächste Zeile.
+            RowCard(new Rect2(195,y,646,44),"Fisch "+g.Fish,()=>{smokeFish=g.Fish;smokeGrade=-1;smokeUnits=0;},on,radius:Botanical.Sheet);  // ↳ Wählt die Fischart.
+            Icon(g.Fish,225,y+22,38);  // ↳ Frischer Fisch aus Teich, Dorfsee oder Talbach.
+            T(Valley.Content.Goods[g.Fish].Name,254,y+22,124,17,on?Milk:Ink,false,true);  // ↳ Name des Fischs.
+            T($"ergibt {g.Name}   ·   {Euro.Show(Valley.Content.Goods[g.Key].Base)}",384,y+22,250,15,on?Ochre:Green);  // ↳ Räucherware und Grundpreis.
+            T(free==0?"keiner im Haus":$"{free} im Haus",636,y+22,106,15,on?Milk:Ink,false,false,true);  // ↳ Frischer Fang.
+            if(stock>0)T($"{stock} im Lager",748,y+22,82,14,on?Sub:Fade,false,false,true);  // ↳ Schon geräucherter Vorrat.
+            y+=49;  // ↳ Nächste Zeile.
         }  // ↳ Ende der Fischarten.
-        Hint("Karpfen und Schleie aus Teich oder Dorfsee, Bachforelle und Flussbarsch vom Streifzug zum Talbach. Frischer Fisch hält nur bis zum folgenden Tag.",199,704,630,Fade,17,23);  // ↳ Woher der Fisch kommt.
+        Hint("Karpfen und Schleie aus Teich oder Dorfsee, die übrigen Fische vom Streifzug zum Talbach. Frischer Fisch hält nur bis zum folgenden Tag.",199,704,630,Fade,17,23);  // ↳ Woher der Fisch kommt.
 
         Box(866,202,538,561,Pine,19);  // ↳ Rechte Tafel.
         var product=Smokery.Of(smokeFish)!;var good=Valley.Content.Goods[product.Key];  // ↳ Räucherware der gewählten Art.
@@ -112,10 +121,11 @@ public partial class Hud  // ↳ Teil der Oberfläche.
         int[] grades=[V.FreeIngredient(smokeFish,0),V.FreeIngredient(smokeFish,1),V.FreeIngredient(smokeFish,2)];  // ↳ Freier Fang je Güte.
         var (best,most)=V.SmokeChoice(smokeFish);  // ↳ Vorschlag des Kerns.
         if(most==0){  // ↳ Von dieser Art liegt nichts im Haus.
-            bool brook=Outskirts.IsGood(smokeFish);  // ↳ Forelle und Barsch stammen aus dem Talbach.
-            string none=smokeFish switch{"forelle"=>"keine frische Bachforelle","barsch"=>"kein frischer Flussbarsch","tench"=>"keine frische Schleie",_=>"kein frischer Karpfen"};  // ↳ Artikel nach dem Geschlecht des Fischs.
-            Hint($"Im Haus liegt {none}. "+(brook?"Bachforelle und Flussbarsch bringt der Streifzug zum Talbach mit Tageskarte.":"Karpfen und Schleie fängst du am Dorfsee oder im eigenen Teich.")+  // ↳ Woher der Fisch kommt.
+            var wild=Outskirts.Find(smokeFish);bool she=smokeFish is "forelle" or "tench" or "aesche";  // ↳ Fisch aus dem Talbach oder null, weibliche Fischnamen.
+            string name=Valley.Content.Goods[smokeFish].Name,none=she?$"keine frische {name}":$"kein frischer {name}";  // ↳ Artikel nach dem Geschlecht des Fischs.
+            Hint($"Im Haus liegt {none}. "+(wild!=null?$"{(she?"Sie":"Er")} beißt am Talbach {Outskirts.BiteNote(wild)}.":"Karpfen und Schleie fängst du am Dorfsee oder im eigenen Teich.")+  // ↳ Woher der Fisch kommt, am Bach mit Beißzeit (BP-047.14).
                 " Räuchere den Fang am Fangtag oder am Tag danach.",right+4,340,476,Sub,17,23);  // ↳ Frischer Fisch hält nur bis zum folgenden Tag.
+            bool brook=wild!=null;  // ↳ Weg ins Umland statt zum Dorfsee.
             if(brook)LinkButton(right,460,220,44,"Ins Umland",()=>OpenOutskirts(),dark:true,control:"Ins Umland");  // ↳ Streifzug zum Talbach.
             else if(S.Sites.Find(x=>x.Kind=="lake") is {} lake)LinkButton(right,460,220,44,"Zum Dorfsee",()=>{App.Open("fishery");App.Selected=lake.Id;},dark:true,control:"Zum Dorfsee");  // ↳ Angeln am See.
             Button(right,684,493,55,"Fische räuchern",()=>{},blocked:"Im Haus liegt kein frischer Fisch dieser Art.",primary:true,dark:true,size:18,control:"Fische räuchern");  // ↳ Gesperrt mit Grund.

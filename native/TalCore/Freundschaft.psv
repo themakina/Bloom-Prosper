@@ -4,7 +4,7 @@
 person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Lavendel und Sonnenblumen passen nicht in meine Gaststube.|tomato|wunsch|tomato egg carp pumpkin sauce
 person|3|Ich mahle drüben in der Mühle.|1|9|jam|Erdbeerkonfitüre gibt es bei mir schon jeden Morgen.|carrot|wetter|potato carrot chard apfelkraut broadbean
 person|4|Mir gehört das kleine Café.|2|3|onion garlic|Zwiebeln und Knoblauch passen nicht ins Café.|berry|haustuer|apple berry lavender jam mintsyrup
-person|5|Ich stehe jeden Morgen am Wochenmarkt.|3|11|carp tench forelle barsch|Fisch hat am Markt seinen eigenen Stand.|sunflower|markt|sunflower lavender pflaumenmus quittengelee cucjar
+person|5|Ich stehe jeden Morgen am Wochenmarkt.|3|11|carp tench forelle barsch saibling aesche hecht zander wels|Fisch hat am Markt seinen eigenen Stand.|sunflower|markt|sunflower lavender pflaumenmus quittengelee cucjar
 # brief|Haushalt|Stufe 1 bis 5|Brief beim Erreichen der Stufe
 brief|2|1|Schön, dass du so oft vorbeischaust. Im Gasthof erzählen die Leute schon von deinem Hof.
 brief|2|2|Du hast ein gutes Gespür für frische Ware. Komm ruhig öfter auf einen Plausch vorbei.
@@ -26,10 +26,190 @@ brief|5|2|Ich höre am Stand jeden Tag, was die Leute suchen. Frag mich ruhig da
 brief|5|3|Ein Händler teilt nicht jede Saat. Dir gebe ich gern etwas ab.
 brief|5|4|Ein Plausch mit dir ist die beste Pause vom Marktgeschrei.
 brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
-# kapitel|Haushalt|Kapitel 1 bis 15|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
-# Jede Person erzählt drei aufeinander aufbauende Geschichten in 15 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
-# Guter Nachbarschaft und so weiter, 9 bis 15 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
-# den Kapiteln 11 bis 15 eine Woche. So geht die Geschichte nach der höchsten Stufe noch fünf Wochen weiter.
+# stimme|Haushalt|Thema|Fall|Satz
+# Eigene Stimme beim Plaudern (BP-058.15): Geburtstag, Fest, Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt
+# jede Person mit eigenen Sätzen. Thema ist die Kennung der Gesprächszeile, Fall der Anlass: birthday today für den Geburtstag
+# (der Satz beginnt mit „Heute habe ich Geburtstag.“), feast today für das Jahreszeitenfest {fest}, das mit „zum“ steht, weather
+# sun, cloud, mist, rain und snow für das Wetter von heute (die Ansage für morgen hängt das Spiel an), season any für die
+# Jahreszeit {zeit} mit der Ware {ware} am Satzende, farm ripe1, ripe, growing1 und growing für ein oder {n} Beete reif oder in
+# Kultur, patron today, yesterday und days für den Einkauf heute, gestern oder an {n} Tagen und show today, tomorrow und soon
+# für die Dorfschau {schau} heute, morgen und in {n} Tagen. Jeder Satz nennt die Platzhalter seines Falls, dazu nach Belieben
+# die Namen wie bei den Kapiteln. Waren heißen mal in der Einzahl, mal in der Mehrzahl. Je Person und Fall stehen mindestens
+# zwei Sätze, sie wechseln Tag für Tag.
+stimme|2|birthday|today|Heute habe ich Geburtstag. {emil} hat mir einen Kuchen gebacken, stell dir vor!
+stimme|2|birthday|today|Heute habe ich Geburtstag. Großmutter hat an diesem Tag die ganze Stube eingeladen.
+stimme|2|feast|today|Schön, dass du zum {fest} gekommen bist! Ich habe für das ganze Dorf gekocht.
+stimme|2|feast|today|Zum {fest} gehört eine volle Tafel. Setz dich, es ist genug für alle da.
+stimme|2|weather|sun|So viel Sonne! Da riecht der ganze Dorfplatz nach meiner Küche.
+stimme|2|weather|sun|Bei Sonne kommen die Gäste später, aber sie bleiben länger.
+stimme|2|weather|sun|Bei Sonne hängte Großmutter die Tischdecken in den Hof. Ich auch.
+stimme|2|weather|cloud|Grauer Himmel, aber trocken. Genau das richtige Wetter für einen Eintopf.
+stimme|2|weather|cloud|Bei Wolken sitzen die Gäste lieber drinnen. Dann ist die Stube schön voll.
+stimme|2|weather|cloud|Kein Regen, keine Sonne. An solchen Tagen kocht {emil} am liebsten Suppe.
+stimme|2|weather|mist|Bei Nebel finden die Gäste den Gasthof an der Laterne. Ich zünde sie früh an.
+stimme|2|weather|mist|Bei Nebel schmeckt Suppe doppelt so gut, sagte Großmutter immer.
+stimme|2|weather|mist|So ein Nebel schluckt jedes Geräusch. Selbst der Stammtisch redet leiser.
+stimme|2|weather|rain|Bei Regen kommen die Gäste früh. Dann koche ich einen großen Topf Suppe.
+stimme|2|weather|rain|Regen trommelt auf das Dach. Am Ofen ist jeder Platz besetzt.
+stimme|2|weather|rain|Wer bei diesem Regen kommt, bekommt bei mir Tee aufs Haus.
+stimme|2|weather|snow|Schnee! Die Kinder bauen schon einen Schneemann vor dem Gasthof.
+stimme|2|weather|snow|Bei Schnee will jeder Gast Großmutters Eintopf. Die Küche bleibt warm.
+stimme|2|weather|snow|Klopf dir den Schnee von den Stiefeln, bevor du in die Stube kommst.
+stimme|2|season|any|Im {zeit} koche ich am liebsten mit {ware}.
+stimme|2|season|any|Im {zeit} fragen meine Gäste immer nach einem Gericht mit {ware}.
+stimme|2|season|any|Im {zeit} steht bei mir ganz oben auf der Tafel: {ware}.
+stimme|2|farm|ripe1|Bei dir ist ein Beet erntereif. Wenn du erntest, denk an meine Küche.
+stimme|2|farm|ripe1|Ein Beet bei dir ist reif. Großmutter hätte schon den Korb geholt.
+stimme|2|farm|ripe|Bei dir sind {n} Beete erntereif. Da läuft {emil} das Wasser im Mund zusammen.
+stimme|2|farm|ripe|{n} reife Beete auf einmal! Da schreibe ich gleich die Karte für morgen neu.
+stimme|2|farm|growing1|Auf deinem Hof wächst ein Beet heran. Ich bin gespannt, was daraus wird.
+stimme|2|farm|growing1|Ein einzelnes Beet in Kultur. So hat Großmutters Küchengarten auch angefangen.
+stimme|2|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Dann kann ich bald neu planen.
+stimme|2|farm|growing|{n} Beete in Kultur bei dir. Meine Gäste fragen jetzt schon nach frischem Gemüse.
+stimme|2|patron|today|Danke für den Einkauf heute. {emil} hat die Ware schon in die Küche getragen.
+stimme|2|patron|today|Deine Ware von heute ist schon im Topf. Die Gäste werden es schmecken.
+stimme|2|patron|yesterday|Danke für gestern. Am Abend war alles aufgegessen.
+stimme|2|patron|yesterday|Deine Ware von gestern hat der Stammtisch gelobt. Ich habe gesagt, woher sie kommt.
+stimme|2|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Großmutter hätte dich gemocht.
+stimme|2|patron|days|{n} Einkaufstage bei dir. In meinem Küchenbuch stehst du ganz vorne.
+stimme|2|show|today|Heute ist {schau}. Ich habe Suppe für die Helfer gekocht. Hast du etwas eingereicht?
+stimme|2|show|today|Heute ist {schau}. Der Gasthof bleibt offen, bis die Jury fertig ist.
+stimme|2|show|tomorrow|Morgen ist {schau}. Ich backe heute Abend Brot für die Helfer.
+stimme|2|show|tomorrow|Morgen ist {schau}. Am Stammtisch wird schon gewettet, wer gewinnt.
+stimme|2|show|soon|In {n} Tagen ist {schau}. Ich plane schon das Essen für danach.
+stimme|2|show|soon|Noch {n} Tage bis zur {schau}. Hast du schon etwas Schönes im Beet?
+stimme|3|birthday|today|Heute habe ich Geburtstag. {johann} schenkt mir wie jedes Jahr einen neuen Mehlsack.
+stimme|3|birthday|today|Heute habe ich Geburtstag. Großvater sagte, an diesem Tag läuft das Rad nur für mich.
+stimme|3|feast|today|Schön, dass du zum {fest} gekommen bist! {johann} hält bestimmt wieder eine Rede.
+stimme|3|feast|today|Zum {fest} steht die Mühle still. Heute feiern wir zusammen.
+stimme|3|weather|sun|Sonne und trockene Luft. Da staubt das Mehl besonders fein.
+stimme|3|weather|sun|Bei Sonne läuft der Bach träge. Das Rad dreht sich dann gemächlich.
+stimme|3|weather|sun|Ich war vor der Sonne auf. Der Himmel hat sie mir im Morgengrauen verraten.
+stimme|3|weather|cloud|Hohe Wolken, also bleibt es trocken. Das hat mir Großvater beigebracht.
+stimme|3|weather|cloud|Grau, aber trocken. {johann} schimpft, ich nenne das Mahlwetter.
+stimme|3|weather|cloud|Wolken ohne Regen. Die Luft riecht trocken, das kenne ich vom Bach.
+stimme|3|weather|mist|Im Nebel höre ich das Mühlrad, bevor ich es sehe. So mag ich den Morgen.
+stimme|3|weather|mist|Nebel am Bach. Vor Mittag hebt er sich nicht, das sagt mir das Wasser.
+stimme|3|weather|mist|Bei Nebel wird das Mehl klamm. Dann mahle ich lieber etwas später.
+stimme|3|weather|rain|Regen füllt den Bach. Das Mühlrad läuft heute schneller.
+stimme|3|weather|rain|Bei Regen bleiben die Körbe drinnen, aber der Bach freut sich.
+stimme|3|weather|rain|Regen auf dem Mühldach klingt wie Korn im Trichter. Ich mag das.
+stimme|3|weather|snow|Bleibt der Schnee, steht das Rad bald still. Dann schnitze ich Löffel.
+stimme|3|weather|snow|Der Schnee liegt auf dem Mühlrad wie Mehl, nur kälter.
+stimme|3|weather|snow|Bei Schnee mahle ich erst mittags, wenn das Wasser offen ist.
+stimme|3|season|any|Im {zeit} freue ich mich nach dem Mahlen immer auf {ware}.
+stimme|3|season|any|Im {zeit} packt {johann} am liebsten Körbe mit {ware}.
+stimme|3|season|any|Im {zeit} wünschen sich die Gäste der Mühle vor allem {ware}.
+stimme|3|farm|ripe1|Bei dir ist ein Beet erntereif. Ernte es, bevor das Wetter umschlägt.
+stimme|3|farm|ripe1|Ein Beet bei dir ist reif. Großvater sagte immer: Reifes wartet nicht.
+stimme|3|farm|ripe|Bei dir sind {n} Beete erntereif. {johann} fragt schon, ob er Körbe bringen soll.
+stimme|3|farm|ripe|{n} Beete reif! Großvater hätte gesagt: Jetzt nicht reden, jetzt ernten.
+stimme|3|farm|growing1|Auf deinem Hof steht ein Beet in Kultur. Klein anfangen ist gut, sagte Großvater.
+stimme|3|farm|growing1|Ein Beet in Kultur. Gieß es lieber am Morgen, dann verdunstet weniger.
+stimme|3|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Das gibt bald viele Körbe.
+stimme|3|farm|growing|{n} Beete in Kultur. Da hast du mehr zu tun als ich mit dem Mühlrad.
+stimme|3|patron|today|Danke für den Einkauf heute. {johann} packt die Körbe schon damit.
+stimme|3|patron|today|Deine Ware von heute liegt schon in den Körben für die Gäste. Danke dir.
+stimme|3|patron|yesterday|Danke für gestern. Die Gäste der Mühle haben nach deinem Hof gefragt.
+stimme|3|patron|yesterday|Deine Ware von gestern war schnell weg. {johann} hat zweimal nachgezählt.
+stimme|3|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Verlässlich wie das Mühlrad.
+stimme|3|patron|days|{n} Einkaufstage bei dir. {johann} hat jeden davon in sein Buch geschrieben.
+stimme|3|show|today|Heute ist {schau}. Nach dem Mahlen will ich nichts davon verpassen.
+stimme|3|show|today|Heute ist {schau}. {johann} hat die gute Jacke an. Hast du etwas eingereicht?
+stimme|3|show|tomorrow|Morgen ist {schau}. Ich habe extra Mehl für das Brot danach gemahlen.
+stimme|3|show|tomorrow|Morgen ist {schau}. {johann} wettet, dass die Jury streng ist.
+stimme|3|show|soon|In {n} Tagen ist {schau}. Ich drücke dir die Daumen, ob du mitmachst oder nicht.
+stimme|3|show|soon|Noch {n} Tage bis zur {schau}. {johann} zählt sie jeden Morgen laut mit.
+stimme|4|birthday|today|Heute habe ich Geburtstag. Ausnahmsweise backe ich nur für mich.
+stimme|4|birthday|today|Heute habe ich Geburtstag. Meine Gäste singen schon den ganzen Morgen.
+stimme|4|feast|today|Schön, dass du zum {fest} gekommen bist! Probier ein Stück von meinem Festkuchen.
+stimme|4|feast|today|Zum {fest} backe ich immer zu viel. Nimm dir ruhig zwei Stücke.
+stimme|4|weather|sun|Bei Sonne schmilzt mir die Butter schneller, als ich backen kann.
+stimme|4|weather|sun|Die Sonne scheint bis auf die Kuchentheke. So mag ich mein Café am liebsten.
+stimme|4|weather|sun|Bei Sonne wollen alle Kaffee mit Sirup. Dann ist meine Flasche schnell leer.
+stimme|4|weather|cloud|Grauer Himmel. Da hilft nur ein Stück Kuchen, sage ich meinen Gästen.
+stimme|4|weather|cloud|Bei Wolken stelle ich Kerzen auf die Tische. Das macht es gemütlich.
+stimme|4|weather|cloud|Kein Regen, nur grau. {leon} kommt an solchen Tagen gern auf einen Kaffee.
+stimme|4|weather|mist|Bei Nebel riecht man das Café schon von Weitem. Das ist meine beste Werbung.
+stimme|4|weather|mist|Bei Nebel wollen alle heißen Kakao. Dann koche ich drei Kannen auf einmal.
+stimme|4|weather|mist|Der Nebel beschlägt die Fenster. Ich male dann Herzen ins Glas.
+stimme|4|weather|rain|Bei Regen ist mein Café voll. Alle wollen Kakao.
+stimme|4|weather|rain|Bei Regen bleibt die Terrasse leer, und drinnen wird es eng.
+stimme|4|weather|rain|Bei Regen backe ich Apfelkuchen. Der duftet dann durch das ganze Dorf.
+stimme|4|weather|snow|Schnee! Jetzt backe ich Zimtschnecken, bis das ganze Café nach Winter duftet.
+stimme|4|weather|snow|Bei Schnee bleiben die Gäste lange sitzen. Niemand will hinaus in die Kälte.
+stimme|4|weather|snow|Der Schnee liegt auf dem Fensterbrett wie Puderzucker auf dem Kuchen.
+stimme|4|season|any|Im {zeit} backe ich am liebsten mit {ware}.
+stimme|4|season|any|Im {zeit} fragen meine Gäste nach Kuchen mit {ware}.
+stimme|4|season|any|Im {zeit} duftet mein Café am schönsten nach {ware}.
+stimme|4|farm|ripe1|Bei dir ist ein Beet erntereif. Vielleicht wird daraus mein nächster Kuchen.
+stimme|4|farm|ripe1|Ein Beet bei dir ist reif. Ich fette schon mal die Kuchenform ein.
+stimme|4|farm|ripe|Bei dir sind {n} Beete erntereif. Das sieht man bis zu meinem Café.
+stimme|4|farm|ripe|{n} Beete reif auf einmal. Wie sonntags im Café, alles kommt zugleich.
+stimme|4|farm|growing1|Auf deinem Hof wächst ein Beet. Ich schaue jeden Tag, wie weit es ist.
+stimme|4|farm|growing1|Ein Beet in Kultur. Wie mein erster Kuchen: klein, aber mit Liebe gemacht.
+stimme|4|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. So bunt hätte ich es gern auf meinen Tischen.
+stimme|4|farm|growing|{n} Beete in Kultur bei dir. Sind auch Beeren dabei? Für den Sonntag?
+stimme|4|patron|today|Danke für den Einkauf heute. Ich backe gleich etwas Schönes daraus.
+stimme|4|patron|today|Deine Ware von heute liegt schon auf der Kuchentheke. Danke dir.
+stimme|4|patron|yesterday|Danke für gestern. Meine Gäste haben jeden Krümel aufgegessen.
+stimme|4|patron|yesterday|Deine Ware von gestern war ein Gedicht. Ich habe nach Gefühl gebacken, wie immer.
+stimme|4|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Mein Café schmeckt nach deinem Hof.
+stimme|4|patron|days|{n} Einkaufstage bei dir. Ich habe nicht mitgezählt, aber mein Kassenbuch schon.
+stimme|4|show|today|Heute ist {schau}. Ich habe Kuchen für die Jury gebacken. Bestechung ist das nicht!
+stimme|4|show|today|Heute ist {schau}. Ich schaue in jeder Pause vorbei. Hast du etwas eingereicht?
+stimme|4|show|tomorrow|Morgen ist {schau}. Ich backe heute Nacht noch für alle Zuschauer.
+stimme|4|show|tomorrow|Morgen ist {schau}. {leon} leiht mir wieder Stühle für die Gäste.
+stimme|4|show|soon|In {n} Tagen ist {schau}. Ich überlege schon, welchen Kuchen ich mitbringe.
+stimme|4|show|soon|Noch {n} Tage bis zur {schau}. Zeigst du etwas Süßes? Beeren vielleicht?
+stimme|5|birthday|today|Heute habe ich Geburtstag. Am Stand gibt es für jeden ein Lächeln dazu.
+stimme|5|birthday|today|Heute habe ich Geburtstag. {lotte} hat mir einen Strauß gebunden.
+stimme|5|feast|today|Schön, dass du zum {fest} gekommen bist! Heute zähle ich nur gute Gespräche.
+stimme|5|feast|today|Zum {fest} kommt das ganze Tal. So viele Gesichter sieht nicht einmal mein Stand.
+stimme|5|weather|sun|Bei Sonne kommen die Kunden früh. Bis Mittag ist der Stand oft leer gekauft.
+stimme|5|weather|sun|Bei Sonne welken die Blumen bei {lotte} schneller, als sie binden kann.
+stimme|5|weather|sun|Bei Sonne lachen die Kunden mehr. Das Wetter erkenne ich an ihren Gesichtern.
+stimme|5|weather|cloud|Grauer Himmel. Die Kunden kaufen schnell und gehen schnell. Das kenne ich.
+stimme|5|weather|cloud|Wolken, aber trocken. Ich lasse die Plane eingerollt und hoffe das Beste.
+stimme|5|weather|cloud|Bei Wolken greifen die Leute zu Gläsern. Eingemachtes tröstet, sage ich.
+stimme|5|weather|mist|Im Nebel sehe ich die Kunden erst, wenn sie vor dem Stand stehen.
+stimme|5|weather|mist|Nebel am Markt. Da rufe ich lauter, damit man mich findet.
+stimme|5|weather|mist|Bei Nebel verkaufe ich weniger, aber ich höre mehr Geschichten.
+stimme|5|weather|rain|Regen. Ich spanne die Plane und zähle die Tropfen statt der Münzen.
+stimme|5|weather|rain|Bei Regen rückt {lotte} mit ihren Blumen unter meine Plane.
+stimme|5|weather|rain|Regen trommelt auf die Plane. Wer jetzt kauft, kauft mit Absicht.
+stimme|5|weather|snow|Schnee am Markt. Die Gläser halten das aus, nur meine Finger frieren.
+stimme|5|weather|snow|Bei Schnee baue ich später auf. Die Kunden schlafen dann auch länger.
+stimme|5|weather|snow|Schnee auf der Plane. Ich klopfe sie jede Stunde ab, sonst biegt sich die Stange.
+stimme|5|season|any|Im {zeit} verkaufe ich am liebsten {ware}.
+stimme|5|season|any|Im {zeit} fragen die Leute am Stand immer nach {ware}.
+stimme|5|season|any|Im {zeit} stelle ich ganz nach vorne: {ware}.
+stimme|5|farm|ripe1|Bei dir ist ein Beet erntereif. Bring es zum Markt, solange es frisch ist.
+stimme|5|farm|ripe1|Ein reifes Beet bei dir. Am Markt würde ich es ganz nach vorne legen.
+stimme|5|farm|ripe|Bei dir sind {n} Beete erntereif. Da brauchst du einen größeren Stand als ich.
+stimme|5|farm|ripe|{n} Beete reif! Wer so viel erntet, sollte die Preise am Markt kennen.
+stimme|5|farm|growing1|Auf deinem Hof steht ein Beet in Kultur. Jeder große Stand hat mit einer Kiste angefangen.
+stimme|5|farm|growing1|Ein Beet in Kultur. Sag mir Bescheid, wenn es reif ist, ich höre mich um.
+stimme|5|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Bald fragt am Markt bestimmt jemand nach dir.
+stimme|5|farm|growing|{n} Beete in Kultur. So viel Ware aus einer Hand sieht man am Markt selten.
+stimme|5|patron|today|Danke für den Einkauf heute. Deine Ware steht schon ganz vorne am Stand.
+stimme|5|patron|today|Deine Ware von heute geht weg wie warme Semmeln. Danke dir.
+stimme|5|patron|yesterday|Danke für gestern. Bis Mittag war alles verkauft.
+stimme|5|patron|yesterday|Deine Ware von gestern hat mir Kunden gebracht, die ich noch nie gesehen hatte.
+stimme|5|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Auf dich ist Verlass.
+stimme|5|patron|days|{n} Einkaufstage bei dir. Das merken sich auch meine Kunden.
+stimme|5|show|today|Heute ist {schau}. Ich stehe in der ersten Reihe, wie jedes Jahr.
+stimme|5|show|today|Heute ist {schau}. Mitmachen zählt mehr als gewinnen. Hast du etwas eingereicht?
+stimme|5|show|tomorrow|Morgen ist {schau}. Ich gehe heute früh schlafen, damit ich vorne stehe.
+stimme|5|show|tomorrow|Morgen ist {schau}. Am Markt reden alle nur noch von der Jury.
+stimme|5|show|soon|In {n} Tagen ist {schau}. Am Markt fragen die Leute schon, wer mitmacht.
+stimme|5|show|soon|Noch {n} Tage bis zur {schau}. Meinen Platz in der ersten Reihe habe ich schon im Blick.
+# kapitel|Haushalt|Kapitel 1 bis 20|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
+# Jede Person erzählt vier aufeinander aufbauende Geschichten in 20 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
+# Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
+# den Kapiteln 11 bis 20 eine Woche. So geht die Geschichte nach der höchsten Stufe noch zehn Wochen weiter. Der vierte
+# Bogen (Kapitel 16 bis 20) greift auf, was im dritten offen blieb: Emils Gericht, neue Mahlsteine, eine Kaffeetafel und
+# Urgroßvaters Salzwagen.
 # Je Kapitel gilt die erste Fassung, deren Bedingungen heute alle zutreffen. Die letzte Fassung hat keine Bedingung (–).
 # Eine Fassung kann mit einer Bitte enden. Die Freundschaftsseite zeigt sie, bis das nächste Kapitel kommt, spätere
 # Fassungen fragen dieselbe Bedingung ab. Bedingungen, durch Leerzeichen getrennt: kunde und stamm (der Haushalt kauft
@@ -165,6 +345,18 @@ kapitel|2|14|grund|–|Ein Lehrling|{emil} will den Gasthof eines Tages weiterf�
 kapitel|2|15|sosse|geschenkt:sauce|Am Stammtisch|{emil} kocht Großmutters Soße jetzt allein, nach deinem Glas. Am Stammtisch hängt ein Schild mit deinem Namen. Der Platz bleibt für dich frei.|–|–
 kapitel|2|15|stamm|stamm|Am Stammtisch|Am Stammtisch hat jeder seinen Platz, und du hast deinen. Großmutter hätte gesagt: Wer jede Woche liefert, gehört zur Familie.|–|–
 kapitel|2|15|grund|–|Am Stammtisch|Am Stammtisch hängt jetzt ein Schild mit deinem Namen. So hat es Großmutter für ihre liebsten Gäste gemacht. Der Platz bleibt für dich frei.|–|–
+kapitel|2|16|sosse|k15:sosse|Ein Abend ohne mich|Seit {emil} Großmutters Soße allein kocht, will er mehr: einen Abend ganz allein in der Küche. Ich soll nicht einmal hineinschauen.|–|–
+kapitel|2|16|grund|–|Ein Abend ohne mich|{emil} will einen Abend allein kochen, ganz ohne mich. Ich soll nicht einmal in die Küche schauen. Das fällt mir schwerer als jedes Fest.|–|–
+kapitel|2|17|zufrieden|zufrieden|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Lauch soll es sein, und nur von deinem Hof. Bei dir weiß man, was man bekommt, sagt er.|geschenkt:leek|Lauch schenken
+kapitel|2|17|skeptisch|skeptisch|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Er will Lauch von deinem Hof, obwohl es zuletzt Ärger gab. Da ist er mutiger als ich.|geschenkt:leek|Lauch schenken
+kapitel|2|17|grund|–|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Lauch soll es sein, frisch vom Hof am Talrand. Mich fragt er nicht, also frage ich dich.|geschenkt:leek|Lauch schenken
+kapitel|2|18|lauch|geschenkt:leek|Der Probeabend|Mit deinem Lauch hat {emil} eine Suppe gekocht, die ich nicht kannte. Am Stammtisch haben alle nachgeschöpft. Ich auch, heimlich.|–|–
+kapitel|2|18|grund|–|Der Probeabend|{emil} hat mit Lauch vom Händler gekocht. Die Suppe war gut, aber er war nicht zufrieden. Ein Gericht braucht einen Hof, den man kennt, sagt er.|–|–
+kapitel|2|19|suppe|k18:lauch|Die Tafel vor dem Gasthof|{emil}s Suppe soll auf die Tafel vor dem Gasthof, jeden Tag. Das geht nur, sagt er, wenn dein Hof weiter so liefert wie bisher.|kauf:80|80 Stück an {hanna} verkaufen
+kapitel|2|19|grund|–|Die Tafel vor dem Gasthof|{emil} will ein eigenes Gericht auf die Tafel vor dem Gasthof schreiben, jeden Tag. Dafür braucht er Ware, auf die er sich verlassen kann.|kauf:80|80 Stück an {hanna} verkaufen
+kapitel|2|20|tafel|kauf:80|Emils Tafel|Auf der Tafel vor dem Gasthof steht jetzt {emil}s Suppe, darunter dein Hof. Den Gasthof gebe ich noch nicht ab. Aber ich weiß jetzt, an wen.|–|–
+kapitel|2|20|suppe|k18:lauch|Emils Tafel|{emil} kocht seine Suppe jetzt jede Woche. Die Alten nennen sie schon Talrandsuppe, nach deinem Hof. Großmutter hätte gelacht und nachgeschöpft.|–|–
+kapitel|2|20|grund|–|Emils Tafel|{emil} kocht jetzt jede Woche einen Abend allein. Dann sitze ich am Stammtisch neben deinem Platz und lasse mich bedienen. Das ist neu.|–|–
 kapitel|3|11|marke|ort:hochwassermarke|Die Marke von 1909|Du hast die Hochwassermarke am Bach gefunden. 1909 stand das Wasser bis dorthin, und die Mühle meines Urgroßvaters stand drei Wochen still.|–|–
 kapitel|3|11|grund|–|Die Marke von 1909|Am Bach gibt es eine Marke von 1909. So hoch stand das Wasser, als die Mühle meines Urgroßvaters drei Wochen still stand. Kennst du sie?|ort:hochwassermarke|Die Hochwassermarke finden
 kapitel|3|12|kunde|kunde|Drei Wochen ohne Mehl|Drei Wochen ohne Mahlen, das hieß damals Hunger. Heute hätte ich keine Sorge: Du würdest bringen, was wir brauchen. Das tust du ja schon.|–|–
@@ -178,6 +370,18 @@ kapitel|3|14|grund|–|Die Furt|Großvater ging über eine Furt mit Trittsteinen
 kapitel|3|15|furt|ort:furt|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Ich erzähle von Großvaters Furt, und alle schauen zu dir. Du hast sie wiedergefunden.|–|–
 kapitel|3|15|apfel|geschenkt:apfelkraut|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Dazu gibt es Apfelkraut, wie du es mir geschenkt hast. Die erste Scheibe ist für dich.|–|–
 kapitel|3|15|grund|–|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. {johann} hält eine Rede, ich schneide. Die erste Scheibe ist für dich, das war immer klar.|–|–
+kapitel|3|16|vorrat|k13:vorrat|Ein Riss im Stein|Im unteren Mahlstein ist ein Riss. Gut, dass der Keller voll ist mit deinem Gemüse, sagt {johann}. Neue Steine kosten trotzdem ein ganzes Jahr.|–|–
+kapitel|3|16|grund|–|Ein Riss im Stein|Im unteren Mahlstein ist ein Riss. {johann} hat die ganze Nacht gerechnet. Neue Steine kosten so viel, wie die Mühle in einem guten Jahr verdient.|–|–
+kapitel|3|17|furt|k14:furt|Der alte Steinbruch|Großvaters Furt hast du schon gefunden. Er sagte auch, die ersten Mahlsteine kamen vom Hang hinter den alten Weinbergmauern. Stehen die noch?|ort:weinbergmauern|Die alten Weinbergmauern finden
+kapitel|3|17|grund|–|Der alte Steinbruch|Großvater sagte, die ersten Mahlsteine kamen vom Hang hinter den alten Weinbergmauern. Wenn die Mauern noch stehen, ist der Bruch nicht weit.|ort:weinbergmauern|Die alten Weinbergmauern finden
+kapitel|3|18|mauern|ort:weinbergmauern|Stein vom Hang|Du hast die alten Weinbergmauern gefunden! Dahinter liegt der Bruch, aus dem Großvaters Steine kamen. Ich nehme mir ein Stück davon mit.|–|–
+kapitel|3|18|grund|–|Stein vom Hang|Den alten Steinbruch hat noch keiner gefunden. {johann} sagt, das ist auch besser so. Mahlsteine bricht heute niemand mehr von Hand.|–|–
+kapitel|3|19|zufrieden|zufrieden|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. Mit deiner Ware in den Körben wird es eins, sagt {johann}. So zuversichtlich war er nie.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|19|skeptisch|skeptisch|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. {johann} packt die Körbe wieder mit Ware aus der Stadt. Er traut gerade keinem Hof.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|19|grund|–|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. Die Körbe für die Gäste laufen am besten mit deiner Ware. {johann} zählt jeden einzelnen.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|20|jahr|kauf:100|Der alte Stein|Die neuen Steine mahlen, bezahlt auch mit deinem Gemüse in unseren Körben. Den alten Stein hat {johann} vor die Mühle gelegt, als Tisch für dich.|–|–
+kapitel|3|20|mauern|k18:mauern|Der alte Stein|Die neuen Steine mahlen. Daneben liegt ein Stück vom Hang, den du gefunden hast. Altes und Neues an einem Fleck, wie Großvater es mochte.|–|–
+kapitel|3|20|grund|–|Der alte Stein|Die neuen Steine mahlen. {johann} hat den alten vor die Mühle gelegt, als Tisch. Neben Großvaters Namen hat er deinen Hof eingeritzt.|–|–
 kapitel|4|11|zwei|k9:stamm|Winter im Café|Im Winter kommen in beide Cafés weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird es still. Apfelkuchen hilft immer, mit guten Äpfeln.|geschenkt:apple|Äpfel schenken
 kapitel|4|11|grund|–|Winter im Café|Im Winter kommen weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird das Café still. Apfelkuchen hilft immer, wenn die Äpfel gut sind.|geschenkt:apple|Äpfel schenken
 kapitel|4|12|apfel|geschenkt:apple|Apfelkuchen|Der Apfelkuchen mit deinen Äpfeln war vor Mittag weg. Die Gäste fragen, woher die Äpfel kommen. Ich sage nur: vom besten Hof im Tal.|geschenkt:lavender|Lavendel schenken
@@ -191,6 +395,18 @@ kapitel|4|14|grund|–|Kaffee draußen|An meinem Ruhetag sitze ich draußen und 
 kapitel|4|15|apfel|k12:apfel|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: Apfelkuchen nach Gefühl, mit Äpfeln von deinem Hof. Verrat es niemandem.|–|–
 kapitel|4|15|torte|k10:torte|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: die Sommertorte, die deinen Namen trägt. Verrat es niemandem.|–|–
 kapitel|4|15|grund|–|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme, aber darauf steht nur ein Satz: Backen nach Gefühl. Mehr braucht es nicht.|–|–
+kapitel|4|16|terrasse|k14:terrasse|Ein Tag ohne Café|Seit ich auf deiner Terrasse saß, will ich mehr: das Café einmal schließen und mit dem ganzen Dorf draußen Kaffee trinken, mitten im Grünen.|–|–
+kapitel|4|16|zufrieden|zufrieden|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen Kaffee trinken. Am liebsten bei dir, von deinem Hof kommt ja meine beste Ware.|–|–
+kapitel|4|16|skeptisch|skeptisch|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen sitzen, auch mit dir. Zuletzt lief es zwischen uns nicht gut. Kuchen hilft da meistens.|–|–
+kapitel|4|16|grund|–|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit dem ganzen Dorf draußen Kaffee trinken. Mitten im Grünen, nicht auf meiner Treppe.|–|–
+kapitel|4|17|apfel|k12:apfel|Kirschkuchen|Dein Apfelkuchen ist der beste im Tal. Zur Kaffeetafel gehört aber Kirschkuchen, sagt {leon}. Leider hat er recht. Wachsen bei dir Kirschen?|geschenkt:cherry|Kirschen schenken
+kapitel|4|17|grund|–|Kirschkuchen|Zur Kaffeetafel gehört Kirschkuchen, sagt {leon}. Leider hat er recht, und das ärgert mich. Wachsen bei dir Kirschen?|geschenkt:cherry|Kirschen schenken
+kapitel|4|18|kirsche|geschenkt:cherry|Wo die Tafel steht|Den Kirschkuchen mit deinen Kirschen habe ich zur Probe gebacken. Er war gleich weg. Die Tafel soll zwischen deinen Beeten stehen, bis in den Abend.|anlage:lamp|Eine Laterne aufstellen
+kapitel|4|18|grund|–|Wo die Tafel steht|Der Kuchen mit Kirschen aus der Stadt ist mir misslungen. Egal, sagt {leon}. Die Tafel soll zwischen deinen Beeten stehen, bis in den Abend.|anlage:lamp|Eine Laterne aufstellen
+kapitel|4|19|laterne|anlage:lamp|Die lange Tafel|Unter deiner Laterne sitzen wir bis in die Nacht. {leon} bringt Tische, {jonas} Bänke. Nur das Wetter kann ich nicht backen.|–|–
+kapitel|4|19|grund|–|Die lange Tafel|{leon} bringt Tische, {jonas} Bänke und {hanna} Kaffee. Nur das Wetter kann ich nicht nach Gefühl backen.|–|–
+kapitel|4|20|kirsche|k18:kirsche|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten, und dein Kirschkuchen war als Erstes weg. Das ganze Dorf war da. Nächstes Jahr wieder, sagen alle.|–|–
+kapitel|4|20|grund|–|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten. Das ganze Dorf hat gegessen und gelacht. Das Café war zu, und es hat keinem gefehlt, nicht einmal mir.|–|–
 kapitel|5|11|weg|ort:hohlweg|Der Hohlweg|Du kennst den Hohlweg im Wald? Mein Urgroßvater fuhr dort Salz ins Tal. Seine Räder haben den Weg so tief gegraben, wie er heute ist.|–|–
 kapitel|5|11|grund|–|Der Hohlweg|Mein Urgroßvater fuhr Salz durch einen Hohlweg im Wald ins Tal. Den Weg gibt es noch, tief eingeschnitten. Hast du ihn schon gesehen?|ort:hohlweg|Den Hohlweg finden
 kapitel|5|12|glaeser|glaeser|Salz für das Tal|Ohne Salz kein Einmachen, sagte Urgroßvater, und ohne Einmachen kein Winter. Deine Gläser hätten ihm gefallen. Bei mir stehen sie ganz vorn.|–|–
@@ -204,3 +420,14 @@ kapitel|5|14|grund|–|Ein Glas an der Kasse|Mutter stellte immer ein Glas Quitt
 kapitel|5|15|gelee|geschenkt:quittengelee|Zwanzig Jahre und ein Tag|Dein Quittengelee steht an der Kasse, und die Kinder kommen extra zu mir. Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür. Danke dir.|–|–
 kapitel|5|15|hilfe|anliegen|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen, und für alles, was du im Dorf getan hast.|–|–
 kapitel|5|15|grund|–|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen. Danke, dass du eine davon bist.|–|–
+kapitel|5|16|kauf|k13:kauf|Ein Schrank auf Rädern|Urgroßvaters Salzwagen glänzt wieder, auch dank deiner Ware. {lotte} sagt, ein Wagen, der nur glänzt, ist ein Schrank mit Rädern. Er soll fahren.|–|–
+kapitel|5|16|grund|–|Ein Schrank auf Rädern|Ich habe gesagt, Urgroßvaters Salzwagen fährt nie mehr. {lotte} meint, ein Wagen, der nicht fährt, ist nur ein Schrank mit Rädern. Sie hat recht.|–|–
+kapitel|5|17|grund|–|Neue Räder|Die Räder des Salzwagens sind morsch. {jonas} kennt einen Stellmacher, der nimmt keine Münzen, nur guten Honig. Hast du welchen?|geschenkt:honig|Blütenhonig schenken
+kapitel|5|18|honig|geschenkt:honig|Der Stellmacher|Für deinen Honig hat der Stellmacher zwei Räder aus Eiche gebaut. So einen Honig hat er seit Jahren nicht gegessen, sagt er. Ich auch nicht.|–|–
+kapitel|5|18|grund|–|Der Stellmacher|Der Stellmacher baut die Räder trotzdem, für Münzen und einen Sack Mehl von {jonas}. Es dauert eben länger. Gut Ding will Weile haben.|–|–
+kapitel|5|19|zufrieden|zufrieden|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren, voll mit Ware von deinem Hof. Bei deiner Ware muss ich nicht einmal rufen, die verkauft sich allein.|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|19|skeptisch|skeptisch|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren. Ob deine Ware mitfährt, weiß ich noch nicht, zuletzt war ich enttäuscht. Zeig mir, dass es anders geht.|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|19|grund|–|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren, vorn Gläser, hinten Äpfel für die Kinder. Füllst du ihn mir mit Ware von deinem Hof?|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|20|voll|kauf:80|Der Wagen rollt|Urgroßvaters Wagen fährt jetzt über die Dörfer, voll mit deiner Ware. Die Kinder dürfen vorn sitzen. Eins fragte, ob der Wagen dir gehört. Ein bisschen schon.|–|–
+kapitel|5|20|honig|k18:honig|Der Wagen rollt|Urgroßvaters Wagen rollt wieder, auf Rädern aus Eiche, bezahlt mit deinem Honig. Die Kinder winken vom Kutschbock. Urgroßvater hätte gelacht.|–|–
+kapitel|5|20|grund|–|Der Wagen rollt|Urgroßvaters Wagen rollt wieder durchs Tal. Vorn sitzen die Kinder, hinten stehen Gläser. Zwanzig Jahre am Markt, und jetzt habe ich Räder.|–|–

@@ -30,8 +30,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Jeder Rang des Ansehens über „Neuer Hof“ bringt so viele Prozent mehr Lohn von auswärts.
     public const int GuestStep=15;  // ↳ Rang 1 bringt 15 %, Rang 6 (Legende des Tals) 90 %.
     public static int GuestShare(int rank)=>Math.Clamp(rank,0,HonourBook.Ranks.Length-1)*GuestStep;  // ↳ Klassischer Gästeanteil eines Rangs in Prozent.
-    public static int MostGuests=>GuestShare(HonourBook.Ranks.Length-1);  // ↳ Größter Anteil überhaupt, Grenze für Lohnzettel und Haushaltsbuch.
-    public static bool GuestRate(int guests)=>guests>=0&&guests<=MostGuests;  // ↳ Ein Anteil außerhalb von 0 bis 90 % ist ungültig.
+    public static int MostGuests=>GuestShare(HonourBook.Ranks.Length-1)+ProjectMost("gaeste");  // ↳ Größter Anteil überhaupt samt Gästezimmern (BP-088.05), Grenze für Lohnzettel und Haushaltsbuch.
+    public static bool GuestRate(int guests)=>guests>=0&&guests<=MostGuests;  // ↳ Ein Anteil außerhalb von 0 bis 100 % ist ungültig.
     // Höchster Anteil, den ein geladener Lohnzettel beim heutigen Rang tragen darf. Ansehen sinkt nie, deshalb
     // genügt der Rang beim Laden als obere Grenze. Eine spätere Marktlenkung erweitert den Rahmen nur hier.
     public static int GuestCeiling(int rank)=>GuestShare(rank);  // ↳ Heute gleich dem klassischen Anteil des Rangs.
@@ -53,7 +53,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von ProvenRank
     // Gästeanteil des heutigen Abends. Klassisch folgt er dem Rang. Eine Marktlenkung (etwa das lokale Modell) darf
     // hier später innerhalb von 0 bis GuestCeiling wählen; Buchung, Haushaltsbuch und Ladeprüfung bleiben gleich.
-    public int GuestsTonight=>GuestShare(Standing().Rank);  // ↳ Liest nur die Auszeichnungen und ändert den Hof nicht.
+    public int GuestsTonight=>GuestShare(Standing().Rank)+ProjectEffect("gaeste");  // ↳ Liest nur die Auszeichnungen und die Gästezimmer (BP-088.05) und ändert den Hof nicht.
     // Satz für die Hofchronik: was der erreichte Rang den Haushalten bringt, vor dem ersten Rang ein Ausblick.
     public static string GuestText(int rank)=>GuestShare(rank) is >0 and var guests  // ↳ Höchstens zwei Zeilen in der linken Spalte, siehe HonourMisfit.
         ?$"Gäste im Tal: Die Haushalte verdienen von auswärts {guests} % mehr."  // ↳ Nennt den Anteil des erreichten Rangs.

@@ -5,6 +5,7 @@ using Bloom;  // ↳ Gemeinsame Ergebnisse, Waren und Katalog.
 // Proben der Räucherkammer (BP-047.13). Sie prüfen Planung und Bau neben dem Baumenü, den Weg vom Fang am Dorfsee bis
 // zum verkauften Räucherfisch, Kasse, Zeit und Kostenübertrag, das Weltmenü mit dem Vorschlag je Fischart, die Frist
 // von zehn Tagen, die Prüfung des Spielstands, die Katalogkarten, Hofrat, Wegweiser, Hofausbau und einen Altstand.
+// Seit BP-047.14 räuchert die Kammer auch Bachsaibling, Äsche, Hecht, Zander und Wels aus Talbach und Auensee.
 // Einzeln mit `Tal.Tests --raeucherkammer`.
 static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
 {  // ↳ Beginn von SmokeryTests
@@ -36,12 +37,12 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
     static void Start(){  // ↳ Erste Räucherkammer auf einem neuen Hof.
         var v=Valley.Create(61);v.F.Money=500;  // ↳ Genug Geld für Kammer, Angel und Späne.
         Check(!Spec.Buildable.Contains(Smokery.Kind)&&Valley.Plannable(Smokery.Kind)&&v.S.Sites.All(b=>b.Kind!=Smokery.Kind),"Planbar neben dem Baumenü");  // ↳ Wie Bienenstand und Offenstall.
-        Check(Smokery.Goods.All(g=>v.F.Market.ContainsKey(g.Key)&&v.F.Bag[g.Key].Length==3&&v.F.House[g.Key].Sum()==0),"Preise und Lagerplätze");  // ↳ Leere Plätze für alle vier Räucherwaren.
+        Check(Smokery.Goods.All(g=>v.F.Market.ContainsKey(g.Key)&&v.F.Bag[g.Key].Length==3&&v.F.House[g.Key].Sum()==0),"Preise und Lagerplätze");  // ↳ Leere Plätze für alle neun Räucherwaren.
         Check(v.PreviewSmoke(v.Home.Id,"carp",1,1).Problem=="Wähle eine eigene Räucherkammer.","Nur an der Räucherkammer");  // ↳ Das Wohnhaus räuchert nicht.
         int id=Room(v);  // ↳ Bau über den regulären Befehl.
         Check(v.F.Money==355&&v.By(id)!.Spec.Name=="Räucherkammer"&&v.ActionsAt(id).All(a=>!a.Key.StartsWith(Smokery.Tool+".",StringComparison.Ordinal)),"Räucherkammer für 145 €, ohne Fisch kein Handgriff");  // ↳ Bau gebucht, Weltmenü leer.
         foreach(var (fish,grade,units,problem) in new[]{  // ↳ Absagen vor jeder Buchung.
-            ("apple",1,1,"Räuchern lassen sich Karpfen, Schleie, Bachforelle und Flussbarsch."),("carp",1,0,"Räuchere einen bis 6 Fische einer Güte."),  // ↳ Keine Fischart, keine Menge.
+            ("apple",1,1,"Räuchern lassen sich nur frische Fische aus Teich, Dorfsee, Talbach und Auensee."),("carp",1,0,"Räuchere einen bis 6 Fische einer Güte."),  // ↳ Keine Fischart, keine Menge.
             ("carp",1,7,"Räuchere einen bis 6 Fische einer Güte."),("carp",3,1,"Räuchere einen bis 6 Fische einer Güte."),  // ↳ Zu viele Fische, keine gültige Güte.
             ("carp",1,1,"Im Haus fehlt ein frischer Fisch dieser Art und Güte."),("carp",1,4,"Im Haus fehlen 4 frische Fische dieser Art und Güte.")})  // ↳ Ohne Fang im Haus.
             Check(v.PreviewSmoke(id,fish,grade,units).Problem==problem&&v.Smoke(id,fish,grade,units).Message==problem&&v.Player.Jobs.Count==0,$"Absage {fish} {grade} {units}");  // ↳ Vorschau und Befehl nennen denselben Grund.
@@ -94,6 +95,20 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
             decimal money=v.F.Money;Check(Sell(v,Smoked(v,key))!=null&&v.F.Money>money,"Verkauf "+key);  // ↳ Verkauf bringt Geld.
             Proven.Mark(ContentProof.Smoke,"ware."+key);  // ↳ Eingelagert, geräuchert, verkauft und geladen.
         }  // ↳ Ende der Verkäufe.
+        // Die Fische aus Talbach und Auensee (BP-047.14) über dieselben Handgriffe: je zwei der Güte A ergeben zwei
+        // Räucherfische mit zehn Tagen Frist, die Späne kosten je Fisch dasselbe, der Dorfmarkt kauft sie.
+        string[] fresh=["saibling","aesche","hecht","zander","wels"];  // ↳ Neue Fischarten in der Folge der Räucherwaren.
+        foreach(var fish in fresh)Stock(v,fish,2,1);v=Reload(v);  // ↳ Je zwei Fische im Haus.
+        var more=v.ActionsAt(id).Where(a=>a.Key.StartsWith(Smokery.Tool+".",StringComparison.Ordinal)).ToList();  // ↳ Räuchergänge im Weltmenü.
+        Check(more.Select(a=>a.Key).SequenceEqual(new[]{"tench","barsch"}.Concat(fresh).Select(f=>Smokery.Tool+"."+f))&&more.All(a=>a.Ready)&&  // ↳ Rest von Schleie und Barsch, dann die neuen Arten.
+            more.Select(a=>a.Label).Skip(2).SequenceEqual(["Bachsaibling räuchern","Äsche räuchern","Hecht räuchern","Zander räuchern","Wels räuchern"]),"Weltmenü mit den neuen Fischarten · "+string.Join(", ",more.Select(a=>a.Key)));  // ↳ Namen aus dem Spiel.
+        foreach(var fish in fresh){  // ↳ Jede neue Art räuchern und verkaufen.
+            var ware=Smokery.Of(fish)!;decimal cash=v.F.Money;Do(v.Perform(id,Smokery.Tool+"."+fish));Done(v);v=Reload(v);  // ↳ Wie ein Klick im Weltmenü, danach geladen.
+            var lot=Smoked(v,ware.Key);  // ↳ Die neue Charge.
+            Check(lot.Q==1&&lot.N==2&&lot.Until==v.F.Day+Smokery.Keep-1&&lot.Source==id&&v.F.Money==cash-Smokery.Chips*2&&v.SmokeChoice(fish)==(0,0),$"Räuchergang {fish}");  // ↳ Güte, Menge, Frist, Späne, kein Rest.
+            decimal money=v.F.Money;Check(Sell(v,lot)!=null&&v.F.Money>money,"Verkauf "+ware.Key);  // ↳ Verkauf bringt Geld.
+            Proven.Mark(ContentProof.Smoke,"ware."+ware.Key);  // ↳ Eingelagert, geräuchert, verkauft und geladen.
+        }  // ↳ Ende der neuen Arten.
         v=Reload(v);  // ↳ Der Hof bleibt speicherbar.
         Stock(v,"carp",1);Do(v.Smoke(id,"carp",1,1));Done(v);Stock(v,"carp",1);  // ↳ Ein geräucherter und ein frischer Karpfen vom selben Tag.
         int day=v.F.Day;  // ↳ Tag des Räucherns.
@@ -102,7 +117,7 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
             Check(v.S.Lots.Any(l=>l.K=="carp")==(night<Valley.ShelfLife("carp"))&&v.S.Lots.Any(l=>l.K=="raeucherkarpfen")==(night<Smokery.Keep),$"Frist nach Nacht {night}");  // ↳ Frischer Karpfen nach zwei, Räucherkarpfen nach zehn Nächten fort.
         }  // ↳ Ende der Nächte.
         Check(v.F.Day==day+Smokery.Keep,"Zehn Tage");  // ↳ Die Nächte sind vergangen.
-        Console.WriteLine("OK RÄUCHERWAREN · Schleie, Bachforelle und Flussbarsch über das Weltmenü, Vorschlag mit den meisten Fischen und bei Gleichstand der besseren Güte, höchstens sechs je Gang, Verkauf am Markt, zehn Tage Frist statt zwei");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine("OK RÄUCHERWAREN · Schleie, Bachforelle, Flussbarsch, Bachsaibling, Äsche, Hecht, Zander und Wels über das Weltmenü, Vorschlag mit den meisten Fischen und bei Gleichstand der besseren Güte, höchstens sechs je Gang, Verkauf am Markt, zehn Tage Frist statt zwei");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Kinds
 
     // Spielstand: Ein vorgemerkter Gang gilt nur in genau seiner Form, allein und für die Spielfigur. Räucherchargen halten
@@ -154,7 +169,7 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
         Check(Chronicle.Facility(Smokery.Kind)&&Explanation.All.ContainsKey(Smokery.Kind)&&v.HonourTracks().Single(t=>t.Track.Key=="ausbau").Track.Limit==12,"Hofausbau und Wegweiser");  // ↳ Zwölfte Anlage, eigenes Thema im Wegweiser.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0214.bloomtal")));  // ↳ Echter Spielstand aus 0.2.0.14.
         Check(Smokery.Goods.All(g=>old.F.Market.ContainsKey(g.Key)&&old.F.House[g.Key].Sum()==0)&&old.S.Sites.All(b=>b.Kind!=Smokery.Kind)&&Reload(old).F.Money==old.F.Money,"Altbestand");  // ↳ Leere Preise und Plätze, keine Kammer.
-        Console.WriteLine("OK RÄUCHERKARTEN · vier Räucherwaren spielbar mit Herkunft Räucherkammer und Absatz an Markt und Abnehmer, Hofrat mit Planung und Fenster, Wegweiser, zwölfte Anlage im Hofausbau, Altstand 0.2.0.14 ohne Räucherkammer");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine("OK RÄUCHERKARTEN · neun Räucherwaren spielbar mit Herkunft Räucherkammer und Absatz an Markt und Abnehmer, Hofrat mit Planung und Fenster, Wegweiser, zwölfte Anlage im Hofausbau, Altstand 0.2.0.14 ohne Räucherkammer");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Catalog
 
     public static void Run(){  // ↳ Alle Proben der Räucherkammer.

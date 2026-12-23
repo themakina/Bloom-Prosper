@@ -32,15 +32,15 @@ public static class GuestTests  // ↳ Bündelt die Proben zu Gästen im Tal und
         rejected=0;  // ↳ Beginnt die Zählung neu.
         Rules();  // ↳ Rechenweg ohne Hof.
         int points=Farm();  // ↳ Gewöhnliches Spiel mit Rang, Nacht, Laden und Gästetag.
-        Console.WriteLine($"OK GÄSTE IM TAL · Anteil je Rang 0 bis {Valley.MostGuests} %, Lohn ohne Gäste unverändert, Bekannter Garten mit {points} Ansehen bringt " +  // ↳ Ergebniszeile für den Prüfstand.
+        Console.WriteLine($"OK GÄSTE IM TAL · Anteil je Rang 0 bis {Valley.GuestShare(HonourBook.Ranks.Length-1)} %, Lohn ohne Gäste unverändert, Bekannter Garten mit {points} Ansehen bringt " +  // ↳ Ergebniszeile für den Prüfstand.
             $"{Valley.GuestShare(1)} %, Ruhetage und Etat von 200 € bleiben, Gästetag {Valley.GuestDayBase+1} bis {Valley.GuestDayMost} % für einen Abend, " +  // ↳ Nennt die festen Grenzen.
             $"Meldung, Haushaltsbuch, Laden älterer Lohnzettel und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
 
     static void Rules()  // ↳ Prüft Anteil, Lohn, Grenzen und Lohnzettel ohne Hof.
     {  // ↳ Beginn von Rules
-        Check(Enumerable.Range(0,HonourBook.Ranks.Length).Select(Valley.GuestShare).SequenceEqual([0,15,30,45,60,75,90])&&Valley.MostGuests==90&&  // ↳ Prüft „Anteil je Rang“
-            Valley.GuestShare(-1)==0&&Valley.GuestShare(99)==90&&Valley.GuestCeiling(3)==45&&!Valley.GuestRate(-1)&&!Valley.GuestRate(91),"Anteil je Rang");  // ↳ Grenzen außerhalb der Ränge.
+        Check(Enumerable.Range(0,HonourBook.Ranks.Length).Select(Valley.GuestShare).SequenceEqual([0,15,30,45,60,75,90])&&Valley.MostGuests==100&&  // ↳ Prüft „Anteil je Rang“, mit den Gästezimmern der Dorfprojekte (BP-088.05) höchstens 100 %.
+            Valley.GuestShare(-1)==0&&Valley.GuestShare(99)==90&&Valley.GuestCeiling(3)==45&&!Valley.GuestRate(-1)&&Valley.GuestRate(100)&&!Valley.GuestRate(101),"Anteil je Rang");  // ↳ Grenzen außerhalb der Ränge.
         // Ohne Gäste und ohne Gästetag rechnet Income genau wie vor BP-094.13.
         decimal[] allowance=[31.75m,39.50m,27.80m,34.25m];  // ↳ Bisheriger Tageslohn von auswärts je Haushalt.
         for(int id=2;id<=5;id++)for(int day=1;day<=7;day++){  // ↳ Eine ganze Woche je Haushalt.
@@ -56,17 +56,17 @@ public static class GuestTests  // ↳ Bündelt die Proben zu Gästen im Tal und
         }  // ↳ Ende der Haushalte
         var market=Valley.Income(3,1,0,0,45,150);  // ↳ Mühle mit 45 % Gästen an einem Gästetag von 150 %.
         Check(market is {External:85.91m,Guests:45,Boost:150}&&Valley.OutsideCap(0)==39.50m&&Valley.OutsideCap(15)==45.43m&&  // ↳ Prüft „Gästetag und Obergrenzen“
-            Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost)==112.58m,"Gästetag und Obergrenzen");  // ↳ 39,50 € · 1,9 · 1,5 = 112,575 €.
+            Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost)==118.50m,"Gästetag und Obergrenzen");  // ↳ 39,50 € · 2,0 · 1,5 = 118,50 € mit Rang 6 und Gästezimmern.
         Check(Valley.Income(2,3,0,0,90,150).External==0&&Valley.Income(3,1,199.99m,0,90,150).Paid==.01m&&  // ↳ Prüft „Ruhetag und Etat“
             Valley.Income(3,1,150m,0,45,150).External==50m,"Ruhetag und Etat begrenzen auch mit Gästen");  // ↳ Der Etat bleibt bei 200 €.
-        foreach(var (guests,boost) in new[]{(-1,100),(91,100),(0,99),(0,151)}){  // ↳ Werte außerhalb der festen Grenzen.
+        foreach(var (guests,boost) in new[]{(-1,100),(101,100),(0,99),(0,151)}){  // ↳ Werte außerhalb der festen Grenzen, mit den Gästezimmern der Dorfprojekte bis 100 % Gäste (BP-088.05).
             bool thrown=false;  // ↳ Merkt die Ablehnung.
             try{Valley.Income(2,1,0,0,guests,boost);}catch(ArgumentOutOfRangeException){thrown=true;}  // ↳ Income lehnt ab.
             Check(thrown,$"ungültige Gäste {guests} % oder Gästetag {boost} %");  // ↳ Kein Lohn mit ungültigen Werten.
         }  // ↳ Ende der Grenzwerte
         // Ein Lohnzettel darf nur so viel Lohn von auswärts tragen, wie seine eigenen Gäste erlauben.
         Check(market.Valid(2,85.91m)&&!(market with{Boost=null}).Valid(2,85.91m)&&!(market with{Boost=100}).Valid(2,85.91m)&&  // ↳ Prüft „Lohnzettel“
-            !(market with{Guests=91}).Valid(2,85.91m),"Lohnzettel mit Gästen und Gästetag");  // ↳ 100 % wird nie geschrieben.
+            !(market with{Guests=101}).Valid(2,85.91m),"Lohnzettel mit Gästen und Gästetag");  // ↳ Über 100 % wird nie geschrieben, 100 % nur mit Rang 6 und Gästezimmern.
         // Ältere Spielstände kennen weder Gäste noch Gästetag. Ohne Gäste schreibt der Kern sie auch nicht.
         var old=JsonSerializer.Deserialize<PaySlip>("{\"day\":4,\"before\":12.5,\"local\":0,\"external\":31.75}",Data.Json)!;  // ↳ Lohnzettel wie aus Version 1.4.0.0.
         string plainJson=JsonSerializer.Serialize(Valley.Income(2,1,0,0),Data.Json),marketJson=JsonSerializer.Serialize(market,Data.Json);  // ↳ Schreibweise im Spielstand.

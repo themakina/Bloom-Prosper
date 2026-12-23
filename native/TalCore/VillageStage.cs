@@ -23,7 +23,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
     public IReadOnlyList<(Site From,Site To)> EventGarlands(ValleyEventDate e)=>  // ↳ Laternenpaare von links nach rechts.
         !VillageLife||e.Spec.Place!="square"||e.Spec.Form=="still"?[]:SquareGarlands();  // ↳ Nur der Dorfplatz wird geschmückt, ein stilles Fest ohne Girlanden (BP-088.07).
     // Laternenpaare am Dorfplatz unabhängig vom Termin. Das Mittelstück hält von ihnen in jeder Form Abstand, so steht es
-    // auch beim stillen Fest am gewohnten Platz.
+    // auch beim stillen Fest am gewohnten Platz. Die Lichterketten der Dorfprojekte (BP-088.05) hängen an denselben Paaren.
     IReadOnlyList<(Site From,Site To)> SquareGarlands(){  // ↳ Paare benachbarter Dorflaternen.
         var lamps=S.Sites.Where(s=>s.Owner==1&&s.Kind=="lantern").OrderBy(s=>Frame(Centre,s.At).Along).ThenBy(s=>s.Id).ToArray();  // ↳ Dorflaternen nach ihrer Lage an der Front.
         var pairs=new List<(Site,Site)>();  // ↳ Gefundene Paare.
@@ -34,7 +34,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 
     // Stellplätze eines Termins. Feste bekommen ein Mittelstück in einem Pflanzbeet des Platzes, große Feste dazu eine
     // Festtafel, der Markttag bis zu drei Stände auf Rasen neben einem Weg, der Wanderhändler einen Wagen auf drei
-    // Rasenzellen vor dem Gasthof.
+    // Rasenzellen vor dem Gasthof. Stehen die Markthütten des Dorfprojekts (BP-088.05), verkaufen sie am Markttag an
+    // Stelle der Stände, und die Festtafel hält Abstand von ihnen.
     public IReadOnlyList<EventProp> EventStage(ValleyEventDate e){  // ↳ Leer ohne Dorfleben oder ohne passenden Platz.
         if(!VillageLife)return [];  // ↳ Alte Höfe ohne Dorfplatz.
         var anchor=EventSite(e);  // ↳ Fachmarkt oder Gasthof.
@@ -43,10 +44,13 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
         var blocked=StageBlocked(anchor);  // ↳ Türen und Plätze der Haushalte.
         if(e.Spec.Fixed){  // ↳ Jahreszeitenfest.
             var mast=Mast(sites,blocked,SquareGarlands());  // ↳ Mittelstück eines Festes, in jeder Form am selben Platz.
-            return e.Spec.Form=="gross"?[..mast,..Table(sites,blocked,mast)]:mast;  // ↳ Ein großes Fest deckt dazu die Festtafel (BP-088.07).
+            if(e.Spec.Form!="gross")return mast;  // ↳ Nur ein großes Fest deckt dazu die Festtafel (BP-088.07).
+            foreach(var hut in ProjectProps().Where(p=>p.Kind=="huette"))  // ↳ Stehen die Markthütten des Dorfprojekts (BP-088.05), …
+                foreach(var c in CellsNear(hut.X,hut.Z,1.5))blocked.Add(c);  // ↳ … bleiben ihre Zellen und die Nachbarn frei, die Tafel rückt weiter oder entfällt.
+            return [..mast,..Table(sites,blocked,mast)];  // ↳ Mittelstück und Festtafel.
         }  // ↳ Ende von Bedingung e.Spec.Fixed
         return e.Key switch{  // ↳ Wählbare Termine nach Art.
-            "markttag"=>Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände.
+            "markttag"=>ProjectOpened("marktdach")?[]:Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände, nach dem Dorfprojekt verkaufen die Markthütten an ihrer Stelle (BP-088.05).
             "haendler"=>Wagon(anchor,sites,blocked),  // ↳ Planwagen.
             _=>[]  // ↳ Unbekannte Arten zeigen nichts.
         };  // ↳ Ende der Auswahl
@@ -128,7 +132,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 
     // Marktstände: bis zu drei Rasenzellen am Dorfplatz mit einem Weg als Nachbarn, dem der Stand zugewandt ist,
     // nächstgelegene zuerst. Bäume, Girlanden, Türen und die Plätze der Haushalte bleiben frei.
-    IReadOnlyList<EventProp> Stalls(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands){  // ↳ Stände nach Nähe zum Fachmarkt.
+    IReadOnlyList<EventProp> Stalls(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands)=>  // ↳ Stände nach Nähe zum Fachmarkt.
+        StallPlaces(anchor,sites,blocked,garlands).Take(3).ToArray();  // ↳ Die drei nächsten.
+    // Alle Plätze für einen Stand in der Folge der Nähe, auch für die Markthütten des Dorfprojekts (BP-088.05).
+    IEnumerable<EventProp> StallPlaces(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands){  // ↳ Nächster Platz zuerst.
         var found=new List<(double Near,EventProp Prop)>();  // ↳ Mögliche Stände.
         for(int forward=-3;forward<=4;forward++)for(int along=-12;along<=12;along++){  // ↳ Fenster um den Platz.
             var c=Outside(anchor,along,forward);  // ↳ Zelle in den Achsen des Fachmarkts.
@@ -140,8 +147,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
                 if(sites.GetValueOrDefault(c.Offset(dx,dz)) is {Kind:"path"}&&(facing==null||Toward(anchor,deg)))facing=deg;  // ↳ Ein Weg davor, der zum Platz zeigt, hat Vorrang.
             if(facing is int turn)found.Add((Square(along)+Square(forward),new("stand",x,z,turn)));  // ↳ Nähe zur Tür des Fachmarkts.
         }  // ↳ Ende von Schleife über das Fenster
-        return found.OrderBy(f=>f.Near).Take(3).Select(f=>f.Prop).ToArray();  // ↳ Die drei nächsten.
-    }  // ↳ Ende von Stalls
+        return found.OrderBy(f=>f.Near).Select(f=>f.Prop);  // ↳ Bei gleicher Nähe in der Folge des Fensters.
+    }  // ↳ Ende von StallPlaces
     // Zeigt die Blickrichtung von der Fassade weg, also zum Platz vor dem Bau?
     static bool Toward(Site anchor,int degrees)=>degrees==anchor.Dir*90;  // ↳ Gleiche Richtung wie die Tür.
 

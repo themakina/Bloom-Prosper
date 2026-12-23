@@ -37,7 +37,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Landkarte.
         foreach(var note in new[]{"Von hier führen Feldwege in jede Richtung. Ein Gang beginnt am Hofrand, der dem Gebiet am nächsten liegt.",  // ↳ Hof.
             "Das Dorf erreichst du über die Straße. Auf dem Markt verkaufst du, im Fachmarkt kaufst du ein.",  // ↳ Dorf.
             "Was hier liegt, zeigt sich, wenn du ein Gebiet daneben erkundest. Ein Aussichtspunkt überblickt drei Gebiete in jede Richtung."})Lines(note,15,602,2,"Erklärung");  // ↳ Nebel.
-        Lines("Flurname, Orte und Funde zeigt der erste Gang. Danach siehst du auch die Gebiete ringsum.",14,602,2,"Überblickt");  // ↳ Was das Erkunden bringt.
+        Lines("Flurname, Orte, Funde und Land zum Kauf zeigt der erste Gang. Danach siehst du auch die Gebiete ringsum.",14,602,2,"Überblickt");  // ↳ Was das Erkunden bringt.
         string longest="";string mark="";int far=0;  // ↳ Längster Flurname, längster Ort und weitester Weg.
         for(int x=-Countryside.Reach;x<=Countryside.Reach;x+=2)for(int z=-Countryside.Reach;z<=Countryside.Reach;z+=2){  // ↳ Jedes zweite Gebiet der Reichweite.
             var t=new Tract(x,z);string n=Countryside.NameAt(V.S.Seed,t);if(Ui.SkyWidth(n,24,true)>Ui.SkyWidth(longest,24,true))longest=n;  // ↳ Flurname.

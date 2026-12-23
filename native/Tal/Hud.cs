@@ -303,6 +303,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "friends":FriendsPanel();break;  // ↳ Freunde im Dorf mit Plaudern und Geschenken (BP-058.01, 058.15 bis 058.17).
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "events":VillageCalendar();break;  // ↳ Dorfkalender mit Festen, Markttagen und Besuchen (BP-088.01).
+            case "projekt":ProjectWindow();break;  // ↳ Dorfprojekt mit Aufruf, Gaben und eingeweihten Vorhaben (BP-088.05).
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
             case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).

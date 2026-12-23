@@ -130,7 +130,12 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
 
     // Morgens nach den Lieferungen: Kosten des Vortags, Kredit, Montagsabschluss, Jahresstand, Aufgabe und Nachfolge.
     void RivalBooks(){  // ↳ Läuft vor Tagesentscheidungen und Aussaat.
-        if(!RivalsOn||S.Intelligence?.Farms is not {} farms)return;  // ↳ Angehaltene Höfe zahlen nichts, ohne Börse gilt BP-086.01 unverändert.
+        if(S.Intelligence?.Farms is not {} farms)return;  // ↳ Ohne Nachbarhöfe nichts zu tun.
+        if(!RivalsOn){  // ↳ Angehaltene Höfe zahlen nichts, ohne Börse gilt BP-086.01 unverändert.
+            foreach(var farm in farms)if(farm.Firm is {} firm)RivalYearMark(farm,firm);  // ↳ Nur der Jahresstand am ersten Morgen des Jahres, damit der Jahresvergleich genau bleibt (BP-086.04).
+            HomeYearMorning(farms);  // ↳ Dein Jahresstand am selben Morgen.
+            return;  // ↳ Keine Kosten, kein Wochenstand, kein Umbau.
+        }  // ↳ Ende der angehaltenen Höfe
         bool monday=Weekday(F.Day)==0;  // ↳ Wochenabschluss am Montagmorgen.
         foreach(var farm in farms){  // ↳ Feste Reihenfolge der drei Höfe.
             if(farm.Firm is not {} firm)continue;  // ↳ Ohne Betriebsbuch nichts zu tun.
@@ -146,9 +151,14 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
             }  // ↳ Ende der Kosten
             else RivalGiveUp(farm,firm);  // ↳ Weder Kasse noch Kreditrahmen reichen, die Kosten bleiben unbezahlt.
             if(monday){RivalFirm.Keep(firm.Weeks,RivalMarkNow(farm,firm.Costs),RivalFirm.WeekMarks);RivalRebuild(farm,firm);}  // ↳ Wochenstand aller Höfe, danach Umbau.
-            if(Chronicle.YearOf(F,F.Day)!=Chronicle.YearOf(F,firm.Years[^1].Day))RivalFirm.Keep(firm.Years,RivalMarkNow(farm,firm.Costs),RivalFirm.YearMarks);  // ↳ Jahresstand für den Jahresvergleich (BP-086.04).
+            RivalYearMark(farm,firm);  // ↳ Jahresstand nach den Kosten des letzten Tages im alten Jahr.
         }  // ↳ Ende der Höfe
+        HomeYearMorning(farms);  // ↳ Dein Jahresstand und die Meldung zum Jahresvergleich (BP-086.04).
     }  // ↳ Ende von RivalBooks
+    // Am ersten Morgen eines neuen Jahres: Stand am Ende des alten Jahres für den Jahresvergleich (BP-086.04).
+    void RivalYearMark(NeighbourFarm farm,RivalFirm firm){  // ↳ Mit laufender Börse nach den Kosten, angehalten ohne Kosten.
+        if(Chronicle.YearOf(F,F.Day)!=Chronicle.YearOf(F,firm.Years[^1].Day))RivalFirm.Keep(firm.Years,RivalMarkNow(farm,firm.Costs),RivalFirm.YearMarks);  // ↳ Ein Stand je Jahr, die ältesten fallen weg.
+    }  // ↳ Ende von RivalYearMark
 
     // Prüft einen Betrag gegen die Kasse des Betriebs und nimmt bei Bedarf Kredit in ganzen 50-€-Schritten auf. Der
     // Aufrufer bucht den Betrag danach selbst, die Kasse bleibt dabei nie unter null.

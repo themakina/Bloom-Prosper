@@ -202,6 +202,78 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFÜTZENHIMMEL · Wiesenwasser spiegelt Gold nur zur tiefen Sonne · Startansicht {Clockface(morning)} Uhr: Goldanteil {Share(dawn.Old)} vorher, {Share(dawn.New)} jetzt, ganzer Vormittag höchstens {Share(sweep)} · Abend {Clockface(dusk)} Uhr: zur Sonne {Share(toward.New)}, übliche Sicht {Share(usual.New)}, abgewandt {Share(away.New)} · matter Wasserton nur bei „Spiegelungen: Aus“");  // ↳ Belegzeile der Pfützenprobe.
     }  // ↳ Ende der Pfützenprobe.
 
+    // Klarglas wie im Zielbild: Regenperlen, die kleiner als etwa anderthalb Bildpunkte wären, verschwinden,
+    // statt als weißes Punkteraster über dem Glasdach zu liegen. Aus der Nähe bleiben sie als Perlen. Die Probe
+    // rechnet die Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses nach, so wie fwidth
+    // im Shader, und liest dieselben Ausdrücke im Klarglas und im Fensterglas (BP-021.04).
+    IEnumerable<int> GlassClarityChecks()  // ↳ Läuft in der Grafikprobe nach den Pfützen.
+    {  // ↳ Beginn der Glasprobe.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Schaugarten in der Startansicht.
+        var start=(V.F.Minutes,V.F.Weather);  // ↳ Uhrzeit und Wetter für die Rückgabe merken.
+        var site=V.S.Sites.Where(s=>s.Kind=="glass").MinBy(s=>WorldView.Locate(s).DistanceTo(World.Target))!;  // ↳ Das Gewächshaus der Startansicht.
+        for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Kamera und Modelle stellen sich in vier Bildern ein.
+        var model=(MeshInstance3D)World.ModelOf(site.Id)!;  // ↳ Gewächshaus im Bild.
+        int surface=Enumerable.Range(0,model.Mesh.GetSurfaceCount()).Single(i=>model.Mesh.SurfaceGetMaterial(i).ResourceName=="Klarglas");  // ↳ Genau eine Klarglasfläche.
+        string clear=((ShaderMaterial)model.Mesh.SurfaceGetMaterial(surface)).Shader.Code;  // ↳ Shader, mit dem das Glasdach wirklich gezeichnet wird.
+        var house=(MeshInstance3D)Architecture.Model("house");  // ↳ Fensterglas eines Wohnhauses zum Vergleich.
+        string pane;  // ↳ Shader der Wohnhausfenster.
+        try{pane=Enumerable.Range(0,house.Mesh.GetSurfaceCount()).Select(i=>house.Mesh.SurfaceGetMaterial(i)).OfType<ShaderMaterial>().Single(m=>m.ResourceName=="Fenster").Shader.Code;}  // ↳ Genau ein Fensterglas.
+        finally{house.Free();}  // ↳ Das Vergleichsmodell hängt nicht im Bild.
+        foreach(string code in new[]{clear,pane})  // ↳ Beide Glasarten teilen die Perlenregel.
+            Must(code.Contains("float blur=length(fwidth(pane*vec2(14.,10.)));")  // ↳ Tropfenzellen je Bildpunkt aus der Bildschirmableitung.
+                &&code.Contains("float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.55,id)*(1.-smoothstep(.05,.15,blur));")  // ↳ Perlen nach Bildpunktgröße, knapp jede zweite Zelle.
+                &&!code.Contains("*step(.32,id);"),"Perlen nach Bildpunktgröße");  // ↳ Vorher trugen zwei von drei Zellen eine Perle in jeder Größe.
+        Must(clear.Contains("glass*=mix(vec3(.72,.79,.69),vec3(1.1),sky)")&&!clear.Contains("vec3(1.11,1.162,1.358)"),"Himmel im Glas ohne Blauverstärkung");  // ↳ Kein bläulich milchiger Schleier.
+        Must(clear.Contains("ALPHA=clamp(.012+.35*f+.3*drop+.1*condensation+.14*stain+.05*seal+")  // ↳ Grundtrübung, Perlen, Beschlag und Dichtrand halb so deckend.
+            &&clear.Contains("fleeting*(.012+.28*glimmer+.029*sheet)+.18*sheen+.157*caulk,.034,.89);")  // ↳ Dachschimmer und Walzglanz halb so deckend.
+            &&clear.Contains("sparkle*.85+.2*drop+")&&clear.Contains("(.35*facet+.25*drop+"),"Klare Scheibe mit schwachen Perlen");  // ↳ Perlen leuchten kaum noch von selbst.
+        Must(!pane.Contains("ALPHA="),"Fensterglas bleibt undurchsichtig");  // ↳ Wohnhausfenster zeigen weiter ihren gemalten Raum.
+        using var arrays=model.Mesh.SurfaceGetArrays(surface);  // ↳ Dreiecke der Glasscheiben.
+        var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Eckpunkte im Modell.
+        var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Flächennormalen im Modell.
+        var order=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Je drei Eckpunkte bilden ein Dreieck.
+        float height=GetViewport().GetVisibleRect().Size.Y;  // ↳ Bildhöhe dieses Laufs.
+        Vector2 Pane(int k){var n=normals[k].Abs();var v=points[k];return new(n.X>.65f?v.Z:v.X,v.Y/Math.Max(.31f,new Vector2(n.X,n.Z).Length()));}  // ↳ Glaskoordinaten wie im Vertexshader, ohne den festen Versatz.
+        (float Old,float New,float Blur,float Area) Beads(){  // ↳ Mittlere Sichtbarkeit der Perlen auf dem sichtbaren Glas.
+            double area=0,before=0,after=0;var blurs=new List<(float blur,double area)>();  // ↳ Summen nach Bildfläche.
+            for(int k=0;k+2<order.Length;k+=3){  // ↳ Jedes Glasdreieck.
+                int a=order[k],b=order[k+1],c=order[k+2];  // ↳ Die drei Eckpunkte.
+                var world=new[]{a,b,c}.Select(i=>model.GlobalTransform*points[i]).ToArray();  // ↳ Eckpunkte in der Welt.
+                if(world.Any(World.Eye.IsPositionBehind))continue;  // ↳ Hinter der Kamera liegt nichts im Bild.
+                var screen=world.Select(World.Eye.UnprojectPosition).ToArray();  // ↳ Eckpunkte im Bild.
+                var centre=(screen[0]+screen[1]+screen[2])/3;  // ↳ Mitte des Dreiecks im Bild.
+                if(!GetViewport().GetVisibleRect().HasPoint(centre))continue;  // ↳ Nur Glas im Bildausschnitt zählt.
+                Vector2 s1=screen[1]-screen[0],s2=screen[2]-screen[0];  // ↳ Kanten im Bild.
+                float det=s1.X*s2.Y-s1.Y*s2.X;  // ↳ Doppelte Bildfläche des Dreiecks.
+                if(Math.Abs(det)<.5f)continue;  // ↳ Kantenansicht ohne Fläche.
+                Vector2 p1=(Pane(b)-Pane(a))*new Vector2(14,10),p2=(Pane(c)-Pane(a))*new Vector2(14,10);  // ↳ Kanten in Tropfenzellen.
+                // Ableitung der Zellen nach den Bildachsen aus beiden Kanten, wie dFdx und dFdy im Shader.
+                Vector2 dx=(p1*s2.Y-p2*s1.Y)/det,dy=(p2*s1.X-p1*s2.X)/det;  // ↳ Zellen je Bildpunkt nach rechts und nach unten.
+                float blur=new Vector2(Math.Abs(dx.X)+Math.Abs(dy.X),Math.Abs(dx.Y)+Math.Abs(dy.Y)).Length()*height/1080;  // ↳ fwidth bei 1920 × 1080 Bildpunkten.
+                float far=1-Mathf.SmoothStep(10,31,World.Eye.GlobalPosition.DistanceTo((world[0]+world[1]+world[2])/3));  // ↳ Bisherige Abblendung nach Entfernung bleibt.
+                double share=Math.Abs(det)/2;  // ↳ Bildfläche in Bildpunkten.
+                area+=share;before+=share*far;after+=share*far*(1-Mathf.SmoothStep(.05f,.15f,blur));blurs.Add((blur,share));  // ↳ Vorher nur nach Entfernung, jetzt auch nach Bildpunktgröße.
+            }  // ↳ Ende der Dreiecke.
+            Must(area>0,"Glasdach im Bild");  // ↳ Ohne sichtbares Glas wäre die Rechnung leer.
+            double half=area/2,sum=0;float middle=0;  // ↳ Mittlere Zellgröße nach Fläche.
+            foreach(var (blur,share) in blurs.OrderBy(x=>x.blur)){sum+=share;if(sum>=half){middle=blur;break;}}  // ↳ Hälfte der Glasfläche liegt darunter.
+            return ((float)(before/area),(float)(after/area),middle,(float)area);  // ↳ Sichtbarkeit vorher, jetzt, Median und Fläche.
+        }  // ↳ Ende der Rechnung.
+        var morning=Beads();  // ↳ Startansicht, das Glasdach liegt rund 12 m vor der Kamera.
+        World.Yaw=.34f;World.Pitch=.85f;World.Distance=3.5f;World.Look=World.Target=WorldView.Locate(site)+Vector3.Up*2.2f;  // ↳ Nahansicht von oben auf das Glasdach.
+        World.Camera(V,0,true);  // ↳ Kamera sofort an den neuen Platz.
+        for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Vier Bilder zum Einstellen.
+        var close=Beads();  // ↳ Nahansicht aus 3,5 m.
+        Must(morning.Old>.5f&&morning.New<.02f&&morning.Blur>.15f,$"Startansicht ohne Punkteraster {morning}");  // ↳ Vorher lag auf über der Hälfte des Glases ein Perlenraster.
+        Must(close.New>.5f&&close.Blur<.1f,$"Perlen aus der Nähe {close}");  // ↳ Aus der Nähe bleibt das Glas nach Regen sichtbar nass.
+        (V.F.Minutes,V.F.Weather)=start;  // ↳ Uhrzeit und Wetter wie vor der Probe.
+        World.MorningView(V);  // ↳ Kamera wieder in der Startansicht.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        string Share(float x)=>(100*x).ToString("0",de)+" %";  // ↳ Anteil in Prozent.
+        string Cell(float x)=>x.ToString("0.00",de);  // ↳ Zellen je Bildpunkt mit zwei Nachkommastellen.
+        GD.Print($"OK KLARGLAS · Startansicht: Perlen auf {Share(morning.New)} statt {Share(morning.Old)} des Glases, {Cell(morning.Blur)} Tropfenzellen je Bildpunkt · Nahansicht 3,5 m: Perlen auf {Share(close.New)}, {Cell(close.Blur)} je Bildpunkt · Scheibenmitte 0,024 statt 0,053 deckend, Walzglanz höchstens 0,24 statt 0,50 · Himmel ohne Blauverstärkung · Fensterglas mit derselben Perlenregel");  // ↳ Ergebnis mit Vorher und Nachher.
+    }  // ↳ Ende der Glasprobe.
+
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.
