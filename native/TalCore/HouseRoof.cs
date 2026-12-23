@@ -189,7 +189,7 @@ public sealed class HouseRoof  // ↳ Dachfläche, Giebel und Regenschutz eines 
 
     static decimal Area(float[] p){  // ↳ Fläche unter einem Verlauf aus fünf Punkten je Meter.
         double sum=0;for(int u=0;u<4;u++)sum+=(p[u]+p[u+1])*.5*Step;  // ↳ Trapeze von je einem Viertelmeter.
-        return decimal.Round((decimal)sum,2);  // ↳ Auf ganze Quadratzentimeter, fest für Voranschlag und Proben.
+        return decimal.Round(Bloom.Decimals.From(sum),2);  // ↳ Auf ganze Quadratzentimeter über die gemeinsame Umrechnung, auf jeder .NET-Version gleich.
     }  // ↳ Ende von Area
 
     float Sample(float[] field,float x,float z){  // ↳ Bilinear zwischen den Rasterpunkten, auf den Punkten genau.
