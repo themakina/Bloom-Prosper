@@ -142,8 +142,8 @@ native/Tal/EgoView.cs	Client	BP-100 BP-024 BP-134	13	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	36	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	33	–
 native/Tal/Facade.cs	Client	BP-021	9	–
-native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	34	–
-native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	93	–
+native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	35	–
+native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	101	–
 native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
 native/Tal/FarmHud.cs	Client	BP-105 BP-106 BP-130 BP-134	32	–

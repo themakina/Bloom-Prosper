@@ -984,7 +984,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 
 > **In Entwicklung auf main** · Die Landkarte fehlt in Windows 1.6.0.0 noch.
 >
-> Rings um deinen Hof liegt die Gegend in Gebieten von 72 × 72 Metern, jedes so groß wie dein Hof. Öffne die **Landkarte** über **Karte → Landkarte**, über die Hofsuche oder unten im Fenster **Streifzug ins Umland**. Norden ist oben. Mit dem Mausrad oder mit **+** und **−** zoomst du von 5 × 5 bis 81 × 81 Gebieten, die Pfeile verschieben die Karte, **Hof** holt sie zurück. Von Anfang an kennst du deinen Hof, das Dorf mit Fachmarkt und Wohnviertel und die drei Orte am Wanderweg nördlich des Hofs. Alles andere liegt im Nebel.
+> Rings um deinen Hof liegt die Gegend in Gebieten von 72 × 72 Metern, jedes so groß wie dein Hof. Öffne die **Landkarte** über **Karte → Landkarte**, über die Hofsuche oder unten im Fenster **Streifzug ins Umland**. Norden ist oben. Mit dem Mausrad oder mit **+** und **−** zoomst du von 5 × 5 bis 81 × 81 Gebieten, die Pfeile verschieben die Karte, **Hof** holt sie zurück. Am Rand der Reichweite oder mit dem Hof in der Mitte sind Pfeile und **Hof** blass, der Hinweis am Zeiger nennt den Grund. Von Anfang an kennst du deinen Hof, das Dorf mit Fachmarkt und Wohnviertel und die drei Orte am Wanderweg nördlich des Hofs. Alles andere liegt im Nebel.
 >
 > **Ein Gebiet erkunden** · Gebiete neben Bekanntem, auch über Eck, zeigen schon ihre Landschaft und bleiben schraffiert, bis du dort warst. Wähle eines auf der Karte. Rechts stehen Landschaft, Funde, Richtung und Weg, etwa „Im Westen · 15 Min. hin, 30 Min. dort, 15 Min. zurück“. **Erkunden** schickt deine Figur am nächsten freien Hofrand los. Beim ersten Besuch erfährst du den Flurnamen, etwa „Hirschbühl“, und ob dort ein Ort liegt, zum Beispiel eine Quelle, eine Alte Linde, ein Biberdamm oder ein Weiler mit eigenem Namen. Danach öffnen sich die Gebiete daneben. So wächst die Karte mit jedem Gang weiter in den Nebel, bis 40 Gebiete in jede Richtung. Ein **Aussichtspunkt** auf einer Kuppe oder einem Heckenhang zeigt dir die Landschaft drei Gebiete weit.
 >
@@ -2537,6 +2537,8 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 | Rotbraun mit Warndreieck | Löschen, abbauen oder vergessen |
 | Schloss | Gerade nicht möglich. Ein Klick nennt den Grund, **F8** springt von Sperre zu Sperre |
 | Punkt oder Stern an der Ecke | Hier steht etwas an, oder die Schaltfläche ist neu freigeschaltet |
+
+> **In Entwicklung auf main · Schloss auf schmalen Schaltflächen** · In 1.6.0.0 steht das Schloss einer schmalen Schaltfläche immer in ihrer rechten oberen Ecke und kann dort das Ende einer langen Beschriftung berühren. Ab der nächsten Ausgabe sitzt es dann als kleine Marke auf der Oberkante der Schaltfläche. Ist dort kein Platz, steht es vor der Beschriftung. Warndreieck und Haken folgen derselben Regel.
 
 - Der Tastaturfokus ist ein heller Ring außen um die Schaltfläche. Er bleibt auch an einer Auswahl sichtbar.
 - Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
