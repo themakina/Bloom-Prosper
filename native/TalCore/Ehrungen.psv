@@ -136,3 +136,10 @@ milch_3|milch|1000|3|Ziegenhof|1000 Liter Milch gemolken.
 streifzug_1|streifzug|1|1|Aufbruch ins Umland|Der erste Streifzug in Talwald, Talbach oder Talhang.
 streifzug_2|streifzug|25|2|Wanderer im Tal|25 Streifzüge ins Umland.
 streifzug_3|streifzug|100|3|Kenner des Umlands|100 Streifzüge ins Umland.
+fund_1|fund|1|1|Erster Fund|Das erste Fundstück aus einem verlassenen Ort.
+fund_2|fund|15|2|Fundgrube|15 Fundstücke aus verlassenen Orten.
+fund_3|fund|40|2|Spürsinn|40 Fundstücke aus verlassenen Orten.
+fund_4|fund|70|3|Volle Vitrine|Alle 70 Fundstücke aus verlassenen Orten.
+sammlung_1|sammlung|1|1|Erste Sammlung|Eine ganze Sammlung, etwa alle Ansichtskarten.
+sammlung_2|sammlung|5|2|Sammlerstolz|Fünf Sammlungen vollständig.
+sammlung_3|sammlung|11|3|Heimatmuseum|Alle elf Sammlungen vollständig.

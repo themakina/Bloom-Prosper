@@ -119,7 +119,7 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
         v.MasterProbe=Points(2,1,1,1,1,1);  // ↳ Sieben Punkte zwischen den Prüfungen.
         while(StoryCatalogue.SeasonIndex(v.F)<end){Check(v.MasterPassed==0&&v.MasterTrials.Count==3,"Ausgewogen nur mit Prüfung");Night(v);}  // ↳ Kein Brief vor dem Jahresende.
         Check(v.MasterTrials.Count==4&&v.MasterTrials[^1] is {Year:4,Points:7}&&v.MasterPassed==v.F.Day&&v.MasterTitle=="Meisterbetrieb des Tals"&&  // ↳ Bestanden am ersten Morgen des neuen Jahres.
-            v.StoryLine()=="Alle Kapitel erzählt   ·   Meisterbrief verdient"&&v.MasterLine()==$"Meisterbetrieb des Tals   ·   seit Tag {v.F.Day}","Bestanden nach Jahr 4");  // ↳ Titel und Zeilen.
+            v.StoryLine()=="Kapitel 17   ·   0 von 3 Anliegen"&&v.StoryChapter(17)!.Open&&v.MasterLine()==$"Meisterbetrieb des Tals   ·   seit Tag {v.F.Day}","Bestanden nach Jahr 4");  // ↳ Titel und Zeilen, am selben Morgen beginnt das fünfte Jahr (BP-094.18).
         Check(Council(v)[0].Text==$"Meisterbrief · Meisterbetrieb des Tals · Der Dorfrat von {v.S.Village} schreibt: {v.S.Name}, mit 7 von 12 Punkten ist dein Hof ein Meisterbetrieb des Tals. "+  // ↳ Glückwunsch.
             "Der Meisterbrief steht ab heute in der Hofchronik. Das Spiel geht frei weiter.","Verdienter Brief");  // ↳ Kein Ende des Spiels.
         Check(v.ChronicleLines().Where(l=>l.Kind=="Meisterbrief").Select(l=>l.Title).Order().SequenceEqual(["Meisterbrief des Tals","Meisterprüfung nach Jahr 3 nicht bestanden"])&&  // ↳ Die gescheiterte Prüfung und der Brief.
