@@ -88,6 +88,7 @@ BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynam
 BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
 BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.07	Jahreszeitenfeste nach Verkauf und Wetter der Jahreszeit	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -140,6 +141,7 @@ BP-010.02	Eigentumsgrenzen und Ausbauten erhalten	objects	Bloom Objects	Kein Mod
 BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
 BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-012.01	Landkarte mit Nebel rings um den Hof	space	Bloom Space	Kein Modellauftrag	–
+BP-012.02	Fundstellen mit Beute in verlassenen Orten	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -166,6 +168,7 @@ BP-025.08	Geplante Aussaat durch Angestellte	workforce	Bloom Workforce	Kein Mode
 BP-025.09	Tagesplanung durch Vorarbeit	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.10	Feste Tage für die Verkaufshilfe	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.18	Neue Bewerbungen über die Jahre	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -857,6 +860,7 @@ BP-058.15	Mit Dorfbewohnern plaudern	relations	Bloom Social	Aktion mit Modellwah
 BP-058.16	Dorfbewohner beschenken	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.17	Briefe und Dank bei neuer Freundschaftsstufe	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.18	Eigener Tagesablauf je Person	dynamics	Bloom Dynamics	Indirekter Bezug	–
+BP-058.19	Geschichten der Dorfbewohner	relations	Bloom Social	Indirekter Bezug	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–
@@ -890,12 +894,14 @@ BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom So
 BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
 BP-036.03	Kübelpflanzen im Hofatlas finden und aufstellen	content	Bloom Content	Kein Modellauftrag	–
 BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	production	Bloom Production	Kein Modellauftrag	–
 BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–
+BP-065.30	Anlässe der Anfragen aus dem Dorf	market	Bloom Market	Kein Modellauftrag	–
 BP-100.04	Mausblick mit Fadenkreuz in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.05	Hände und Werkzeug im Bild der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.06	Gleiten an Kanten beim Gehen in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–

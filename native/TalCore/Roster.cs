@@ -250,7 +250,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 int wish=Enumerable.Range(next+2,7).FirstOrDefault(d=>PlannedShift(w,d) is {Kind:"Schicht"});  // ↳ Initialisiert wish mit den ersten Treffer oder den Standardwert aus Enumerable.Range(next+2…
                 if(wish!=0){  // ↳ Führt den Zweig aus, wenn wish!=0
                     w.Wish=wish;  // ↳ Setzt w.Wish auf wish
-                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. Entscheide im Fenster Personal.",BulletinKind.Warning,0,"crew");  // ↳ Ruft AddNotice auf
+                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. {LeaveReason(w,wish)}Entscheide im Fenster Personal.",BulletinKind.Warning,0,"crew");  // ↳ Meldet den Wunsch mit einem Anlass aus Personal.psv (BP-025.18).
                 }  // ↳ Ende von Bedingung wish!=0
             }  // ↳ Ende von Bedingung w.Kind!=Contract.Aushilfe&&w…
         }  // ↳ Ende von Schleife über book.Crew

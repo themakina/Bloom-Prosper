@@ -88,6 +88,7 @@
 088.02|dynamics|Technische Anbindung|–
 088.03|dynamics|Aktion mit Modellwahl|dynamics.events
 088.04|dynamics|Kein Modellauftrag|–
+088.07|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
@@ -140,6 +141,7 @@
 011.01|space|Kein Modellauftrag|–
 011.02|space|Kein Modellauftrag|–
 012.01|space|Kein Modellauftrag|–
+012.02|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -166,6 +168,7 @@
 025.09|workforce|Kein Modellauftrag|–
 025.10|workforce|Kein Modellauftrag|–
 025.11|workforce|Kein Modellauftrag|–
+025.18|workforce|Kein Modellauftrag|–
 031.01|botany|Indirekter Bezug|–
 031.02|botany|Indirekter Bezug|–
 031.03|botany|Indirekter Bezug|–
@@ -857,6 +860,7 @@
 058.16|relations|Kein Modellauftrag|–
 058.17|relations|Kein Modellauftrag|–
 058.18|dynamics|Indirekter Bezug|–
+058.19|relations|Indirekter Bezug|–
 067.04|market|Geplant|–
 035.54|lifecycle|Geplant|–
 073.02|production|Geplant|–
@@ -890,12 +894,14 @@
 094.15|relations|Kein Modellauftrag|–
 094.16|relations|Kein Modellauftrag|–
 094.17|relations|Kein Modellauftrag|–
+094.18|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–
 036.03|content|Kein Modellauftrag|–
 070.07|production|Kein Modellauftrag|–
 065.29|market|Kein Modellauftrag|–
+065.30|market|Kein Modellauftrag|–
 100.04|interaction|Kein Modellauftrag|–
 100.05|interaction|Kein Modellauftrag|–
 100.06|interaction|Kein Modellauftrag|–

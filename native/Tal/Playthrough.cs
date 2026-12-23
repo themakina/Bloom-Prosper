@@ -199,7 +199,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-schlauchwagen")){foreach(var frame in HoseChecks())yield return frame;yield break;}  // ↳ Prüft nur Fenster, Kauf und Füllung am Beet des Schlauchwagens (BP-042.09).
         if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
-        if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;foreach(var frame in RelicMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01) und die Fundstellen (BP-012.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -210,6 +210,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorffest")){foreach(var frame in VillageEventChecks())yield return frame;yield break;}  // ↳ Prüft Dorfkalender und Festschmuck einzeln (BP-088.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-tagesablauf")){foreach(var frame in DayRoutineChecks())yield return frame;yield break;}  // ↳ Prüft den Tagesablauf der Dorfbewohner einzeln (BP-058.18).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-dorfgeschichten")){foreach(var frame in TaleChecks())yield return frame;yield break;}  // ↳ Prüft die Geschichten der Dorfbewohner im Fenster einzeln (BP-058.19).
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regeln")){foreach(var frame in RulesChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -256,6 +257,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-weide")){foreach(var frame in PastureChecks())yield return frame;yield break;}  // ↳ Prüft Offenstall, Schafe, Ziegen und ihre Erzeugnisse einzeln (BP-052.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-rassen")){foreach(var frame in BreedChecks())yield return frame;yield break;}  // ↳ Prüft die Seiten „Rassen“ in Hühnerstall und Offenstall einzeln (BP-051.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-einbauten")){foreach(var frame in FittingChecks())yield return frame;yield break;}  // ↳ Prüft Kistenregal und Traufrinne am Geräteschuppen einzeln (BP-021.32)
+        if(OS.GetCmdlineUserArgs().Contains("--tal-anlaesse")){foreach(var frame in OccasionChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
@@ -445,6 +447,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in BentoniteChecks())yield return frame;  // ↳ Prüft Bodenarten und Bentonit nach dem Schlauchwagen (BP-040.07).
         foreach(var frame in OutskirtsChecks())yield return frame;  // ↳ Prüft den Streifzug ins Umland nach den Bodenarten (BP-093.01).
         foreach(var frame in LandMapChecks())yield return frame;  // ↳ Prüft die Landkarte nach dem Umland, aus dem ihr Verweis führt (BP-012.01).
+        foreach(var frame in RelicMapChecks())yield return frame;  // ↳ Prüft die Fundstellen auf der Landkarte (BP-012.02).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
@@ -455,6 +458,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
         foreach(var frame in VillageEventChecks())yield return frame;  // ↳ Dorfkalender und Festschmuck nach der Dorfschau (BP-088.01).
         foreach(var frame in DayRoutineChecks())yield return frame;  // ↳ Tagesablauf der Dorfbewohner nach dem Dorfkalender (BP-058.18).
+        foreach(var frame in TaleChecks())yield return frame;  // ↳ Geschichten der Dorfbewohner im Fenster „Freunde im Dorf“ (BP-058.19).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
         foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.

@@ -1,0 +1,140 @@
+using System.Text.Json;  // ↳ Vergleicht Geschäftswerte als Text.
+using Bloom;  // ↳ Nutzt Datenformat und Ergebnisse des Kerns.
+namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
+
+// BP-058.19 · Geschichten der Dorfbewohner. Die Tabelle hat je Person 15 Kapitel mit einer letzten Fassung ohne Bedingung,
+// die zwölf früheren Geschichten bleiben als Fassungen erhalten. Kapitel kommen nur ab ihrer Stufe, eines nach dem anderen und
+// mit drei Tagen Abstand, ab Kapitel 11 mit einer Woche, die Kernregel nimmt sie nach Geburtstag, Vorstellung und Fest. Die
+// Fassung folgt den Entscheidungen des Hofs, Bitten zeigen ihren Stand und verändern das nächste Kapitel. Erzählen bucht nichts
+// außer dem Gespräch selbst, der Speicherstand hält Fassungen und Tag, die Ladeprüfung weist falsche Einträge ab. Wählt das
+// lokale Modell eine andere Zeile, zählt das Kapitel trotzdem.
+public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
+{  // ↳ Beginn von TaleTests
+    static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Dorfgeschichten · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
+    static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes nach dem Laden.
+    static Valley Copy(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Zweiter Hof mit demselben Stand.
+    static Friend Of(Valley v,int id)=>v.S.Friends!.People.First(f=>f.Id==id);  // ↳ Speicherteil einer Freundschaft.
+    static void Sleep(Valley v,int days=1){for(int i=0;i<days;i++)Check(v.Finish().Ok,$"Tag {v.F.Day} · Tagesabschluss");}  // ↳ Schließt Tage ab.
+    // Hebt eine Freundschaft auf eine Stufe, als wäre sie heute erreicht worden. Erzählte Kapitel bleiben erhalten.
+    static void Level(Valley v,int id,int level){  // ↳ Kürzt lange Spielzeiten ab.
+        var book=v.S.Friends??=new();  // ↳ Freundschaftsbuch des Hofs.
+        if(book.People.Find(f=>f.Id==id) is not {} f){f=new Friend{Id=id};book.People.Add(f);book.People.Sort((a,b)=>a.Id.CompareTo(b.Id));}  // ↳ Neuer Eintrag in fester Folge.
+        f.Points=Math.Max(f.Points,Valley.FriendSteps[level]);f.Reached=Valley.FriendLevelOf(f.Points);f.Contact=v.F.Day;  // ↳ Punkte, Stufe und Kontakt heute.
+    }  // ↳ Ende von Level
+    // Erzählt das fällige Kapitel über den gewöhnlichen Gesprächsweg und liefert die Rückmeldung.
+    static Result Tell(Valley v,int id){FriendTests.Meet(v,id);return v.Chat(id,"story");}  // ↳ Begegnung und Kapitelzeile.
+    // Schläft, bis ein Kapitel fällig ist, höchstens zwei Wochen.
+    static void Await(Valley v,int id){for(int i=0;i<14&&v.TaleDue(id)==null;i++)Sleep(v);Check(v.TaleDue(id)!=null,$"Kapitel bei {id} fällig");}  // ↳ Wartet den Abstand ab.
+    static Lot LotOf(Valley v,string k)=>v.S.Lots.Where(l=>l.K==k&&l.Store==0&&l.N>0).MaxBy(l=>l.Until)!;  // ↳ Frischeste Charge einer Ware im Hoflager.
+    static Result Give(Valley v,int id,string k){FarmFixtures.Stock(v,k,1,1);FriendTests.Meet(v,id);return v.GiveGift(id,LotOf(v,k).Id);}  // ↳ Schenkt ein frisches Stück.
+    // Was Geschäft, Lager und Kasse ausmacht. Ein Kapitel darf davon nichts ändern.
+    static string Business(Valley v)=>JsonSerializer.Serialize(new{v.F.Money,Lots=v.S.Lots.Sum(l=>l.N),Seeds=v.F.Seeds.Values.Sum(),Patrons=v.S.Chronicle?.Patrons,  // ↳ Kasse, Lager, Saat und Kundenbuch.
+        v.F.Market,Trust=Enumerable.Range(2,4).Select(v.TrustBonus).ToArray(),v.S.Body.Fatigue},Data.Json);  // ↳ Markt, Vertrauen und Müdigkeit.
+    // Die früheren Geschichten der Stufen 3 bis 5 bleiben wörtlich erhalten, als ganze Fassung oder als ihr Anfang.
+    static readonly string[] Former=[  // ↳ Wortlaut aus der Tabelle vor BP-058.19.
+        "Den Gasthof hat schon meine Großmutter geführt. Ihre Rezepte koche ich bis heute.","Wenn der letzte Gast gegangen ist, sitze ich gern noch draußen und schaue in die Sterne.",  // ↳ Gasthof
+        "Das Mühlrad läuft seit über hundert Jahren. Ich kenne jedes Knarren.","Früher wollte ich in die Stadt. Heute bin ich froh, dass ich geblieben bin.",  // ↳ Mühle
+        "Wenn das Rad im Winter stillsteht, schnitze ich Löffel. Einer ist schon für dich.","Meine Kuchen backe ich nach Gefühl. Ein Rezept habe ich nie aufgeschrieben.",  // ↳ Mühle und Café
+        "Im Frühling stelle ich die ersten Blumen auf die Tische. Dann beginnt für mich das Jahr.","Wenn ich einmal ein zweites Café eröffne, hängt ein Bild von deinem Hof an der Wand.",  // ↳ Café
+        "Ich stehe seit zwanzig Jahren am Markt. Das Wetter erkenne ich an den Kunden.","Am liebsten verkaufe ich Gläser mit Eingemachtem. Die erzählen vom ganzen Jahr.",  // ↳ Markt
+        "Wenn der Markt leer ist, zähle ich nicht das Geld, sondern die guten Gespräche.","Irgendwann koche ich ein Fest für das ganze Tal. Du wärst mein erster Gast."];  // ↳ Markt und Gasthof
+
+    public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
+    {  // ↳ Beginn von Run
+        // Tabelle: 15 Kapitel je Person, jede letzte Fassung ohne Bedingung, alle Texte passen auch mit langen Namen.
+        var rows=FriendCards.All.Values.SelectMany(c=>c.Tales.SelectMany(t=>t)).ToArray();  // ↳ Alle Fassungen.
+        Check(FriendCards.All.Values.All(c=>c.Tales.Count==FriendTales.Chapters&&c.Tales.All(t=>t.Count>=1&&t[^1].When.Count==0&&t.SkipLast(1).All(r=>r.When.Count>0))),"15 Kapitel mit letzter Fassung");  // ↳ Je Kapitel genau eine Fassung ohne Bedingung, als letzte.
+        Check(rows.Length==137&&rows.Count(r=>r.Ask!="")==44&&rows.All(r=>FriendTales.Worst(r.Text)<=Valley.FriendLineLength),$"Fassungen und Bitten · {rows.Length} und {rows.Count(r=>r.Ask!="")}");  // ↳ Umfang der Tabelle.
+        Check(Former.All(t=>rows.Any(r=>r.Text.StartsWith(t,StringComparison.Ordinal))),"Frühere Geschichten erhalten · "+string.Join(" | ",Former.Where(t=>!rows.Any(r=>r.Text.StartsWith(t,StringComparison.Ordinal)))));  // ↳ Nichts geht verloren.
+        Check(FriendTales.Stage(1)==1&&FriendTales.Stage(2)==1&&FriendTales.Stage(3)==2&&FriendTales.Stage(10)==5&&FriendTales.Stage(15)==5&&  // ↳ Zwei Kapitel je Stufe, danach Stufe 5.
+            FriendTales.GapBefore(10)==FriendTales.Gap&&FriendTales.GapBefore(11)==FriendTales.LateGap,"Kapitel je Stufe und Abstand");  // ↳ Wochenabstand im dritten Bogen.
+        int rejected=0;  // ↳ Abgewiesene Zeilen.
+        foreach(var bad in new[]{"kapitel|2|1|neu|wunder|Titel eins|Ein Text mit genug Zeichen.|–|–","kapitel|2|2|neu|k3:grund|Titel eins|Ein Text mit genug Zeichen.|–|–",  // ↳ Unbekannte Bedingung und Vorgriff.
+            "kapitel|2|2|neu|–|Titel eins|Ein Text mit genug Zeichen.|kauf:5|–","kapitel|2|2|neu|–|Titel eins|Ein Text mit {fremd} Zeichen.|–|–",  // ↳ Bitte ohne Text und fremder Platzhalter.
+            "kapitel|2|16|neu|–|Titel eins|Ein Text mit genug Zeichen.|–|–","kapitel|2|2|neu|–|Titel eins|Ein Text mit genug Zeichen.|k1:grund|Eine Bitte hier",  // ↳ Kapitel 16 und Rückbezug als Bitte.
+            "kapitel|2|2|neu|ernte:stein|Titel eins|Ein Text mit genug Zeichen.|–|–","kapitel|2|2|neu|–|Titel eins|"+new string('x',150)+" {hanna}|–|–"}){  // ↳ Fremde Ware und zu langer Text.
+            try{FriendTales.Row(bad.Split('|'),bad);}catch(InvalidDataException){rejected++;}  // ↳ Die Tabelle bricht den Start ab.
+        }  // ↳ Ende der falschen Zeilen
+        Check(rejected==8,$"Falsche Kapitelzeilen abgewiesen · {rejected} von 8");  // ↳ Jede Zeile scheitert.
+
+        // Abfolge: Kapitel 1 ab Nachbarschaft, drei Tage Abstand, Kapitel 3 erst ab Guter Nachbarschaft.
+        var v=Valley.Create(58019);Sleep(v,6);  // ↳ Hof nach dem Geburtstag im ersten Frühling.
+        Check(v.TaleDue(2)==null&&v.FriendTale(2).Next=="Kapitel 1 folgt ab Nachbarschaft."&&!v.ChatLines(2).Any(l=>l.Id=="story"),"Ohne Freundschaft keine Geschichte");  // ↳ Fremde erzählen nichts.
+        Level(v,2,1);FriendTests.Meet(v,2);  // ↳ Nachbarschaft mit dem Gasthof.
+        var first=FriendCards.Card(2).Tales[0][^1];string name=v.S.People[2].Name;  // ↳ Erstes Kapitel ohne Kundenbuch.
+        Check(v.FriendTale(2) is {Due:true,Told:0} open&&open.Next==$"Kapitel 1 erzählt {name} beim nächsten Plaudern."&&  // ↳ Fällig und angekündigt.
+            v.NativeChat(2,v.ChatLines(2))?.Text==first.Text,"Kernregel nimmt das Kapitel");  // ↳ Vor allen Tagesthemen.
+        string before=Business(v);  // ↳ Geschäft vor dem Kapitel.
+        Check(v.Chat(2) is {Ok:true} told&&told.Message.StartsWith($"{name} erzählt Kapitel 1 von {FriendTales.Chapters}: {first.Title}   ·   +{Valley.FriendTalk} Freundschaft",StringComparison.Ordinal)&&  // ↳ Rückmeldung mit Kapitel und Titel, der Text steht auf der Seite.
+            Of(v,2).Tales is ["grund"]&&Of(v,2).TaleDay==v.F.Day&&v.Friendship(2).Line==first.Text&&Business(v)==before,"Erstes Kapitel erzählt, nichts gebucht");  // ↳ Fassung und Tag im Spielstand.
+        Check(!v.ChatLines(2).Any(l=>l.Id=="story")&&v.FriendTale(2).Next=="Kapitel 2 folgt in 3 Tagen."&&v.FriendTale(2).Chapters[0].Text==first.Text,"Abstand nach dem Kapitel");  // ↳ Heute kein zweites.
+        v=Reload(v);Sleep(v);Check(v.FriendTale(2).Next=="Kapitel 2 folgt in 2 Tagen.","Zwei Tage");Sleep(v);Check(v.FriendTale(2).Next=="Kapitel 2 folgt morgen.","Morgen");  // ↳ Zählt herunter.
+        Sleep(v);Check(v.TaleDue(2) is {Number:2,Ask:"Tomaten schenken"},"Zweites Kapitel nach drei Tagen");  // ↳ Mit Bitte.
+        Check(Tell(v,2) is {Ok:true} ask&&ask.Message.Contains("Bitte: Tomaten schenken",StringComparison.Ordinal)&&v.FriendTale(2).Wish=="Bitte: Tomaten schenken   ·   offen","Bitte genannt");  // ↳ Rückmeldung und Seite.
+        Sleep(v,3);Check(v.TaleDue(2)==null&&v.FriendTale(2).Next=="Kapitel 3 folgt ab Gute Nachbarschaft.","Kapitel 3 wartet auf die Stufe");  // ↳ Stufe fehlt.
+
+        // Entscheidung: Tomaten geschenkt oder nicht. Derselbe Hof erzählt Kapitel 3 verschieden.
+        var gave=Copy(v);Check(Give(gave,2,"tomato").Ok&&gave.FriendTale(2) is {Granted:true,Wish:"Bitte: Tomaten schenken   ·   erfüllt"},"Bitte erfüllt");  // ↳ Geschenk über den gewöhnlichen Weg.
+        Level(gave,2,2);Level(v,2,2);  // ↳ Beide erreichen Gute Nachbarschaft.
+        Check(Tell(gave,2).Ok&&Tell(v,2).Ok&&Of(gave,2).Tales![2]=="sosse"&&Of(v,2).Tales![2]=="grund"&&gave.Friendship(2).Line!=v.Friendship(2).Line,"Kapitel 3 folgt der Bitte");  // ↳ Zwei Ausgänge.
+        Check(gave.Friendship(2).Line.Contains(Valley.Content.Buyers["inn"].Name,StringComparison.Ordinal)&&!gave.Friendship(2).Line.Contains('{'),"Namen eingesetzt");  // ↳ Platzhalter ersetzt.
+
+        // Verkauf an den Haushalt: Kapitel 4 bittet um zwanzig Stück, Kapitel 5 und 6 erzählen vom neuen Gericht.
+        Await(gave,2);Check(Tell(gave,2).Ok&&gave.FriendTale(2).Wish=="Bitte: 20 Stück an "+name+" verkaufen   ·   0 von 20","Bitte zählt Verkäufe");  // ↳ Fortschritt in Stück.
+        var sold=Copy(gave);sold.Annals.Patrons[2]=new Patron(1,sold.F.Day,3,20,0,0,0,40m,0);  // ↳ Zwanzig Stück an den Gasthof verkauft.
+        var letdown=Copy(gave);letdown.Annals.Patrons[2]=new Patron(1,letdown.F.Day,2,5,0,0,0,10m,1);  // ↳ Eine abgesagte Lieferung.
+        Check(sold.FriendTale(2).Granted&&letdown.FriendTale(2).Wish.EndsWith("   ·   5 von 20",StringComparison.Ordinal),"Stand der Bitte");  // ↳ Erfüllt oder fünf von zwanzig.
+        foreach(var x in new[]{sold,letdown,gave}){Level(x,2,3);Await(x,2);Check(Tell(x,2).Ok,"Kapitel 5");}  // ↳ Freundschaft, Kapitel 5.
+        Check(Of(sold,2).Tales![4]=="gericht"&&Of(letdown,2).Tales![4]=="absage"&&Of(gave,2).Tales![4]=="grund","Kapitel 5 nach Verkauf und Absage");  // ↳ Drei Ausgänge.
+        Await(sold,2);Check(Tell(sold,2).Ok&&Of(sold,2).Tales![5]=="gericht","Kapitel 6 bezieht sich auf Kapitel 5");  // ↳ Rückbezug.
+
+        // Bedingungen einzeln: jede liest nur den Spielstand.
+        var t=Valley.Create(4711);Level(t,4,1);var ida=Of(t,4);  // ↳ Hof mit Freundschaft zum Café.
+        bool H(string w)=>t.TaleHolds(4,ida,w);  // ↳ Kurzform.
+        string[] none=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat","ernte:berry","geschenkt:berry","kauf:1","anlage:hive","ort:muehlenstelle","k1:grund"];  // ↳ Alles falsch auf einem neuen Hof.
+        Check(none.All(w=>!H(w)),"Neuer Hof erfüllt nichts · "+string.Join(" ",none.Where(H)));  // ↳ Keine Bedingung gilt.
+        t.Annals.Patrons[4]=new Patron(1,t.F.Day,20,30,0,0,0,60m,1);t.F.Collection["berry"]=2;t.Annals.Jars=1;t.Diary.OwnSeeds["pea"]=1;  // ↳ Stammkunde mit Absage, Beeren, Glas, Saat.
+        t.Annals.Shows=[new ShowEntry(t.F.Day,"obst","berry",1,1,1)];(t.S.Outskirts??=new()).Lore=new(){["muehlenstelle"]=t.F.Day};  // ↳ Dorfschau und Mühlenstelle.
+        var plea=StoryCatalogue.ById.Values.First(d=>d.Person=="ida");var other=StoryCatalogue.ById.Values.Last(d=>d.Person=="ida");  // ↳ Zwei Bitten des Cafés.
+        t.Annals.Story=new StoryBook{Pages=[new StoryPage(0,1,2,[new StoryPlea(plea.Id,0,1,Done:2),new StoryPlea(other.Id,0,1,Aside:true)])]};  // ↳ Eine erfüllt, eine liegen gelassen.
+        ida.Learned.AddRange(["berry","onion"]);ida.Tales=["grund"];ida.TaleDay=t.F.Day;ida.Talked=t.F.Day;  // ↳ Beeren und Zwiebeln geschenkt, Kapitel 1 erzählt.
+        string own=t.S.Sites.First(b=>b.Owner==0).Kind;  // ↳ Eine Anlage, die jeder Hof hat.
+        string[] all=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","schau","saat","ernte:berry","geschenkt:berry","kauf:30","anlage:"+own,"ort:muehlenstelle","k1:grund"];  // ↳ Jetzt alles wahr.
+        Check(all.All(H)&&!H("kauf:31")&&!H("geschenkt:apple")&&!H("k1:liebling")&&!H("anlage:hive"),"Bedingungen lesen den Spielstand · "+string.Join(" ",all.Where(w=>!H(w))));  // ↳ Und Grenzen.
+
+        // Speicherstand: neue Felder fehlen, bis ein Kapitel erzählt ist. Falsche Einträge weist die Ladeprüfung ab.
+        var fresh=Valley.Create(5);Level(fresh,3,2);  // ↳ Gute Nachbarschaft mit der Mühle, noch ohne Gespräch.
+        string bytes=System.Text.Encoding.UTF8.GetString(ValleyStore.Encode(fresh));  // ↳ Gespeicherter Stand als Text.
+        Check(!bytes.Contains("\"tales\"",StringComparison.Ordinal)&&!bytes.Contains("\"taleDay\"",StringComparison.Ordinal)&&fresh.TaleDue(3)!=null,"Ohne Kapitel keine neuen Felder, das Kapitel wartet");  // ↳ Alte Spielstände bleiben gleich.
+        // Wählt das lokale Modell eine andere Zeile, erzählt die Person das Kapitel trotzdem. Die Wahl ändert keine Folge.
+        FriendTests.Meet(fresh,3);string weather=fresh.ChatLines(3).First(l=>l.Id=="weather").Text;var mill=FriendCards.Card(3).Tales[0][^1];  // ↳ Wetterzeile und erstes Kapitel ohne Kundenbuch.
+        Check(fresh.Chat(3,"weather") is {Ok:true} aside&&aside.Message.StartsWith($"{fresh.S.People[3].Name}: „{weather}“",StringComparison.Ordinal)&&  // ↳ Die Person sagt das Wetter.
+            aside.Message.Contains($"Kapitel 1 von {FriendTales.Chapters}: {mill.Title}",StringComparison.Ordinal)&&Of(fresh,3).Tales is ["grund"]&&Of(fresh,3).Line==weather,"Kapitel auch bei einer anderen Zeile");  // ↳ Und das Kapitel zählt.
+        fresh=Reload(fresh);Sleep(fresh);FriendTests.Meet(fresh,3);  // ↳ Mit Kapitel gespeichert, am nächsten Tag wieder bei der Mühle.
+        Check(fresh.Chat(3).Ok&&Of(fresh,3).Tales!.Count==1&&fresh.FriendTale(3).Next=="Kapitel 2 folgt in 2 Tagen.","Am nächsten Tag kein Kapitel");fresh=Reload(fresh);  // ↳ Der Abstand gilt auch hier.
+        int day=fresh.F.Day,refused=0;var good=Of(fresh,3);  // ↳ Gültiger Eintrag.
+        foreach(var (label,change) in new (string,Action<Friend>)[]{("Leere Liste",f=>f.Tales=[]),("Ohne Tag",f=>f.TaleDay=0),("Tag nach dem Gespräch",f=>f.TaleDay=f.Talked+1),  // ↳ Falsche Einträge.
+            ("Fremde Fassung",f=>f.Tales![0]="wunder"),("Zu viele Kapitel",f=>f.Tales=["kunde","grund","grund","grund","grund"]),("Tag ohne Kapitel",f=>{f.Tales=null;f.TaleDay=1;})}){  // ↳ Mehr Kapitel als die Stufe erlaubt.
+            var copy=JsonSerializer.Deserialize<Friend>(JsonSerializer.Serialize(good,Data.Json),Data.Json)!;change(copy);  // ↳ Kopie des Eintrags.
+            if(!copy.Valid(day))refused++;else throw new InvalidOperationException("Dorfgeschichten · Ladeprüfung lässt durch · "+label);  // ↳ Jeder Fehler fällt auf.
+        }  // ↳ Ende der falschen Einträge
+        Check(good.Valid(day)&&refused==6,"Ladeprüfung");  // ↳ Der echte Eintrag bleibt gültig.
+
+        // Ganze Geschichten: alle vier Personen erzählen ihre 15 Kapitel, auch auf einem Hof ohne besondere Entscheidungen. Nach der
+        // höchsten Stufe folgen die Kapitel 11 bis 15 im Abstand von einer Woche.
+        var w=Valley.Create(907);int chapters=0;  // ↳ Hof ohne Entscheidungen.
+        for(int level=1;level<=5;level++){  // ↳ Stufe für Stufe.
+            for(int id=2;id<=5;id++)Level(w,id,level);  // ↳ Alle vier Personen gleichauf.
+            for(int round=0;round<2;round++)for(int id=2;id<=5;id++){Await(w,id);Check(Tell(w,id).Ok,$"Kapitel bei {id}");chapters++;}  // ↳ Zwei Kapitel je Stufe.
+        }  // ↳ Ende der Stufen
+        Check(w.FriendTale(5).Next==$"Kapitel {FriendTales.Late} folgt in {FriendTales.LateGap} Tagen.","Dritter Bogen nach einer Woche · "+w.FriendTale(5).Next);  // ↳ Höchste Stufe, die Geschichte geht weiter.
+        for(int round=0;round<FriendTales.Chapters-10;round++)for(int id=2;id<=5;id++){Await(w,id);Check(Tell(w,id).Ok,$"Spätes Kapitel bei {id}");chapters++;}  // ↳ Ein Kapitel je Woche.
+        w=Reload(w);  // ↳ Vollständige Geschichten im Speicherstand.
+        Check(chapters==4*FriendTales.Chapters&&Enumerable.Range(2,4).All(id=>w.FriendTale(id) is {Told:FriendTales.Chapters,Due:false} tale&&tale.Next==$"Alle {FriendTales.Chapters} Kapitel erzählt."&&  // ↳ Alles erzählt.
+            w.TaleDue(id)==null&&tale.Chapters.Select(c=>c.Number).SequenceEqual(Enumerable.Range(1,FriendTales.Chapters))&&tale.Chapters.All(c=>c.Text.Length>=8&&!c.Text.Contains('{'))),"Alle Kapitel erzählt");  // ↳ In ihrer Folge, mit eingesetzten Namen.
+        int plain=Enumerable.Range(2,4).Sum(id=>Of(w,id).Tales!.Count(v=>v=="grund"));  // ↳ Kapitel in der letzten Fassung, ohne eigene Entscheidungen.
+        Console.WriteLine($"OK DORFGESCHICHTEN · 4 Personen mit je {FriendTales.Chapters} Kapiteln, {rows.Length} Fassungen, {rows.Count(r=>r.Ask!="")} Bitten, "+  // ↳ Ergebnis.
+            $"Kapitel ab ihrer Stufe mit {FriendTales.Gap} Tagen Abstand, nach der höchsten Stufe noch {FriendTales.Chapters-10} im Wochenabstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, {all.Length} Bedingungen aus dem Spielstand, "+  // ↳ Entscheidungen.
+            $"Erzählen bucht nichts und gilt auch bei einer anderen Zeile des Modells, {rejected} falsche Zeilen und {refused} falsche Speicherteile abgewiesen, {chapters} Kapitel erzählt, davon {plain} in der Grundfassung");  // ↳ Prüfungen.
+    }  // ↳ Ende von Run
+}  // ↳ Ende von TaleTests

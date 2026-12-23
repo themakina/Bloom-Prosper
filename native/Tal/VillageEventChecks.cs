@@ -9,6 +9,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
     // Hofsuche, „Zeigen“ am heutigen Termin, der Festschmuck nach Uhrzeit (Girlanden, Marktstände, Planwagen über Nacht,
     // Abbau), das geschmückte Jahreszeitenfest, die Bauweise aller Mittelstücke und die Regeln für Bedienelemente. Das
     // Ansehen ändert den Spielstand nicht. Mit --tal-view und --tal-diagnose=<Name> entstehen Bilder zur Sichtprüfung.
+    // BP-088.07 · Dazu der Ausblick auf das nächste Fest im Kalender, die Festtafel des großen Fests, das stille Fest ohne
+    // Girlanden und Herkunft und Anlass beider Formen im Kalender.
     IEnumerable<int> VillageEventChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Dorfleben";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.NewFarm(263,"Probe",false));Open("");yield return 0;  // ↳ Ein neuer Hof mit Dorfplatz und Gasthof.
@@ -36,6 +38,17 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
             Fits($"{e.Spec.Spot}   ·   {e.Spec.Open/60} bis {e.Spec.Close/60} Uhr",14,span-90,"Ort und Zeit in der Liste");  // ↳ Zweite Zeile.
         }  // ↳ Ende von Schleife über CalendarRows
         Fits("Es plant der Dorfrat, jeden Morgen für 4 Tage später.",14,span,"Planer");  // ↳ Längere der beiden Planerzeilen.
+        // BP-088.07 · Ohne Termin zeigt der Kalender den Ausblick auf das nächste Fest. Auch die längsten Lagen passen über die
+        // Trennlinie.
+        var coming=V.NextFestival(V.F.Day+1)!;  // ↳ Das erste Jahreszeitenfest.
+        Must(Ui.CalendarOutlook==V.FeastLine(coming.Start)&&Ui.CalendarOutlookLines<=Ui.CalendarOutlookRoom&&  // ↳ Derselbe Satz wie im Kern, ungekürzt.
+            Ui.CalendarOutlook==$"{coming.Name} in {coming.Start-V.F.Day} Tagen: Verkauft dein Hof bis Tag {coming.Start-2} noch {Valley.FeastPlenty(V.F.Options.Length)} Stück, feiert das Dorf groß.",  // ↳ Ziel für ein großes Fest.
+            "Ausblick auf das Fest · "+Ui.CalendarOutlook);  // ↳ Nennt den Satz.
+        foreach(var longest in new[]{"Erntedankfest in 13 Tagen: Wegen des Dauerregens feiert das Dorf still, außer dein Hof verkauft bis Tag 1118 noch 65 Stück.",  // ↳ Längste stille Lage.
+            "Erntedankfest in 13 Tagen: Dein Hof versorgt das Tal trotz des Dauerregens. Mit 130 weiteren Stück bis Tag 1118 feiert das Dorf groß.",  // ↳ Längste Lage mit Dank.
+            "Morgen großes Frühlingsfest. Trotz des Dauerregens hat dein Hof das Tal in diesem Frühling mit 9999 Stück beliefert.",  // ↳ Längster Vorabend groß.
+            "Morgen Erntedankfest wie gewohnt. Dein Hof hat das Tal trotz des Dauerregens mit 9999 Stück versorgt."})  // ↳ Längster Vorabend mit Dank.
+            Must(Ui.Rows(longest,span,15).Count<=Ui.CalendarOutlookRoom,$"Ausblick passt nicht in {Ui.CalendarOutlookRoom} Zeilen · {longest}");  // ↳ Keine Auslassung.
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Trefferflächen ohne Überlagerung, Beschriftung ungekürzt.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
@@ -123,7 +136,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
 
         // Alle Mittelstücke, Stand und Wagen bauen sich, Lichter nur beim Sommerfest und Lichtermarkt.
         foreach(var key in new[]{"fruehlingsfest","sommerfest","erntedankfest","lichtermarkt","markttag"}){  // ↳ Jede Art einmal.
-            var (dress,lights,glows)=Architecture.Festival(key,[(new Vector3(0,2.7f,0),new Vector3(10,2.7f,3))],[("mast",Vector3.Zero,0),("stand",new(4,0,0),90),("wagen",new(8,0,0),180)]);  // ↳ Girlande, Mittelstück, Stand und Wagen.
+            var (dress,lights,glows)=Architecture.Festival(key,[(new Vector3(0,2.7f,0),new Vector3(10,2.7f,3))],[("mast",Vector3.Zero,0),("stand",new(4,0,0),90),("wagen",new(8,0,0),180),("tafel",new(12,0,0),90)]);  // ↳ Girlande, Mittelstück, Stand, Wagen und Festtafel.
             bool lit=key is "sommerfest" or "lichtermarkt";  // ↳ Feste mit Lichtern.
             Must(dress.GetSurfaceCount()>0&&(lights!=null)==lit&&(glows>0)==lit,$"Festschmuck {key}");  // ↳ Netze wie erwartet.
         }  // ↳ Ende von Schleife über Arten
@@ -138,9 +151,38 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Until(()=>V.F.Minutes>=660,"Elf Uhr am Festtag");yield return 0;  // ↳ Helles Licht.
         Open("");Focus(V.Market);World.Camera(V,0,true);yield return 0;yield return 0;Shot("dorffest-fest");  // ↳ Bild wie nach „Zeigen“ zur Sichtprüfung.
         Look(new((float)mast[0].X,0,(float)mast[0].Z),13,.3f,.9f);yield return 0;yield return 0;Shot("dorffest-mast");  // ↳ Mittelstück aus der Nähe, vom Platz her ohne Baumkrone davor.
+
+        // BP-088.07 · Großes und stilles Fest. Die Probe setzt die Form für den laufenden Schautag ein, wie sie der Vorabend
+        // festlegt. Schmuck und Kalender folgen im nächsten Zehn-Minuten-Fenster.
+        int dressed=World.FestivalPieces;var book=V.S.Events??=new();int plenty=Valley.FeastPlenty(V.F.Options.Length);  // ↳ Schmuck des gewohnten Fests und Schwelle.
+        book.Feasts=[new(fest.Start,"gross",plenty,"")];  // ↳ Großes Fest nach 60 verkauften Stück.
+        Until(()=>V.F.Minutes>=690,"Halb zwölf am Festtag");yield return 0;yield return 0;  // ↳ Nächstes Fenster.
+        var big=V.EventToday!;var laid=V.EventStage(big);  // ↳ Mittelstück und Festtafel.
+        Must(big.Spec.Form=="gross"&&laid.Count==2&&laid[0]==mast[0]&&laid[1].Kind=="tafel"&&World.FestivalShown==$"{fest.Key}|{fest.Start}|2|gross"&&World.FestivalPieces==dressed+1,  // ↳ Tafel neben dem Mittelstück.
+            "Festtafel beim großen Fest · "+World.FestivalShown);  // ↳ Nennt den Schmuck.
+        Open("events");yield return 0;yield return 0;  // ↳ Kalender am großen Fest.
+        Must(Ui.EventOrigin(big)==$"Großes Jahreszeitenfest zur {V.ShowName(fest.Start)}"&&Ui.EventNote(big)==$"Anlass: {plenty} Stück vom Hof in diesem Frühling",  // ↳ Form und Anlass.
+            $"Kalender beim großen Fest · {Ui.EventOrigin(big)} · {Ui.EventNote(big)}");  // ↳ Nennt die Zeilen.
+        Fits(Ui.EventOrigin(big),14,span,"Herkunft groß");Fits("Anlass: 9999 Stück vom Hof trotz des Dauerregens",14,span,"längster Anlass");  // ↳ Zeilen ungekürzt.
+        string offer=$"Gäste von auswärts: Die Haushalte verdienen heute Abend {big.Spec.Guests-100} % mehr. Gefragt sind {Valley.WareList(big.Wares)}, Nachfrage {Valley.PushText(big.Spec.Push)}.";  // ↳ Absatz mit drei Waren.
+        Must(big.Wares.Count==3&&Ui.Rows(offer,span,15).Count<=3,"Drei Waren in drei Zeilen · "+offer);  // ↳ Ohne Auslassung.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Form.
+        Look(new((float)laid[1].X,0,(float)laid[1].Z),9,.42f,.7f);yield return 0;yield return 0;Shot("dorffest-tafel");  // ↳ Festtafel aus der Nähe zur Sichtprüfung.
+        book.Feasts=[new(fest.Start,"still",0,"duerre")];  // ↳ Stilles Fest nach einer Dürre.
+        Until(()=>V.F.Minutes>=720,"Zwölf Uhr am Festtag");yield return 0;yield return 0;  // ↳ Nächstes Fenster.
+        var calm=V.EventToday!;  // ↳ Dasselbe Fest still.
+        Must(calm.Spec.Form=="still"&&V.EventGarlands(calm).Count==0&&V.EventStage(calm).SequenceEqual(mast)&&World.FestivalShown==$"{fest.Key}|{fest.Start}|2|still"&&World.FestivalPieces==1,  // ↳ Nur das Mittelstück.
+            "Stilles Fest ohne Girlanden · "+World.FestivalShown);  // ↳ Nennt den Schmuck.
+        Open("events");yield return 0;yield return 0;  // ↳ Kalender am stillen Fest.
+        Must(Ui.EventOrigin(calm)==$"Stilles Jahreszeitenfest zur {V.ShowName(fest.Start)}"&&Ui.EventNote(calm)=="Anlass: Dürre in diesem Frühling",  // ↳ Form und Anlass.
+            $"Kalender beim stillen Fest · {Ui.EventOrigin(calm)} · {Ui.EventNote(calm)}");  // ↳ Nennt die Zeilen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Form.
+        Open("");Focus(V.Market);World.Camera(V,0,true);yield return 0;yield return 0;Shot("dorffest-still");  // ↳ Platz ohne Girlanden zur Sichtprüfung.
+        book.Feasts=null;  // ↳ Zurück zum gewohnten Fest.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK DORFFEST · Kalender mit kommenden Terminen, Hofpost-Karte, Posteingang, Talbote und Hofsuche führen hinein, Zeigen am Termin als Platte · "+  // ↳ Meldet das Ergebnis.
             (shifted?"Markttag wegen Regen verlegt mit Hofpost und Kalender · ":"")+  // ↳ Nennt den verlegten Markttag, wenn der Wetterbericht ihn brachte.
-            $"Markttag mit {garlands} Girlanden und {stalls.Count} Ständen nach Uhrzeit, Planwagen über Nacht und Abbau · {fest.Name} mit Mittelstück · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt den Schmuck.
+            $"Markttag mit {garlands} Girlanden und {stalls.Count} Ständen nach Uhrzeit, Planwagen über Nacht und Abbau · {fest.Name} mit Mittelstück · "+  // ↳ Zählt den Schmuck.
+            $"Ausblick auf das Fest, großes Fest mit Festtafel und stilles ohne Girlanden mit Anlass im Kalender · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ BP-088.07.
     }  // ↳ Ende von VillageEventChecks
 }  // ↳ Ende von Main

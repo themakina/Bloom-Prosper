@@ -635,7 +635,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von StaffRanks
 
     void StaffApplicants(List<Worker> crew){  // ↳ Definiert die Aktion StaffApplicants
-        var all=Applicant.All;  // ↳ Initialisiert all mit Applicant.All
+        var all=V.Applicants;  // ↳ Personen im Tal und Beschäftigte, die neueste Ankunft zuerst (BP-025.18).
         const int rows=6;  // ↳ Initialisiert rows mit 6
         applicantPage=Math.Clamp(applicantPage,0,(all.Count-1)/rows);  // ↳ Setzt applicantPage auf den begrenzten Wert aus (applicantPage,0,(all.Count-1)/rows)
         if(all.All(a=>a.Key!=hireKey))hireKey=(all.FirstOrDefault(a=>V.HireBlock(a.Key)=="")??all[0]).Key;  // ↳ Setzt hireKey auf (all.FirstOrDefault(a=>V.HireBlock(a.Key)=…, falls all.All(a=>a.Key!=hireKey)
@@ -655,8 +655,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(card.Name,1000,188,445,27,Ink,false,true);  // ↳ Ruft T auf
         T($"{card.Trade}   ·   Lohnwunsch {Euro.Show(card.Rate)} je Stunde",1000,218,445,16,Fade);  // ↳ Ruft T auf
         Paragraph(card.Story,1000,250,440,Ink,3,16,22);  // ↳ Ruft Paragraph auf
+        T(V.StayText(card),1000,320,445,15,V.Employee(card.Key)!=null?Green:Fade);  // ↳ Wie lange die Person im Tal bleibt oder seit wann sie auf dem Hof arbeitet (BP-025.18).
         for(int i=0;i<Valley.StaffFields.Length;i++){  // ↳ Wiederholt den Schritt, solange i<Valley.StaffFields.Length
-            int y=336+29*i,level=card.Skills[i];  // ↳ Legt y, level vom Typ int an
+            int y=352+26*i,level=card.Skills[i];  // ↳ Vier Zeilen der Fähigkeiten unter der Zeile zum Aufenthalt.
             T(Valley.FieldName(Valley.StaffFields[i]),1000,y,190,16,Ink);  // ↳ Ruft T auf
             Meter(1194,y-3,110,level/5.0,Green);  // ↳ Ruft Meter auf
             T(Valley.LevelNames[level],1312,y,133,15,Fade,right:true);  // ↳ Ruft T auf
