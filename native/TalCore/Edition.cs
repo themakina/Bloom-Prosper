@@ -7,8 +7,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IEnumerable<string> Edition(){  // ↳ Definiert Edition mit Rückgabetyp IEnumerable<string>
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
         string season=SeasonHeadline();  // ↳ Am ersten Tag einer Jahreszeit eine eigene Zeile unter der Wetterlage (BP-103.18).
-        string year=YearLine();  // ↳ In der ersten Woche eines neuen Jahres der Vergleich der vier Höfe (BP-086.04).
         string village=VillageLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088) und ein bekannter Geburtstag (BP-058.17).
+        // In der ersten Woche eines neuen Jahres der Vergleich der vier Höfe (BP-086.04). Er nimmt nur eine freie Kopfzeile:
+        // An Tagen mit Wetterlage, Jahreszeit und Dorfleben weicht er, die Seite trägt wie bisher höchstens drei Kopfzeilen.
+        string year=(dry!=""?1:0)+(season!=""?1:0)+(village!=""?1:0)<3?YearLine():"";  // ↳ Die Meldung in der Hofpost und die Hofsuche führen auch an solchen Tagen zum Vergleich.
         string local=LocalNews((dry!=""?1:0)+(season!=""?1:0)+(year!=""?1:0)+(village!=""?1:0));  // ↳ Nachricht aus dem Dorf in einer freien Zeile oder an Stelle der Erntezeile (BP-087.01, BP-087.02), der Jahresvergleich zählt mit.
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
         if(season!="")yield return season;  // ↳ Der Anfang der Jahreszeit steht unter einer Wetterwarnung.

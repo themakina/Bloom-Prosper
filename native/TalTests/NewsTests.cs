@@ -30,9 +30,11 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         return kept;  // ↳ Verbleibende Meldungen
     }  // ↳ Ende von Trim
     // Zeilen über der Nachricht: Wetterlage, Jahreszeit und Termin oder Geburtstag, wie die Ausgabe sie zählt.
+    static string Days(int n,string kind="")=>n==1?$"1 {kind}Tag":$"{n} {kind}Tagen";  // ↳ Einzahl und Mehrzahl in der Ergebniszeile
     static int Taken(Valley v){  // ↳ Kopfzeilen und Dorfleben
         string dry=v.ChainHeadline() is {Length:>0} chain?chain:v.StormHeadline() is {Length:>0} storm?storm:v.HeatWaveHeadline();  // ↳ Wetterlage wie in der Ausgabe
-        return (dry!=""?1:0)+(v.SeasonHeadline()!=""?1:0)+(v.VillageLine()!=""?1:0);  // ↳ Drei mögliche Zeilen
+        int heads=(dry!=""?1:0)+(v.SeasonHeadline()!=""?1:0)+(v.VillageLine()!=""?1:0);  // ↳ Drei mögliche Zeilen
+        return heads+(v.YearLine()!=""&&heads<3?1:0);  // ↳ Der Jahresvergleich der Höfe nimmt nur eine freie Kopfzeile (BP-086.04)
     }  // ↳ Ende von Taken
     // Wetter, das in einer Jahreszeit vorkommt: Regen von Frühling bis Herbst, Schnee nur im Winter, Nebel immer.
     static bool Possible(string weather,int season)=>weather switch{"rain"=>season<3,"snow"=>season==3,_=>true};  // ↳ Wie die Wetterregel in Cultivation.cs
@@ -45,6 +47,7 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         var paper=Paper(harvest);  // ↳ Platz im Talboten auf einem neuen Hof
         Console.WriteLine($"OK DORFNACHRICHTEN · {rows} Nachrichten an {NewsBook.Places.Length} Orten, je Jahreszeit und Jahr mindestens {fewest} ohne Wetter und keine Wiederholung "+  // ↳ Marker der Kernprobe
             $"in einer Jahreszeit, jede Zeile erreichbar, an {paper.Shown} von {paper.Days} Tagen im Talboten ohne verdrängte Meldung, erste: „{paper.First}“, "+  // ↳ Mit Belegen aus dem Lauf
+            $"Jahresvergleich an {Days(paper.Years)} unter Wetterlage und Jahreszeit, an {Days(paper.Crowded,"vollen ")} ausgelassen, "+  // ↳ Freie Kopfzeile für BP-086.04
             "gleich nach dem Laden, ohne Zufallszug und Buchung");  // ↳ Ende des Markers
         Console.WriteLine($"OK DORFNACHRICHTEN ZUR WETTERLAGE · {told} Nachrichten zu {NewsBook.Situations.Length} Wetterlagen, an {share} % der Tage einer Lage, "+  // ↳ Marker der Wetterlagen (BP-087.02)
             $"auf dem Probehof an {paper.Situation} von {paper.Lage} Morgen mit Lage im Talboten, erste: „{paper.FirstSituation}“, mit Preis, Hofküche, Ernte und Wetter "+  // ↳ Belege aus dem Probehof
@@ -187,12 +190,12 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
     // Erntezeile weichen kann. Sie steht unter Wetterlage, Jahreszeit und Termin, keine andere Meldung des Kerns fehlt,
     // innerhalb einer Jahreszeit wiederholt sich keine Nachricht ohne Wetter. An jedem Morgen setzt die Probe die Meldungen
     // des Kerns zusätzlich auf Preis, Hofküche, Ernte und Wetter und prüft, dass nur die Erntezeile weicht.
-    static (int Days,int Shown,string First,int Lage,int Situation,string FirstSituation,int Yielded) Paper(string harvest){  // ↳ Belege für beide Marker
+    static (int Days,int Shown,string First,int Lage,int Situation,string FirstSituation,int Yielded,int Years,int Crowded) Paper(string harvest){  // ↳ Belege für beide Marker
         var v=Valley.NewFarm(263,"Probe",false);v.BeginObserving();  // ↳ Neuer Hof mit Dorfplatz
         Check(v.VillageLife,"neuer Hof ohne Dorfleben");  // ↳ Voraussetzung
         var plain=Valley.Create(263);  // ↳ Probenhof ohne Dorfplatz
         Check(plain.VillageNews()==""&&plain.Edition().All(l=>!NewsBook.Places.Any(p=>l.StartsWith(p+" · ",StringComparison.Ordinal))),"Hof ohne Dorfplatz mit Nachricht");  // ↳ Ältere Anlagen bleiben unverändert
-        int days=0,shown=0,lage=0,situation=0,yielded=0;string first="",firstSituation="";  // ↳ Zähler und Belege
+        int days=0,shown=0,lage=0,situation=0,yielded=0,years=0,crowded=0;string first="",firstSituation="";  // ↳ Zähler und Belege, dazu Tage mit und ohne Platz für den Jahresvergleich
         Dictionary<(int,int),HashSet<string>> seen=[];  // ↳ Gezeigte Nachrichten ohne Wetter je Jahr und Jahreszeit
         for(int i=0;i<80;i++){  // ↳ Achtzig Morgen
             if(i>0){Yes(v.Finish());v.Observe();}  // ↳ Tageswechsel mit Hofpost
@@ -200,14 +203,17 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
             var lines=v.Edition().ToList();  // ↳ Heutige Ausgabe
             string dry=v.ChainHeadline() is {Length:>0} chain?chain:v.StormHeadline() is {Length:>0} storm?storm:v.HeatWaveHeadline();  // ↳ Wetterlage wie in der Ausgabe
             int heads=(dry!=""?1:0)+(v.SeasonHeadline()!=""?1:0);  // ↳ Kopfzeilen
-            Check(Taken(v)==heads+(v.VillageLine()!=""?1:0),"Zählung der Kopfzeilen");  // ↳ Helfer und Probe zählen gleich
+            string village=v.VillageLine(),news=v.VillageNews(),race=v.YearLine();  // ↳ Termin oder Geburtstag, die Nachricht des Tages und der Jahresvergleich
+            int year=race!=""&&heads+(village!=""?1:0)<3?1:0;  // ↳ Der Jahresvergleich steht nur bei freier Kopfzeile (BP-086.04)
+            Check(Taken(v)==heads+year+(village!=""?1:0),"Zählung der Kopfzeilen");  // ↳ Helfer und Probe zählen gleich
+            Check(year==1?lines.IndexOf(race)==heads:race==""||!lines.Contains(race),$"Tag {v.F.Day} · Jahresvergleich unter Wetterlage und Jahreszeit oder ganz weg: "+string.Join(" | ",lines));  // ↳ Platz der Zeile
+            if(year==1)years++;else if(race!="")crowded++;  // ↳ Tage mit und ohne Platz für den Jahresvergleich
             int core=v.F.World.News.Count==0?2:Math.Min(4,v.F.World.News.Count);  // ↳ Zeilen des Kerns
             int crop=v.F.World.News.Take(4).Any(Valley.HarvestLine)?1:0;  // ↳ Erntezeile im Kern
-            string village=v.VillageLine(),news=v.VillageNews();  // ↳ Termin oder Geburtstag und die Nachricht des Tages
             string at=$"Tag {v.F.Day}";  // ↳ Ort eines Fehlers
-            Check(lines.Count<=4||heads==2&&village!="",at+" · mehr als vier Zeilen: "+string.Join(" | ",lines));  // ↳ Fünf Zeilen gibt es nur mit beiden Kopfzeilen und einem Termin, wie bisher
+            Check(lines.Count<=4||heads+year+(village!=""?1:0)==3,at+" · mehr als vier Zeilen: "+string.Join(" | ",lines));  // ↳ Fünf Zeilen gibt es nur mit drei Kopfzeilen, wie bisher
             Check(news!=""&&NewsBook.All.Any(r=>r.Line==news),at+" · keine Nachricht aus der Tabelle: "+news);  // ↳ Jeder Tag hat eine Nachricht
-            int taken=heads+(village!=""?1:0);  // ↳ Zeilen über der Nachricht
+            int taken=heads+year+(village!=""?1:0);  // ↳ Zeilen über der Nachricht
             bool expectNews=taken+core-crop<4;  // ↳ Regel der Ausgabe: freie Zeile oder Platz der Erntezeile
             Check(lines.Contains(news)==expectNews,at+$" · Nachricht falsch platziert ({taken} Zeilen darüber, {core} Meldungen)");  // ↳ Nur mit Platz
             var row=NewsBook.All.First(r=>r.Line==news);  // ↳ Zeile der Tabelle
@@ -252,6 +258,7 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         Check(shown>=days/5,$"zu selten im Talboten: {shown} von {days}");  // ↳ Regelmäßig zu sehen, auch wenn Wetterlage und Termine oft zwei Zeilen belegen
         Check(lage>0&&situation>0,$"keine Nachricht zur Wetterlage im Talboten: {situation} an {lage} Morgen mit Lage");  // ↳ Der Probehof erlebt Frost und Trockenheit
         Check(yielded>0,"die Erntezeile weicht nie");  // ↳ Die Platzprobe erreicht den neuen Fall
-        return (days,shown,first,lage,situation,firstSituation,yielded);  // ↳ Belege für die Marker
+        Check(years>0,"Jahresvergleich nie im Talboten des Probehofs");  // ↳ Die Zeile erscheint in der ersten Woche von Jahr 2.
+        return (days,shown,first,lage,situation,firstSituation,yielded,years,crowded);  // ↳ Belege für die Marker
     }  // ↳ Ende von Paper
 }  // ↳ Ende von NewsTests

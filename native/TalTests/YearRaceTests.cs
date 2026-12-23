@@ -23,17 +23,41 @@ public static class YearRaceTests  // ↳ Bündelt die Proben des Jahresvergleic
     // Vergleich in Textform, weil Datensätze mit Feldern Felder nur über ihre Verweise vergleichen.
     static string Show(YearRace r)=>$"Jahr {r.Year} Tag {r.From}–{r.To} · "+string.Join(" / ",r.Runs.Select(x=>$"{x.Farm}:{x.Sales}:{x.Result}:{x.Units}:{x.Share}"))+$" · {r.Medals} · {r.Points} · {r.Standing}";  // ↳ Alle Werte.
     static string Euro2(decimal value)=>Euro.Show(value);  // ↳ Beträge wie im Spiel.
+    // Unabhängige Nachrechnung eines gespeicherten Jahresstands aus den Tagesberichten, ohne die Zählung des Kerns.
+    static (decimal Paid,decimal Result,long Units,decimal Plus,long Sold) Exact(Valley v,HomeYear h){  // ↳ Dazu alle Einnahmen und alle verkauften Stück.
+        var days=v.F.Reports.Where(r=>r.Day>=First(h.Year)&&r.Day<First(h.Year+1)).ToList();  // ↳ Tagesberichte des Jahres.
+        Check(days.Count==28,$"Jahr {h.Year} · alle Tagesberichte vorhanden");  // ↳ 112 Berichte tragen vier Jahre.
+        decimal paid=days.Sum(r=>r.Log.Income.GetValueOrDefault("Markt")+r.Log.Income.GetValueOrDefault("Direktverkauf")+r.Log.Income.GetValueOrDefault("Lieferungen"));  // ↳ Umsatz aus den drei Verkaufskonten.
+        decimal result=days.Sum(r=>r.Plus-r.Minus);long units=days.Sum(r=>r.Log.Sales.Where(e=>e.Value>0&&Valley.Content.Crop(e.Key)).Sum(e=>(long)e.Value));  // ↳ Ergebnis und Feldfrüchte.
+        Check(h==new HomeYear(h.Year,paid,result,units),$"Jahr {h.Year} · Jahresstand deines Hofs aus den Tagesberichten");  // ↳ Genau.
+        Check(v.Annals.Years.Single(p=>p.Year==h.Year).Result==h.Result,$"Jahr {h.Year} · Ergebnis wie auf der Jahresseite der Hofchronik");  // ↳ Dieselbe Zählung.
+        return (paid,result,units,days.Sum(r=>r.Plus),days.Sum(r=>r.Log.Sales.Values.Sum(n=>(long)n)));  // ↳ Für die Prüfung der Abgrenzung.
+    }  // ↳ Ende von Exact
+    // Ob der Talbote heute die Zeile zum Jahresvergleich druckt: Sie nimmt nur eine freie Kopfzeile neben Wetterlage,
+    // Jahreszeit und Dorfleben.
+    static bool Printed(Valley v){  // ↳ Unabhängig von der Ausgabe gezählt.
+        string dry=v.ChainHeadline() is {Length:>0} chain?chain:v.StormHeadline() is {Length:>0} storm?storm:v.HeatWaveHeadline();  // ↳ Wetterlage wie in der Ausgabe.
+        return v.YearLine()!=""&&(dry!=""?1:0)+(v.SeasonHeadline()!=""?1:0)+(v.VillageLine()!=""?1:0)<3;  // ↳ Höchstens drei Kopfzeilen.
+    }  // ↳ Ende von Printed
+    // Verkauft eine Charge am Dorfmarkt auf dem Weg des Spiels und wartet, bis der Gang beendet ist.
+    static void Sell(Valley v,int lot){  // ↳ Wie der Verkauf in der Imkereiprobe.
+        var l=v.FindLot(lot)!;var t=v.Offer(v.Market.Id,l.K,l.Q,l.N)??throw new InvalidOperationException("Jahresvergleich · kein Käufer am Dorfmarkt");  // ↳ Angebot zum Marktpreis.
+        Check(v.Ship(t).Ok,"Gang zum Dorfmarkt");  // ↳ Die Ware geht mit.
+        Idle(v);  // ↳ Bis zur Übergabe.
+    }  // ↳ Ende von Sell
+    static void Idle(Valley v){for(int i=0;v.Busy||v.Player.Next!=null||v.Helper.Next!=null;i++){Check(i<3000,"Gang hängt");v.Advance(.5/Valley.ClockRate);}}  // ↳ Wartet in halben Spielminuten, bis alle Wege beendet sind.
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
         rejected=0;  // ↳ Zählt nur diesen Lauf.
         string played=Played();  // ↳ Gespielter Hof über vier Jahre.
-        var (week,farm)=Week();  // ↳ Talbote, Hofpost, Medaillen und Laden.
+        string week=Week();  // ↳ Talbote, Hofpost, Medaillen und Laden.
+        var (bounds,farm)=Bounds();  // ↳ Was zum Umsatz und zu den Stück zählt.
         string paused=Paused();  // ↳ Angehaltene Nachbarhöfe am Jahreswechsel.
         string late=Late();  // ↳ Anlage mitten im Jahr.
         string legacy=Legacy();  // ↳ Ältere Höfe, lange Jahreszeiten, ohne Börse.
         Broken(farm);  // ↳ Beschädigte Jahresstände.
-        Console.WriteLine($"OK JAHRESVERGLEICH · {played} · {week} · {paused} · {late} · {legacy} · {rejected} beschädigte Jahresstände abgelehnt");  // ↳ Ergebniszeile.
+        Console.WriteLine($"OK JAHRESVERGLEICH · {played} · {week} · {bounds} · {paused} · {late} · {legacy} · {rejected} beschädigte Jahresstände abgelehnt");  // ↳ Ergebniszeile.
     }  // ↳ Ende von Run
 
     // Gespielter Hof: Die Balance-Strategie baut an, erntet und verkauft vier Jahre lang, die Nachbarhöfe wirtschaften an
@@ -48,12 +72,7 @@ public static class YearRaceTests  // ↳ Bündelt die Proben des Jahresvergleic
         Check(v.Neighbours.All(f=>f.Firm!.Years.Select(m=>m.Day).SequenceEqual([29,57,85,113])),"Jahresstände der Nachbarhöfe am ersten Morgen jedes Jahres");  // ↳ Vier Stände.
         long crops=0;decimal sales=0;  // ↳ Summen für die Ergebniszeile.
         foreach(var h in homes){  // ↳ Jedes Jahr unabhängig.
-            var days=v.F.Reports.Where(r=>r.Day>=First(h.Year)&&r.Day<First(h.Year+1)).ToList();  // ↳ Tagesberichte des Jahres.
-            Check(days.Count==28,$"Jahr {h.Year} · alle Tagesberichte vorhanden");  // ↳ 112 Berichte tragen vier Jahre.
-            decimal paid=days.Sum(r=>r.Log.Income.GetValueOrDefault("Markt")+r.Log.Income.GetValueOrDefault("Direktverkauf")+r.Log.Income.GetValueOrDefault("Lieferungen"));  // ↳ Umsatz aus den drei Verkaufskonten.
-            decimal result=days.Sum(r=>r.Plus-r.Minus);long units=days.Sum(r=>r.Log.Sales.Where(e=>e.Value>0&&Valley.Content.Crop(e.Key)).Sum(e=>(long)e.Value));  // ↳ Ergebnis und Feldfrüchte.
-            Check(h==new HomeYear(h.Year,paid,result,units),$"Jahr {h.Year} · Jahresstand deines Hofs aus den Tagesberichten");  // ↳ Genau.
-            Check(v.Annals.Years.Single(p=>p.Year==h.Year).Result==h.Result,$"Jahr {h.Year} · Ergebnis wie auf der Jahresseite der Hofchronik");  // ↳ Dieselbe Zählung.
+            var (paid,result,units,_,_)=Exact(v,h);  // ↳ Unabhängig nachgerechnet.
             var race=v.Race(h.Year)??throw new InvalidOperationException($"Jahresvergleich · Jahr {h.Year} ohne Vergleich");  // ↳ Vollständige Stände.
             int first=First(h.Year),next=First(h.Year+1);  // ↳ Jahresgrenzen.
             Check(race.From==first&&race.To==next-1&&race.Runs.Length==4&&race.Home==new YearRun(-1,"Dein Hof",paid,result,units,race.Home.Share),$"Jahr {h.Year} · dein Hof im Vergleich");  // ↳ Zeitraum und dein Hof.
@@ -78,23 +97,27 @@ public static class YearRaceTests  // ↳ Bündelt die Proben des Jahresvergleic
         _=v.Race(4);_=v.RaceYears;_=v.YearHeadline();_=v.Edition().ToList();_=v.RaceNote();  // ↳ Alles, was Talbote und Hofsuche lesen.
         Check(before.SequenceEqual(ValleyStore.Encode(v)),"Ansehen ändert den Spielstand nicht");  // ↳ Nur gelesen.
         var copy=Reload(v);Check(Show(copy.Race(4)!)==Show(v.Race(4)!),"Vergleich nach dem Laden gleich");  // ↳ Aus gespeicherten Ständen.
+        var page=v.Annals.Years.Single(p=>p.Year==1);var kept=v.S.Intelligence!.HomeYears!;  // ↳ Jahr 1 steht nur noch auf der Jahresseite.
+        v.S.Intelligence!.HomeYears=[new HomeYear(1,0,page.Result,0),..kept];Reject(v,"Vier Jahre, jedes für sich passend");  // ↳ Höchstens drei Jahresstände.
+        v.S.Intelligence!.HomeYears=kept;  // ↳ Zurück zum gültigen Stand.
         var last=v.Race(4)!;  // ↳ Letztes Jahr.
         return $"gespielter Hof über vier Jahre, gespeichert Jahr 2 bis 4, in Jahr 4 dein Umsatz {Euro2(sales)} mit {crops} Feldfrüchten, Platz {last.SalesPlace(-1)} beim Umsatz, Anteil {last.Home.Share} %";  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Played
 
     // Erste Woche des neuen Jahres: Zeile im Talboten, eine Meldung in der Hofpost, Medaille der Frühjahrsschau, Laden.
-    static (string Text,Valley Farm) Week(){  // ↳ Liefert auch den Hof für die beschädigten Jahresstände.
+    static string Week(){  // ↳ Liefert den Text für die Ergebniszeile.
         var v=Short();Nights(v,7,"Bis zur Frühjahrsschau");  // ↳ Schautag am letzten Tag des Frühlings.
         Check(v.ShowToday&&v.EnterShow("wurzel",ShowTests.Supply(v,"radish",2)).Ok,"Radieschen der Güte A in der Frühjahrsschau");  // ↳ Eine Medaille für dein Jahr.
         Nights(v,28,"Letzter Tag von Jahr 1");  // ↳ Vor dem Jahreswechsel.
         Check(v.S.Intelligence?.HomeYears==null&&v.YearLine()==""&&v.RaceYears.Count==0&&v.RaceNote()=="Der Talbote vergleicht die Höfe am ersten Morgen jedes neuen Jahres, zum ersten Mal am ersten Morgen von Jahr 2.","Vor dem ersten Jahreswechsel noch kein Vergleich");  // ↳ Erklärung.
         Nights(v,29,"Erster Morgen von Jahr 2");  // ↳ Jahreswechsel.
         var race=v.Race(1)??throw new InvalidOperationException("Jahresvergleich · Jahr 1 ohne Vergleich");  // ↳ Vollständige Stände.
+        Exact(v,v.S.Intelligence!.HomeYears!.Single());  // ↳ Unabhängig nachgerechnet.
         var medal=v.ShowEntries.Single();  // ↳ Die eine Wertung.
         Check(v.ShowScoreOf(medal).Medal>0&&race.Medals==new MedalCount(v.ShowScoreOf(medal).Medal==3?1:0,v.ShowScoreOf(medal).Medal==2?1:0,v.ShowScoreOf(medal).Medal==1?1:0,1),"Medaille der Frühjahrsschau im Vergleich");  // ↳ Nur dein Hof.
         Check(v.Neighbours.All(f=>f.Firm!.Years[0]==new RivalMark(2,0,0,0,0)),"Anlage am ersten Morgen ohne frühere Lieferungen ersetzt den Jahresanfang");  // ↳ Neuer Hof.
         var (head,detail)=v.YearHeadline();  // ↳ Zeile im Talboten.
-        Check(head=="Jahresvergleich · Jahr 1"&&detail==$"Dein Hof: Umsatz Platz {race.SalesPlace(-1)}, Ergebnis Platz {race.ResultPlace(-1)}"&&v.Edition().Contains($"{head} {detail}"),"Zeile im Talboten am ersten Morgen");  // ↳ Kopf und Plätze.
+        Check(head=="Jahresvergleich · Jahr 1"&&detail==$"Dein Hof: Umsatz Platz {race.SalesPlace(-1)}, Ergebnis Platz {race.ResultPlace(-1)}"&&v.YearLine()==$"{head} {detail}"&&v.Edition().Contains(v.YearLine())==Printed(v),"Zeile im Talboten am ersten Morgen");  // ↳ Kopf und Plätze.
         var notes=v.Notices.Where(n=>n.Text.StartsWith("Jahresvergleich im Talboten · Jahr 1: ",StringComparison.Ordinal)).ToArray();  // ↳ Meldung der Hofpost.
         Check(notes.Length==1&&notes[0] is {Read:false,Kind:BulletinKind.Market,Day:29}&&notes[0].Text==Valley.RaceNotice(race),"Eine neue Meldung in der Hofpost");  // ↳ Einmal.
         var lead=race.Runs[0];  // ↳ Höchster Umsatz.
@@ -104,14 +127,33 @@ public static class YearRaceTests  // ↳ Bündelt die Proben des Jahresvergleic
         var saved=Reload(v);  // ↳ Laden am ersten Morgen.
         Check(Show(saved.Race(1)!)==Show(race)&&saved.YearLine()==v.YearLine(),"Vergleich und Zeile nach dem Laden gleich");  // ↳ Aus gespeicherten Ständen.
         string first=Show(race);  // ↳ Vergleich am ersten Morgen.
-        for(int day=30;day<=35;day++){Nights(v,day,"Erste Woche");Check(v.YearLine()==$"{head} {v.YearHeadline().Detail}"&&v.Edition().Any(l=>l.StartsWith(head,StringComparison.Ordinal)),$"Tag {day} · Zeile in der ersten Woche");}  // ↳ Sieben Tage.
+        int printed=Printed(v)?1:0;  // ↳ Tage mit der Zeile im Talboten.
+        for(int day=30;day<=35;day++){  // ↳ Die übrigen sechs Tage der ersten Woche.
+            Nights(v,day,"Erste Woche");bool shown=Printed(v);printed+=shown?1:0;  // ↳ Freie Kopfzeile?
+            Check(v.YearLine()==$"{head} {v.YearHeadline().Detail}"&&v.Edition().Contains(v.YearLine())==shown&&v.Edition().Count(l=>l.StartsWith(head,StringComparison.Ordinal))==(shown?1:0),$"Tag {day} · Zeile in der ersten Woche");  // ↳ Genau einmal oder an vollen Tagen gar nicht.
+        }  // ↳ Ende der ersten Woche
+        Check(printed>=5,"Zeile an den meisten Tagen der ersten Woche");  // ↳ Volle Tage bleiben die Ausnahme.
         Check(v.ShowToday&&v.EnterShow("wurzel",ShowTests.Supply(v,"radish",2)).Ok&&v.ShowEntries.Count==2,"Zweite Schau an Tag 35");  // ↳ Wertung in Jahr 2.
         Check(Show(v.Race(1)!)==first,"Schau und Auszeichnungen in Jahr 2 ändern den Vergleich von Jahr 1 nicht");  // ↳ Nur Tage des Jahres.
         Nights(v,36,"Zweite Woche");  // ↳ Nach der ersten Woche.
         Check(v.YearLine()==""&&!v.Edition().Any(l=>l.StartsWith("Jahresvergleich",StringComparison.Ordinal))&&v.Race(1)!=null&&v.RaceYears.SequenceEqual([1]),"Ab der zweiten Woche keine Zeile, der Vergleich bleibt erreichbar");  // ↳ Hofsuche.
         Check(v.Notices.Count(n=>n.Text.StartsWith("Jahresvergleich im Talboten",StringComparison.Ordinal))==1,"Keine zweite Meldung");  // ↳ Einmal im Jahr.
-        return ($"erste Woche mit Zeile im Talboten und einer Meldung, Medaille der Frühjahrsschau gezählt, gleich nach dem Laden",saved);  // ↳ Ergebnis und Hof am ersten Morgen.
+        return $"erste Woche mit Zeile im Talboten an {printed} von 7 Tagen und einer Meldung, Medaille der Frühjahrsschau gezählt, gleich nach dem Laden";  // ↳ Ergebnis und Hof am ersten Morgen.
     }  // ↳ Ende von Week
+
+    // Abgrenzung wie bei den Nachbarhöfen: Ein Glas Honig zählt zum Umsatz, aber nicht zu den Feldfrüchten. Die Bauteile einer
+    // Hofleuchte bringen Geld, aber keinen Umsatz. Der Hof dient danach den beschädigten Jahresständen, weil Umsatz und Stück
+    // dort unter allen Einnahmen und allen verkauften Stück liegen.
+    static (string Text,Valley Farm) Bounds(){  // ↳ Älterer Hof, Börse ab dem ersten Morgen.
+        var v=Valley.Create(263);v.Game.SetLength(7);Check(v.SetMarketCourses(true).Ok,"Börse einschalten");Nights(v,8,"Bis Tag 8");  // ↳ Nachbarhöfe ab Tag 2.
+        Check(!Valley.Content.Crop("honig"),"Honig ist keine Feldfrucht");Sell(v,ShowTests.Supply(v,"honig",1));  // ↳ Zählt zum Umsatz, nicht zu den Stück.
+        Check(v.Build("lamp",new(0,5)).Ok,"Hofleuchte aufbauen");Idle(v);  // ↳ Für 14 € neben dem Haus.
+        var lamp=v.S.Sites.Single(x=>x.Kind=="lamp");var parts=v.Buyback(lamp.Id);Check(parts.Ok&&v.SellParts(parts).Ok,"Bauteile der Hofleuchte verkauft");  // ↳ Einnahme ohne Verkauf von Ware.
+        Nights(v,29,"Erster Morgen von Jahr 2");  // ↳ Jahreswechsel.
+        var (paid,_,units,plus,sold)=Exact(v,v.S.Intelligence!.HomeYears!.Single());  // ↳ Unabhängig nachgerechnet.
+        Check(plus>=paid+parts.Price&&paid>0&&sold>units&&v.Race(1)!=null,"Bauteilverkauf zählt nicht zum Umsatz, Honig nicht zu den Feldfrüchten");  // ↳ Abgrenzung.
+        return ($"Honig im Umsatz ohne Feldfrucht, Bauteile der Hofleuchte für {Euro2(parts.Price)} ohne Umsatz",Reload(v));  // ↳ Text und Hof am ersten Morgen.
+    }  // ↳ Ende von Bounds
 
     // Angehaltene Nachbarhöfe zahlen nichts, schreiben am ersten Morgen des Jahres aber ihren Jahresstand.
     static string Paused(){  // ↳ Liefert den Text für die Ergebniszeile.
