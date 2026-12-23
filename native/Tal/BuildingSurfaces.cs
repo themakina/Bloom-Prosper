@@ -491,6 +491,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Haven.Get("Metall","*","bewittert").Bind(metal,"oxide");  // ↳ Ruft Bind auf
             return materials[type]=metal;  // ↳ Liefert materials[type]=metal
         }  // ↳ Ende von Bedingung type==Coat.Iron
+        if(type is Coat.Furnish or Coat.Cushion or Coat.Lacquer or Coat.Hide or Coat.Chrome)return materials[type]=InteriorFinish(type);  // ↳ Möbel im Haus mit eigenem Material ohne Wetter
         if(type!=Coat.Linen)throw new InvalidOperationException("Material fehlt "+type);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls type!=Coat.Linen
         var mat=new StandardMaterial3D{  // ↳ Initialisiert mat mit ein neues Objekt vom Typ StandardMaterial3D
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,  // ↳ Setzt VertexColorUseAsAlbedo auf true

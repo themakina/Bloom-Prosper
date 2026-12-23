@@ -23,17 +23,21 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
         return new((x0+x1)*.5f,0,(z0+z1)*.5f);  // ↳ Mitte in Hofmetern.
     }  // ↳ Ende von HomeCentre
 
-    internal static MeshInstance3D OwnHome(HousePlan plan,HouseView view,bool draft=false){  // ↳ Ein Netz je sichtbarem Zustand, Entwürfe ohne Bodenkontakt.
-        var key=(plan.Signature,view);  // ↳ Gleiche Häuser teilen sich ihr Netz.
-        if(!homes.TryGetValue(key,out var made)){  // ↳ Nur ein neuer Zustand wird gebaut.
-            if(homes.Count>=24)homes.Clear();  // ↳ Viele Entwurfsschritte füllen den Vorrat nicht unbegrenzt.
-            var b=new Builder();b.Dwelling(plan,view);  // ↳ Wände, Öffnungen, Böden, Decke und Dach.
-            made=(b.Finish(),b.Sole());homes[key]=made;  // ↳ Netz und Bodenkontakt gemeinsam merken.
-        }  // ↳ Ende des Aufbaus.
+    internal static MeshInstance3D OwnHome(HousePlan plan,HouseView view,bool draft=false){  // ↳ Hülle je sichtbarem Zustand mit der Einrichtung als Kind, Entwürfe ohne Bodenkontakt.
+        var made=HomeMesh(plan,view);  // ↳ Wände, Öffnungen, Böden, Decke und Dach.
         var model=new MeshInstance3D{Name=draft?"Hausentwurf":"Eigenheim",Mesh=made.Mesh};  // ↳ Eigene Instanz für Sichtbarkeit und Lage.
+        if(Furnishing(plan,view) is {} inside)model.AddChild(new MeshInstance3D{Name="Einrichtung",Mesh=inside});  // ↳ Möbel im selben Ursprung, verschwinden mit dem Haus.
         if(!draft)bases.Add(model,made.Sole);  // ↳ Nur das gebaute Haus erhält Kontaktschatten am Boden.
         return model;  // ↳ Die Weltansicht setzt die Lage.
     }  // ↳ Ende von OwnHome
+
+    internal static (ArrayMesh Mesh,Vector2[] Sole) HomeMesh(HousePlan plan,HouseView view){  // ↳ Hülle nach Grundriss und Belägen, Umstellen der Möbel baut sie nicht neu.
+        var key=(plan.ShellSignature,view);  // ↳ Gleiche Hüllen teilen sich ihr Netz.
+        if(homes.TryGetValue(key,out var made))return made;  // ↳ Nur ein neuer Zustand wird gebaut.
+        if(homes.Count>=24)homes.Clear();  // ↳ Viele Entwurfsschritte füllen den Vorrat nicht unbegrenzt.
+        var b=new Builder();b.Dwelling(plan,view);  // ↳ Wände, Öffnungen, Böden, Decke und Dach.
+        return homes[key]=(b.Finish(),b.Sole());  // ↳ Netz und Bodenkontakt gemeinsam merken.
+    }  // ↳ Ende von HomeMesh
 
     // Beläge aus dem Katalog des Kerns: Die Art bestimmt die Oberfläche, der Farbton den Grundton.
     // Grundtöne bleiben hell, die Oberflächen liefern die Struktur.
@@ -230,4 +234,15 @@ public partial class WorldView  // ↳ Zeigt Entwurf und gebautes Eigenheim in d
         if(plan==null||plan.WallKeys.Count==0)return;  // ↳ Ohne Wände gibt es nichts zu zeigen.
         homeDraft=Architecture.OwnHome(plan,mode,true);homeDraft.Position=OnGround(Architecture.HomeCentre(plan));AddChild(homeDraft);  // ↳ Entwurf an seiner Stelle im Hof.
     }  // ↳ Ende von ShowHomeDraft
+
+    MeshInstance3D? cutHome;  // ↳ Modell des gebauten Hauses, für das cutView gilt.
+    HouseView cutView=HouseView.Full;  // ↳ Gezeigte Hülle dieses Modells, ein neu gebautes Modell trägt das Dach.
+    internal bool HomeRoofLifted=>cutView==HouseView.Open&&cutHome!=null&&cutHome==HomeModel;  // ↳ Für Proben: Decke und Dach sind gerade abgehoben.
+    void HomeCutaway(Valley v){  // ↳ Hebt Decke und Dach ab, solange die Hofperson im Haus steht und die Kamera von außen blickt.
+        if(v.OwnHouse is not {House:{} plan} built||!view.TryGetValue(built.Id,out var shown)||shown.model is not MeshInstance3D home)return;  // ↳ Ohne gebautes Eigenheim nichts zu tun.
+        if(home!=cutHome){cutHome=home;cutView=HouseView.Full;}  // ↳ Nach einem Umbau zeigt das neue Modell zuerst das Dach.
+        var want=!Ego&&plan.Inside(v.Player.At)?HouseView.Open:HouseView.Full;  // ↳ Von außen in die Räume sehen, aus den Augen der Hofperson mit Decke.
+        if(want==cutView)return;  // ↳ Nur beim Betreten und Verlassen tauschen.
+        cutView=want;home.Mesh=Architecture.HomeMesh(plan,want).Mesh;  // ↳ Hülle aus dem Vorrat, die Möbel bleiben als Kind unverändert.
+    }  // ↳ Ende von HomeCutaway
 }  // ↳ Ende der Entwurfsanzeige.
