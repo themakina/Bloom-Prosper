@@ -42,7 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Verlauf wird gezählt, bleibt aber ohne Folgen.",  // ↳ Ergänzt das Feld frostRuleBriefs
         "Milde Folgen. Kein Haushalt verliert Vertrauen.",  // ↳ Ergänzt das Feld frostRuleBriefs
         "Deutliche Folgen. Leer ausgehen kostet Vertrauen.",  // ↳ Ergänzt das Feld frostRuleBriefs
-        "Harte Folgen für Ernte, Äpfel und Vertrauen."  // ↳ Ergänzt das Feld frostRuleBriefs
+        "Harte Folgen für Ernte, Obst und Vertrauen."  // ↳ Blütenfrost trifft jede Obstart, bis zum 23.12. „Äpfel“.
     ];  // ↳ Ergänzt das Feld frostRuleBriefs
     // Die gezeigte Kette (drought, wet oder frost) und ihr gewähltes Glied.
     string chainName="drought",chainKey="weather";  // ↳ Legt chainName, chainKey vom Typ string an
