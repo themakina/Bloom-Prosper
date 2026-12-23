@@ -2733,12 +2733,20 @@
           "results": "ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "a91e8cb6e732404d80a335aafc683623510caf60841f8f306b82dd824a535e5f",
+      "results": "ff35d108f4138e8c9d7eba09f012541f9b29c99ab3ba9449a150b46e2445606b",
+      "supplement": [
+        "Spiellogik17-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a91e8cb6e732404d80a335aafc683623510caf60841f8f306b82dd824a535e5f",
-  "results": "ff35d108f4138e8c9d7eba09f012541f9b29c99ab3ba9449a150b46e2445606b",
+  "code": "9234ba4c02af6d213c8fe32433cf4b006cc518fad09f49386bc40a1906c9c535",
+  "results": "b5b5ea635b45bde5067e65a9c493cdbb26babb1f93534812fc8e285d9185ab0d",
   "supplement": [
-    "Spiellogik17-Linux.txt"
+    "Spiellogik18-Linux.txt"
   ]
 }
