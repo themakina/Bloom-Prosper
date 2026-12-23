@@ -269,7 +269,7 @@ native/Tal/NatureRules.cs	Client	BP-106	24	–
 native/Tal/Navigation.cs	Client	BP-105 BP-106 BP-130 BP-134 BP-032	12	–
 native/Tal/NewsChecks.cs	Clienttest	BP-087	3	–
 native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	15	–
-native/Tal/Operations.cs	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	34	–
+native/Tal/Operations.cs	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018 BP-086	34	–
 native/Tal/OrchardInputChecks.cs	Clienttest	BP-034 BP-017	2	–
 native/Tal/OrchardTree.cs	Client	BP-034	31	–
 native/Tal/OutskirtsChecks.cs	Clienttest	BP-093 BP-047 BP-105	3	–
@@ -418,6 +418,8 @@ native/Tal/WorldFeed.cs	Client	BP-066 BP-087	36	–
 native/Tal/WorldMarketChecks.cs	Clienttest	BP-066 BP-087	6	–
 native/Tal/WorldMenu.cs	Client	BP-134 BP-133 BP-032	46	–
 native/Tal/WorldView.cs	Client	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	53	–
+native/Tal/YearPaper.cs	Client	BP-086 BP-087	16	–
+native/Tal/YearPaperChecks.cs	Clienttest	BP-086 BP-087	5	–
 native/Tal/export_presets.cfg	Konfiguration	BP-118	0	–
 native/Tal/project.godot	Konfiguration	BP-118	0	–
 native/TalCore/Activity.cs	Kern	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	169	–
@@ -436,7 +438,7 @@ native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	27	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	63	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	76	–
-native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	40	–
+native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080 BP-086	40	–
 native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	38	–
 native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	177	–
 native/TalCore/BuildFees.cs	Kern	BP-014 BP-094 BP-045 BP-068	8	–
@@ -468,7 +470,7 @@ native/TalCore/Doorway.cs	Kern	BP-014	2	–
 native/TalCore/Dorfnachrichten.psv	Kern	BP-087 BP-058 BP-065 BP-093 BP-103	0	–
 native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	39	–
 native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	71	–
-native/TalCore/Edition.cs	Kern	BP-087 BP-091	3	–
+native/TalCore/Edition.cs	Kern	BP-087 BP-091 BP-086	3	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
 native/TalCore/Einrichtung.psv	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	0	–
 native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	78	–
@@ -625,8 +627,9 @@ native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
 native/TalCore/Returns.cs	Kern	BP-065 BP-062	26	–
-native/TalCore/RivalFirms.cs	Kern	BP-086 BP-066 BP-065	36	–
+native/TalCore/RivalFirms.cs	Kern	BP-086 BP-066 BP-065	37	–
 native/TalCore/RivalHomes.cs	Kern	BP-086 BP-066 BP-065 BP-083	17	–
+native/TalCore/RivalYears.cs	Kern	BP-086 BP-087 BP-090 BP-094	18	–
 native/TalCore/RootSpace.cs	Kern	BP-031	11	–
 native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	32	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
@@ -776,7 +779,7 @@ native/TalTests/MasterTests.cs	Kerntest	BP-094 BP-007 BP-090	13	–
 native/TalTests/MemoryTests.cs	Kerntest	BP-083 BP-066 BP-025	25	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115 BP-042	14	–
-native/TalTests/NewsTests.cs	Kerntest	BP-087	14	–
+native/TalTests/NewsTests.cs	Kerntest	BP-087 BP-086	15	–
 native/TalTests/OccasionTests.cs	Kerntest	BP-065 BP-067	8	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	7	–
 native/TalTests/OutskirtsTests.cs	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	10	–
@@ -855,6 +858,7 @@ native/TalTests/WorldBalance.cs	Kerntest	BP-066	6	–
 native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	35	–
 native/TalTests/WorldMarketTests.cs	Kerntest	BP-066	16	–
 native/TalTests/WorldMindTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	13	–
+native/TalTests/YearRaceTests.cs	Kerntest	BP-086 BP-087	21	–
 native/TalTests/ZoneTests.cs	Kerntest	BP-033	4	–
 native/TalTests/check_package.py	Paketprüfung	BP-118	0	–
 native/Tools/Anbauprobe/Program.cs	Labor	BP-117	2	–

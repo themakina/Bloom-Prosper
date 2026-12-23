@@ -414,6 +414,7 @@ docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Inspektorordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Integritaet-Preiswege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Jahresvergleich-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Jury-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/KI-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kapitelfolge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1259,7 +1260,7 @@ native/Tal/NewsChecks.cs	Quelle	Godot-Client	Clienttest	BP-087	Quelltext	–
 native/Tal/NewsChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ObjectCard.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Quelltext	–
 native/Tal/ObjectCard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/Operations.cs	Quelle	Godot-Client	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Quelltext	–
+native/Tal/Operations.cs	Quelle	Godot-Client	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018 BP-086	Quelltext	–
 native/Tal/Operations.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/OrchardInputChecks.cs	Quelle	Godot-Client	Clienttest	BP-034 BP-017	Quelltext	–
 native/Tal/OrchardInputChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1812,6 +1813,10 @@ native/Tal/WorldMenu.cs	Quelle	Godot-Client	Client	BP-134 BP-133 BP-032	Quelltex
 native/Tal/WorldMenu.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/WorldView.cs	Quelle	Godot-Client	Client	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	Quelltext	–
 native/Tal/WorldView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/YearPaper.cs	Quelle	Godot-Client	Client	BP-086 BP-087	Quelltext	–
+native/Tal/YearPaper.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/YearPaperChecks.cs	Quelle	Godot-Client	Clienttest	BP-086 BP-087	Quelltext	–
+native/Tal/YearPaperChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/export_presets.cfg	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
 native/Tal/packages.export.lock.json	Erzeugt	Godot-Client	–	–	JSON	–
 native/Tal/packages.lock.json	Erzeugt	Godot-Client	–	–	JSON	–
@@ -1832,7 +1837,7 @@ native/TalCore/Begriffe.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
 native/TalCore/Bentonite.cs	Quelle	Hofsimulation	Kern	BP-040 BP-039 BP-042 BP-103	Quelltext	–
 native/TalCore/BloomContent.cs	Quelle	Hofsimulation	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Quelltext	–
 native/TalCore/BloomFramework.cs	Quelle	Hofsimulation	Kern	BP-082 BP-080 BP-084	Quelltext	–
-native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080	Quelltext	–
+native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080 BP-086	Quelltext	–
 native/TalCore/BloomModules.psv	Quelle	Hofsimulation	–	–	UTF-8	–
 native/TalCore/Blueprints.cs	Quelle	Hofsimulation	Kern	BP-017 BP-030	Quelltext	–
 native/TalCore/Breeding.cs	Quelle	Hofsimulation	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	Quelltext	–
@@ -1865,7 +1870,7 @@ native/TalCore/Doorway.cs	Quelle	Hofsimulation	Kern	BP-014	Quelltext	–
 native/TalCore/Dorfnachrichten.psv	Quelle	Hofsimulation	Kern	BP-087 BP-058 BP-065 BP-093 BP-103	UTF-8	–
 native/TalCore/DownpourSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091	Quelltext	–
 native/TalCore/DrySpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
-native/TalCore/Edition.cs	Quelle	Hofsimulation	Kern	BP-087 BP-091	Quelltext	–
+native/TalCore/Edition.cs	Quelle	Hofsimulation	Kern	BP-087 BP-091 BP-086	Quelltext	–
 native/TalCore/Ehrungen.psv	Quelle	Hofsimulation	Kern	BP-090 BP-094	UTF-8	–
 native/TalCore/Einrichtung.psv	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	UTF-8	–
 native/TalCore/Enterprise.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	Quelltext	–
@@ -2024,6 +2029,7 @@ native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
 native/TalCore/Returns.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/RivalFirms.cs	Quelle	Hofsimulation	Kern	BP-086 BP-066 BP-065	Quelltext	–
 native/TalCore/RivalHomes.cs	Quelle	Hofsimulation	Kern	BP-086 BP-066 BP-065 BP-083	Quelltext	–
+native/TalCore/RivalYears.cs	Quelle	Hofsimulation	Kern	BP-086 BP-087 BP-090 BP-094	Quelltext	–
 native/TalCore/RootSpace.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
@@ -2182,7 +2188,7 @@ native/TalTests/MasterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-0
 native/TalTests/MemoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-083 BP-066 BP-025	Quelltext	–
 native/TalTests/MigrationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
 native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024 BP-115 BP-042	Quelltext	–
-native/TalTests/NewsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087	Quelltext	–
+native/TalTests/NewsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087 BP-086	Quelltext	–
 native/TalTests/OccasionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-067	Quelltext	–
 native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
 native/TalTests/OutskirtsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	Quelltext	–
@@ -2264,6 +2270,7 @@ native/TalTests/WorldBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/WorldDecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
 native/TalTests/WorldMarketTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066	Quelltext	–
 native/TalTests/WorldMindTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/YearRaceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-086 BP-087	Quelltext	–
 native/TalTests/ZoneTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-033	Quelltext	–
 native/TalTests/check_package.py	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Python-Syntax	–
 native/Tools/Anbauprobe/Anbauprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–

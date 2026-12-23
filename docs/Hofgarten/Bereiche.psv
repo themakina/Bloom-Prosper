@@ -73,7 +73,7 @@
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
-091 087 043 044 068 021 134 014 018|Client|native/Tal|Operations
+091 087 043 044 068 021 134 014 018 086|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish FruitForms
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion BodyLanguage
 102 035 030|Client|native/Tal|WorkView
@@ -169,9 +169,9 @@
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
 014 094 045 068|Kern|native/TalCore|BuildFees
-087 091|Kern|native/TalCore|Edition
+087 091 086|Kern|native/TalCore|Edition
 087 058 065 093 103|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
-087|Kerntest|native/TalTests|NewsTests
+087 086|Kerntest|native/TalTests|NewsTests
 087|Clienttest|native/Tal|NewsChecks
 087 065 066 068|Kern|native/TalCore|DeliveryEchoes Lieferechos.psv
 087|Kerntest|native/TalTests|EchoTests
@@ -417,7 +417,7 @@
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
-083 080|Kern|native/TalCore|BloomMemory
+083 080 086|Kern|native/TalCore|BloomMemory
 080 086 065 066|Kern|native/TalCore|NeighbourFarms
 080 086 065|Kern|native/TalCore|DemandPulse
 066 080 086|Kern|native/TalCore|MarketCourse
@@ -431,11 +431,15 @@
 086 066 065|Kern|native/TalCore|NeighbourRivals
 086 066 065|Kern|native/TalCore|RivalFirms
 086 066 065 083|Kern|native/TalCore|RivalHomes
+086 087 090 094|Kern|native/TalCore|RivalYears
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
 086 066 083|Kerntest|native/TalTests|RivalHomeTests
+086 087|Kerntest|native/TalTests|YearRaceTests
 086 066 087|Client|native/Tal|RivalBoard
+086 087|Client|native/Tal|YearPaper
 086 087|Clienttest|native/Tal|RivalChecks
+086 087|Clienttest|native/Tal|YearPaperChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation

@@ -628,6 +628,8 @@ konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK N
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
 nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK BETRIEBSBUCH ·|Run
 hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
+jahresvergleich|TalCore/RivalYears.cs|TalTests/YearRaceTests.cs|Jahresvergleichkern|OK JAHRESVERGLEICH ·|Run
+jahresvergleichspiel|Tal/YearPaper.cs|Tal/YearPaperChecks.cs|Jahresvergleichspiel|OK JAHRESVERGLEICH SEITE ·|YearPaperChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
