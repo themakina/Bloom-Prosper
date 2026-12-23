@@ -40,9 +40,13 @@ public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk
 // Karte der Art im Hofatlas (Pflanzenbuch oder Tierkarte). Bite nennt, wann ein Fisch beißt (BP-047.14): leer zu jeder
 // Zeit, „morgen“ nur vor 9 Uhr am Wasser, „tag“ von 9 bis 18 Uhr, „klar“ nur bei Sonne oder Wolken, „truebe“ in der
 // Dämmerung vor 9 und ab 18 Uhr und bei Regen oder Nebel auch am Tag, „abend“ nur an trockenen Abenden ab 18 Uhr. Mit
-// Odds über eins ist der Fang selten und beißt nur an jedem Odds-ten passenden Tag, fest aus Startwert und Tag.
+// Odds über eins ist der Fang selten und beißt nur an jedem Odds-ten passenden Tag, fest aus Startwert und Tag. Short ist
+// ein kurzer Name für enge Zeilen im Fenster „Umland“, etwa Forelle statt Bachforelle, leer bleibt der volle Name.
 public sealed record WildGood(string Key,string Name,string Latin,string Family,string Place,int[] Seasons,decimal Price,  // ↳ Katalogangaben wie bei jeder Hofware.
-    int Keep,int Least,int Most,int Stock,string[] Buyers,string Ref,string Note,string Bite="",int Odds=1);  // ↳ Frist, Spanne je Gang, Vorrat, Käufer, Artkarte, Hinweis, Beißzeit und Seltenheit.
+    int Keep,int Least,int Most,int Stock,string[] Buyers,string Ref,string Note,string Bite="",int Odds=1,string Short="")  // ↳ Frist, Spanne je Gang, Vorrat, Käufer, Artkarte, Hinweis, Beißzeit, Seltenheit und Kurzname.
+{  // ↳ Beginn von WildGood
+    public string Brief=>Short==""?Name:Short;  // ↳ Kurzer Name für die Zeile des Talbachs, sonst der Name.
+}  // ↳ Ende von WildGood
 
 // Ein Glas der Hofküche aus einem Fund des Umlands (BP-093.02): Zutat und Menge je Ansatz, Kosten für Öl, Zucker oder
 // Holz, Nächte am Herd, Grundpreis, Frist ab Fertigstellung in Tagen, Abnehmer im Dorf und Farbe des Glasinhalts.
@@ -96,9 +100,9 @@ public static class Outskirts  // ↳ Katalog des Umlands.
         new("schlehe","Schlehen","Prunus spinosa","Waldfrüchte",Forest,[3],3.40m,10,2,4,14,["market"],"FL-175",  // ↳ Winter, Schale zu 3,40 €, Schlehe im Pflanzenbuch.
             "Nach dem Frost von den Hecken gepflückt, herb und zehn Tage haltbar. Im Winter."),  // ↳ Hinweis für Katalog und Lager.
         new("forelle","Bachforelle","Salmo trutta fario","Bachfische",Brook,[0,1],9.40m,2,0,2,10,["inn"],"tier.forelle",  // ↳ Frühling und Sommer, Schonzeit im Herbst und Winter, eigene Tierkarte.
-            "Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
+            "Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich.",Short:"Forelle"),  // ↳ Hinweis für Katalog und Lager, kurz Forelle (BP-047.14).
         new("barsch","Flussbarsch","Perca fluviatilis","Bachfische",Brook,[0,1,2,3],6.80m,2,1,3,18,["inn"],"tier.barsch",  // ↳ Ganzjährig, im Winter einer weniger, eigene Tierkarte.
-            "Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
+            "Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich.",Short:"Barsch"),  // ↳ Hinweis für Katalog und Lager, kurz Barsch (BP-047.14).
         new("loewenzahn","Löwenzahn","Taraxacum officinale","Wildkräuter",Hill,[0],2.20m,2,3,5,24,["inn","market"],"FL-120",  // ↳ Frühling am Hang, Bund zu 2,20 €, Löwenzahn im Pflanzenbuch (BP-093.04).
             "Junge Blätter vom Südhang für Salat und Suppe. Im Frühling, zwei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
         new("holunderbluete","Holunderblüten","Sambucus nigra","Wildblüten",Hill,[1],3.60m,2,2,4,16,["cafe","market"],"FL-082",  // ↳ Sommer am Hang, Körbchen zu 3,60 €, Holunder im Pflanzenbuch.
@@ -110,14 +114,14 @@ public static class Outskirts  // ↳ Katalog des Umlands.
         // BP-047.14 · Fünf Fischarten, die nur zu ihrer Zeit beißen, je höchstens einer am Tag. Hinten angefügt, damit die
         // festen Würfe aller älteren Waren gleich bleiben.
         new("saibling","Bachsaibling","Salvelinus fontinalis","Bachfische",Brook,[0,1,2],10.20m,2,0,1,6,["inn"],"tier.saibling",  // ↳ Frühling bis Herbst, nur morgens, Schonzeit im Winter.
-            "Fang aus dem Talbach. Frühling bis Herbst, nur morgens vor 9 Uhr. Am folgenden Tag zuletzt verkäuflich.",Bite:"morgen"),  // ↳ Der Frühaufsteher unter den Bachfischen.
+            "Fang aus dem Talbach. Frühling bis Herbst, nur morgens vor 9 Uhr. Am folgenden Tag zuletzt verkäuflich.",Bite:"morgen",Short:"Saibling"),  // ↳ Der Frühaufsteher unter den Bachfischen.
         new("aesche","Äsche","Thymallus thymallus","Bachfische",Brook,[1,2],11.80m,2,0,1,6,["inn"],"tier.aesche",  // ↳ Sommer und Herbst, Schonzeit im Frühling, nur in klarem Wasser.
             "Fang aus dem Talbach. Sommer und Herbst, nur bei Sonne oder Wolken. Am folgenden Tag zuletzt verkäuflich.",Bite:"klar"),  // ↳ Regen, Nebel und Schnee trüben den Bach.
-        new("hecht","Hecht","Esox lucius","Seefische",Brook,[2,3],12.60m,2,0,1,6,["market","inn"],"tier.hecht",  // ↳ Herbst und Winter im Auensee, Schonzeit im Frühling, jagt am Tag.
-            "Fang aus dem Auensee. Herbst und Winter, am Tag von 9 bis 18 Uhr. Am folgenden Tag zuletzt verkäuflich.",Bite:"tag"),  // ↳ Wochenmarkt und Gasthaus fragen nach ihm.
+        new("hecht","Hecht","Esox lucius","Seefische",Brook,[2,3],12.60m,2,0,1,6,["inn"],"tier.hecht",  // ↳ Herbst und Winter im Auensee, Schonzeit im Frühling, jagt am Tag.
+            "Fang aus dem Auensee. Herbst und Winter, am Tag von 9 bis 18 Uhr. Am folgenden Tag zuletzt verkäuflich.",Bite:"tag"),  // ↳ Frischen Fisch kauft wie bei Forelle und Barsch das Gasthaus, der Markt hat seinen eigenen Fischstand.
         new("zander","Zander","Sander lucioperca","Seefische",Brook,[1,2],15.40m,2,0,1,5,["inn"],"tier.zander",  // ↳ Sommer und Herbst im Auensee, Schonzeit im Frühling, beißt im Dämmerlicht.
             "Fang aus dem Auensee. Sommer und Herbst in der Dämmerung, bei Regen und Nebel auch am Tag. Am folgenden Tag zuletzt verkäuflich.",Bite:"truebe"),  // ↳ Trübes Wasser ersetzt das Dämmerlicht.
-        new("wels","Wels","Silurus glanis","Seefische",Brook,[1],19.90m,2,0,1,2,["market"],"tier.wels",  // ↳ Nur im Sommer, abends und selten, zwei im Vorrat der Jahreszeit.
+        new("wels","Wels","Silurus glanis","Seefische",Brook,[1],19.90m,2,0,1,2,["inn"],"tier.wels",  // ↳ Nur im Sommer, abends und selten, zwei im Vorrat der Jahreszeit.
             "Seltener Fang aus dem Auensee an trockenen Sommerabenden ab 18 Uhr. Am folgenden Tag zuletzt verkäuflich.",Bite:"abend",Odds:3),  // ↳ Beißt nur an jedem dritten passenden Abend.
     ];  // ↳ Ende von Goods
     // Wildküche (BP-093.02): je Ware des Talwalds ein Glas, in der Reihenfolge der Jahreszeiten, danach die Gläser vom
@@ -175,6 +179,9 @@ public static class Outskirts  // ↳ Katalog des Umlands.
         _=>"zu jeder Tageszeit"};  // ↳ Forelle und Barsch.
     // Tageszeit in Worten, etwa für „Am Talbach beißt abends nichts“.
     public static string TimeName(int time)=>time switch{1=>"morgens",2=>"abends",_=>"am Tag"};  // ↳ Drei Tageszeiten am Wasser.
+    // Beißzeiten der Fische einer Jahreszeit für den Hinweis am Talbach, etwa „Bachsaibling nur morgens vor 9 Uhr.“
+    // Forelle und Barsch beißen immer und fehlen deshalb. Leer, wenn keine Art mit Beißzeit da ist.
+    public static string BiteRules(int season)=>string.Join(" ",At(Brook,season).Where(g=>g.Bite!="").Select(g=>$"{g.Name} {BiteNote(g)}."));  // ↳ Ein Satz je Art in der Folge des Katalogs.
     // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Wald- und Wildfrüchte unter Obst, Kräuter, Blüten und Pilze unter Gemüse.
     public static string? WorldGroup(string key)=>Find(key) is not {} g?null:g.Place==Brook?"fisch":g.Family is "Waldfrüchte" or "Wildfrüchte"?"obst":"gemuese";  // ↳ Null für jede andere Ware.
 
@@ -274,6 +281,23 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         }  // ↳ Ende von Schleife über Goods
         return list;  // ↳ Leere Liste, wenn heute nichts zu holen ist.
     }  // ↳ Ende von ForayFinds
+    // Waren, die dort zu dieser Zeit beißen oder wachsen und noch Vorrat haben, in der Folge des Katalogs. Ohne Tageszeit
+    // gilt die eines jetzt begonnenen Gangs. Der seltene Wels zählt mit, die Vorschau verrät den Wurf nicht (BP-047.14).
+    public WildGood[] ForayKinds(string place,int time=-1){  // ↳ Für die Vorschau und die Zeile des Talbachs im Fenster.
+        if(time<0)time=ForayTime(place);  // ↳ Tageszeit am Wasser.
+        return Outskirts.At(place,F.Season).Where(g=>WildLeft(g)>0&&Outskirts.Bites(g,time,F.Weather)).ToArray();  // ↳ Jahreszeit, Vorrat, Beißzeit und Wetter.
+    }  // ↳ Ende von ForayKinds
+    // Fischarten, die heute später am Wasser beißen, zur Tageszeit eines jetzt begonnenen Gangs aber nicht, je spätere
+    // Tageszeit, etwa abends Zander und Wels. Der vergangene Morgen zählt nicht mehr. Nur am Talbach, sonst leer.
+    public IReadOnlyList<(int Time,WildGood[] Goods)> ForayLater(string place){  // ↳ Für den Hinweis „Abends auch …“ im Fenster.
+        if(place!=Outskirts.Brook)return [];  // ↳ Wald und Hang kennen keine Beißzeit.
+        int now=ForayTime(place);var later=new List<(int,WildGood[])>();  // ↳ Tageszeit jetzt und Ergebnis.
+        foreach(int time in now==1?new[]{0,2}:now==0?new[]{2}:[]){  // ↳ Nach dem Morgen der Tag und der Abend, nach dem Tag der Abend.
+            var more=Outskirts.At(place,F.Season).Where(g=>WildLeft(g)>0&&Outskirts.Bites(g,time,F.Weather)&&!Outskirts.Bites(g,now,F.Weather)).ToArray();  // ↳ Nur, was jetzt nicht beißt.
+            if(more.Length>0)later.Add((time,more));  // ↳ Tageszeiten ohne neue Art fehlen.
+        }  // ↳ Ende der späteren Tageszeiten.
+        return later;  // ↳ Höchstens zwei Einträge.
+    }  // ↳ Ende von ForayLater
     // Kleinste und größte Menge eines Gangs bei heutigem Wetter und zur Tageszeit am Wasser, unabhängig vom Wurf, damit die
     // Vorschau nichts verrät. Ein seltener Fisch zählt in der größten Menge mit.
     (int Least,int Most) ForaySpan(string place,int time){  // ↳ Für Anzeige und Lagerprüfung.
@@ -294,7 +318,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         if(spot==null)return new(order,0,0,0,"","Wähle einen Ort im Umland.");  // ↳ Unbekannter Ort.
         bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Nur der Bach kostet eine Tageskarte.
         var (least,most)=ForaySpan(place,time);  // ↳ Spanne der Funde.
-        string finds=string.Join(", ",Outskirts.At(place,F.Season).Where(g=>WildLeft(g)>0&&Outskirts.Bites(g,time,F.Weather)).Select(g=>g.Name));  // ↳ Was dort zu dieser Zeit beißen oder wachsen kann.
+        string finds=string.Join(", ",ForayKinds(place,time).Select(g=>g.Name));  // ↳ Was dort zu dieser Zeit beißen oder wachsen kann.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
             FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Streifzug.
             VisitedToday(place)?$"Heute warst du schon {spot.There}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.

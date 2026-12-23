@@ -11,6 +11,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // BP-093.04 · Drei Orte: Talwald, Talbach und Talhang stehen kompakt untereinander, die Geschichte hat elf Zeilen.
 // BP-012.01 · Unten führt „Landkarte“ zu den Gebieten rings um den Hof. Ein Gang dorthin ist derselbe Streifzug, er
 // beginnt am Hofrand in Richtung des Gebiets. Das Fenster nennt ihn, und dort steht ein eigenes Schild.
+// BP-047.14 · Am Talbach nennt die Zeile die Fische, die zur Tageszeit der Ankunft beißen, mit kurzen Namen, darunter
+// was heute später noch beißt, sonst die neuen Arten der nächsten Jahreszeit. Die Schaltfläche erklärt die Beißzeiten.
 public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Umland.
 {  // ↳ Beginn von Hud
     // Der laufende Streifzug der Hofperson oder null. Der Gang beginnt mit dem Weg zum Wanderweg.
@@ -20,12 +22,27 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     // Spanne der Funde für die Zeile eines Orts, etwa „Bärlauch   ·   3 bis 6 Stück“.
     internal static string ForayRange(ForayQuote q)=>q.Most==0?"In dieser Jahreszeit nichts mehr":  // ↳ Vorrat erschöpft.
         $"{q.Finds}   ·   "+(q.Least==q.Most?$"{q.Most} Stück":$"{q.Least} bis {q.Most} Stück");  // ↳ Waren und Spanne aus der Vorschau.
-    // Was der Ort in der nächsten Jahreszeit bietet, etwa „Im Sommer: Heidelbeeren“.
+    // Was der Ort in der nächsten Jahreszeit bietet, etwa „Im Sommer: Heidelbeeren“. Am Talbach mit sieben Fischarten nur
+    // die neuen Arten mit kurzem Namen, etwa „Im Sommer neu: Äsche, Zander, Wels“, ohne neue Art alle (BP-047.14).
     internal static string ForayNext(string place,int season){  // ↳ Hilft beim Planen über die Jahreszeit hinaus.
         int next=(season+1)%4;  // ↳ Frühling folgt auf den Winter.
+        if(place==Outskirts.Brook){  // ↳ Der Bach mit vielen Arten.
+            var fresh=Outskirts.At(place,next).Where(g=>!g.Seasons.Contains(season)).Select(g=>g.Brief).ToArray();  // ↳ Arten, die erst jetzt dazukommen.
+            if(fresh.Length>0)return $"Im {Valley.Content.Seasons[next]} neu: "+string.Join(", ",fresh);  // ↳ Zum Beispiel „Im Herbst neu: Hecht“.
+            return $"Im {Valley.Content.Seasons[next]}: "+string.Join(", ",Outskirts.At(place,next).Select(g=>g.Brief));  // ↳ Zum Beispiel „Im Winter: Barsch, Hecht“.
+        }  // ↳ Ende des Bachs.
         var names=Outskirts.At(place,next).Select(g=>g.Name).ToArray();  // ↳ Waren der nächsten Jahreszeit.
-        return $"Im {Valley.Content.Seasons[next]}: "+(names.Length==0?"nichts":string.Join(", ",names));  // ↳ Zum Beispiel „Im Herbst: Flussbarsch“.
+        return $"Im {Valley.Content.Seasons[next]}: "+(names.Length==0?"nichts":string.Join(", ",names));  // ↳ Zum Beispiel „Im Herbst: Holunderbeeren“.
     }  // ↳ Ende von ForayNext
+    // Fische am Talbach zur Tageszeit der Ankunft mit kurzen Namen, etwa „Saibling, Zander, Forelle, Barsch“ (BP-047.14).
+    // Beißt gerade nichts, obwohl Vorrat da ist, sagt die Zeile das, sonst wie bei Wald und Hang.
+    internal static string BrookRange(IReadOnlyList<WildGood> kinds,bool stock)=>kinds.Count>0?string.Join(", ",kinds.Select(g=>g.Brief)):  // ↳ Namen in der Folge des Katalogs.
+        stock?"Zu dieser Tageszeit beißt nichts":"In dieser Jahreszeit nichts mehr";  // ↳ Später wiederkommen oder auf die nächste Jahreszeit warten.
+    // Was heute später noch beißt, etwa „Am Tag auch Hecht“ oder „Abends auch Zander, Wels“. Leer ohne spätere Art.
+    internal static string BrookLater(IReadOnlyList<(int Time,WildGood[] Goods)> later)=>string.Join("   ·   ",later.Select((e,i)=>  // ↳ Höchstens zwei Tageszeiten.
+        (i==0?char.ToUpperInvariant(Outskirts.TimeName(e.Time)[0])+Outskirts.TimeName(e.Time)[1..]:Outskirts.TimeName(e.Time))+" auch "+string.Join(", ",e.Goods.Select(g=>g.Brief))));  // ↳ Großer Anfang nur am Satzbeginn.
+    // Hinweis der Schaltfläche am Talbach: Ort, Angel und die Beißzeiten der Arten dieser Jahreszeit.
+    internal static string BrookAdvice(OutskirtsPlace place,int season)=>Outskirts.BiteRules(season) is var rules&&rules!=""?place.Note+" "+rules:place.Note;  // ↳ Im Winter etwa „Hecht am Tag von 9 bis 18 Uhr.“
     // Vorschauen je Hofstand, Uhrzeit auf die Minute, Kasse und Standort. Der Weg zum Wanderweg wird so nicht in jedem Bild gesucht.
     (Valley? World,int Revision,int Day,int Minute,decimal Money,Cell At,int Jobs) roamKey;  // ↳ Stand, zu dem die gemerkten Vorschauen gehören.
     readonly Dictionary<string,ForayQuote> roamQuotes=[];  // ↳ Vorschau je Ort.
@@ -124,12 +141,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         var first=Outskirts.At(place.Key,F.Season).FirstOrDefault();  // ↳ Ware dieser Jahreszeit für das Zeichen.
         Icon(first?.Key??place.Key,Left+22,y+26,40);  // ↳ Zeichen der Ware oder des Orts.
         T(place.Name,Left+52,y+12,Span-52,18,Ink,false,true);  // ↳ Name des Orts.
-        T(ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
+        if(place.Key==Outskirts.Brook){  // ↳ Am Talbach die Fische zur Tageszeit der Ankunft (BP-047.14).
+            var kinds=V.ForayKinds(place.Key);  // ↳ Was bei der Ankunft beißt.
+            T(BrookRange(kinds,Outskirts.At(place.Key,F.Season).Any(g=>V.WildLeft(g)>0)),Left+52,y+34,Span-52,15,kinds.Length==0?Rust:Green);  // ↳ Kurze Namen statt Spanne.
+        }else T(ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
         T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key!=Outskirts.Brook?"":V.FishLimit>Outskirts.DailyFish?"   ·   Angel, Steg":"   ·   Angel"),Left+52,y+54,Span-52,14,Fade);  // ↳ Dauer und Voraussetzung, am Talbach mit dem eingeweihten Angelsteg (BP-088.05). Mit Steg 287 von 295 Punkten.
-        T(ForayNext(place.Key,F.Season),Left+52,y+72,Span-52,14,Fade);  // ↳ Ausblick auf die nächste Jahreszeit.
+        string later=BrookLater(V.ForayLater(place.Key));  // ↳ Am Talbach, was heute später noch beißt, sonst leer.
+        T(later!=""?later:ForayNext(place.Key,F.Season),Left+52,y+72,Span-52,14,later!=""?Green:Fade);  // ↳ Spätere Tageszeit oder Ausblick auf die nächste Jahreszeit.
         bool primary=quote.Ok&&!lead;lead|=quote.Ok;  // ↳ Erster freier Ort als Hauptschaltfläche.
         Button(Left,y+82,Span,30,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.
-            blocked:quote.Ok?null:quote.Problem,primary:primary,size:15,control:$"Streifzug {place.Short}",advice:place.Note);  // ↳ Sperrgrund aus dem Kern.
+            blocked:quote.Ok?null:quote.Problem,primary:primary,size:15,control:$"Streifzug {place.Short}",advice:place.Key==Outskirts.Brook?BrookAdvice(place,F.Season):place.Note);  // ↳ Sperrgrund aus dem Kern, am Bach mit Beißzeiten.
     }  // ↳ Ende von RoamPlace
     // Führt die Kamera zum Wanderweg. Das Fenster bleibt offen.
     void ShowTrail(){if(V.Trailhead() is {} t){View.Focus(WorldView.Grid(t),20);View.Pitch=Math.Min(View.Pitch,.9f);}}  // ↳ Mittlere Höhe über dem Randfeld.
@@ -259,6 +280,69 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
                 DrawCircle(At(30,-5),6*s,Milk);DrawCircle(At(31,-5),3.7f*s,Pine);  // ↳ Auge.
                 return;  // ↳ Fertig.
             }  // ↳ Ende von Fisch
+            case "saibling":{  // ↳ Bachsaibling (BP-047.14): dunkler Rücken mit hellem Wurmmuster, orangeroter Bauch, Flossen mit weißem Saum.
+                Color back=new("44553a"),fin=new("c65a2e");  // ↳ Olivgrün und Orangerot.
+                DrawColoredPolygon([At(-22,0),At(-46,-22),At(-41,0),At(-46,21)],fin);  // ↳ Schwanzflosse.
+                DrawColoredPolygon([At(-12,-14),At(2,-26),At(10,-15)],back);  // ↳ Runde Rückenflosse wie bei der Forelle.
+                DrawColoredPolygon([At(-33,0),At(-15,-16),At(12,-21),At(34,-14),At(46,-1),At(37,6),At(17,16),At(-11,14)],back);  // ↳ Körper.
+                DrawColoredPolygon([At(-30,4),At(-9,2),At(24,1),At(44,0),At(30,13),At(9,18),At(-13,13)],new("dd7a3c"));  // ↳ Orangeroter Bauch.
+                DrawColoredPolygon([At(-15,20),At(-7,1),At(10,4)],fin);DrawLine(At(-15,20),At(-7,1),new("f1ece0"),2.2f*s,true);  // ↳ Bauchflosse mit weißem Vorderrand.
+                foreach(var (u,v) in new[]{(-20f,-9f),(-6f,-14f),(8f,-13f),(20f,-10f)})DrawPolyline([At(u-5,v+2),At(u-2,v-2),At(u+2,v+1),At(u+5,v-2)],new("c9c58c"),1.8f*s,true);  // ↳ Helles Wurmmuster auf dem Rücken.
+                foreach(var (u,v) in new[]{(-16f,-2f),(-2f,-5f),(12f,-4f)})DrawCircle(At(u,v),2.6f*s,new("e9d27a"));  // ↳ Gelbe Tupfen.
+                foreach(var (u,v) in new[]{(-8f,-1f),(5f,-1f)}){DrawCircle(At(u,v),2.8f*s,new("9fb6d6"));DrawCircle(At(u,v),1.6f*s,new("c4382c"));}  // ↳ Rote Punkte mit blauem Hof.
+                DrawCircle(At(30,-5),6*s,Milk);DrawCircle(At(31,-5),3.7f*s,Pine);  // ↳ Auge.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Saibling
+            case "aesche":{  // ↳ Äsche: schlanker Silberfisch mit großer, gefleckter Fahne auf dem Rücken und spitzem Kopf.
+                Color back=new("6f7f86"),fin=new("8a6a7a");  // ↳ Blaugrau und Violett.
+                DrawColoredPolygon([At(-22,0),At(-46,-20),At(-41,0),At(-46,19)],fin);  // ↳ Gegabelte Schwanzflosse.
+                DrawColoredPolygon([At(-24,-12),At(-21,-38),At(-4,-42),At(11,-33),At(16,-16)],new("7b4f6a"));  // ↳ Große Rückenfahne.
+                foreach(var (u,v) in new[]{(-16f,-28f),(-6f,-32f),(4f,-27f),(-11f,-20f),(1f,-21f)})DrawCircle(At(u,v),2.4f*s,new("c9443a"));  // ↳ Rote Flecken in der Fahne.
+                DrawPolyline([At(-21,-38),At(-4,-42),At(11,-33)],new("4f2f45"),1.6f*s,true);  // ↳ Dunkler Saum der Fahne.
+                DrawColoredPolygon([At(-33,0),At(-15,-14),At(12,-18),At(34,-11),At(47,-1),At(37,5),At(17,13),At(-11,12)],back);  // ↳ Schlanker Körper.
+                DrawColoredPolygon([At(-30,0),At(-9,-4),At(24,-4),At(46,-1),At(30,11),At(9,15),At(-13,11)],new("d6dbd2"));  // ↳ Silbriger Bauch.
+                for(int k=0;k<3;k++)DrawLine(At(-26,-8+k*5),At(30,-8+k*4),new Color("8f9ca2",.8f),1.2f*s,true);  // ↳ Feine Längslinien.
+                foreach(var (u,v) in new[]{(12f,-8f),(18f,-3f),(8f,-1f)})DrawCircle(At(u,v),1.8f*s,new("2f3438"));  // ↳ Dunkle Punkte hinter dem Kopf.
+                DrawColoredPolygon([At(-15,18),At(-7,1),At(10,4)],fin);  // ↳ Bauchflosse.
+                DrawCircle(At(32,-4),5.5f*s,Milk);DrawCircle(At(33,-4),3.4f*s,Pine);  // ↳ Auge.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Äsche
+            case "hecht":{  // ↳ Hecht: langer Körper, Entenschnabel, Rücken- und Afterflosse weit hinten, helle Flecken.
+                Color back=new("5c6e34"),fin=new("8a7a3a");  // ↳ Olivgrün und Bronze.
+                DrawColoredPolygon([At(-26,0),At(-47,-17),At(-42,0),At(-47,16)],fin);  // ↳ Schwanzflosse.
+                DrawColoredPolygon([At(-29,-7),At(-25,-21),At(-14,-10)],fin);DrawColoredPolygon([At(-29,7),At(-25,20),At(-14,9)],fin);  // ↳ Rücken- und Afterflosse dicht vor dem Schwanz.
+                DrawColoredPolygon([At(-34,0),At(-22,-10),At(10,-12),At(32,-9),At(49,-4),At(49,1),At(32,4),At(10,11),At(-22,10)],back);  // ↳ Langer Körper mit flacher Schnauze.
+                DrawColoredPolygon([At(-30,3),At(-8,4),At(20,3),At(40,2),At(30,5),At(10,10),At(-20,9)],new("e2ddb0"));  // ↳ Heller Bauch.
+                foreach(var (u,v) in new[]{(-20f,-4f),(-10f,-6f),(0f,-5f),(10f,-6f),(20f,-5f),(-15f,2f),(-4f,1f),(6f,1f)})DrawCircle(At(u,v),2.6f*s,new("d8d39a"));  // ↳ Helle Flecken.
+                DrawLine(At(34,0),At(49,-1),new("2f3a22"),1.4f*s,true);  // ↳ Breites Maul.
+                DrawCircle(At(30,-5),4.8f*s,Milk);DrawCircle(At(31,-5),3*s,Pine);  // ↳ Auge.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Hecht
+            case "zander":{  // ↳ Zander: graugrün mit dunklen Querbinden, stachelige und weiche Rückenflosse, großes glasiges Auge.
+                Color back=new("6b7a6a"),fin=new("8c8f7a");  // ↳ Graugrün.
+                DrawColoredPolygon([At(-22,0),At(-46,-20),At(-41,0),At(-46,19)],fin);  // ↳ Schwanzflosse.
+                DrawColoredPolygon([At(-2,-16),At(2,-32),At(8,-27),At(13,-32),At(18,-27),At(22,-15)],new("76806c"));  // ↳ Stachelige erste Rückenflosse.
+                foreach(var (u,v) in new[]{(5f,-24f),(13f,-23f)})DrawCircle(At(u,v),2*s,new("2f3a2e"));  // ↳ Dunkle Flecken darin.
+                DrawColoredPolygon([At(-24,-11),At(-20,-24),At(-8,-23),At(-4,-15)],new("76806c"));  // ↳ Weiche zweite Rückenflosse.
+                DrawColoredPolygon([At(-34,0),At(-16,-14),At(12,-18),At(34,-12),At(47,-2),At(38,5),At(17,13),At(-12,12)],back);  // ↳ Gestreckter Körper.
+                DrawColoredPolygon([At(-31,0),At(-9,-4),At(24,-5),At(46,-2),At(30,11),At(9,15),At(-13,11)],new("dfe0cf"));  // ↳ Weißer Bauch.
+                for(int k=0;k<5;k++)DrawLine(At(-22+k*10,-13+k%2),At(-20+k*10,6),new Color("3f4a3e",.8f),3.2f*s,true);  // ↳ Dunkle Querbinden.
+                DrawColoredPolygon([At(-15,19),At(-7,1),At(10,4)],fin);  // ↳ Bauchflosse.
+                DrawCircle(At(31,-5),7*s,new("d8e3e0"));DrawCircle(At(32,-5),4*s,new("3a4a50"));DrawCircle(At(30,-7),1.4f*s,Milk);  // ↳ Großes glasiges Auge mit Glanz.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Zander
+            case "wels":{  // ↳ Wels: dunkel und lang, breiter flacher Kopf, lange Barteln, winzige Rückenflosse, langer Flossensaum unten.
+                Color back=new("3a3f33"),fin=new("2f342a");  // ↳ Fast schwarzes Oliv.
+                DrawColoredPolygon([At(-40,2),At(-49,-9),At(-50,4),At(-46,13)],fin);  // ↳ Runde Schwanzflosse.
+                DrawColoredPolygon([At(-40,6),At(8,10),At(4,17),At(-38,14)],fin);  // ↳ Lange Afterflosse unter dem Körper.
+                DrawColoredPolygon([At(-44,2),At(-30,-6),At(-4,-11),At(24,-14),At(40,-11),At(48,-4),At(48,4),At(36,9),At(10,12),At(-30,8)],back);  // ↳ Körper mit breitem Kopf.
+                DrawColoredPolygon([At(-30,5),At(10,8),At(36,6),At(46,2),At(30,3),At(0,3)],new("9a9a82"));  // ↳ Heller Bauch.
+                DrawColoredPolygon([At(4,-11),At(8,-19),At(12,-12)],fin);  // ↳ Winzige Rückenflosse.
+                foreach(var (u,v) in new[]{(-26f,-1f),(-12f,-5f),(2f,-7f),(16f,-9f),(-18f,3f)})DrawCircle(At(u,v),3.4f*s,new("2a2e25"));  // ↳ Dunkle Marmorflecken.
+                DrawPolyline([At(45,1),At(40,11),At(31,20),At(19,24)],fin,1.8f*s,true);DrawPolyline([At(45,-2),At(42,-12),At(36,-20),At(27,-25)],fin,1.8f*s,true);  // ↳ Zwei lange Barteln am Maul.
+                DrawCircle(At(38,-5),3.2f*s,Milk);DrawCircle(At(38,-5),2*s,Pine);  // ↳ Kleines Auge.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Wels
         }  // ↳ Ende von Fallunterscheidung
     }  // ↳ Ende von WildIcon
 }  // ↳ Ende von Hud
