@@ -218,16 +218,18 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
 
         // Morgens: Saibling bei der Ankunft, der Wels erst abends, die Beißzeiten im Hinweis der Schaltfläche.
         Open("umland");yield return 0;yield return 0;Audit();  // ↳ Das Fenster am Morgen.
-        string morning=Hud.BrookLater(V.ForayLater(Outskirts.Brook));  // ↳ Zeile unter der Dauer.
-        Must(V.ForayTime(Outskirts.Brook)==1&&V.ForayKinds(Outskirts.Brook).Any(g=>g.Key=="saibling")&&morning.StartsWith("Abends auch",StringComparison.Ordinal)&&morning.Contains("Wels",StringComparison.Ordinal),  // ↳ Morgen und Ausblick auf den Abend.
-            $"Talbach am Morgen · {morning}");  // ↳ Nennt die Zeile im Fehlerfall.
+        var (now,morning)=Ui.BrookLines;  // ↳ Die gezeichneten Zeilen: Fische jetzt und Ausblick unter der Dauer.
+        Must(V.ForayTime(Outskirts.Brook)==1&&V.ForayKinds(Outskirts.Brook).Any(g=>g.Key=="saibling")&&now.Split(", ").Contains("Saibling")&&  // ↳ Der Saibling steht im Fenster.
+            morning.StartsWith("Abends auch",StringComparison.Ordinal)&&morning.Contains("Wels",StringComparison.Ordinal),$"Talbach am Morgen · {now} · {morning}");  // ↳ Ausblick auf den Abend, nennt die Zeilen im Fehlerfall.
         Must(Ui.TipFor("Streifzug Talbach")==Hud.BrookAdvice(brook,1)&&Ui.TipFor("Streifzug Talbach").EndsWith("Wels selten, an trockenen Abenden ab 18 Uhr.",StringComparison.Ordinal),"Beißzeiten im Hinweis · "+Ui.TipFor("Streifzug Talbach"));  // ↳ Hinweis der Schaltfläche.
 
         // Abends: kurz vor 18 Uhr losgehen, der Abendfang bringt den Wels.
         Open("");V.F.Minutes=17*60+55;yield return 0;  // ↳ Kurz vor 18 Uhr, die Ankunft am Wasser liegt danach.
         Open("umland");yield return 0;yield return 0;Audit();  // ↳ Das Fenster am Abend.
         var expected=V.ForayFinds(Outskirts.Brook);  // ↳ Feste Funde des Abendfangs.
-        Must(V.ForayTime(Outskirts.Brook)==2&&expected.Any(f=>f.Good.Key=="wels")&&V.ForayLater(Outskirts.Brook).Count==0&&!Ui.Locked("Streifzug Talbach"),"Abend am Talbach · "+string.Join(", ",expected.Select(f=>f.Good.Name)));  // ↳ Danach beißt nichts Neues mehr.
+        Must(V.ForayTime(Outskirts.Brook)==2&&expected.Any(f=>f.Good.Key=="wels")&&V.ForayLater(Outskirts.Brook).Count==0&&!Ui.Locked("Streifzug Talbach")&&  // ↳ Danach beißt nichts Neues mehr.
+            Ui.BrookLines.Kinds.Split(", ").Contains("Wels")&&Ui.BrookLines.Outlook.StartsWith("Im Herbst",StringComparison.Ordinal),  // ↳ Das Fenster nennt den Wels und blickt auf den Herbst.
+            $"Abend am Talbach · {Ui.BrookLines.Kinds} · {Ui.BrookLines.Outlook} · "+string.Join(", ",expected.Select(f=>f.Good.Name)));  // ↳ Nennt Zeilen und Fang im Fehlerfall.
         Hit("Streifzug Talbach");yield return 0;yield return 0;  // ↳ Start über das Fenster.
         Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0].Q==2&&Note.Contains("Abendfang",StringComparison.Ordinal),"Abendfang gestartet · "+Note);  // ↳ Tageszeit im Auftrag und in der Meldung.
         Drain();yield return 0;yield return 0;  // ↳ Gang, Heimweg und Einlagern.

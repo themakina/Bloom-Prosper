@@ -41,6 +41,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     // Was heute später noch beißt, etwa „Am Tag auch Hecht“ oder „Abends auch Zander, Wels“. Leer ohne spätere Art.
     internal static string BrookLater(IReadOnlyList<(int Time,WildGood[] Goods)> later)=>string.Join("   ·   ",later.Select((e,i)=>  // ↳ Höchstens zwei Tageszeiten.
         (i==0?char.ToUpperInvariant(Outskirts.TimeName(e.Time)[0])+Outskirts.TimeName(e.Time)[1..]:Outskirts.TimeName(e.Time))+" auch "+string.Join(", ",e.Goods.Select(g=>g.Brief))));  // ↳ Großer Anfang nur am Satzbeginn.
+    // Zuletzt gezeichnete Zeilen des Talbachs, Fische bei der Ankunft und Ausblick, damit die Probe liest, was das Fenster zeigt.
+    internal (string Kinds,string Outlook) BrookLines=("","");  // ↳ Setzt RoamPlace in jedem Bild mit offenem Fenster.
     // Hinweis der Schaltfläche am Talbach: Ort, Angel und die Beißzeiten der Arten dieser Jahreszeit.
     internal static string BrookAdvice(OutskirtsPlace place,int season)=>Outskirts.BiteRules(season) is var rules&&rules!=""?place.Note+" "+rules:place.Note;  // ↳ Im Winter etwa „Hecht am Tag von 9 bis 18 Uhr.“
     // Vorschauen je Hofstand, Uhrzeit auf die Minute, Kasse und Standort. Der Weg zum Wanderweg wird so nicht in jedem Bild gesucht.
@@ -141,13 +143,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         var first=Outskirts.At(place.Key,F.Season).FirstOrDefault();  // ↳ Ware dieser Jahreszeit für das Zeichen.
         Icon(first?.Key??place.Key,Left+22,y+26,40);  // ↳ Zeichen der Ware oder des Orts.
         T(place.Name,Left+52,y+12,Span-52,18,Ink,false,true);  // ↳ Name des Orts.
-        if(place.Key==Outskirts.Brook){  // ↳ Am Talbach die Fische zur Tageszeit der Ankunft (BP-047.14).
+        bool brook=place.Key==Outskirts.Brook;string range;  // ↳ Am Talbach die Fische zur Tageszeit der Ankunft (BP-047.14).
+        if(brook){  // ↳ Kurze Namen der Fische statt einer Spanne.
             var kinds=V.ForayKinds(place.Key);  // ↳ Was bei der Ankunft beißt.
-            T(BrookRange(kinds,Outskirts.At(place.Key,F.Season).Any(g=>V.WildLeft(g)>0)),Left+52,y+34,Span-52,15,kinds.Length==0?Rust:Green);  // ↳ Kurze Namen statt Spanne.
-        }else T(ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
+            T(range=BrookRange(kinds,Outskirts.At(place.Key,F.Season).Any(g=>V.WildLeft(g)>0)),Left+52,y+34,Span-52,15,kinds.Length==0?Rust:Green);  // ↳ Grün mit Fischen, rot ohne Biss.
+        }else T(range=ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
         T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key!=Outskirts.Brook?"":V.FishLimit>Outskirts.DailyFish?"   ·   Angel, Steg":"   ·   Angel"),Left+52,y+54,Span-52,14,Fade);  // ↳ Dauer und Voraussetzung, am Talbach mit dem eingeweihten Angelsteg (BP-088.05). Mit Steg 287 von 295 Punkten.
-        string later=BrookLater(V.ForayLater(place.Key));  // ↳ Am Talbach, was heute später noch beißt, sonst leer.
-        T(later!=""?later:ForayNext(place.Key,F.Season),Left+52,y+72,Span-52,14,later!=""?Green:Fade);  // ↳ Spätere Tageszeit oder Ausblick auf die nächste Jahreszeit.
+        string later=BrookLater(V.ForayLater(place.Key)),outlook=later!=""?later:ForayNext(place.Key,F.Season);  // ↳ Am Talbach, was heute später noch beißt, sonst die nächste Jahreszeit.
+        T(outlook,Left+52,y+72,Span-52,14,later!=""?Green:Fade);  // ↳ Grün für heute, blass für später.
+        if(brook)BrookLines=(range,outlook);  // ↳ Merkt die gezeichneten Zeilen des Talbachs für die Fischprobe.
         bool primary=quote.Ok&&!lead;lead|=quote.Ok;  // ↳ Erster freier Ort als Hauptschaltfläche.
         Button(Left,y+82,Span,30,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.
             blocked:quote.Ok?null:quote.Problem,primary:primary,size:15,control:$"Streifzug {place.Short}",advice:place.Key==Outskirts.Brook?BrookAdvice(place,F.Season):place.Note);  // ↳ Sperrgrund aus dem Kern, am Bach mit Beißzeiten.
