@@ -14609,15 +14609,43 @@
           ],
           "source": "vorwerk",
           "description": "Deutsche Zweinutzungsrasse mit guter Futtersuche. Für Auslaufbetriebe einplanen.",
+          "breed": {
+            "short": "Vorwerk",
+            "origin": "Ab 1900 von Oskar Vorwerk gezüchtet, Standard seit 1913",
+            "lineage": "Lakenfelder, Orpington, Sussex und Andalusier",
+            "temper": "Lebhaft und wachsam, sucht im Auslauf viel Futter selbst",
+            "climate": "Robust und anpassungsfähig, kommt mit wenig Futter aus",
+            "range": "Rund 170 cremefarbene Eier im Jahr, Hennen 2 bis 2,5 kg",
+            "price": 32,
+            "male": 26,
+            "ration": 250,
+            "water": 0,
+            "dung": 0,
+            "daily": 0,
+            "lay": 1,
+            "rest": 1,
+            "winter": 0,
+            "calm": 0,
+            "hardy": 6,
+            "wet": 0
+          },
           "category": "rasse",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Flock · vorwerk",
+          "dependencies": [
+            "tier.huhn",
+            "bau.coop"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Rasse Vorwerkhuhn",
+          "playable": true,
           "key": "vorwerk"
         },
         {
@@ -14630,15 +14658,43 @@
           ],
           "source": "sundheim",
           "description": "Aus Baden. Zweinutzung mit ruhigem Verhalten. Trockene Auslaufflächen für befiederte Läufe berücksichtigen.",
+          "breed": {
+            "short": "Sundheimer",
+            "origin": "Um 1875 in Sundheim bei Kehl im badischen Hanauerland",
+            "lineage": "Ältestes deutsches Zweinutzungshuhn, Zuchtverein seit 1886",
+            "temper": "Zahm und ruhig, früh ausgewachsen",
+            "climate": "Leicht befiederte Läufe, braucht einen trockenen Auslauf",
+            "range": "160 bis über 200 Eier im Jahr, junge Hähne mit 17 Wochen über 2 kg",
+            "price": 36,
+            "male": 28,
+            "ration": 375,
+            "water": 0,
+            "dung": 0,
+            "daily": 0,
+            "lay": 3,
+            "rest": 2,
+            "winter": 0,
+            "calm": 5,
+            "hardy": 0,
+            "wet": 4
+          },
           "category": "rasse",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Flock · sundheim",
+          "dependencies": [
+            "tier.huhn",
+            "bau.coop"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Rasse Sundheimer",
+          "playable": true,
           "key": "sundheim"
         },
         {
@@ -14672,15 +14728,43 @@
           ],
           "source": "ziege",
           "description": "Regionale Milchziege als Verbindung zwischen Weidepflege, Milchertrag und Herkunft.",
+          "breed": {
+            "short": "Waldziege",
+            "origin": "Um 1900 für das raue Klima des Thüringer Waldes gezüchtet",
+            "lineage": "Toggenburger mit heimischen Ziegen gekreuzt, Name seit 1935",
+            "temper": "Anspruchslos, fruchtbar, langlebig und gute Mütter",
+            "climate": "Sehr robust, verträgt harte Winter und viel Regen",
+            "range": "700 bis 1000 Liter Milch im Jahr mit hohem Fettgehalt",
+            "price": 150,
+            "male": 0,
+            "ration": 2000,
+            "water": 5,
+            "dung": 1100,
+            "daily": 2000,
+            "lay": 0,
+            "rest": 0,
+            "winter": 75,
+            "calm": 0,
+            "hardy": 4,
+            "wet": 0
+          },
           "category": "rasse",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Pasture · wald",
+          "dependencies": [
+            "tier.ziege",
+            "bau.weidestall"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Rasse Thüringer Waldziege",
+          "playable": true,
           "key": "wald"
         }
       ]

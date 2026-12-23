@@ -25,7 +25,7 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Verpackungen](pack.md) | BP-073 | 200–500 | 8 | 3 | 3 | 0 |
 | [Personen und Rollen](person.md) | BP-058 | 100–300 | 4 | 0 | 0 | 0 |
 | [Pilze](pilz.md) | BP-035 | 50–100 | 8 | 0 | 0 | 0 |
-| [Tierrassen](rasse.md) | BP-051 | 150–300 | 4 | 0 | 0 | 0 |
+| [Tierrassen](rasse.md) | BP-051 | 150–300 | 4 | 3 | 3 | 0 |
 | [Regionen und Klimaprofile](region.md) | BP-011 | 10–20 | 6 | 0 | 0 | 0 |
 | [Rezepte](rezept.md) | BP-070 | 1.500–3.000 | 51 | 50 | 50 | 0 |
 | [Saatgut und Pflanzmaterial](saat.md) | BP-032 | offen | 62 | 45 | 45 | 0 |
@@ -38,6 +38,6 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 127 | 125 | 125 | 0 |
 | [Handwerkzeuge und Geräte](werk.md) | BP-023 | 150–300 | 52 | 36 | 36 | 0 |
 | [Wildtiere und Bodenleben](wild.md) | BP-046 | 100–250 | 6 | 0 | 0 | 0 |
-| **Gesamt** | | | 1163 | 680 | 680 | 0 |
+| **Gesamt** | | | 1163 | 683 | 683 | 0 |
 
 Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.

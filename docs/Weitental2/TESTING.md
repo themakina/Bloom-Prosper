@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Tierrassen im Stall
+
+[Spielcode ed2456143ff6](https://github.com/themakina/Bloom-Prosper/commit/ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1) · [Prüfstand 0e707370985e](https://github.com/themakina/Bloom-Prosper/commit/0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2) · [Vollständiger Prüflauf unter Linux](Tests31/Tierrassen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Tierrassen-Linux.txt 'Tierrassen Paket 1: Vorwerkhuhn, Sundheimer und Thüringer Waldziege mit Profilen aus rasse.json, Seite Rassen in Hühnerstall und Offenstall, reinrassige Nachzucht, Wesen des Stalls und Weg aus dem Hofatlas; Rotes Höhenvieh wartet auf das Hausrind, ohne Windows-Prüfung'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-051.03 auf dem Stand der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Kern-, Client- und Hilfelauf haben 1401 OK-Zeilen, 11 mehr als der Sammellauf 22 ohne seine Grafikprobe mit 1390. Neu sind `OK RASSEN`, sieben Teilergebnisse `OK Rassen`, `OK TESTNACHWEIS RASSEN`, `OK HÜHNERRASSEN IM PREISSCHUTZ` und `OK RASSEN IM SPIEL`. Das Ressourcenregister zählt 41 statt 38 vollständig integrierte Karten, `OK RESSOURCENWEGE` besucht deshalb 41 Karten.
+
+### Hühnerrassen und Thüringer Waldziege
+
+Neu in BP-051.03: Drei der vier Rassen aus dem Hofatlas sind spielbar. Vorwerkhuhn und Sundheimer leben im Hühnerstall neben dem Haushuhn, die Thüringer Waldziege im Offenstall neben Hausschaf und Hausziege. Ihre Werte kommen aus dem Profil `breed` in [rasse.json](../../native/TalCore/Inhalte/rasse.json).
+
+- **Kern.** Die [Kernprobe](../../native/TalTests/BreedTests.cs) (`Tal.Tests --rassen`) liest die drei Profile, kauft Henne und Hahn jeder Rasse zum Preis der Rasse und bucht den Tierkauf. 1250 g Futter ergeben zwei Portionen zu 750 g. Zehn Nächte ohne Pflege zeigen den Legetakt jeder Rasse, der Sundheimer bleibt ruhig bis 85 %. Eine Mangelnacht kostet das Haushuhn 12 Punkte, das Vorwerkhuhn 6, einen gemischten Stall 12. Regen und Schnee kosten den Sundheimer 4 Punkte, Nebel nicht. Küken schlüpfen reinrassig nur aus Henne und Hahn derselben Rasse, auch aus dem Brutnest, und behalten ihre Rasse nach dem Laden. Die Waldziege gibt im Winter drei Viertel statt der Hälfte ihrer Milch. Höfe ohne Rassen speichern ohne neue Felder, 14 verfälschte Rassen, Legetakte, Bruten, Küken und Weidetiere lehnt der Kern ab.
+- **Preisschutz.** `OK HÜHNERRASSEN IM PREISSCHUTZ` kauft Hennen und Hähne der Rassen auf zwei geladenen Kopien mit gleichem Ergebnis, je Kauf genau ein Tier der Rasse zu ihrem Preis, und lehnt vier fremde Schlüssel ab. `OK WEIDETIERE IM PREISSCHUTZ` kauft die Waldziege über denselben Tierkauf.
+- **Bedienung.** `OK RASSEN IM SPIEL` öffnet den Hühnerstall über die Gebäudekarte und die Seite **Rassen**, zeigt jeden Steckbrief über den Kaufknöpfen, kauft Vorwerkhenne, Vorwerkhahn und Sundheimer Henne, sperrt den zweiten Hahn mit „Hier lebt bereits ein Hahn.“ und findet die Rassen nach dem Laden auf der Seite **Hühner**. Im Offenstall kauft die Probe die Waldziege. Aus dem **Hofatlas** führt **Rasse im Stall ansehen** ohne Buchung zur Waldziege auf der Seite **Rassen**. Die Bedienregeln melden keinen Befund.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ob sich die Rassen beim Spielen unterscheiden lassen, bleibt persönlich zu prüfen.
+
 ## Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne
 
 [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73) · [Prüfstand 67381d56091a](https://github.com/themakina/Bloom-Prosper/commit/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung22-Linux.txt)
