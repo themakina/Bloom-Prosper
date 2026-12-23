@@ -88,7 +88,8 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             string[] loves=p[9].Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Lieblingsgeschenke als Warenschlüssel
             if(loves.Length is <3 or >6||loves.Distinct().Count()!=loves.Length||!loves.All(k=>Valley.Content.Goods.ContainsKey(k)&&Valley.Produce(k))||loves.Intersect(dislikes).Any())  // ↳ Wenige eigene Erzeugnisse, keine doppelt, keine zugleich abgelehnt
                 throw new InvalidDataException("Freundschaft · Lieblingsgeschenke ungültig "+id);  // ↳ Eine fehlerhafte Tabelle bricht den Start ab
-            if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >4||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
+            // Bis zu zwölf Abneigungen, damit eine Abneigung gegen Fisch alle neun Fischarten des Tals nennen kann (BP-047.14).
+            if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >12||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
                !Valley.Content.Crop(p[7])||!Tips.Contains(p[8]))throw new InvalidDataException("Freundschaft · Person unvollständig "+id);  // ↳ Gegengeschenk ist eine Kultur, der Tipp eine bekannte Art
             var mail=Enumerable.Range(1,5).Select(n=>letters.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Brief {n} fehlt bei {id}")).ToArray();  // ↳ Für jede Stufe ein Brief
             all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,FriendTales.Book(id,tales));  // ↳ Legt die geprüfte Karte mit allen 15 Kapiteln ab

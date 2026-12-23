@@ -103,7 +103,9 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         // Fundstücke aus verlassenen Orten der Landkarte (BP-012.02). Ein Fundstück bleibt im Besitz, die Zahlen wachsen nur.
         new("fund","Fundstücke","Fundstücke","Fundstück"),  // ↳ Zählt gefundene Stücke samt Ausrüstung.
         new("sammlung","Sammlungen","Sammlungen","Sammlung"),  // ↳ Vollständige Sammlungen ohne die Ausrüstung, sie bleiben vollständig.
-        new("dorf","Dorfprojekte","Dorfprojekte","Dorfprojekt")  // ↳ Eingeweihte Dorfprojekte mit Beitrag des Hofs (BP-088.05), höchstens sieben.
+        new("dorf","Dorfprojekte","Dorfprojekte","Dorfprojekt"),  // ↳ Eingeweihte Dorfprojekte mit Beitrag des Hofs (BP-088.05), höchstens sieben.
+        // Gefangene Fischarten aus Teich, Dorfsee, Talbach und Auensee (BP-047.14). Eine gefangene Art bleibt im Buch, die Zahl wächst nur.
+        new("fischarten","Fischarten","Fischarten","Fischart")  // ↳ Höchstens neun, die letzte Stufe verlangt den seltenen Wels.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
     public const int Early=82;  // ↳ Initialisiert Early mit 82
@@ -181,6 +183,10 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     internal static bool Facility(string kind)=>kind is "stand" or "shed" or "pump" or "glass" or "apple" or "coop" or "kitchen" or "pond" or "terrace" or "hive" or Pasture.Kind or Smokery.Kind;  // ↳ Zwölf Arten, jede zählt einmal.
     internal static int YearOf(Farm f,int day)=>(day-1)/(4*f.Options.Length)+1;  // ↳ YearOf liefert (day-1)/(4*f.Options.Length)+1
 
+    // Fischarten, die der Hof schon einmal gefangen hat (BP-047.14): Karpfen und Schleie aus Teich und Dorfsee und jede Art
+    // aus Talbach und Auensee. Die Hofchronik zählt jeden Fang, deshalb wächst die Zahl nur.
+    internal static int FishKinds(Farm f)=>Fishery.Species.Count(x=>f.Collection.GetValueOrDefault(x.Key)>0)+  // ↳ Teichfische.
+        Outskirts.Goods.Count(g=>g.Place==Outskirts.Brook&&f.Collection.GetValueOrDefault(g.Key)>0);  // ↳ Wildfische vom Bach und aus dem See.
     internal static decimal Measure(State s,string track){  // ↳ Definiert Measure mit Rückgabetyp decimal
         var f=s.Farm;  // ↳ Initialisiert f mit s.Farm
         return track switch{  // ↳ Liefert den passenden Fall für track
@@ -226,6 +232,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "fund"=>s.Survey?.Relics?.Count??0,  // ↳ Gefundene Fundstücke, vor dem ersten Fund 0 (BP-012.02).
             "sammlung"=>s.Survey?.Relics is {} owned?Relics.Sets.Count(set=>!set.Gear&&Relics.In(set).All(i=>owned.ContainsKey(i.Key))):0,  // ↳ Vollständige Sammlungen.
             "dorf"=>Valley.ProjectsOpened(s),  // ↳ Eingeweihte Dorfprojekte, ohne Dorfleben 0 (BP-088.05).
+            "fischarten"=>FishKinds(f),  // ↳ Gefangene Fischarten, vor dem ersten Fang 0 (BP-047.14).
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…
         };  // ↳ Ende von Measure
     }  // ↳ Ende von Measure

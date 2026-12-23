@@ -62,8 +62,8 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
 
     static void Catalogue(){  // ↳ Definiert die Aktion Catalogue
         var all=HonourBook.All;  // ↳ Initialisiert all mit HonourBook.All
-        Check(all.Count==149&&HonourBook.Tracks.Count==42&&HonourBook.Total==485&&all.Sum(h=>h.Points)==485&&  // ↳ Prüft „Umfang“ mit Nachbarschaft, Heimatkunde (BP-093.03, vier Stufen seit BP-093.04) den vier Wertungen für Tiere und Umland (BP-094.16), Fundstücken und Sammlungen (BP-012.02).
-            all.Select(h=>h.Id).Distinct().Count()==149&&all.Select(h=>h.Title).Distinct().Count()==149,"Umfang");  // ↳ Dazu die vier Stufen der Dorfprojekte (BP-088.05).
+        Check(all.Count==153&&HonourBook.Tracks.Count==43&&HonourBook.Total==496&&all.Sum(h=>h.Points)==496&&  // ↳ Prüft „Umfang“ mit Nachbarschaft, Heimatkunde (BP-093.03, vier Stufen seit BP-093.04) den vier Wertungen für Tiere und Umland (BP-094.16), Fundstücken und Sammlungen (BP-012.02).
+            all.Select(h=>h.Id).Distinct().Count()==153&&all.Select(h=>h.Title).Distinct().Count()==153,"Umfang");  // ↳ Dazu die vier Stufen der Dorfprojekte (BP-088.05) und der Fischarten (BP-047.14).
         foreach(var (key,tiers) in HonourBook.ByTrack){  // ↳ Setzt Catalogue fort
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);  // ↳ Prüft tiers.Length is >=2 and <=5
             for(int i=0;i<tiers.Length;i++)  // ↳ Wiederholt den Schritt, solange i<tiers.Length
@@ -73,7 +73,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // The highest tiers stay within what the valley really offers.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int produce=Valley.Content.Goods.Keys.Count(k=>!Valley.Content.Recipe(k));  // ↳ Initialisiert produce mit Valley.Content.Goods.Keys.Count(k=>!Valley…
-        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==78,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie zehn Funde aus dem Umland (BP-093.01, vier vom Talhang seit BP-093.04) und vier Räucherfische aus der Räucherkammer (BP-047.13).
+        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==88,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie fünfzehn Funde aus dem Umland (BP-093.01, vier vom Talhang seit BP-093.04, fünf Fischarten seit BP-047.14) und neun Räucherfische aus der Räucherkammer (BP-047.13).
         Check(HonourBook.ByTrack["land"][^1].Need==v.S.Land.Count(p=>p.Owner==0||p.Price>0),"Hofgröße und Flurkarte");  // ↳ Prüft „Hofgröße und Flurkarte“
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
         var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand, Offenstall und Räucherkammer außerhalb des Baumenüs.
@@ -87,12 +87,13 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         var whole=new Dictionary<string,int>{["vielfalt"]=produce,["land"]=v.S.Land.Count(p=>p.Owner==0||p.Price>0),["stamm"]=v.Buyers.Count(),["treue"]=v.Buyers.Count(),  // ↳ Ganze Menge je Wertung, soweit es eine gibt.
             ["ausbau"]=plants.Length,["region"]=RegionHistory.Finds.Length,["klassen"]=ShowBook.Classes.Count,["anliegen"]=StoryCatalogue.Pleas,  // ↳ Anlagen, Orte, Schauklassen und Anliegen der Talgeschichte.
             ["fund"]=Relics.Items.Length,["sammlung"]=Relics.Collections,  // ↳ Alle Fundstücke und alle Sammlungen aus verlassenen Orten (BP-012.02).
-            ["dorf"]=Valley.ProjectCatalog.Count};  // ↳ Alle sieben Vorhaben des Dorfrats (BP-088.05), „Seele des Dorfes“ verlangt jedes davon.
+            ["dorf"]=Valley.ProjectCatalog.Count,  // ↳ Alle sieben Vorhaben des Dorfrats (BP-088.05), „Seele des Dorfes“ verlangt jedes davon.
+            ["fischarten"]=Fishery.Species.Length+Outskirts.Goods.Count(g=>g.Place==Outskirts.Brook)};  // ↳ Alle neun Fischarten aus Teich, Dorfsee, Talbach und Auensee (BP-047.14).
         string[] allWords=["Alle","alle","allen","Alles","alles","ganze","ganzen","jede","jeder","jedem","jeden"];  // ↳ Wörter, mit denen eine Stufe die ganze Menge verspricht.
         // In der Wertung Sammlungen zählt jede vollständige Sammlung einmal. „Eine ganze Sammlung, etwa alle Ansichtskarten“ und „Fünf Sammlungen
         // vollständig“ beschreiben die einzelne Sammlung. Dort verspricht nur eine Stufe, deren Text mit „Alle“ beginnt, die ganze Wertung.
         bool Promises(HonourDef h)=>h.Track.Key=="sammlung"?h.Text.StartsWith("Alle "):$"{h.Title} {h.Text}".Split([' ',',','.'],StringSplitOptions.RemoveEmptyEntries).Any(w=>allWords.Contains(w)||w.StartsWith("Vollständig",StringComparison.OrdinalIgnoreCase));  // ↳ Auch „Vollständiger“ zählt, bei den Sammlungen nur „Alle elf Sammlungen“.
-        var promises=all.Where(Promises).ToArray();  // ↳ Heute acht Stufen, etwa „Alle vier Haushalte“, „In allen sieben Schauklassen“, „Alle 70 Fundstücke“ und „Alle sieben Vorhaben des Dorfrats“.
+        var promises=all.Where(Promises).ToArray();  // ↳ Heute neun Stufen, etwa „Alle vier Haushalte“, „In allen sieben Schauklassen“, „Alle 70 Fundstücke“, „Alle sieben Vorhaben des Dorfrats“ und „Alle neun Fischarten des Tals“.
         Check(promises.Length>=6&&promises.All(h=>whole.TryGetValue(h.Track.Key,out int most)&&h.Need==most),  // ↳ Jede dieser Stufen verlangt genau die ganze Menge ihrer Wertung.
             "Alles heißt alles · "+string.Join(", ",promises.Where(h=>!whole.TryGetValue(h.Track.Key,out int most)||h.Need!=most).Select(h=>h.Id)));  // ↳ Nennt die Stufe, die mehr verspricht, als sie verlangt.
         // Streuobst zählt die Früchte aller Obstbäume (BP-034.03). Einheit, Titel und Texte nennen darum keine einzelne Obstart. Bis zum 23.12.
@@ -110,11 +111,11 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // A new farm starts empty and the look into the book writes nothing.
         byte[] fresh=ValleyStore.Encode(v);  // ↳ Initialisiert fresh mit ValleyStore.Encode(v)
         var fame=v.Standing();  // ↳ Initialisiert fame mit v.Standing()
-        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:149}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
+        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:153}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&  // ↳ Ruft v.HonourTracks().All auf
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");  // ↳ Ruft v.RunningYear auf
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");  // ↳ Initialisiert way mit den eindeutigen Treffer aus v.Possibilities()
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 149 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 153 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
         Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne, Orte der Region und Fundstücke geprüft · {promises.Length} Stufen, die alles versprechen, verlangen alles · Streuobst nennt keine einzelne Obstart");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
     }  // ↳ Ende von Catalogue
 
