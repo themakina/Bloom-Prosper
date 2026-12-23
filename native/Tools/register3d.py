@@ -2489,6 +2489,44 @@ LOG.update(Steuerkern="Spiellogik20-Linux", Betriebspiel="Spiellogik20-Linux", S
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung, Vertragsstrafe vor der Rate, offene Löhne im Kostenhinweis, Hofrat und Nachtvorschau, Hilfethema mit Weg in die Hofkasse, Folgen nach dem Steuerbuch und Eintrag unter Möglichkeiten am Hof, Sanierung am letzten Abend und Steuern in der Krise mit dem Bedarf nach der Rate der Bank, dazu die Siebentageprognose in der Sanierung mit Steuern über dem geschützten Betrag und dem Abend, an dem der Hof endet im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik20-Linux.
 EVIDENCE.update(Betriebspiel="Betriebsrechnung, Ernteversicherung, Haushaltsbuch, Betriebsaufgabe, Wartung und Lieferverträge im Linux-Client ohne Bildausgabe, dazu der letzte Abend der Sanierung mit Fehlbetrag in der Hofkasse, Satz im Ruhefenster und Weg zum Ratenplan und die letzte Woche mit dem Ende des Hofs auf der Prognoseseite und im Hofrat")  # ↳ Nennt den Nachweis aus Spiellogik20-Linux vollständig.
 
+# BP-088.08: Anlass und Festprogramm im Dorfkalender. 88 Sätze aus TalCore/Dorfkalender.psv: ein Anlass für Markttag und
+# Wanderhändler nach Jahreszeit und Spieljahr, je Fest zwei Programmpunkte im Jahr für Vorabend und Schautag. Die Proben des
+# Dorflebens prüfen Hofpost und Fenster „Meldung“ mit, und VillageNews.cs mischt seither auch die Sätze des Dorfkalenders.
+# Darum ziehen Dorfleben, Dorfnachrichten und Wetterlage auf den Lauf des Dorfkalenders.
+LOG.update(Dorfkalenderkern="Dorfkalender-Linux", Dorflebenkern="Dorfkalender-Linux", Dorflebenspiel="Dorfkalender-Linux",  # ↳ Neue Kernprobe und das Dorfleben aus einem Lauf.
+           Dorfnachrichtenkern="Dorfkalender-Linux", Dorfnachrichtenspiel="Dorfkalender-Linux",  # ↳ Jüngster Lauf, der VillageNews.cs ändert.
+           Wetterlagekern="Dorfkalender-Linux", Wetterlagespiel="Dorfkalender-Linux")  # ↳ Die Wetterlage liegt in derselben Datei.
+PROBE_TYPES.update(Dorfkalenderkern="Kern")  # ↳ Tabelle und Wahl im Kern, die Anzeige prüft die Spielprobe des Dorflebens.
+EVIDENCE.update(Dorfkalenderkern="88 Sätze, 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften "
+                "mit eigenen Sätzen, alle Sätze erreichbar, Anlässe des laufenden Jahres mit Vorrang, keine Wiederholung in Jahreszeiten von 7 und 14 Tagen, verschiedene Programmpunkte "
+                "am Vorabend und am Schautag, gleich nach dem Laden, ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin als Platte, Stände und Planwagen nach Uhrzeit, "
+                "Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender, Ausblick auf das nächste Fest, großes Fest mit Festtafel und stilles ohne "
+                "Girlanden mit Anlass im Kalender, Anlass des Markttags und Programmpunkt des Fests aus dem Dorfkalender ungekürzt in der Hofpost, alle 88 Sätze auch "
+                "in der längsten Meldung und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+# BP-094.21: Mitbewerber und Sonderpreise der Dorfschau. 27 Leute aus TalCore/Mitbewerber.psv melden je Klasse und Schau zwei
+# bis vier Stücke an, 40 Preise aus TalCore/Sonderpreise.psv wechseln je Schau. Sie bestimmen Platz und Sonderpreis, nie die
+# Medaille. Die Meldung zur Wertung trägt Platz und Vergabe, darum zieht die Dorfschau im Kern mit auf den Lauf.
+LOG.update(Mitbewerberkern="Mitbewerber-Linux", Mitbewerberspiel="Mitbewerber-Linux", Chronikkern="Mitbewerber-Linux")  # ↳ Neue Arten und die Proben der Dorfschau aus einem Lauf.
+PROBE_TYPES.update(Mitbewerberkern="Kern", Mitbewerberspiel="Spiel")  # ↳ Trennt Tabellen, Felder und Vergabe im Kern von Hofpost und Unterseite im Fenster.
+EVIDENCE.update(Mitbewerberkern="27 Leute und 40 Sonderpreise ohne doppelten Namen im Spiel, 33600 Felder über 200 Höfe mit zwei bis vier Leuten, jede Person und jeder Preis erreichbar, "
+                "Stücke im ersten Jahr im Schnitt 69,6 Punkte mit 9 % Gold, ab dem fünften 79,8 Punkte mit 31 % Gold, Gleichstand für den Hof, Hofpost am Vorabend, Platz und Vergabe "
+                "nach der Einreichung, Rückmeldung wie bisher, gleich nach dem Laden, ohne Zufallszug, Buchung und Spielstandsfeld im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Mitbewerberspiel="Karte am Vorabend und alle 40 Karten in der Meldung, Unterseite Mitbewerber vor und nach der Einreichung mit Platz und Vergabe, Rückmeldung wie bisher, andere Klasse nennt "
+                "die Preisklasse, Lesen ohne Buchung und Zufallszug, nach dem Laden gleich, alle Zeilen der Unterseite ohne Kürzung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+# BP-137.02: Wechselnde Einleitungen der Warnungen. 52 Einleitungen aus TalCore/Warnungen.psv für fünf Warnungen der Hofpost,
+# Kopf und Handlungsanweisung bleiben wörtlich. Die Probe der Lieferkette erwartet den Lieferwagen bei Schnee mit der Einleitung
+# des Tages, darum zieht Lieferkern mit auf den Lauf.
+LOG.update(Warnungenkern="Warnungen-Linux", Warnungenspiel="Warnungen-Linux", Lieferkern="Warnungen-Linux")  # ↳ Neue Arten und die geänderte Lieferprobe aus einem Lauf.
+PROBE_TYPES.update(Warnungenkern="Kern", Warnungenspiel="Spiel")  # ↳ Trennt Tabelle, Folge und Hofpost im Kern von Karte und Posteingang im Fenster.
+EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortregeln je Warnung, Kopf und Handlungsanweisung wörtlich wie bisher, jede Einleitung an erster Stelle erreichbar, "
+                "200 verschiedene Folgen auf 200 Höfen, Regen über dem Gewächshaus, drei Schneetage mit drei Einleitungen, Trockene und Nasse Tage, derselbe Text über den Tag, "
+                "gleich nach dem Laden, ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Warnungenspiel="Alle 52 Einleitungen mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit dem dreizeiligen Satz zu den Lieferwagen, "
+                "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

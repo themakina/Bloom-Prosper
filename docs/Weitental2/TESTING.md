@@ -1,5 +1,55 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Warnungen mit wechselnder Einleitung
+
+[Spielcode 4175398553a9](https://github.com/themakina/Bloom-Prosper/commit/4175398553a949f3e4f16d94b985e83e06102960b8ad59c55a5534b44ee9b8d6) · [Prüfstand 7e45311f24d5](https://github.com/themakina/Bloom-Prosper/commit/7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f) · [Vollständiger Prüflauf unter Linux](Tests31/Warnungen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Warnungen-Linux.txt 'Warnungen mit wechselnder Einleitung (BP-137.02): 52 Einleitungen für fünf Warnungen der Hofpost bei gleicher Handlungsanweisung, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-137.02 aus [PR 317](https://github.com/themakina/Bloom-Prosper/pull/317) auf dem Stand nach dem Lauf [Mitbewerber und Sonderpreise der Dorfschau](#mitbewerber-und-sonderpreise-der-dorfschau). Er hat 1458 OK-Zeilen, zwei mehr als der Lauf davor mit 1456. Neu sind `OK WARNUNGEN` und `OK WARNUNGEN 3D`. Die übrigen Proben bleiben grün, `OK LIEFERKETTE` erwartet den Lieferwagen bei Schnee mit der Einleitung des Tages.
+
+- **Einleitungen.** Fünf Warnungen der Hofpost begannen bisher immer mit demselben Satz: Schnee, Regen neben dem Beet unter Glas, Trockene Tage, Nasse Tage und der Lieferwagen bei Schnee. `OK WARNUNGEN` liest 52 Einleitungen aus `Warnungen.psv`, zwölf für Schnee und je zehn für die anderen vier. Kopf und Handlungsanweisung bleiben wörtlich gleich, etwa „Prüfe Gießplan und Wasservorrat.“
+- **Wechsel.** Jeder Hof hat je Warnung eine feste Folge aus Weltzahl und Art. Am selben Tag steht dieselbe Einleitung, eine Einleitung kehrt erst nach zehn beziehungsweise zwölf Tagen wieder. Lesen verbraucht keinen Zufallszug, bucht nichts, braucht kein Spielstandsfeld und steht nach dem Laden gleich da.
+- **Hofpost.** `OK WARNUNGEN 3D` findet die Warnung bei Schnee als Karte und im Posteingang mit ihrer Handlungsanweisung, am zweiten Schneetag mit einer anderen Einleitung. Jede Einleitung passt mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs. Die Gegenprobe erkennt den alten Text zum Lieferwagen, der drei Zeilen brauchte.
+
+Kurzläufe: `Tal.Tests.dll --warnungen` im Kern, `--tal-check --tal-warnungen` im Client. Windows und die persönliche Abnahme stehen aus.
+
+## Mitbewerber und Sonderpreise der Dorfschau
+
+[Spielcode 725265951ba4](https://github.com/themakina/Bloom-Prosper/commit/725265951ba468b63e8b22dfb01f5e3f625df1f53df0ab1f39a001bb59fc17eb) · [Prüfstand 9fa719be19cd](https://github.com/themakina/Bloom-Prosper/commit/9fa719be19cd495719c27e166ce7d4e7c7a13a0bcdcd82ec105f6fcd1d1f20f0) · [Vollständiger Prüflauf unter Linux](Tests31/Mitbewerber-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Mitbewerber-Linux.txt 'Mitbewerber und Sonderpreise der Dorfschau (BP-094.21): 27 Leute aus dem Dorf und 40 Sonderpreise, Platz und Vergabe in Hofpost und Schauseite, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.21 aus [PR 317](https://github.com/themakina/Bloom-Prosper/pull/317) auf dem Stand nach dem Lauf [Anlass und Festprogramm im Dorfkalender](#anlass-und-festprogramm-im-dorfkalender). Er hat 1456 OK-Zeilen, zwei mehr als der Lauf davor mit 1454. Neu sind `OK MITBEWERBER` und `OK MITBEWERBER 3D`. Die übrigen Proben bleiben grün, `OK Hofsorte an der Dorfschau` liest die Meldung zur Wertung mit `Contains`, weil der Platz folgt.
+
+- **Leute aus dem Dorf.** Bisher wertete die Jury jedes Stück allein. `OK MITBEWERBER` liest 27 Leute aus `Mitbewerber.psv` mit Herkunft, Schauklassen, Stärke, erstem Jahr und Waren. Kein Vor- oder Nachname kommt sonst im Spiel vor. Über 200 Höfe, sechs Jahre, vier Jahreszeiten und sieben Klassen melden im ersten Jahr zwei oder drei Leute an, ab dem dritten drei oder vier, jede Person und jeder Preis ist erreichbar. Ihre Stücke haben im ersten Jahr im Schnitt 69,6 Punkte und zu 9 % Gold, ab dem fünften 79,8 Punkte und zu 31 % Gold.
+- **Sonderpreise.** 40 Preise von elf Stiftern aus `Sonderpreise.psv`, je Jahreszeit und Jahr zwei zur Wahl, für Frische, Güte, Punkte, Saisonware oder benannte Sorte. Es zählen nur Stücke mit Medaille, bei Gleichstand gewinnt der Hof.
+- **Hofpost.** Am Vorabend nennt die Hofpost den Preis mit Klasse, Bedingung und Anlass, am Schautag nicht noch einmal. Nach der Einreichung nennt die Hofpost den Platz, in der Preisklasse auch die Vergabe. Die Rückmeldung beim Einreichen bleibt wie bisher, so behält ihre Zeile im Tagebuch des Hofbuchs die volle Schrift. Lesen verbraucht keinen Zufallszug, bucht nichts, braucht kein Spielstandsfeld und steht nach dem Laden gleich da. Medaille, Schausiegel und Rekord bleiben an den eigenen Punkten.
+- **Bedienung.** `OK MITBEWERBER 3D` öffnet an der Schauklasse die Unterseite **Mitbewerber** vor und nach der Einreichung, findet Platz und Vergabe wie im Kern und nennt in einer anderen Klasse die Preisklasse. Alle 40 Karten des Vorabends passen in das Fenster „Meldung“, alle Zeilen der Unterseite in ihre Breite.
+
+Kurzläufe: `Tal.Tests.dll --mitbewerber` und `--show` im Kern, `--tal-check --tal-mitbewerber` im Client. Windows und die persönliche Abnahme stehen aus.
+
+## Anlass und Festprogramm im Dorfkalender
+
+[Spielcode 27761d21db5a](https://github.com/themakina/Bloom-Prosper/commit/27761d21db5ab4d6adcfb2fae3be8ae5b6d1d3088d42cc3d74e2c755ec9d12f1) · [Prüfstand 77124640b6df](https://github.com/themakina/Bloom-Prosper/commit/77124640b6df8bb6610f40527a8336732c82faae7e0fdd6e9cf2287ce10a6ac6) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfkalender-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfkalender-Linux.txt 'Anlass und Festprogramm im Dorfkalender (BP-088.08): 88 Sätze für Markttag, Wanderhändler und vier Feste nach Jahreszeit und Spieljahr in der Hofpost, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-088.08 aus [PR 317](https://github.com/themakina/Bloom-Prosper/pull/317) auf dem Stand von `main` nach der [Sammellandung 29 mit Möbeln im Eigenheim, Erinnerungen am Hoftor, Gamepad, Nachrichten bis ins fünfte Jahr und Geschichten nach der Haltung](#sammellandung-29-mit-möbeln-im-eigenheim-erinnerungen-am-hoftor-gamepad-nachrichten-bis-ins-fünfte-jahr-und-geschichten-nach-der-haltung). Er hat 1454 OK-Zeilen, eine mehr als der Sammellauf mit 1453. Neu ist `OK DORFKALENDER`, `OK DORFLEBEN` und `OK DORFFEST` prüfen Anlass und Programm in der Hofpost mit. Die übrigen Proben bleiben grün.
+
+- **Anlässe.** Markttag und Wanderhändler nannten in der Hofpost immer denselben Satz aus dem Katalog. `OK DORFKALENDER` liest jetzt 88 Sätze aus `Dorfkalender.psv`: 22 Anlässe für den Markttag, 26 für den Wanderhändler und je Fest zehn Programmpunkte. Jede Art hat in jeder ihrer Jahreszeiten und in jedem Jahr bis zum fünften eigene Sätze, jeder Satz ist erreichbar. Ab dem zweiten Jahr stammen 36 % der sichtbaren Anlässe aus dem laufenden Jahr statt 23 % ohne Vorrang. In Jahreszeiten von 7 und 14 Tagen wiederholt sich kein Anlass, bei 28 Tagen ist das in 3 Fällen möglich.
+- **Programm.** Die Ankündigung der Dorfschau nennt hinter Schmuck und Grund des Fests am Vorabend einen anderen Programmpunkt als am Schautag, bis zum fünften Jahr die beiden des Jahres. Die Wahl verbraucht keinen Zufallszug, bucht nichts und steht nach dem Laden gleich da.
+- **Dorfleben.** `OK DORFLEBEN` erwartet in der Hofpost des Markttags den Anlass des ersten Frühlings und in der Ankündigung der Dorfschau den Programmpunkt hinter jeder Festform. Die Probe prüft dafür mit `Contains`, damit ein späterer Satz zum Mitmachen beim Fest folgen darf.
+- **Hofpost.** `OK DORFFEST` findet Anlass und Programmpunkt ungekürzt in der Hofpost, und alle 88 Sätze passen auch in die längste Meldung des Fensters „Meldung“. Die Gegenprobe erkennt einen zu langen Text.
+
+Kurzläufe: `Tal.Tests.dll --dorfkalender` und `--dorfleben` im Kern, `--tal-check --tal-dorffest` im Client. Windows und die persönliche Abnahme stehen aus.
+
 ## Spiellogik beim Durchspielen mit der Prognose in der Sanierung
 
 [Spielcode bf9c17c48b2d](https://github.com/themakina/Bloom-Prosper/commit/bf9c17c48b2d2e9af642c710d7f8b493625fb2f6b94c239eaa9fa369e5292816) · [Prüfstand 1dd3971bac9f](https://github.com/themakina/Bloom-Prosper/commit/1dd3971bac9f372a31c1a25734dd162df0038f50380efa89f4ee14642cbd8f77) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik20-Linux.txt)

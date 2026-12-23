@@ -91,6 +91,7 @@ BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Mo
 BP-088.05	Dorfprojekte mit Beitrag des Hofs	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-088.06	Mitmachen beim Jahreszeitenfest	dynamics	Bloom Dynamics	Geplant	–
 BP-088.07	Jahreszeitenfeste nach Verkauf und Wetter der Jahreszeit	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.08	Anlass und Festprogramm im Dorfkalender	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -364,6 +365,7 @@ BP-136.08	Nächster Schritt aus der Spiellage	knowledge	Bloom Knowledge	Kein Mod
 BP-136.09	Hofaufbau nach dem ersten Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.10	Heute am Hof auf dem laufenden Hof	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.01	Entdeckungen und Hofpost	knowledge	Bloom Knowledge	Kein Modellauftrag	–
+BP-137.02	Wechselnde Einleitungen der Warnungen	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Modellauftrag	–
@@ -931,6 +933,7 @@ BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellau
 BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.19	Kapitelfolge und Briefe nach dem eigenen Hof	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.20	Urteile der Jury bei der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.21	Mitbewerber und Sonderpreise der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–

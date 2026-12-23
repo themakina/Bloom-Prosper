@@ -1540,3 +1540,9 @@ dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektk
 dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks
 fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
 fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks
+dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run
+dorfkalenderspiel|Tal/Journey.cs||Verweis|dorffest31|
+schaumitbewerber|TalCore/ShowEntrants.cs|TalTests/EntrantTests.cs|Mitbewerberkern|OK MITBEWERBER ·|Run
+schaumitbewerberspiel|Tal/ChronicleWindow.cs|Tal/EntrantChecks.cs|Mitbewerberspiel|OK MITBEWERBER 3D ·|EntrantChecks
+warnungen|TalCore/WarningTexts.cs|TalTests/WarningTests.cs|Warnungenkern|OK WARNUNGEN ·|Run
+warnungenspiel|Tal/BulletinCard.cs|Tal/WarningChecks.cs|Warnungenspiel|OK WARNUNGEN 3D ·|WarningChecks
