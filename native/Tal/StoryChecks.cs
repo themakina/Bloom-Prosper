@@ -13,7 +13,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
     // Bedienelemente. Ansehen und Blättern ändern den Spielstand nicht. Dazu der Meisterbrief (BP-094.15): Texte der Seite
     // mit Grenzwerten, Ankündigung auf der Karte, Wege aus Hofpost und Übersicht, Wahl der Frist ohne Buchung. Seit dem
     // vierten Jahr (BP-094.17) zeigt die Übersicht Abschnitte, die Pfeile blättern zwischen ihnen und nennen ihr Ziel. Das
-    // fünfte Jahr (BP-094.18) bringt den dritten Abschnitt und Wege zu Orten der Region und zu den Freunden im Dorf.
+    // fünfte Jahr (BP-094.18) bringt den dritten Abschnitt und Wege zu Orten der Region und zu den Freunden im Dorf, das
+    // sechste (BP-094.22) den vierten Abschnitt und den Weg zur Planung der Gartenterrasse.
     IEnumerable<int> StoryChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Talgeschichte";  // ↳ Benennt Fehlermeldungen dieser Probe.
         var farm=Valley.Create(263);farm.BeginStory();LoadWorld(farm);Open("");yield return 0;  // ↳ Neuer Hof, der die Geschichte erzählt.
@@ -42,6 +43,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(Ui.StoryRows(Hud.StoryIntro,span,14)<=4,"Einleitung der Übersicht");  // ↳ Die Einleitung passt in vier Zeilen.
         foreach(var wait in new[]{"Kapitel 1 beginnt am Morgen nach dem Hofaufbau.",  // ↳ Längste Wartetexte.
             "Kapitel 12 beginnt im Frühling von Jahr 3.","Kapitel 13 beginnt im Frühling von Jahr 4.","Kapitel 17 beginnt im Frühling von Jahr 5.",  // ↳ Auch der Beginn des vierten und fünften Jahres.
+            "Kapitel 21 beginnt im Frühling von Jahr 6.",  // ↳ Und der Beginn des sechsten Jahres (BP-094.22).
             $"Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt. Die Hofchronik bewahrt jedes Kapitel."})Must(Ui.StoryRows(wait,span,14)<=2,"Wartetext "+wait);  // ↳ Höchstens zwei Zeilen.
         for(int arc=0;arc<StoryCatalogue.Arcs.Length;arc++){var (from,to)=StoryCatalogue.ArcChapters(arc);Fits($"Kapitel {from} bis {to}",19,262,"Überschrift der Übersicht",true);}  // ↳ Überschrift neben den Pfeilen.
         Fits("3 von 3 erfüllt   ·   heute letzter Tag",14,span-90,"Stand");Fits("3 von 3 erfüllt   ·   Tag 1999 bis 2026",14,span-90,"Zeitraum");  // ↳ Längste Standzeilen.
@@ -124,10 +126,14 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
             !Ui.Locked("Spätere Kapitel")&&Ui.TipFor("Spätere Kapitel")=="Kapitel 17 bis 20: Das fünfte Jahr."&&Ui.TipFor("Frühere Kapitel")=="Kapitel 1 bis 12: Drei Jahre im Tal.","Übersicht des vierten Jahres");  // ↳ Mittlerer Abschnitt mit beiden Zielen.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den zweiten Abschnitt.
         Hit("Spätere Kapitel");yield return 0;yield return 0;  // ↳ Zum fünften Jahr (BP-094.18).
-        Must(Ui.StoryPage==0&&Ui.StoryArc==2&&!Ui.HasAction("Kapitel 17 lesen")&&Ui.Locked("Spätere Kapitel")&&  // ↳ Letzter Abschnitt, noch nicht begonnen.
-            Ui.TipFor("Spätere Kapitel")=="Weitere Kapitel gibt es noch nicht."&&Ui.HasAction("Frühere Kapitel"),"Übersicht des fünften Jahres");  // ↳ Rand mit Grund.
+        Must(Ui.StoryPage==0&&Ui.StoryArc==2&&!Ui.HasAction("Kapitel 17 lesen")&&!Ui.Locked("Spätere Kapitel")&&  // ↳ Dritter Abschnitt, noch nicht begonnen.
+            Ui.TipFor("Spätere Kapitel")=="Kapitel 21 bis 24: Das sechste Jahr."&&Ui.TipFor("Frühere Kapitel")=="Kapitel 13 bis 16: Das vierte Jahr.","Übersicht des fünften Jahres");  // ↳ Beide Ziele, seit BP-094.22 auch das sechste Jahr.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den dritten Abschnitt.
-        Hit("Frühere Kapitel");yield return 0;yield return 0;Hit("Frühere Kapitel");yield return 0;yield return 0;  // ↳ Zurück zu den ersten drei Jahren.
+        Hit("Spätere Kapitel");yield return 0;yield return 0;  // ↳ Zum sechsten Jahr (BP-094.22).
+        Must(Ui.StoryPage==0&&Ui.StoryArc==3&&!Ui.HasAction("Kapitel 21 lesen")&&Ui.Locked("Spätere Kapitel")&&  // ↳ Letzter Abschnitt, noch nicht begonnen.
+            Ui.TipFor("Spätere Kapitel")=="Weitere Kapitel gibt es noch nicht."&&Ui.TipFor("Frühere Kapitel")=="Kapitel 17 bis 20: Das fünfte Jahr.","Übersicht des sechsten Jahres");  // ↳ Rand mit Grund.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den vierten Abschnitt.
+        for(int back=0;back<3;back++){Hit("Frühere Kapitel");yield return 0;yield return 0;}  // ↳ Zurück zu den ersten drei Jahren.
         Must(Ui.StoryArc==0&&Ui.HasAction("Kapitel 1 lesen"),"Zurück zum ersten Abschnitt");  // ↳ Kapitel 1 lässt sich wieder lesen.
         Hit("Kapitel 1 lesen");yield return 0;yield return 0;  // ↳ Zurück zum Kapitel.
         Must(Ui.StoryPage==1&&ValleyStore.Encode(V).SequenceEqual(seen),"Blättern ändert den Hof nicht");  // ↳ Nur das Fenster wechselt.
@@ -256,6 +262,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(Panel=="umland","Weg zum Ort");  // ↳ Orte findet der Streifzug.
         Ui.StoryWay(StoryCatalogue.ById["platz_im_cafe"]);yield return 0;yield return 0;  // ↳ Weg zu einer Freundschaft aus Kapitel 17.
         Must(Panel=="friends","Weg zu den Freunden im Dorf");  // ↳ Plaudern und Geschenke im Fenster der Freunde.
+        Ui.StoryWay(StoryCatalogue.ById["platz_zum_ausruhen"]);yield return 0;yield return 0;  // ↳ Weg zur Gartenterrasse aus Kapitel 21 (BP-094.22).
+        Must(!V.S.Sites.Any(b=>b.Owner==0&&b.Kind=="terrace")&&Tool=="build"&&Panel=="build"&&Plan=="terrace","Weg zur Planung der Gartenterrasse");  // ↳ Ohne Terrasse plant der Weg sie wie „Terrasse planen“.
+        SwitchTool("look");yield return 0;  // ↳ Verlässt die Planung ohne Bau.
         Must(V.F.Money==purse&&V.Stock==stock,"Wege ohne Buchung bis Kapitel 2");  // ↳ Auch diese Wege buchen nichts.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
@@ -266,9 +275,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         GD.Print($"OK MEISTERBRIEF FENSTER · Seite mit drei Fristen und sechs Bedingungen, alle Texte auch an den Schwellen und mit großen Beträgen ungekürzt · "+  // ↳ Eigener Beleg für BP-094.15.
             "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Kapitel, Dorfschau, Verkauf und fehlender Anlage · Ansehen ohne Wirkung");  // ↳ Wege der Bedingungen.
-        GD.Print($"OK VIERTES JAHR IM FENSTER · Übersicht in {StoryCatalogue.Arcs.Length} Abschnitten, Kapitel 1 bis {StoryCatalogue.FirstArc}, 13 bis 16 und 17 bis {StoryCatalogue.Chapters.Count} · "+  // ↳ Eigener Beleg für BP-094.17.
+        GD.Print($"OK VIERTES JAHR IM FENSTER · Übersicht in {StoryCatalogue.Arcs.Length} Abschnitten, Kapitel 1 bis {StoryCatalogue.FirstArc}, 13 bis 16, 17 bis 20 und 21 bis {StoryCatalogue.Chapters.Count} · "+  // ↳ Eigener Beleg für BP-094.17.
             "Pfeile nennen ihr Ziel, blättern und sperren am Rand mit Grund · Briefe, Titel und Aufgaben des vierten Jahres passen · Zeigen führt ins Umland · Ansehen ohne Wirkung");  // ↳ Wege und Texte.
         GD.Print("OK FÜNFTES JAHR IM FENSTER · Briefe, Titel und Aufgaben zu Orten der Region und Freundschaften passen · Wartetext vor Kapitel 17 in zwei Zeilen · "+  // ↳ Eigener Beleg für BP-094.18.
-            "Zeigen führt bei einem Ort ins Umland und bei einer Freundschaft zu den Freunden im Dorf · dritter Abschnitt der Übersicht mit Sperre am Rand · Ansehen ohne Wirkung");  // ↳ Wege und Texte.
+            "Zeigen führt bei einem Ort ins Umland und bei einer Freundschaft zu den Freunden im Dorf · dritter Abschnitt der Übersicht mit beiden Zielen · Ansehen ohne Wirkung");  // ↳ Wege und Texte.
+        GD.Print("OK SECHSTES JAHR IM FENSTER · Briefe, Titel und Aufgaben der zwölf Anliegen passen · Wartetext vor Kapitel 21 in zwei Zeilen · "+  // ↳ Eigener Beleg für BP-094.22.
+            "vierter Abschnitt der Übersicht mit Sperre am Rand · Zeigen führt bei der Gartenterrasse zur Bauplanung ohne Kauf · Ansehen ohne Wirkung");  // ↳ Wege und Texte.
     }  // ↳ Ende von StoryChecks
 }  // ↳ Ende von Main
