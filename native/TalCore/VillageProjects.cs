@@ -12,7 +12,9 @@ namespace Tal;  // ↳ Ordnet die Dorfprojekte dem Tal zu.
 // Ist alles beisammen, baut das Dorf zwei Tage. Am Morgen der Einweihung dankt der Haushalt, der um Hilfe gebeten hat,
 // mit Freundschaft, Gäste kommen zur Einweihung, Hofpost und Talbote berichten. Ein fertiges Vorhaben wirkt dauerhaft
 // über ein vorhandenes System (Dorfkalender, Gäste im Tal, Umland, Freundschaft) und ändert nie selbst Preise oder
-// Bestände. Der Spielstand erhält seinen Teil erst mit der ersten Gabe, ältere Spielstände laden unverändert.
+// Bestände. Die übrigen drei Haushalte merken sich Gaben und Einweihung im Gedächtnis der Menschen (BP-083.05), das
+// wie bei jedem Anlass ab dem nächsten Morgen in festen Grenzen auf ihre Gebote wirkt. Der Spielstand erhält seinen
+// Teil erst mit der ersten Gabe, ältere Spielstände laden unverändert.
 
 // Ein Vorhaben im Katalog. Baskets nennt je Schauklasse die Stückzahl, Effect und Amount die dauerhafte Wirkung, Look
 // das Bild im Dorf. Die Texte enthalten {wer} für den heutigen Namen des Haushalts Person. Row ist die Folge im Spiel.
@@ -216,6 +218,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
         var e=ProjectEntry(now);  // ↳ Eintrag des Vorhabens.
         Pay(ProjectAccount,amount,now.Spec.Key);  // ↳ Ausgabe mit Beleg im Haushaltsbuch.
         e.Paid+=amount;  // ↳ Schreibt die Gabe gut.
+        MemorizeProjectGift(now.Spec);  // ↳ Nach der Buchung merken sich die anderen Haushalte die Gabe (BP-083.05).
         if(F.Log.Events.Count<500)F.Log.Events.Add($"Dorfprojekt · {Euro.Show(amount)} für {now.Spec.Name}");  // ↳ Vermerk im Tagesbuch.
         string done=ProjectFinish(e,now.Spec);  // ↳ Vielleicht ist jetzt alles beisammen.
         Revision++;  // ↳ Fenster und Dorf lesen den neuen Stand.
@@ -235,6 +238,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
             Consume([live.Id]);  // ↳ Die Charge wird um ein Stück kleiner.
         }  // ↳ Ende der Stücke
         e.Given[cls]=e.Given.GetValueOrDefault(cls)+count;  // ↳ Schreibt die Gabe gut.
+        MemorizeProjectGift(now.Spec);  // ↳ Nach der Buchung merken sich die anderen Haushalte die Gabe (BP-083.05).
         if(F.Log.Events.Count<500)F.Log.Events.Add($"Dorfprojekt · {wares} für {now.Spec.Name}");  // ↳ Vermerk im Tagesbuch.
         string done=ProjectFinish(e,now.Spec);  // ↳ Vielleicht ist jetzt alles beisammen.
         Revision++;  // ↳ Fenster, Lager und Dorf lesen den neuen Stand.
@@ -247,6 +251,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
     void ProjectMorning(){  // ↳ Läuft nach dem Dorfkalender.
         if(ProjectOpenedToday() is not {} spec)return;  // ↳ Heute keine Einweihung.
         if(spec.Person<S.People.Count){var f=Befriend(spec.Person);int before=f.Reached;Gain(f,ProjectThanks);Rewards(f,before);}  // ↳ Dank des Haushalts, neue Stufen schreiben ihren Brief in die Hofpost.
+        MemorizeOpening(spec);  // ↳ Die übrigen drei Haushalte merken sich die Einweihung (BP-083.05).
         if(GuestDayTonight<ProjectGuestDay)SetGuestDay(ProjectGuestDay,ProjectCause);  // ↳ Gäste zur Einweihung, ein Termin mit mehr Gästen bleibt.
         if(F.Log.Events.Count<500)F.Log.Events.Add($"Dorfprojekt · Einweihung {spec.Name}");  // ↳ Vermerk im Tagesbuch.
     }  // ↳ Ende von ProjectMorning

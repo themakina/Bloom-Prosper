@@ -2616,6 +2616,14 @@ EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfpla
                 "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
                 "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
 
+# Gaben und Einweihung der Dorfprojekte im Gedächtnis (BP-083.05 mit BP-088.05): Kern und Anzeige aus dem Einzellauf
+# Erinnerung-Dorfprojekte-Linux. Spätere Einträge derselben Belegart gewinnen, darum steht der Block am Ende.
+LOG.update(Gedaechtniskern="Erinnerung-Dorfprojekte-Linux", Gedaechtnisspiel="Erinnerung-Dorfprojekte-Linux")  # ↳ Kern und Anzeige der Erinnerungen aus dem Lauf mit den Dorfprojekten.
+EVIDENCE.update(Gedaechtniskern="20 Arten in drei Kreisen mit Verfall in Tausendstel Punkten, Höfe ohne Dorfleben unverändert, Gegenproben beim Laden, sechs neue Erinnerungen je Person und Tag, "
+                "Wirkung ab dem nächsten Morgen auf Gebot, Aufschlüsselung und Haustür, frischer gegen alten Vorfall, echte Anlässe an Hofstand, Vorrat, Absage, Lieferverträgen und Angestellten, "
+                "Lieferbeschwerde in relations.talk und market.counter bis zur nächsten Übergabe, Aussprache, getrenntes Löschen, Gaben und Einweihung eines Dorfprojekts bei den drei Haushalten "
+                "ohne den bittenden mit höchstens doppelter Gabe am Tag und zehn Spieljahre Speicherbedarf je Person")  # ↳ Ergänzt die Dorfprojekte im Umfang der Kernprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

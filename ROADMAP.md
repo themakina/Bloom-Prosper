@@ -128,7 +128,7 @@ Die Tabelle ordnet den Auftrag zur intelligenten Spielwelt nach Fachgebiet und A
 | P1 | 094.08 Ausbauziele für das zweite Jahr und danach, erster Schritt 094.13 [Gäste im Tal](GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen), zweiter Schritt 014.06 [Baugebühr für weitere Gewächshäuser und Schuppen](GAME_BALANCE.md#was-kostet-das-zehnte-gewächshaus), beide seit 1.6.0.0 | 23, Lückenliste | Balance, danach Langzeitmotivation |
 | P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
 | P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand, in Entwicklung auf main (Betriebsbuch, Reaktion, Marktanteile, Hoftor mit Kundenwechsel und Erinnerungen der Haushalte), 086.04 Jahresvergleich im Talboten in Entwicklung auf main, 086.05 wechselnde Meldungen in der Hofpost in Entwicklung auf main | 7 | Wirtschaft (Nachbarhöfe) |
-| P2 | 083.05 Gedächtnis mit Gewicht und Verfall, in Entwicklung auf main spielbar, offen sind weitere Anlässe und die Anbindung an Gespräche und Dorfprojekte | 8 | Lokale KI, Hofleben |
+| P2 | 083.05 Gedächtnis mit Gewicht und Verfall, in Entwicklung auf main spielbar mit Gesprächszeile und Dorfprojekten, offen sind Rabatte, Strategien und Ernteausfälle als eigene Anlässe und die Wiedereinstellung mit Erinnerung | 8 | Lokale KI, Hofleben |
 | P2 | 071.09 Kennzahlen und Prognose in drei Szenarien | 11 | Wirtschaft |
 | P2 | 062.05 Gebündelte Wege und Fahrten | 14 | Personal |
 | P2 | 115.04 Schlanke Prüfung auf GitHub | 29 | Systemintegration |

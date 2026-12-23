@@ -1,7 +1,9 @@
 # Erinnerungen der Menschen im Tal an Geschäfte mit dem Hof (BP-083.05). Felder durch | getrennt, Kommentare mit #.
 # Kreise: haushalt (Kundschaft 2 bis 5), betrieb (Vertragspartner aus dem Katalog), personal (Angestellte). Jeder Kreis
 # hat sein eigenes Wissen. Gespräche, Geschenke und Bitten der Freundschaft (BP-058) zählen hier nicht, damit dieselbe
-# Tat nicht zweimal wirkt. Eine Erinnerung wirkt ab dem nächsten Morgen und verliert je Halbwertszeit die Hälfte.
+# Tat nicht zweimal wirkt. Aus demselben Grund merken sich Gaben und Einweihung eines Dorfprojekts (BP-088.05) nur die
+# Haushalte, die nicht um Hilfe gebeten haben, denn der bittende dankt mit Freundschaft. Eine Erinnerung wirkt ab dem
+# nächsten Morgen und verliert je Halbwertszeit die Hälfte.
 # Die Namen der Personen stehen im Spielstand und können sich ändern. Sätze sprechen deshalb in der ersten Person.
 # art|kreis|Gewicht in Punkten, negativ für Ärger|Halbwertszeit in Spieltagen|ware (ja oder nein)|Zeile in der Übersicht|Satz im Gespräch, {ware} für die Ware
 premium|haushalt|3|20|ja|Premiumgüte bekommen|Bei „{ware}“ hattest du zuletzt beste Premiumgüte.
@@ -10,6 +12,8 @@ teuer|haushalt|-2|10|ja|viel mehr als am Markt bezahlt|Für „{ware}“ habe ic
 verdorben|haushalt|-6|24|ja|gleich nach dem Kauf verdorben|Von „{ware}“ ist mir gleich nach dem Kauf einiges verdorben.
 abgesagt|haushalt|-5|16|ja|Übergabe abgesagt|Auf „{ware}“ habe ich neulich vergeblich gewartet.
 aussprache|haushalt|6|14|nein|Aussprache mit dem Hof|Gut, dass wir uns ausgesprochen haben.
+projektgabe|haushalt|1|14|nein|Gabe zum Dorfprojekt|Schön, dass du beim Dorfprojekt mithilfst.
+einweihung|haushalt|4|42|nein|Dorfprojekt eingeweiht|Dass wir einweihen konnten, verdanken wir auch dir.
 lieferung|betrieb|3|21|ja|wie vereinbart geliefert|Auf deine Lieferungen von „{ware}“ ist Verlass.
 teilmenge|betrieb|-3|21|ja|zu wenig geliefert|Bei „{ware}“ hat zuletzt etwas gefehlt.
 ausfall|betrieb|-8|28|ja|Lieferung ausgefallen|Auf „{ware}“ habe ich vergeblich gewartet.

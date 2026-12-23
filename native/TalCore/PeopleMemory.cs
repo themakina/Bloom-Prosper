@@ -313,6 +313,12 @@ public sealed partial class Valley  // ↳ Anlässe für Erinnerungen.
         if(!MemoryOn||d.LimitedDays?.Contains(F.Day)==true)return;  // ↳ Eine Buchungsgrenze ist kein Versäumnis des Hofs.
         Memorize(FirmCircle,d.Buyer,pickup.Units>=d.Units?"lieferung":pickup.Units>0?"teilmenge":"ausfall",d.K);  // ↳ Voll, teilweise oder gar nicht geliefert.
     }  // ↳ Ende von MemorizeDelivery
+    // Gabe an das sammelnde Dorfprojekt (BP-088.05): Die Haushalte außer dem, der um Hilfe gebeten hat, sehen, dass der Hof
+    // dem Dorf hilft. Mehrere Gaben am selben Tag zählen zusammen höchstens doppelt. Der bittende Haushalt dankt dafür bei der
+    // Einweihung mit Freundschaft (BP-058), so wirkt dieselbe Tat für keinen Haushalt zweimal.
+    void MemorizeProjectGift(VillageProjectSpec spec){for(int id=2;id<=5;id++)if(id!=spec.Person)MemorizeHome(id,"projektgabe");}  // ↳ Drei Haushalte in fester Reihenfolge, je Gabe nach ihrer Buchung.
+    // Morgen der Einweihung: Dieselben drei Haushalte merken sich das fertige Vorhaben länger als eine einzelne Gabe.
+    void MemorizeOpening(VillageProjectSpec spec){for(int id=2;id<=5;id++)if(id!=spec.Person)MemorizeHome(id,"einweihung");}  // ↳ Ohne den Haushalt, der mit Freundschaft dankt.
     // Aussprache im Gespräch: Das Gewicht deckt die Hälfte des wirksamen Ärgers, höchstens zwölf Punkte.
     void MemorizeTalk(int id){  // ↳ Nach angenommener Aussprache.
         if(!MemoryOn||id is <2 or >5||Track(HomeCircle,HomeKey(id)) is not {} t)return;  // ↳ Ohne Erinnerung nichts zu versöhnen.
