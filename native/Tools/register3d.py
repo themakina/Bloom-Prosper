@@ -2640,6 +2640,29 @@ PROBE_TYPES.update(Fuhrmannkern="Kern", Fuhrmannspiel="Spiel")  # ↳ Trennt Reg
 EVIDENCE.update(Fuhrmannkern="46 Sätze in elf Anlässen, Fuhrmann oder Fuhrfrau je Startwert fest, volle Fuhre mit 48 Stück in die Kleinstadt mit Fuhrlohn nach Stunden und Stück vorab als laufende Kosten, Preise und Dauer wie zu Fuß, zugleich ein Gang in ein anderes Dorf, Rückkehr zur angekündigten Minute mit genau dem Erlös der Vorschau, Meldung mit Satz zum Anlass nur am Fahrtag als Karte, danach kein Gang mehr in diesen Ort, Erinnerung des Orts am nächsten Morgen, Sperren für Dämmerung, Rückkehr nach Mitternacht, Kasse, Sonntag und zweite Fahrt, Tagesende vor der Rückkehr, neun falsche Speicherteile abgelehnt, im Preisschutz eine Vorschau ohne Wirkung und dieselbe Fuhre nach dem Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
                 Fuhrmannspiel="Texte aller Orte aus 30 Gegenden mit Fuhrmann und Fuhrfrau, jedem Satz, spätester Rückkehr und größten Beträgen in Schaltflächen, Hinweisen, Zeigern, Meldungen und Karte der Hofpost, Wechsel zur Fuhre und zurück zu Fuß mit bleibender Auswahl, voller Wagen über die Mengenzahl, Fuhre schicken mit genau dem gezeigten Fuhrlohn, danach Gang dorthin gesperrt, Fuhre am Zeiger der Karte, Rückkehr mit genauem Erlös, Karte der Hofpost mit Satz nach früheren Karten, Ansehen und Verweis der Hofpost öffnen den Ort, Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
 
+# Tagessätze im Wechsel mit dem Tagesplan (BP-058.18 mit BP-058.15). 44 eigene Sätze zu Arbeit, Winter und Ruhetag.
+# Kern und Fenster von Tagesablauf und Freundschaft stehen auf dem Lauf dieses Pakets.
+LOG.update(Tagesablaufkern="Tagessaetze-Linux", Tagesablaufspiel="Tagessaetze-Linux", Freundschaftkern="Tagessaetze-Linux", Freundschaftspiel="Tagessaetze-Linux")  # ↳ Tagesplan, eigene Sätze und Fenster aus einem Lauf.
+EVIDENCE.update(Tagesablaufkern="Vier Dörfer mit eigenem Plan je Person, Leon am Stand mit Hanna als Kundin, Mehlrunde mit Korb, Café mit Bedienung vor der Tür, Auskunft der Figuren gleich dem angezeigten Plan, Regen, Schnee, Winter, Ruhetag, "
+                "Markttag und Wanderhändler mit eigener Zeile, Vorrang der Dorfplanung, ältere Dörfer ohne Plan, Speichern alle zehn Minuten und gleiche Pläne nach dem Laden, "
+                "sechs Wochen Plan und eigene Sätze im Wechsel mit allen Sätzen zu Arbeit und Ruhetag, gleich nach dem Laden, mit Kurze Wege der Plan, zwei Winterwochen ohne Satz aus dem übrigen Jahr",  # ↳ Kernprobe mit den Tagessätzen.
+                Tagesablaufspiel="Leons Stand im Bild und nach Ladenschluss abgebaut, Jonas mit Korb, Zeile Jetzt in Freunde im Dorf, Tagesablauf in drei Hausansichten, nächster Weg auf der Personenkarte, Ruhetag ohne Stand, "
+                "Flächen ohne Überlagerung und Ansehen ohne Änderung am Spielstand",  # ↳ Clientprobe unverändert auf dem neuen Lauf.
+                Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 212 Sätzen in 21 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den neuen Sätzen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 212 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit den Sätzen zum eigenen Tag.
+
+# Mehr eigene Sätze beim Plaudern (BP-058.15). 104 neue Sätze für Wetter, Jahreszeit, Hof und Einkauf, zusammen 316.
+# Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets, der Tagesablauf weiter auf dem der Tagessätze.
+LOG.update(Freundschaftkern="Plaudersaetze-Linux", Freundschaftspiel="Plaudersaetze-Linux")  # ↳ Zählung und Fenstermessung der Sätze aus einem Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 316 Sätzen in 21 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "alle Regensätze der Mühle an ebenso vielen Regentagen, ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, "
+                "Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den neuen Sätzen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 316 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit allen Sätzen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

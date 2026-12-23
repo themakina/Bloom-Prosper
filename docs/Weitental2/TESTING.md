@@ -1,5 +1,35 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Mehr eigene Sätze beim Plaudern
+
+[Spielcode 8cad2b76cfcb](https://github.com/themakina/Bloom-Prosper/commit/8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a) · [Prüfstand 1162b56b3760](https://github.com/themakina/Bloom-Prosper/commit/1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966) · [Vollständiger Prüflauf unter Linux](Tests31/Plaudersaetze-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Plaudersaetze-Linux.txt "Mehr eigene Sätze beim Plaudern für Wetter, Jahreszeit, Hof und Einkauf (BP-058.15) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.15 mit 104 neuen Sätzen auf dem Stand von [Dorfbewohner erzählen von ihrem Tag](#dorfbewohner-erzählen-von-ihrem-tag). Kern-, Client- und Hilfelauf haben 1478 OK-Zeilen wie der Lauf der Tagessätze. Neue Prüfzeilen gibt es nicht, `OK FREUNDSCHAFT` und `OK FREUNDE IM DORF` zählen 316 statt 212 eigene Sätze.
+
+- **Kern.** Die [Kernprobe der Freundschaft](../../native/TalTests/FriendTests.cs) (`--freundschaft`) zählt 316 eigene Sätze in 21 Anlässen, je Person und Anlass mindestens zwei und keinen bei zwei Personen. An fünf Regentagen, so vielen, wie die Mühle Regensätze hat, sagt Jonas jeden davon genau einmal, und die vier Personen sagen an jedem Tag verschiedene eigene Sätze.
+- **Spiel.** `OK FREUNDE IM DORF` misst alle 316 eigenen Sätze samt Punkten in höchstens drei Zeilen des Seitenfensters, die Wettersätze mit der längsten Ansage für morgen.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Dorfbewohner erzählen von ihrem Tag
+
+[Spielcode 9fac669ab9c5](https://github.com/themakina/Bloom-Prosper/commit/9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe) · [Prüfstand 234817ddd838](https://github.com/themakina/Bloom-Prosper/commit/234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5) · [Vollständiger Prüflauf unter Linux](Tests31/Tagessaetze-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Tagessaetze-Linux.txt "Dorfbewohner erzählen im Wechsel mit dem Tagesplan von Arbeit, Winter und Ruhetag (BP-058.18 mit BP-058.15) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.18 mit der eigenen Stimme aus BP-058.15 auf dem Stand der [Sammellandung 34 mit Sperrgründen an jeder gesperrten Schaltfläche, lokalen Empfehlungen, Verschiebehinweis in der Ego-Ansicht und Geschichten zu Dorfprojekten](#sammellandung-34-mit-sperrgründen-an-jeder-gesperrten-schaltfläche-lokalen-empfehlungen-verschiebehinweis-in-der-ego-ansicht-und-geschichten-zu-dorfprojekten). Kern-, Client- und Hilfelauf haben 1478 OK-Zeilen wie der Hauptteil der Sammellandung 34 ohne ihre Gartenprobe. Neue Prüfzeilen gibt es nicht. `OK TAGESABLAUF` nennt den Wechsel von Plan und eigenen Sätzen, `OK FREUNDSCHAFT` und `OK FREUNDE IM DORF` zählen 212 statt 168 eigene Sätze in 21 statt 18 Anlässen.
+
+- **Kern.** Die [Kernprobe des Tagesablaufs](../../native/TalTests/DayRoutineTests.cs) (`--tagesablauf`) prüft den Plan in einem Satz über `PlanTalk`. Sechs Wochen auf einem Hof mit Dorfplatz zeigen den Wechsel: An Termintagen und an jedem zweiten Tag sagt jede Person ihren Plan, sonst einen eigenen Satz zu Arbeit oder Ruhetag. Alle Sätze zu Arbeit und Ruhetag kommen vor, nach dem Laden gilt derselbe Satz, und mit dem Dorfplan Kurze Wege bleibt es beim Plan. In zwei Winterwochen erzählt jede Person von ihrer Arbeit im Winter und nie mit einem Satz aus dem übrigen Jahr. Die [Kernprobe der Freundschaft](../../native/TalTests/FriendTests.cs) (`--freundschaft`) zählt 212 eigene Sätze in 21 Anlässen, keiner gehört zwei Personen.
+- **Spiel.** `OK FREUNDE IM DORF` misst alle 212 eigenen Sätze samt Punkten in höchstens drei Zeilen des Seitenfensters.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Nachbarorte erinnern sich und der Fuhrmann bringt Ware
 
 [Spielcode 036b1bb87c55](https://github.com/themakina/Bloom-Prosper/commit/036b1bb87c550d8fa5b31d0b517d3bcf1360137fac2978f097685fdb1d4fbefa) · [Prüfstand 07b2cc5c1c04](https://github.com/themakina/Bloom-Prosper/commit/07b2cc5c1c04caff4501e26d99615fbb0bf428eeda1089f354740a97e76dabb3) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfgedaechtnis-Fuhrmann-Linux.txt)

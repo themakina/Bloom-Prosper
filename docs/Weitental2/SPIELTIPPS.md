@@ -2382,7 +2382,7 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Was gilt an einem Termin?** · Termine aus dem [Dorfkalender](#was-ist-im-dorf-los) gehen vor. Am Markttag bleibt Leons eigener Stand weg, und das Café öffnet erst nach dem Markt. Kommt der Wanderhändler, packt Leon vorher ein, Ida schließt das Café und Jonas bringt sein Mehl vorher. Hast du unter [Tagesplanung](#den-tag-planen) einen Tagesplan für das Dorf übernommen, richtet sich der Tag danach. Das Wohnhaus nennt ihn hinter **Heute**.
 >
-> **Woran merke ich das sonst?** · Wer draußen neben jemandem steht, grüßt ihn, Hanna etwa Leon an seinem Stand. Beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) erzählt die Person manchmal von ihrem heutigen Tag. Der Stand verkauft dir nichts. Mehl und Einkäufe sind nur zu sehen, deine Kasse und dein Lager bleiben unberührt.
+> **Woran merke ich das sonst?** · Wer draußen neben jemandem steht, grüßt ihn, Hanna etwa Leon an seinem Stand. Beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) erzählt die Person manchmal von ihrem heutigen Tag: an einem Tag, wann sie wo ist, am nächsten, was sie bei der Arbeit oder an ihrem Ruhetag macht, etwa welches Gericht Hanna kocht oder welchen Kuchen Ida backt. Der Stand verkauft dir nichts. Mehl und Einkäufe sind nur zu sehen, deine Kasse und dein Lager bleiben unberührt.
 >
 > Die Zeiten verschieben sich von Tag zu Tag um ein paar Minuten. Am Morgen nach dem Schlafen gehen alle um sieben von zu Hause los. Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz behalten den bisherigen gemeinsamen Ablauf.
 
