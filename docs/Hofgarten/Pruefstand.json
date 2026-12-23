@@ -3195,12 +3195,20 @@
           "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "557e7cc013fb84f58a55d00152aa33e60cedb86948f0cbd97499fba8c2b6b4b5",
+      "results": "0ce660eb5a4e8aa1410f0c468631093bb91eb8001daccbb680d244164209e73d",
+      "supplement": [
+        "Marktgruss-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "557e7cc013fb84f58a55d00152aa33e60cedb86948f0cbd97499fba8c2b6b4b5",
-  "results": "0ce660eb5a4e8aa1410f0c468631093bb91eb8001daccbb680d244164209e73d",
+  "code": "b1eee924bd98cce4fafa2aea1c033a181827c34e32b0aacf51236a21961e854b",
+  "results": "36c72a5b83174c5c73e472beaa1162669bde427d5ba8f5f1de95d9900083d895",
   "supplement": [
-    "Marktgruss-Linux.txt"
+    "Fuenfter-Bogen-Linux.txt"
   ]
 }
