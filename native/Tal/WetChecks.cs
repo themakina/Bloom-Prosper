@@ -133,7 +133,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Ein geprüftes Angebot gilt nur, solange Beete und Kasse unverändert sind.
         Hit("Drainage legen");yield return 0;  // ↳ Löst „Drainage legen“ im Test aus
         V.F.Money-=1;yield return 0;  // ↳ Zieht 1 von V.F.Money ab
-        Must(Ui.DrainReviewing&&!Ui.HasAction("Drainage bestätigen")&&Ui.HasAction("Drainage abbrechen"),"Veraltetes Angebot lässt sich nicht buchen");  // ↳ Prüft „Veraltetes Angebot lässt sich nicht buchen“
+        Must(Ui.DrainReviewing&&!Ui.HasAction("Drainage bestätigen")&&Ui.HasAction("Drainage abbrechen")&&Ui.BlockReason("Drainage bestätigen")==Hud.StaleOffer,  // ↳ Gesperrt und mit demselben Grund wie die Zeile darüber (BP-136.01).
+            "Veraltetes Angebot lässt sich nicht buchen · "+Ui.BlockReason("Drainage bestätigen"));  // ↳ Nennt bei Abweichung den tatsächlichen Sperrgrund.
         V.F.Money+=1;yield return 0;  // ↳ Ergänzt V.F.Money um 1
         Hit("Drainage bestätigen");yield return 0;  // ↳ Löst „Drainage bestätigen“ im Test aus
         Must(V.F.Money==money-one.Cost&&V.F.Log.Expense["Drainage"]==one.Cost&&V.DrainagePaid==one.Cost&&V.Drained(first)&&!V.Drained(second)&&  // ↳ Prüft „Ein Beet mit Drainage gebucht“

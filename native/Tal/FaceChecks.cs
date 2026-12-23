@@ -117,8 +117,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool dim=(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0;  // ↳ Initialisiert dim mit (f.Mode&(FaceMode.Disabled|FaceMode.Locked…
             if(Contrast(f.Ink,f.Ground)<(dim?3f:4.5f))  // ↳ Ergänzt $"Kontrast {Contrast(f.Ink,f… in faceIssues, falls Contrast(f.Ink,f.Ground)<(dim?3f:4.5f)
                 faceIssues.Add($"Kontrast {Contrast(f.Ink,f.Ground):0.0} · {view} · {f.Id}");  // ↳ Ergänzt $"Kontrast {Contrast(f.Ink,f… in faceIssues
+            // Regel „Gesperrt ohne Grund“: Eine gesperrte Schaltfläche nennt am Zeiger, mit F8 und beim Klick, warum sie gesperrt ist.
+            // Bisher prüfte das nur die Hilfe, matte Schaltflächen ohne Hinweis in Fenstern blieben unbemerkt. Mengentasten, Reiter und
+            // Symbole am Anschlag sind nur gerade nicht anwendbar und dürfen ohne Grund matt sein (BP-136.01).
+            if(dim&&f.Role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol)&&!Reasoned(f))  // ↳ Gesperrt und ohne Text am Zeiger.
+                faceIssues.Add($"Gesperrt ohne Grund · {view} · {f.Id}");  // ↳ Nennt Ansicht und Kennung der Schaltfläche.
         }  // ↳ Ende von Schleife über faces
     }  // ↳ Ende von LintFaces
+    // Face legt Fläche und Hinweis im selben Aufruf mit derselben Lage und Kennung an. Ein leerer Hinweis zählt nicht als Grund.
+    bool Reasoned(FaceInfo f){  // ↳ Liefert true, wenn die Fläche in diesem Bild einen Hinweis mit Text trägt.
+        foreach(var h in hints)  // ↳ Jeder Hinweis dieses Bildes, ohne LINQ, denn die Regel läuft in jedem Prüfbild.
+            if(h.label==f.Id&&h.bounds==f.Bounds&&!string.IsNullOrWhiteSpace(h.tip))return true;  // ↳ Derselbe Aufruf von Face, mit Grund.
+        return false;  // ↳ Kein Hinweis mit Text gefunden.
+    }  // ↳ Ende von Reasoned
     // Höhe der Kopfzeile eines Fensters bis zur Trennlinie unter dem Titel.
     const float HeadBand=104;  // ↳ Initialisiert HeadBand mit 104
     // Größter Abstand vom untersten Inhalt eines Seitenfensters bis zu seinem Rand, rund drei Zeilen.
@@ -917,6 +928,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // Abschluss eines Probenlaufs: Regeln aus allen besuchten Ansichten.
     void FaceSummary(){  // ↳ Definiert die Aktion FaceSummary
         Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Prüft Ui.FaceIssues.Count==0
-        GD.Print($"OK SCHALTFLÄCHEN REGELN · {Ui.SeenViews} Ansichten · keine gekürzte Beschriftung · je Karte höchstens eine Haupthandlung · Trefferflächen und Kontraste eingehalten");  // ↳ Gibt $"OK SCHALTFLÄCHEN REGELN · {Ui… aus
+        GD.Print($"OK SCHALTFLÄCHEN REGELN · {Ui.SeenViews} Ansichten · keine gekürzte Beschriftung · je Karte höchstens eine Haupthandlung · jede Sperre mit Grund · Trefferflächen und Kontraste eingehalten");  // ↳ Meldet alle Regeln, auch „Gesperrt ohne Grund“ (BP-136.01).
     }  // ↳ Ende von FaceSummary
 }  // ↳ Ende von Main
