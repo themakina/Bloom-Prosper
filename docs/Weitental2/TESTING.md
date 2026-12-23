@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Trenner am Zeilenrand und Markise der Nachbardörfer
+
+[Spielcode 199216fbe0ad](https://github.com/themakina/Bloom-Prosper/commit/199216fbe0ade79e3cae5c51a54d773ff33fa9bd95dbbb42f561d7a08c437922) · [Prüfstand 1a564cad6580](https://github.com/themakina/Bloom-Prosper/commit/1a564cad6580fd2a57a41757e3b6cf2f9e92039a3f365e45819186d99ff37028) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik15-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik15-Linux.txt 'Fensteroptik Paket 15: Trenner nie am Rand einer umbrochenen Zeile, Markise der Nachbardörfer in Legende und Auswahl hell auf dem Fenster der Landkarte; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Brach ein Fließtext an einem Trenner um, blieb der Trenner am Rand der Zeile stehen: In der Dorfansicht endete der Bedarf mit „Fisch 8 ·“, bei etwas anderer Breite begann die nächste Zeile mit „·“. Die Markise vor „Nachbardorf“, „Kleinstadt“ und dem Markttag eines Orts stand tannendunkel auf dem dunklen Fenster der Landkarte und war kaum zu sehen.
+
+- **Trenner am Zeilenrand.** `Rimless` in [TextFlow.cs](../../native/Tal/TextFlow.cs) nimmt nach Umbruch und Witwenregel einen Trenner „·“ oder einen Schrägstrich zwischen mehreren Leerzeichen am Rand einer Zeile samt Leerzeichen heraus, wie die Meldungen in `Folded` und `Wrapped`. Die Zahl der Zeilen bleibt, ohne Trenner am Rand bleibt die Zeile dieselbe Zeichenkette. Ein Bruch wie „0 / 3“ bleibt stehen.
+- **Markise der Nachbardörfer.** `TownSign` in [TownView.cs](../../native/Tal/TownView.cs) zeichnet die Markise in Legende und Auswahl mit `PaperSign` in der Farbe der Schrift an ihrer Stelle, hell auf dem dunklen Fenster und weiß im Kontrastmodus. Auf der Kartenfläche bleibt sie dunkel auf dem Gebiet. `PaperAt` in [Botanical.cs](../../native/Tal/Botanical.cs) nennt das Papier unter einem Punkt, `TextOn` nutzt es wie bisher.
+- **Proben.** `OK LESBARKEIT` prüft vier Umbrüche genau an der Breite hinter und vor einem Trenner, mit einfachen und mehreren Leerzeichen und mit dem Schrägstrich. `OK NACHBARDÖRFER IM SPIEL` prüft für alle Orte aus 30 Gegenden Geschichte, Nachfrage, Bedarf und Erklärungen der Läden auf einen Trenner am Zeilenrand und misst die drei Markisen in Legende und Auswahl gegen ihr Papier, gefordert sind 3 : 1.
+- **Gegenproben.** Zwei Gegenproben scheitern. Ohne `Rimless` scheitert die Lesbarkeitsprobe an allen vier Fällen mit einem Trenner am Rand, zwei Bedarfszeilen, einer Wetterzeile mit weitem Abstand und einer Zeile mit Schrägstrich. Die Dorfprobe meldet dann „Trenner am Zeilenrand“ in den Erklärungen der Läden Markthalle und Weberei und im Bedarf am Markttag von Oberfeld. Trägt die Markise wieder ihre feste Farbe, scheitert die Dorfprobe an „Markise in Legende und Auswahl · 3 Zeichen ab 1,2 : 1“, die Lesbarkeitsprobe bleibt dann wie erwartet grün. Beide Gegenproben liefen mit `--tal-check --tal-lesbar` und `--tal-check --tal-doerfer` auf Sammellandung 29 mit dem Spielcode von Paket 15. Sammellandung 30 ändert keine der beteiligten Dateien.
+- **Übrige Prüfzeilen.** Der Lauf hat 1509 OK-Zeilen. Gegenüber Sammlung30-Linux kommen nur die 54 Zeilen der Gartenprobe hinzu, die der Sammellauf nicht startet. Anders sind nur die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich`, dazu `OK LESBARKEIT` mit „Trenner „·“ und „/“ nie am Rand einer umbrochenen Zeile“ und `OK NACHBARDÖRFER IM SPIEL` mit „Markise in Legende und Auswahl ab 12,9 : 1, kein Trenner am Rand einer Zeile“. `OK SCHALTFLÄCHEN REGELN`, `OK LANDKARTE IM SPIEL` und `OK MISCHBEET` sind grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 30 mit Rindern und Kuhmilch, Hilfe zu den Steuern, laufendem Hof, Folgen und Zielring in der Ego-Ansicht
 
 [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7) · [Prüfstand 128875780a32](https://github.com/themakina/Bloom-Prosper/commit/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung30-Linux.txt)
