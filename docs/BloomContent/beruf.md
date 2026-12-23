@@ -13,7 +13,7 @@ beruf.halter · Tierpflege · Katalogisiert
 
 Bestandskontrolle, Rationsplanung und tägliche Betreuung. Vertretung für Abwesenheiten vorsehen.
 
-**Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
+**Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim) · [Westfälischer Totleger](rasse.md#rasse.totleger) · [Graue Gehörnte Heidschnucke](rasse.md#rasse.heide)
 
 **Belege** [spiel](Quellen.md#spiel)
 

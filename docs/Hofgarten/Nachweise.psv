@@ -1342,6 +1342,8 @@ geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|O
 geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
 geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
 geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
+geschichtefolge|TalCore/StoryOrder.cs|TalTests/StoryOrderTests.cs|Geschichtefolgekern|OK TALGESCHICHTE FOLGE ·|Order
+geschichtefolgespiel|Tal/StoryPanel.cs|Tal/StoryOrderChecks.cs|Geschichtefolgespiel|OK TALGESCHICHTE FOLGE IM FENSTER ·|StoryOrderChecks
 fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
 tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
 topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit
@@ -1486,3 +1488,13 @@ anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANL
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
 gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
 gedaechtnisspiel|Tal/MemoryBoard.cs|Tal/MemoryChecks.cs|Gedaechtnisspiel|OK ERINNERUNGEN FENSTER ·|MemoryChecks
+jury|TalCore/JuryVerdicts.cs|TalTests/JuryTests.cs|Jurykern|OK JURYURTEILE ·|Run
+juryspiel|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Juryspiel|OK URTEILE DER JURY 3D ·|JuryChecks
+dorfnachrichten|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Dorfnachrichtenkern|OK DORFNACHRICHTEN ·|Run
+dorfnachrichtenspiel|Tal/Operations.cs|Tal/NewsChecks.cs|Dorfnachrichtenspiel|OK DORFNACHRICHTEN IM TALBOTEN ·|NewsChecks
+rassen|TalCore/Flock.cs|TalTests/BreedTests.cs|Rassenkern|OK RASSEN ·|Run
+testnachweisrassen|TalCore/ContentProof.cs|TalTests/BreedTests.cs|Rassenkern|OK TESTNACHWEIS RASSEN ·|Run
+rassenschutz|TalCore/Flock.cs|TalTests/PriceGuard.cs|Rassenkern|OK HÜHNERRASSEN IM PREISSCHUTZ ·|Hens
+rassenspiel|Tal/BreedPage.cs|Tal/BreedChecks.cs|Rassenspiel|OK RASSEN IM SPIEL ·|BreedChecks
+wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
+wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks

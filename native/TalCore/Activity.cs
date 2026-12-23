@@ -955,7 +955,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SettleNight(report.Day);  // ↳ Wertet den abgerechneten Tag für das Wohnviertel aus, bevor ältere Haushaltsbelege verfallen.
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.
         if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight
-        FlockNight(report);  // ↳ Ruft FlockNight mit report auf
+        FlockNight(report,weather);  // ↳ Hühner mit dem Wetter des endenden Tages, Regen und Schnee machen den Auslauf nass (BP-051.03).
         PastureNight(report,season,weather);  // ↳ Weidetiere fressen, trinken, misten und geben Wolle oder Milch (BP-052.02).
         F.Orders.Clear();  // ↳ Leert F.Orders
         int waste=FinishKitchen(report);  // ↳ Initialisiert waste mit FinishKitchen(report)

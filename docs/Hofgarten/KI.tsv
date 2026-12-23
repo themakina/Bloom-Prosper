@@ -462,6 +462,8 @@ BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automatio
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
 BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
+BP-087.01	Nachrichten aus dem Dorf im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.02	Nachrichten zur Wetterlage im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Indirekter Bezug	–
 BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Indirekter Bezug	–
@@ -908,6 +910,8 @@ BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.19	Kapitelfolge und Briefe nach dem eigenen Hof	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.20	Urteile der Jury bei der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
@@ -922,3 +926,4 @@ BP-100.07	Fachmarkt und Fensteraufträge in der Ego-Ansicht	interaction	Bedienun
 BP-100.08	Gamepad in Hofansicht und Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.09	Zeigen aus der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-052.05	Heu aus der eigenen Mahd	population	Bloom Population	Kein Modellauftrag	–
+BP-051.03	Tierrassen vergleichen, kaufen und rein nachziehen	population	Bloom Population	Kein Modellauftrag	–

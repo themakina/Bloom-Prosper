@@ -251,13 +251,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-fertigkeiten")){foreach(var frame in SkillChecks())yield return frame;yield break;}  // ↳ Fertigkeiten und Freischaltungen einzeln prüfen (BP-056.08, BP-094.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
-        if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-jury")){foreach(var frame in JuryChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Urteile der Jury bei der Dorfschau (BP-094.20)
+        if(OS.GetCmdlineUserArgs().Contains("--tal-dorfnachrichten")){foreach(var frame in NewsChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Nachrichten aus dem Dorf im Talboten und zur Wetterlage (BP-087.01, BP-087.02)
+        if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks().Concat(StoryOrderChecks()))yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14) und ihre Folge nach dem Hof (BP-094.19).
         if(OS.GetCmdlineUserArgs().Contains("--tal-jahreszeit")){foreach(var frame in SeasonChecks())yield return frame;yield break;}  // ↳ Prüft nur Karte, Talbote und Startbild (BP-103.18, BP-118.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-titel")){foreach(var frame in TitleChecks())yield return frame;yield break;}  // ↳ Prüft nur das Titelbild mit Hauptmenü (BP-006.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-lesbar")){foreach(var frame in LegibilityChecks())yield return frame;yield break;}  // ↳ Prüft nur Umbruch, Erklärungen beim Zeigen, Kompass und Zähltexte (BP-105.06).
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-stallpflege")){foreach(var frame in CoopGearChecks())yield return frame;yield break;}  // ↳ Prüft Futterautomat, Tanktränke, Einstreu und Brutnest im Hühnerstall einzeln
         if(OS.GetCmdlineUserArgs().Contains("--tal-weide")){foreach(var frame in PastureChecks())yield return frame;yield break;}  // ↳ Prüft Offenstall, Schafe, Ziegen und ihre Erzeugnisse einzeln (BP-052.02).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-rassen")){foreach(var frame in BreedChecks())yield return frame;yield break;}  // ↳ Prüft die Seiten „Rassen“ in Hühnerstall und Offenstall einzeln (BP-051.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-einbauten")){foreach(var frame in FittingChecks())yield return frame;yield break;}  // ↳ Prüft Kistenregal und Traufrinne am Geräteschuppen einzeln (BP-021.32)
         if(OS.GetCmdlineUserArgs().Contains("--tal-anlaesse")){foreach(var frame in OccasionChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -414,6 +417,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in BreedingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BreedingChecks()
         foreach(var frame in CoopGearChecks())yield return frame;  // ↳ Bedient die Ausstattung des Hühnerstalls im vollständigen Ablauf
         foreach(var frame in PastureChecks())yield return frame;  // ↳ Bedient den Offenstall mit Schafen und Ziegen im vollständigen Ablauf.
+        foreach(var frame in BreedChecks())yield return frame;  // ↳ Bedient die Rassenseiten beider Ställe im vollständigen Ablauf (BP-051.03).
         foreach(var frame in FittingChecks())yield return frame;  // ↳ Baut Regal und Rinne am Geräteschuppen im vollständigen Ablauf ein und wieder aus
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
         foreach(var frame in PodStageChecks())yield return frame;  // ↳ Verfolgt den Wechsel vom ersten zum zweiten Fruchtansatz im vollständigen Ablauf.
@@ -459,10 +463,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ChronicleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChronicleChecks()
         foreach(var frame in SkillChecks())yield return frame;  // ↳ Fertigkeiten und Freischaltungen gehören zum vollen Lauf.
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
+        foreach(var frame in JuryChecks())yield return frame;  // ↳ Urteile der Jury nach der Dorfschau (BP-094.20).
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
+        foreach(var frame in StoryOrderChecks())yield return frame;  // ↳ Folge der Talgeschichte nach dem Hof (BP-094.19).
         foreach(var frame in VillageEventChecks())yield return frame;  // ↳ Dorfkalender und Festschmuck nach der Dorfschau (BP-088.01).
         foreach(var frame in DayRoutineChecks())yield return frame;  // ↳ Tagesablauf der Dorfbewohner nach dem Dorfkalender (BP-058.18).
         foreach(var frame in TaleChecks())yield return frame;  // ↳ Geschichten der Dorfbewohner im Fenster „Freunde im Dorf“ (BP-058.19).
+        foreach(var frame in NewsChecks())yield return frame;  // ↳ Nachrichten aus dem Dorf nach dem Dorfkalender, weil Termine ihnen den Platz nehmen (BP-087.01, Wetterlagen BP-087.02).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
         foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.

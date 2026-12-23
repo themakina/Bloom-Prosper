@@ -13,7 +13,7 @@ region.huegel · Gemäßigt · Katalogisiert
 
 Entwurf mit Lösshängen, Streuobst, Dorfkern und gemischten Betrieben. Kaltluftsenken separat bewerten.
 
-**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Klinker](stoff.md#stoff.klinker) · [Spätfrostwarnung](ereignis.md#ereignis.frost) · [Rotes Höhenvieh](rasse.md#rasse.hoehe) · [Thüringer Waldziege](rasse.md#rasse.wald)
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Klinker](stoff.md#stoff.klinker) · [Spätfrostwarnung](ereignis.md#ereignis.frost) · [Rotes Höhenvieh](rasse.md#rasse.hoehe) · [Rhönschaf](rasse.md#rasse.rhoen) · [Thüringer Waldziege](rasse.md#rasse.wald)
 
 **Belege** [klima](Quellen.md#klima)
 
