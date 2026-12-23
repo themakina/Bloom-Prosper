@@ -57,8 +57,8 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     internal void OpenHouse(){  // ↳ Beginnt mit dem gebauten Haus oder behält einen offenen Entwurf.
         var built=V.OwnHouse?.House;string sign=built?.Signature??"";  // ↳ Gebautes Haus oder keines.
         if(sign!=houseBase||!HouseChanged){HouseDraft=built??HousePlan.Empty;houseUndo.Clear();houseRedo.Clear();houseBase=sign;}  // ↳ Neuer Entwurf, wenn sich das Haus inzwischen geändert hat.
-        HouseLevel=Math.Clamp(HouseLevel,0,Math.Min(HouseCatalog.MaxStoreys-1,HouseDraft.TopLevel+1));  // ↳ Das Geschoss bleibt gewählt, höchstens eines über dem obersten Raum.
         else Tell("Dein Entwurf ist noch da. „Verwerfen“ setzt ihn auf das gebaute Haus zurück.");  // ↳ Hinweis auf den behaltenen Entwurf.
+        HouseLevel=Math.Clamp(HouseLevel,0,Math.Min(HouseCatalog.MaxStoreys-1,HouseDraft.TopLevel+1));  // ↳ Das Geschoss bleibt gewählt, höchstens eines über dem obersten Raum.
         HouseFrom=null;HouseCellFrom=null;houseQuote=null;houseGhost=null;stairTry=null;HouseFurnish=HouseLiving=false;DropFurnish();  // ↳ Kein alter Zug, kein alter Voranschlag und keine alte Treppenprobe, Beginn im Reiter „Bauen“.
         if(V.OwnHouse is {} home)World.Focus(WorldView.Locate(home),Math.Max(14,Math.Max(home.Width,home.Depth)*1.7f));  // ↳ Kamera zum bestehenden Haus.
         World.Pitch=Math.Max(World.Pitch,.95f);  // ↳ Steiler Blick von oben in die Räume.
@@ -342,7 +342,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         if(App.HouseLiving){LivingMarks();return;}  // ↳ Beim Wohnen Raumnamen und Wirkung.
         if(App.HouseFurnish){FurnishMarks();return;}  // ↳ Beim Einrichten Standflächen statt Raster.
         var plan=App.HouseDraft;string mode=App.HouseMode;var at=App.HouseCorner;var from=App.HouseFrom;int level=App.HouseLevel;float up=App.HouseLift;  // ↳ Entwurf, Werkzeug, Ecken und Geschoss mit seiner Höhe.
-        if(level>0&&mode is "raum" or "wand")foreach(var c in plan.CellsOn(level-1))if(!plan.Inside(c,level))Boundary(c.X,c.Z,1,1,Milk,.07f,0,up+.04f,0);  // ↳ Wo oben noch gebaut werden kann: über Räumen des Geschosses darunter (BP-021.31).
+        if(level>0&&mode is "raum" or "wand")foreach(var below in plan.CellsOn(level-1))if(!plan.Inside(below,level))Boundary(below.X,below.Z,1,1,Milk,.07f,0,up+.04f,0);  // ↳ Wo oben noch gebaut werden kann: über Räumen des Geschosses darunter (BP-021.31).
         if(mode is "raum" or "wand" or "abriss"&&at is {} c){  // ↳ Werkzeuge mit Ecken.
             for(int dx=-3;dx<3;dx++)for(int dz=-3;dz<3;dz++)Boundary(c.X+dx,c.Z+dz,1,1,new Color(Milk,.3f),0,1,up+.03f);  // ↳ Feines Meterraster um den Zeiger.
             if(from is {} a&&a!=c){  // ↳ Laufender Zug.

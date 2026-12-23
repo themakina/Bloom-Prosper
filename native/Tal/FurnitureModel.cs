@@ -6,20 +6,21 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Alle Formen bleiben 8 cm innerhalb ihrer Standfläche und unter der Decke. So ragen sie weder in Wände noch in Nachbarstücke (FurnishChecks).
 // Die Baupläne der 132 Formen stehen in FurnitureForms.cs (Sitzen, Tische, Betten, Schränke) und FurnitureFittings.cs (übrige Gruppen).
 // Möbelmaterialien reagieren nicht auf Regen, Frost oder Schnee. Holz und Stoff nutzen die Aufnahmen aus Haven/Katalog.psv.
+// Stücke in Obergeschossen stehen eine Geschosshöhe je Geschoss höher (BP-021.31). Über dem Schnitt der Ansicht bleiben sie ausgeblendet.
 
 public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um die Möbel im eigenen Haus.
 {  // ↳ Beginn der Möbeldarstellung.
     const float FurnishInset=.08f,FurnishFloor=.02f,FurnishCeiling=HomeWall-FurnishFloor,FurnishSill=HomeSill-FurnishFloor;  // ↳ Randabstand, Fußbodenhöhe, Decke und Fensterbrett in Stückachsen.
-    static readonly Dictionary<(string,bool),ArrayMesh> furnishings=[];  // ↳ Gebaute Einrichtungen nach Lage, Stücken und niedriger Ansicht.
+    static readonly Dictionary<(string,bool,int),ArrayMesh> furnishings=[];  // ↳ Gebaute Einrichtungen nach Lage, Stücken, niedriger Ansicht und oberstem gezeigtem Geschoss.
     static readonly Dictionary<string,ArrayMesh> loosePieces=[];  // ↳ Einzelne Stücke für Vorschau und gehaltenes Stück.
 
-    internal static ArrayMesh? Furnishing(HousePlan plan,HouseView view){  // ↳ Ein Netz für alle Möbel eines Hauses, ohne Möbel keines.
-        if(plan.Furniture.Count==0)return null;  // ↳ Leere Häuser brauchen keinen Knoten.
+    internal static ArrayMesh? Furnishing(HousePlan plan,HouseView view,int cut=HouseCatalog.MaxStoreys-1){  // ↳ Ein Netz für alle Möbel eines Hauses bis zum Schnitt, ohne Möbel keines.
+        cut=HomeCut(plan,view,cut);if(!plan.Furniture.Any(i=>i.Level<=cut))return null;  // ↳ Leere Häuser und ausgeblendete Geschosse brauchen keinen Knoten.
         var centre=HomeCentre(plan);  // ↳ Die Lage hängt am Grundriss.
-        var key=($"{centre.X},{centre.Z}#"+string.Join("|",plan.Furniture.Select(i=>$"{i.Id}:{i.Piece}:{i.X},{i.Z}:{i.Facing}")),view==HouseView.Low);  // ↳ Eigene Namen ändern das Bild nicht, mit und ohne Dach stehen dieselben Stücke.
+        var key=($"{centre.X},{centre.Z}#"+string.Join("|",plan.Furniture.Select(i=>$"{i.Id}:{i.Piece}:{i.X},{i.Z}:{i.Facing}:{i.Level}")),view==HouseView.Low,cut);  // ↳ Eigene Namen ändern das Bild nicht, mit und ohne Dach stehen dieselben Stücke.
         if(furnishings.TryGetValue(key,out var made))return made;  // ↳ Gleiche Einrichtung, gleiches Netz.
         if(furnishings.Count>=24)furnishings.Clear();  // ↳ Viele Entwurfsschritte füllen den Vorrat nicht unbegrenzt.
-        var b=new Builder();b.Furnish(plan,view);  // ↳ Alle Stücke in einem Zug.
+        var b=new Builder();b.Furnish(plan,view,cut);  // ↳ Alle Stücke bis zum Schnitt in einem Zug.
         return furnishings[key]=b.Finish();  // ↳ Merken und liefern.
     }  // ↳ Ende von Furnishing
 
@@ -110,12 +111,15 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
     {  // ↳ Beginn des Möbelbaus.
         Coat pieceCoat;Color pieceColour;  // ↳ Hauptmaterial und Grundton des Stücks im Bau.
 
-        internal void Furnish(HousePlan plan,HouseView view){  // ↳ Alle Stücke an ihre Stelle im Haus.
+        internal void Furnish(HousePlan plan,HouseView view,int cut){  // ↳ Alle Stücke bis zum Schnitt an ihre Stelle im Haus.
             var centre=HomeCentre(plan);  // ↳ Gleiche Mitte wie das Hausmodell.
             foreach(var item in plan.Furniture){  // ↳ In Reihenfolge der Kennungen.
                 var kind=item.Kind;  // ↳ Katalogeintrag des Stücks.
-                if(view==HouseView.Low&&kind.Mount is FurnitureMount.Wall or FurnitureMount.Window or FurnitureMount.Ceiling)continue;  // ↳ Über halbhohen Wänden schweben keine Bilder und Lampen.
-                float lift=kind.Mount==FurnitureMount.Surface?(plan.Furniture.FirstOrDefault(o=>o.Kind.Stands&&o.Covers(item.At))?.Kind.Shelf??0)*.01f:0;  // ↳ Ablagestücke stehen auf der Ablage ihres Möbels.
+                if(item.Level>cut)continue;  // ↳ Geschosse über dem Schnitt sind ausgeblendet (BP-021.31).
+                bool low=view==HouseView.Low&&item.Level==cut;  // ↳ Nur das geschnittene Geschoss hat halbhohe Wände.
+                if(low&&kind.Mount is FurnitureMount.Wall or FurnitureMount.Window or FurnitureMount.Ceiling)continue;  // ↳ Über halbhohen Wänden schweben keine Bilder und Lampen.
+                float lift=kind.Mount==FurnitureMount.Surface?(plan.Furniture.FirstOrDefault(o=>o.Level==item.Level&&o.Kind.Stands&&o.Covers(item.At))?.Kind.Shelf??0)*.01f:0;  // ↳ Ablagestücke stehen auf der Ablage ihres Möbels im selben Geschoss.
+                lift+=item.Level*HouseCatalog.Storey;  // ↳ Oben eine Geschosshöhe je Geschoss höher.
                 PlacePiece(kind,item.Shade,item.Id,lift,item.X+item.Wide*.5f-centre.X,item.Z+item.Deep*.5f-centre.Z,item.Facing);  // ↳ Mitte der Standfläche in Modellachsen.
             }  // ↳ Ende der Stücke.
             Face();  // ↳ Grundlage für weitere Bauteile zurücksetzen.

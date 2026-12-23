@@ -147,7 +147,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
     bool waterDetail;  // ↳ Legt waterDetail vom Typ bool an
     internal void Place(WorldView world,Vector3 position){  // ↳ Definiert die Aktion Place
         floor=world;  // ↳ Setzt floor auf world
-        position.Y=world.WalkingHeight(position.X,position.Z);  // ↳ Setzt position.Y auf world.WalkingHeight(position.X,position.Z)
+        position.Y=float.IsNaN(upstairs)?world.WalkingHeight(position.X,position.Z):upstairs;  // ↳ Oben im Eigenheim trägt der Boden des Geschosses, sonst das Gelände (BP-021.31).
         Position=position;  // ↳ Setzt Position auf position
         float squared=world.Eye.Position.DistanceSquaredTo(position);  // ↳ Initialisiert squared mit world.Eye.Position.DistanceSquaredTo…
         details=squared<22*22;  // ↳ Setzt details auf squared<22*22

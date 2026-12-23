@@ -526,7 +526,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void ShowPlan(){  // ↳ Definiert die Aktion ShowPlan
         if(Tool==HouseTool){  // ↳ Der Hausbau zeigt seinen Entwurf statt einer Bauvorschau.
             if(!orbit&&!padDrag&&!pan)AimHouse(EgoLook||PadAim?EgoCentre:GetViewport().GetMousePosition());  // ↳ Ziel unter dem Zeiger, nicht während einer Kamerabewegung.
-            World.ShowHomeDraft(HouseShown,HouseShownView);World.Preview(null,false);lastPreview=null;return;  // ↳ Entwurf samt laufendem Zug in der Welt.
+            World.ShowHomeDraft(HouseShown,HouseShownView,HouseCut);World.Preview(null,false);lastPreview=null;return;  // ↳ Entwurf samt laufendem Zug in der Welt, bis zum gewählten Geschoss.
         }  // ↳ Ende des Hausbaus.
         if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
             EarthPlan? proposed=Selection;  // ↳ Initialisiert proposed mit Selection

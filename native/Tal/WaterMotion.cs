@@ -79,6 +79,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
     internal Vector3 WorkPosition(Valley v,Agent a){  // ↳ Definiert WorkPosition mit Rückgabetyp Vector3
         var at=WorldView.Locate(a);  // ↳ Initialisiert at mit WorldView.Locate(a)
         atTap=glassVisit=false;stepIn=approach=0;Fixture=null;  // ↳ Setzt atTap auf glassVisit=false
+        if(StairStep(v,a,ref at))return at;  // ↳ Im Eigenheim über die Treppe hinauf und oben am Stück (BP-021.31).
         if(SeatStep(v,a,ref at))return at;  // ↳ Liefert at, falls SeatStep(v,a,ref at)
         if(a.Work>0&&a.Jobs is [{Tool:"aisle"} visit]&&v.By(visit.Id) is {} glass){  // ↳ Erst von der Wegzelle zur Mitte des Eingangs, dann gerade zwischen den Tischen.
             var front=Vector3.Back.Rotated(Up,Mathf.DegToRad(-glass.Degrees));  // ↳ Der Eingang dreht sich mit der freien Gebäudelage.

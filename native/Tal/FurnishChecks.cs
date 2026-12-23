@@ -93,7 +93,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Must(HouseDraft.Furniture.Count==0&&FurnishHeld=="spuele.salbei"&&Note=="Spüle: Der Wasseranschluss braucht eine Wand im Rücken.","Abgelehnt · "+Note);  // ↳ Nichts aufgestellt, die Spüle bleibt in der Hand.
         Aim(a.X+6.5f,a.Z+.5f);  // ↳ An der Nordwand der Küche.
         Must(FurnishTry.Reason==""&&Ui.FurnishAdvice=="Passt. Klicke zum Aufstellen.   Wasser an der Rückwand."&&HouseShown.Furniture.Count==1,"Spüle passt · "+Ui.FurnishAdvice);  // ↳ Vorschau im Entwurf.
-        World.ShowHomeDraft(HouseShown,HouseShownView);Must(World.HomeDraftModel?.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {Mesh:not null},"Spüle in der Vorschau");  // ↳ Das Stück steht schon im Bild.
+        World.ShowHomeDraft(HouseShown,HouseShownView,HouseCut);Must(World.HomeDraftModel?.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {Mesh:not null},"Spüle in der Vorschau");  // ↳ Das Stück steht schon im Bild.
         yield return 0;Shot("einrichtenhand");Click(At(a.X+6.5f,a.Z+.5f));yield return 0;  // ↳ Bildprobe mit der Spüle am Zeiger, dann aufstellen.
         Must(HouseDraft.Item(1) is {Piece:"spuele.salbei",Facing:0} placed&&placed.At==a.Offset(6,0)&&FurnishPick==1&&FurnishHand==null,"Spüle aufgestellt");  // ↳ Danach gewählt, die Hand ist leer.
         Must(Ui.PieceState(HouseDraft.Item(1)!)=="Neu","Neue Spüle im Kopf der Karte · "+Ui.PieceState(HouseDraft.Item(1)!));  // ↳ Noch nicht gekauft.

@@ -45,18 +45,24 @@ public partial class Person  // ↳ Definiert die Klasse Person
     // Sitzplatz im Eigenheim (BP-021.41): Essen am Tisch und Lesen im Sessel oder auf dem Sofa. Die Figur tritt vom Platz an der
     // Bedienseite an die Vorderkante, setzt sich mit Blick in die Richtung des Stücks und steht zum Ende der Pause wieder auf.
     // Ein Stuhl ist selbst der Platz, beim Sessel liegt der Platz davor. Der Fortschritt folgt dem Auftrag wie bei der Gartenpause.
+    // Oben im Haus (BP-021.31) beginnt die Pause erst nach dem Weg die Treppe hinauf und endet vor dem Weg hinab (StairMotion.cs).
     static SeatRoute? HomeSeat(Valley v,Agent a){  // ↳ Weg und Sitzlage nur aus Auftrag und Grundriss.
         if(a.Next!=null||a.Action is not ("dine" or "read")||a.Jobs.FirstOrDefault() is not {Piece:>0} job||a.At!=job.Goal||  // ↳ Erst am Platz und bei laufender Pause.
             v.OwnHouse is not {House:{} plan} home||job.Id!=home.Id||plan.Item(job.Piece) is not {} piece)return null;  // ↳ Nur ein Stück des gebauten Hauses.
+        double from=Valley.ClimbSeconds(job),stay=Valley.Length(job)-2*from;  // ↳ Weg hinauf und Dauer am Platz, im Erdgeschoss die ganze Pause.
+        if(stay<=0||a.Work<from||a.Work>from+stay||(job.Climb>0?plan.UseSpot(piece):job.Goal) is not Cell spot)return null;  // ↳ Auf der Treppe kein Sitzweg, oben gilt der Platz im Geschoss des Stücks.
         var front=piece.Facing switch{1=>Vector3.Right,2=>Vector3.Forward,3=>Vector3.Left,_=>Vector3.Back};  // ↳ Vorderseite: 0 Süd, 1 Ost, 2 Nord, 3 West.
-        var cell=piece.Covers(job.Goal)?job.Goal:new Cell(job.Goal.X-(int)front.X,job.Goal.Z-(int)front.Z);  // ↳ Sitzzelle am Platz, beim Sofa der Platz vor dem Platz.
+        var cell=piece.Covers(spot)?spot:new Cell(spot.X-(int)front.X,spot.Z-(int)front.Z);  // ↳ Sitzzelle am Platz, beim Sofa der Platz vor dem Platz.
         var centre=new Vector3(cell.X+.5f,0,cell.Z+.5f);  // ↳ Mitte des Sitzes, die Höhe ergänzt der Bodenkontakt.
         float top=piece.Kind.Form switch{"barhocker"=>.78f,"pouf"=>.4f,"sitzsack"=>.36f,"stuhl" or "sprossenstuhl" or "hocker"=>.47f,"schaukelstuhl"=>.46f,"chaiselongue"=>.48f,_=>.51f};  // ↳ Sitzhöhe wie im Möbelmodell.
-        float step=cell==job.Goal?.2f:.42f;  // ↳ Auf dem Stuhl vor die Sitzfläche treten, vor dem Sessel bis an seine Vorderkante.
-        return new(home,Basis.Identity,centre+front*step,centre-front*(float)ChairPosition.HipBack,Mathf.Atan2(front.X,front.Z),(float)(a.Work/Valley.Length(job)),top-Architecture.TerraceSeatTop);  // ↳ Antritt, Hüfte hinter der Sitzmitte, Blick nach vorn.
+        float step=cell==spot?.2f:.42f;  // ↳ Auf dem Stuhl vor die Sitzfläche treten, vor dem Sessel bis an seine Vorderkante.
+        return new(home,Basis.Identity,centre+front*step,centre-front*(float)ChairPosition.HipBack,Mathf.Atan2(front.X,front.Z),(float)((a.Work-from)/stay),top-Architecture.TerraceSeatTop);  // ↳ Antritt, Hüfte hinter der Sitzmitte, Blick nach vorn.
     }  // ↳ Ende von HomeSeat
     // Where the figure is drawn: on the way to the chair during a break, otherwise at its logical place.
-    internal static Vector3 Drawn(Valley v,Agent a)=>Break(v,a) is {} route?route.Point(WorldView.Locate(a)):WorldView.Locate(a);  // ↳ Drawn liefert je nach Break(v,a) is {} route entweder route.Point… oder WorldView.Locate…
+    internal static Vector3 Drawn(Valley v,Agent a){  // ↳ Auf dem Weg zum Stuhl, auf der Treppe und oben im Eigenheim, sonst am logischen Ort.
+        if(Stairway(v,a) is {} way){var at=way.Point;if(!way.Moving&&Break(v,a) is {} seat)at=seat.Point(at);return at+Vector3.Up*way.Floor;}  // ↳ Oben um die Höhe des Bodens über dem Hausboden versetzt (BP-021.31).
+        return Break(v,a) is {} route?route.Point(WorldView.Locate(a)):WorldView.Locate(a);  // ↳ Sonst wie bisher, die Höhe ergänzt der Bodenkontakt.
+    }  // ↳ Ende von Drawn
     bool SeatStep(Valley v,Agent a,ref Vector3 at){  // ↳ Definiert SeatStep mit Rückgabetyp bool
         seat=seatIn=seatApproach=seatHold=deck=deckHeight=seatLift=0;  // ↳ Ohne Pause steht die Figur auf dem Boden.
         if(Break(v,a) is not {} route)return false;  // ↳ Liefert false, falls Break(v,a) is not {} route

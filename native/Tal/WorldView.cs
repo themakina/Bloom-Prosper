@@ -632,14 +632,15 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
-            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming&&a.Action is not ("shower" or "bathe"))&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf, nicht auf dem Streifzug im Umland (BP-093.01) und nicht unter der Dusche oder in der Wanne (BP-021.41), niemand im Haus.
+            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming&&(a.Action is not ("shower" or "bathe")||Person.Stairway(v,a) is {Moving:true}))&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf, nicht auf dem Streifzug im Umland (BP-093.01) und nicht unter der Dusche oder in der Wanne (BP-021.41), niemand im Haus.
             person.Place(this,person.BesideSmallBed(v,a,person.WorkPosition(v,a),Eye.GlobalPosition,paused?0:dt,Ego&&a==v.Player));  // ↳ Ort aus dem Kern, ohne Auftrag auf einem kleinen Beet am Rand. Die Ego-Ansicht bleibt an der Zelle (BP-136.07).
             var companion=v.Companion(a);  // ↳ Initialisiert companion mit v.Companion(a)
             // A household in the garden centre looks at its rack, at the till or at the customer ahead.
             var guest=a.Id>=2?v.GuestOf(a.Id):null;  // ↳ Initialisiert guest mit je nach a.Id>=2 entweder v.GuestOf(a.Id) oder null
             int place=v.TillPlace(a.Id);  // ↳ Initialisiert place mit v.TillPlace(a.Id)
             Vector3 direction=Vector3.Zero;  // ↳ Initialisiert direction mit Vector3.Zero
-            if(a.Next is Cell next)direction=Grid(next)-person.Position;  // ↳ Setzt direction auf Grid(next)-person.Position, falls a.Next is Cell next
+            if(person.OnStairs)direction=person.StairHeading;  // ↳ Auf der Treppe in Gehrichtung (BP-021.31).
+            else if(a.Next is Cell next)direction=Grid(next)-person.Position;  // ↳ Setzt direction auf Grid(next)-person.Position, falls a.Next is Cell next
             else if(place==0&&a.Jobs.Count==0&&a.At==v.TillSpot(0))direction=Grid(v.Hall.Counter)-Grid(v.Hall.Checkout);  // ↳ Sonst gilt die Bedingung place==0&&a.Jobs.Count==0&&a.At==v…
             else if(place>0&&a.At==v.TillSpot(place))direction=Grid(v.TillSpot(place-1))-person.Position;  // ↳ Sonst gilt die Bedingung place>0&&a.At==v.TillSpot(place)
             else if(guest is {Stop:>0,Leaving:false}&&a.Jobs.Count==0&&v.Hall.Bay(guest.Wanted[guest.Stop-1]) is {} rack&&rack.Access==a.At)  // ↳ Sonst gilt die Bedingung guest is {Stop:>0,Leaving:false}&&a.Jobs…
@@ -682,6 +683,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             var order=v.PendingPurchase;  // ↳ Initialisiert order mit v.PendingPurchase
             bool carrying=order is {OnBoard:>0}&&order.Carrier==a.Id;  // ↳ Initialisiert carrying mit order is {OnBoard:>0}&&order.Carrier==a.Id
             if(pose=="idle"&&person.BedHeading.LengthSquared()>1e-8f)pose="walk";  // ↳ Den Schritt an den Rand des kleinen Beets geht die Figur, mit Last trägt sie (BP-136.07).
+            if(person.OnStairs)pose="walk";  // ↳ Hinauf und hinab geht die Figur, erst oben am Stück beginnt die Tätigkeit (BP-021.31).
             if(carrying&&pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls carrying&&pose=="walk"
             if(carrying&&pose=="idle")pose="holding";  // ↳ Setzt pose auf "holding", falls carrying&&pose=="idle"
             if(pose=="return")pose="deliver";  // ↳ Setzt pose auf "deliver", falls pose=="return"
@@ -723,7 +725,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 or "store" or "empty_can" or "water" or "roots" or "hen_water";  // ↳ Ergänzt den Wert für carryCan
             if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";  // ↳ Setzt pose auf je nach pose=="walk" entweder "carry_can" oder "hold_can", falls carryCan
             person.WaterMotion(v,job,carryCan);  // ↳ Ruft person.WaterMotion auf
-            person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");  // ↳ Ruft person.Pose auf
+            person.Pose(clock,(float)a.Metres+person.StairMetres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");  // ↳ Schritte nach Weg und Treppe, Haltung nach Fortschritt.
             person.PressGrass(windMap);  // ↳ Erst nach Ausweichdrehung, Beladung und Absenken den Reifenkontakt setzen
             if(mine&&!paused&&dt>0)  // ↳ Ruft person.LeaveTracks auf, falls mine&&!paused&&dt>0
                 person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.SnowCover>.13f);  // ↳ Ruft person.LeaveTracks auf

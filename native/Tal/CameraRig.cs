@@ -154,13 +154,14 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         if(Ego){EgoCamera(v,dt,instant);return;}  // ↳ Die Ego-Ansicht setzt das Auge selbst in den Kopf der Hofperson.
         if(tracked==1&&!v.HelperPresent)Follow=false;  // ↳ Setzt Follow auf false, falls tracked==1&&!v.HelperPresent
         // An employee leaves the farm at the end of the shift. The camera then stays where it is.
+        float storeyLift=0;  // ↳ Höhe der gefolgten Figur über dem Gelände, oben im Eigenheim ein Geschoss (BP-021.31).
         if(tracked is int actor){  // ↳ Führt den Zweig aus, wenn tracked is int actor
-            if(Someone(v,actor) is {} followed)Target=Person.Drawn(v,followed);  // ↳ Setzt Target auf Person.Drawn(v,followed), falls Someone(v,actor) is {} followed
+            if(Someone(v,actor) is {} followed){Target=Person.Drawn(v,followed);storeyLift=Target.Y;}  // ↳ Ziel an der gezeichneten Figur samt ihrer Höhe im Haus.
             else Follow=false;  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung tracked is int actor
         int turn=v.Hall.Turn,limit=v.Hall.LimitZ+v.Hall.Shift,end=54+v.Hall.Shift;  // ↳ Legt turn, limit vom Typ int an
         Target.X=Math.Clamp(Target.X,turn switch{2=>-73,3=>limit,1=>-end,_=>-35},turn switch{0=>73,1=>-limit,3=>end,_=>35});  // ↳ Hallenlänge und neue Wohnstraßen mit dem Weltstart drehen.
-        Target.Z=Math.Clamp(Target.Z,turn switch{3=>-73,0=>limit,2=>-end,_=>-35},turn switch{1=>73,2=>-limit,0=>end,_=>35});Target.Y=Rise(Target.X,Target.Z);  // ↳ Auch die äußersten Wohnplätze bleiben mit der Kamera erreichbar.
+        Target.Z=Math.Clamp(Target.Z,turn switch{3=>-73,0=>limit,2=>-end,_=>-35},turn switch{1=>73,2=>-limit,0=>end,_=>35});Target.Y=Rise(Target.X,Target.Z)+storeyLift;  // ↳ Auch die äußersten Wohnplätze bleiben mit der Kamera erreichbar, oben im Haus blickt sie auf das Geschoss.
         Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch,.19f,1.53f)
         Ease(dt,instant);  // ↳ Ruft Ease auf
         float height=facadeHeight;  // ↳ Initialisiert height mit facadeHeight

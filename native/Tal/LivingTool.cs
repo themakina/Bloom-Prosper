@@ -77,7 +77,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Wohnens.
             int room=r;var mood=plan.Mood(r);var uses=plan.UsesIn(r).ToArray();bool chosen=pick==r;  // ↳ Wirkung, Nutzungen und Wahl.
             string name=plan.RoomName(r),wears=$"{mood.Name} {HomeLife.Signed(mood.Percent)}";  // ↳ Name und Wirkung in Worten.
             string id=name.StartsWith("Raum ",StringComparison.Ordinal)?name:"Raum "+name;  // ↳ Bedienname „Raum Küche“, ein Raum ohne Nutzung heißt schon „Raum 2“.
-            var ink=RowCard(new(Left,top,Span,44),id,()=>{App.SetHouseLevel(plan.RoomLevel(room));App.PickRoom(room);},chosen,tip:$"{name}   ·   {plan.Size(r)}   ·   {HouseCatalog.StoreyName(plan.RoomLevel(r))}   ·   {wears}");  // ↳ Klick wählt den Raum und zeigt sein Geschoss.
+            var ink=RowCard(new(Left,top,Span,44),id,()=>{App.SetHouseLevel(plan.RoomLevel(room));App.PickRoom(room);},chosen,tip:plan.TopLevel>0?$"{name}   ·   {plan.Size(r)}   ·   {HouseCatalog.StoreyName(plan.RoomLevel(r))}   ·   {wears}":$"{name}   ·   {plan.Size(r)}   ·   {wears}");  // ↳ Klick wählt den Raum und zeigt sein Geschoss, das Geschoss steht nur bei mehreren Geschossen dabei.
             Gist($"{name}   ·   {plan.Size(r)}",Left+12,top+14,220,17,ink);T(wears,Left+232,top+14,103,15,ink,false,false,true);  // ↳ Name und Größe links, Wirkung rechts.
             string use=uses.Length==0?"Ohne Nutzung":string.Join("   ·   ",uses.Select(u=>u.Ready?u.Name:u.Name+" gesperrt"));  // ↳ Nutzungen in einer Zeile.
             Gist(use,Left+12,top+33,323,15,chosen?ink:uses.Any(u=>!u.Ready)?Coral:Fade);  // ↳ Gesperrte Nutzung in Koralle.

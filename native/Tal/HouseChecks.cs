@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
 {  // ↳ Beginn von Main
     // Hausbau im Spiel (BP-021.25 bis 021.27, BP-014.03). Geprüft werden der Verweis „Eigenheim“ am Landhaus auch bei großer Schrift, das
-    // Fenster mit neun Werkzeugen, Raum, Tür und Fenster mit der Maus auf der Karte, Strg + Z und „Wiederholen“, Boden,
+    // Fenster mit zehn Werkzeugen samt Treppe, Raum, Tür und Fenster mit der Maus auf der Karte, Strg + Z und „Wiederholen“, Boden,
     // Wandbelag und Fassade für den ganzen Raum, die falsche Wandseite, das Dach, das Entwurfsmodell in drei Ansichten,
     // Esc während eines Zugs, „Bauen“ mit Buchung, das gebaute Haus in der Welt und beim Zielen, „Umbauen“ am Eigenheim
     // mit einem zweiten Raum, Speichern und Laden sowie die Hofsuche und die Hilfe F1. Am Ende gelten die Bedienregeln.
