@@ -423,6 +423,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             advice:$"20 % schneller in {Valley.FieldName(courseField)}. Der Stundenlohn steigt einmalig um {Euro.Show(Valley.FocusPremium)}.");  // ↳ Übergibt $"20 % schneller in {Valley.FieldName…
         RiskButton(1302,380,143,36,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",  // ↳ Ruft RiskButton auf
             advice:V.Severance(w)>0?$"Abfindung {Euro.Show(V.Severance(w))}. Du bestätigst im nächsten Schritt.":"Aushilfen gehen ohne weitere Kosten. Du bestätigst im nächsten Schritt.");  // ↳ Übergibt V.Severance(w)>0?$"Abfindung {Euro.Show(V…
+        CrewMemory(key);  // ↳ Haltung, Wirkung und die stärksten Erinnerungen darunter (BP-083.05).
     }  // ↳ Ende von TeamGrowth
 
     // Who can do which open job, from when until when and for which share of the wage.
@@ -549,7 +550,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         const int rows=4;var zones=V.S.Zones;  // ↳ Vier ausreichend hohe Reihen mit je sieben Wahlmöglichkeiten.
         zoneRankPage=Math.Clamp(zoneRankPage,0,Math.Max(0,(zones.Count-1)/rows));  // ↳ Nach einem Abbau auf der letzten gültigen Seite bleiben.
         T("BEETGRUPPE",546,210,150,14,Fade);T("STUFE FÜR ALLE FREIEN ARBEITEN DER ZONE",706,210,720,14,Fade);  // ↳ Vorrang einer Aufgabe verändert keine bereits vergebene Arbeit.
-        if(zones.Count==0)Hint($"Öffne mit {App.Shortcut("zones")} die Zonenauswahl. Markiere deine Beete und wähle Zone speichern.",546,260,850,Ink,18,24);  // ↳ Ohne Gruppen den Weg zur ersten Auswahl nennen.
+        if(zones.Count==0)Hint($"Öffne mit {Bound("zones")} die Zonenauswahl. Markiere deine Beete und wähle Zone speichern.",546,260,850,Ink,18,24);  // ↳ Ohne Gruppen den Weg zur ersten Auswahl nennen, mit der belegten Taste (BP-105.07).
         for(int i=0;i<rows&&zoneRankPage*rows+i<zones.Count;i++){  // ↳ Nur die gewählte Seite zeichnen.
             int n=zoneRankPage*rows+i+1,y=228+62*i;var zone=zones[n-1];  // ↳ Die Nummer bleibt mit dem Zonenfenster identisch.
             Box(530,y,915,54,i%2==0?StaffRow:StaffRowAlt,11);T($"Zone {n}",546,y+17,150,16,Ink);  // ↳ Den sichtbaren Namen von der gespeicherten Kennung trennen.
@@ -635,7 +636,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von StaffRanks
 
     void StaffApplicants(List<Worker> crew){  // ↳ Definiert die Aktion StaffApplicants
-        var all=Applicant.All;  // ↳ Initialisiert all mit Applicant.All
+        var all=V.Applicants;  // ↳ Personen im Tal und Beschäftigte, die neueste Ankunft zuerst (BP-025.18).
         const int rows=6;  // ↳ Initialisiert rows mit 6
         applicantPage=Math.Clamp(applicantPage,0,(all.Count-1)/rows);  // ↳ Setzt applicantPage auf den begrenzten Wert aus (applicantPage,0,(all.Count-1)/rows)
         if(all.All(a=>a.Key!=hireKey))hireKey=(all.FirstOrDefault(a=>V.HireBlock(a.Key)=="")??all[0]).Key;  // ↳ Setzt hireKey auf (all.FirstOrDefault(a=>V.HireBlock(a.Key)=…, falls all.All(a=>a.Key!=hireKey)
@@ -655,8 +656,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(card.Name,1000,188,445,27,Ink,false,true);  // ↳ Ruft T auf
         T($"{card.Trade}   ·   Lohnwunsch {Euro.Show(card.Rate)} je Stunde",1000,218,445,16,Fade);  // ↳ Ruft T auf
         Paragraph(card.Story,1000,250,440,Ink,3,16,22);  // ↳ Ruft Paragraph auf
+        T(V.StayText(card),1000,320,445,15,V.Employee(card.Key)!=null?Green:Fade);  // ↳ Wie lange die Person im Tal bleibt oder seit wann sie auf dem Hof arbeitet (BP-025.18).
         for(int i=0;i<Valley.StaffFields.Length;i++){  // ↳ Wiederholt den Schritt, solange i<Valley.StaffFields.Length
-            int y=336+29*i,level=card.Skills[i];  // ↳ Legt y, level vom Typ int an
+            int y=352+26*i,level=card.Skills[i];  // ↳ Vier Zeilen der Fähigkeiten unter der Zeile zum Aufenthalt.
             T(Valley.FieldName(Valley.StaffFields[i]),1000,y,190,16,Ink);  // ↳ Ruft T auf
             Meter(1194,y-3,110,level/5.0,Green);  // ↳ Ruft Meter auf
             T(Valley.LevelNames[level],1312,y,133,15,Fade,right:true);  // ↳ Ruft T auf

@@ -413,7 +413,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool WindowDragging=>grab||resize;  // ↳ WindowDragging liefert grab||resize
     bool settingsCamera;  // ↳ Legt settingsCamera vom Typ bool an
     void CameraPanel(){  // ↳ Definiert die Aktion CameraPanel
-        Side("Ansicht    /    "+App.Shortcut("camera"),"Kamera",570);  // ↳ Ruft Side auf
+        Side("Ansicht    /    "+Bound("camera"),"Kamera",570);  // ↳ Fensterkopf mit der belegten Taste der Kamera (BP-105.07).
         if(settingsCamera){  // ↳ Führt den Zweig aus, wenn settingsCamera
             var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
             RangeField("view-travel","Bewegen",Left,225,Span,p.Travel,30,180,n=>p.Travel=n,"%",5);  // ↳ Ruft RangeField auf
@@ -422,7 +422,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
             Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");  // ↳ Ruft Toggle auf
             Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");  // ↳ Ruft Toggle auf
-            T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Ruft T auf
+            T($"Zoom   {Bound("in")} / {Bound("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Zoomtasten wie in der Tastenübersicht, etwa Bild↑ statt Pageup (BP-105.07).
             T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);  // ↳ Zeichnet den Text „Alt + linke Taste ziehen dreht und neigt.“
             Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);  // ↳ Bietet „Tastenbelegung öffnen“ als Aktion an
             Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.EgoMouse=true;p.Travel=p.ZoomRate=p.PadRate=App.CameraSpeed=100;},size:16);  // ↳ Setzt auch das Stick-Tempo des Gamepads zurück (BP-100.08).
@@ -439,7 +439,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);  // ↳ Ruft T auf
         T("Scrollen oder Finger spreizen zum Zoomen.",Left,533,Span,16,Ink);  // ↳ Zeichnet den Text „Scrollen oder Finger spreizen zum Zoomen.“
         T("Umschalt + Scrollen dreht, Alt neigt.",Left,555,Span,16,Ink);  // ↳ Zeichnet den Text „Umschalt + Scrollen dreht, Alt neigt.“
-        ChoiceButton(Left,575,150,38,"Ego-Ansicht",App.ToggleEgo,View.Ego,size:16,control:"Ego-Ansicht",advice:"Aus den Augen der Hofperson gehen und arbeiten. Taste "+App.Shortcut("ego")+".");  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
+        ChoiceButton(Left,575,150,38,"Ego-Ansicht",App.ToggleEgo,View.Ego,size:16,control:"Ego-Ansicht",advice:"Aus den Augen der Hofperson gehen und arbeiten. Taste "+Bound("ego")+".");  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03), der Rat nennt die belegte Taste (BP-105.07).
         Button(Left+158,575,Span-158,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Bietet „Steuerung & Touchpad“ als Aktion an
         Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);  // ↳ Bietet „Nach Norden“ als Aktion an
         Button(1380,624,173,42,"Zum Hof",App.GoHome,true);  // ↳ Bietet „Zum Hof“ als Aktion an

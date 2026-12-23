@@ -9,8 +9,13 @@ public enum Contract { Aushilfe, Teilzeit, Vollzeit }  // ↳ Definiert die Aufz
 // Applicants are fixed content. Only people who were hired enter a save.
 public sealed record Applicant(string Key,string Name,string Trade,int[] Skills,decimal Rate,string Trait,Contract Wish,string Story)  // ↳ Definiert den Datensatz Applicant
 {  // ↳ Beginn von Applicant
-    // Only the figure in the world needs this.
+    // Only the figure in the world needs this. Seit BP-025.18 wählt die Hofpost danach auch „Er“ oder „Sie“.
     public bool Male {get;init;}  // ↳ Definiert die Eigenschaft Male vom Typ bool
+    // BP-025.18 · Ankunft, Jahreszeiten im Tal und Wegzug stehen in Personal.psv. Der Spielstand speichert dafür nichts.
+    public int Arrives {get;init;}  // ↳ Jahreszeit seit dem ersten Frühling, ab der die Person im Tal ist, 0 heißt seit Spielbeginn.
+    public int Seasons {get;init;}=15;  // ↳ Jahreszeiten im Tal als Bits: 1 Frühling, 2 Sommer, 4 Herbst, 8 Winter.
+    public int Leaves {get;init;}=-1;  // ↳ Letzte Jahreszeit im Tal in derselben Zählung, -1 heißt dauerhaft.
+    public IReadOnlyList<string> Reasons {get;init;}=[];  // ↳ Anlässe für Urlaubswünsche, je ein ganzer Satz über die Person.
     public static readonly IReadOnlyList<Applicant> All=Read();  // ↳ Initialisiert All mit Read()
     public static Applicant? Find(string key)=>All.FirstOrDefault(a=>a.Key==key);  // ↳ Find liefert den ersten Treffer oder den Standardwert aus All
     public int Number=>All.ToList().IndexOf(this);  // ↳ Number liefert All.ToList().IndexOf(this)
@@ -27,21 +32,45 @@ public sealed record Applicant(string Key,string Name,string Trade,int[] Skills,
         using var stream=typeof(Applicant).Assembly.GetManifestResourceStream("Personal.psv")!;  // ↳ Initialisiert stream mit typeof(Applicant).Assembly…
         using var file=new StreamReader(stream);  // ↳ Initialisiert file mit ein neues Objekt vom Typ StreamReader
         while(file.ReadLine() is {} row){  // ↳ Wiederholt den Block, solange file.ReadLine() is {} row
-            if(row.Trim().Length==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls row.Trim().Length==0
+            if(row.Trim().Length==0||row.StartsWith('#'))continue;  // ↳ Überspringt Leerzeilen und die Erläuterung der Spalten mit #.
             var a=row.Split('|');  // ↳ Initialisiert a mit row.Split('|')
-            if(a.Length!=12||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||people.Any(p=>p.Key==a[0]||p.Name==a[1])||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls a.Length!=12||a.Any(string…
-               a[2] is not ("w" or "m")||a[9] is not ("kraeftig" or "wetterfest" or "lernfreudig" or "gelassen" or "ausdauernd")||  // ↳ Ergänzt die Bedingung a.Length!=12||a.Any(string…
-               !Enum.TryParse<Contract>(a[10],true,out var wish)||!Enum.IsDefined(wish)||  // ↳ Ergänzt die Bedingung a.Length!=12||a.Any(string…
-               !decimal.TryParse(a[8],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal rate)||  // ↳ Ergänzt die Bedingung a.Length!=12||a.Any(string…
-               rate is <1.5m or >6m||!Euro.Valid(rate))  // ↳ Ergänzt die Bedingung a.Length!=12||a.Any(string…
+            if(a.Length!=16||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||people.Any(p=>p.Key==a[0]||p.Name==a[1])||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls nicht genau 16 Spalten gefüllt sind oder Schlüssel und Name doppelt vorkommen
+               a[2] is not ("w" or "m")||a[9] is not ("kraeftig" or "wetterfest" or "lernfreudig" or "gelassen" or "ausdauernd")||  // ↳ Ergänzt die Bedingung um Form und Eigenart
+               !Enum.TryParse<Contract>(a[10],true,out var wish)||!Enum.IsDefined(wish)||  // ↳ Ergänzt die Bedingung um den Vertragswunsch
+               !decimal.TryParse(a[8],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal rate)||  // ↳ Ergänzt die Bedingung um den Lohnwunsch als Zahl
+               rate is <1.5m or >6m||!Euro.Valid(rate))  // ↳ Ergänzt die Bedingung um den erlaubten Lohnbereich von 1,50 bis 6 €
                 throw new InvalidDataException("Personal · unvollständige oder doppelte Bewerbung bei "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
             var skills=a[4..8].Select(x=>int.TryParse(x,NumberStyles.None,CultureInfo.InvariantCulture,out int n)&&n is >=0 and <=5?n:-1).ToArray();  // ↳ Initialisiert skills mit ein Array aus a[4..8].Select(x=>int.TryParse(x…
             if(skills.Contains(-1)||skills.Sum()==0)throw new InvalidDataException("Personal · Fähigkeiten bei "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls skills.Contains(-1)||skills.Sum()==0
-            people.Add(new(a[0],a[1],a[3],skills,rate,a[9],wish,a[11]){Male=a[2]=="m"});  // ↳ Ergänzt new(a[0],a[1],a[3],skills,rate,a… in people
+            var (arrives,seasons,leaves,reasons)=Stay(a);  // ↳ Ankunft, Jahreszeiten, Wegzug und Anlässe geprüft lesen.
+            people.Add(new(a[0],a[1],a[3],skills,rate,a[9],wish,a[11]){Male=a[2]=="m",Arrives=arrives,Seasons=seasons,Leaves=leaves,Reasons=reasons});  // ↳ Ergänzt die Bewerbung samt Aufenthalt und Anlässen in people
         }  // ↳ Ende von while-Schleife
-        if(people.Count is <3 or >12)throw new InvalidDataException("Personal · Bewerberzahl.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls people.Count is <3 or >12
+        if(people.Count is <3 or >40)throw new InvalidDataException("Personal · Bewerberzahl.");  // ↳ Höchstens 40, so bleiben die Figuren ab Kennung 10 unter 50.
+        if(people.Count(p=>p.Arrives==0&&(p.Seasons&1)!=0)<3)throw new InvalidDataException("Personal · Zu Spielbeginn braucht das Tal drei Bewerbungen.");  // ↳ Der Lernweg Personal beginnt im ersten Frühling.
         return people.AsReadOnly();  // ↳ Liefert people.AsReadOnly()
     }  // ↳ Ende von Read
+    // Liest die Spalten 13 bis 16. Die Jahreszeiten liegen lückenlos im Jahreskreis, Ankunft und Wegzug fallen in eine davon.
+    static (int Arrives,int Seasons,int Leaves,string[] Reasons) Stay(string[] a){  // ↳ Lehnt jede unstimmige Angabe mit dem Schlüssel der Person ab.
+        InvalidDataException Bad(string what)=>new($"Personal · {what} bei {a[0]}");  // ↳ Fehlertext mit Spalte und Schlüssel.
+        if(!int.TryParse(a[12],NumberStyles.None,CultureInfo.InvariantCulture,out int arrives)||arrives>400)throw Bad("Ankunft");  // ↳ Höchstens hundert Jahre nach Spielbeginn.
+        int seasons=0,last=-1;  // ↳ Bits der Jahreszeiten und die zuletzt gelesene Ziffer.
+        foreach(char c in a[13]){  // ↳ Ziffern 0 bis 3 aufsteigend und ohne Wiederholung.
+            if(c is <'0' or >'3'||c-'0'<=last)throw Bad("Jahreszeiten");  // ↳ Unbekannte oder doppelte Jahreszeit.
+            last=c-'0';seasons|=1<<last;  // ↳ Setzt das Bit der Jahreszeit.
+        }  // ↳ Ende der Jahreszeiten.
+        int starts=Enumerable.Range(0,4).Count(i=>(seasons>>i&1)!=0&&(seasons>>((i+3)%4)&1)==0);  // ↳ Zählt, wie oft ein Aufenthalt im Jahreskreis beginnt.
+        if(seasons==0||seasons!=15&&starts!=1)throw Bad("Jahreszeiten mit Lücke");  // ↳ Genau ein Aufenthalt je Jahr, sonst ganzjährig.
+        int leaves=-1;  // ↳ Ohne Angabe bleibt die Person dauerhaft.
+        if(a[14]!="-"&&(!int.TryParse(a[14],NumberStyles.None,CultureInfo.InvariantCulture,out leaves)||leaves<arrives))throw Bad("Wegzug");  // ↳ Der Wegzug liegt nicht vor der Ankunft.
+        if((seasons>>(arrives%4)&1)==0||leaves>=0&&(seasons>>(leaves%4)&1)==0)throw Bad("Ankunft oder Wegzug außerhalb der Jahreszeiten");  // ↳ Beide fallen in eine Jahreszeit im Tal.
+        if(a[11].Length>150)throw Bad("Lebenslauf länger als drei Zeilen");  // ↳ Das Fenster Personal zeigt den Lebenslauf in höchstens drei Zeilen.
+        string[] other=a[2]=="m"?["Sie","Ihr","Ihre","Ihrem","Ihren"]:["Er","Sein","Seine","Seinem","Seinen"];  // ↳ Fürwörter, die nicht zur Person passen.
+        var reasons=a[15].Split(';');  // ↳ Ein ganzer Satz je Anlass.
+        if(reasons.Length>6||reasons.Any(r=>r.Length is <12 or >90||r.Trim()!=r||!char.IsUpper(r[0])||!r.EndsWith('.')||  // ↳ Höchstens sechs vollständige Sätze mit Punkt am Ende.
+           r[..^1].Contains('.')||r.Contains('…')||other.Contains(r.Split(' ')[0])))  // ↳ Ein Satz je Anlass, ein Fürwort am Anfang passt zur Person.
+            throw Bad("Anlässe");  // ↳ Lehnt unvollständige oder unpassende Anlässe ab.
+        return (arrives,seasons,leaves,reasons);  // ↳ Liefert die geprüften Angaben.
+    }  // ↳ Ende von Stay
 }  // ↳ Ende von Applicant
 
 public sealed record WageSlip(int Day,string Who,int Minutes,decimal Amount,string Kind);  // ↳ Definiert den Datensatz WageSlip
@@ -240,6 +269,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string HireBlock(string key){  // ↳ Definiert HireBlock mit Rückgabetyp string
         if(Applicant.Find(key) is not {} card)return "Diese Bewerbung gibt es nicht.";  // ↳ Liefert "Diese Bewerbung gibt es nicht.", falls Applicant.Find(key) is not {} card
         if(Employee(key)!=null)return $"{card.Name} arbeitet bereits auf deinem Hof.";  // ↳ Liefert $"{card.Name} arbeitet bereits auf deinem…, falls Employee(key)!=null
+        if(!InValley(card))return AwayText(card);  // ↳ BP-025.18 · Nur wer gerade im Tal ist, nimmt ein Angebot an.
         if(Crew.Count()>=CrewLimit)return $"Dein Hof beschäftigt höchstens {CrewLimit} Angestellte. Mira bleibt als Verkaufshilfe zusätzlich buchbar.";  // ↳ Liefert $"Dein Hof beschäftigt höchstens…, falls Crew.Count()>=CrewLimit
         if(S.Staff?.Crew.Find(w=>w.Key==key) is {Left:true} past&&F.Day<past.Gone+7)  // ↳ Liefert $"{card.Name} ist erst ab Tag {past.Gone…, falls S.Staff?.Crew.Find(w=>w.Key==key) is…
             return $"{card.Name} ist erst ab Tag {past.Gone+7} wieder offen für ein Angebot.";  // ↳ Liefert $"{card.Name} ist erst ab Tag {past.Gone…
@@ -342,6 +372,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Dismiss
     void Leave(Worker w){  // ↳ Definiert die Aktion Leave
         w.Left=true;w.Lead=false;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;  // ↳ Setzt w.Left auf true
+        ForgetPeople(CrewCircle,w.Key);  // ↳ Mit dem Weggang endet auch das Gedächtnis dieser Person am Hof (BP-083.05).
     }  // ↳ Ende von Leave
     void Slip(Worker w,int minutes,decimal amount,string kind){  // ↳ Definiert die Aktion Slip
         var roll=S.Staff!.Payroll;  // ↳ Initialisiert roll mit S.Staff!.Payroll
@@ -353,6 +384,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");  // ↳ Meldet die Ablehnung „Diese Person arbeitet nicht auf deinem Hof.“, falls Employee(key) is not {} w
         if(w.Rate+RaiseStep>RateCeiling)return No("Mehr Lohn ist in diesem Tal nicht üblich.");  // ↳ Meldet die Ablehnung „Mehr Lohn ist in diesem Tal nicht üblich.“, falls w.Rate+RaiseStep>RateCeiling
         w.Rate+=RaiseStep;w.Raises++;w.Content=Math.Min(100,w.Content+8);w.Mood=Math.Min(100,w.Mood+5);Revision++;  // ↳ Ergänzt w.Rate um RaiseStep
+        Memorize(CrewCircle,w.Key,"erhoehung");  // ↳ Die Lohnerhöhung bleibt lange gut in Erinnerung (BP-083.05).
         return Yes($"{w.Name} verdient jetzt {Euro.Show(w.Rate)} je Stunde.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von GiveRaise
     public Result PayBonus(string key){  // ↳ Definiert PayBonus mit Rückgabetyp Result
@@ -360,6 +392,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Payroll.Any(p=>p.Day==F.Day&&p.Who==key&&p.Kind=="Prämie"))return No($"{w.Name} hat heute schon eine Prämie erhalten.");  // ↳ Ruft No auf, falls Payroll.Any(p=>p.Day==F.Day&&p.Who=…
         if(F.Money<BonusAmount)return No($"Eine Prämie kostet {Euro.Show(BonusAmount)}.");  // ↳ Ruft No auf, falls F.Money<BonusAmount
         Pay("Löhne",BonusAmount);Slip(w,0,BonusAmount,"Prämie");  // ↳ Ruft Pay auf
+        Memorize(CrewCircle,w.Key,"praemie");  // ↳ Die Prämie bleibt einige Wochen gut in Erinnerung (BP-083.05).
         w.Mood=Math.Min(100,w.Mood+15);w.Content=Math.Min(100,w.Content+3);Revision++;  // ↳ Setzt w.Mood auf den kleineren Wert aus (100,w.Mood+15)
         return Yes($"Prämie für {w.Name}   ·   −{Euro.Show(BonusAmount)}   ·   Motivation {w.Mood} %");  // ↳ Ruft Yes auf
     }  // ↳ Ende von PayBonus
@@ -384,6 +417,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int target=Level(w,field)+1,days=CourseDays(target,w.Card.Trait);  // ↳ Legt target, days vom Typ int an
         Pay("Fortbildung",CourseFee(target));Slip(w,0,CourseFee(target),"Fortbildung");  // ↳ Ruft Pay auf
         w.Study=new(field,F.Day+days);  // ↳ Setzt w.Study auf eine neue Instanz mit (field,F.Day+days)
+        Memorize(CrewCircle,w.Key,"fortbildung");  // ↳ Die bezahlte Fortbildung bleibt gut in Erinnerung (BP-083.05).
         if(w.Booked is {} b&&b.Day<=w.Study.Until)w.Booked=null;  // ↳ Setzt w.Booked auf null, falls w.Booked is {} b&&b.Day<=w.Study.Until
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"{w.Name} lernt {FieldName(field)} bis Stufe {target} ({LevelNames[target]})   ·   zurück ab Tag {w.Study.Until+1}   ·   −{Euro.Show(CourseFee(target))}");  // ↳ Ruft Yes auf
@@ -410,9 +444,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int day=w.Wish;w.Wish=0;Revision++;  // ↳ Initialisiert day mit w.Wish
         if(!approve){  // ↳ Führt den Zweig aus, wenn !approve
             w.Content=Math.Max(0,w.Content-8);  // ↳ Setzt w.Content auf den größeren Wert aus (0,w.Content-8)
+            Memorize(CrewCircle,w.Key,"urlaub_nein");  // ↳ Der abgelehnte Wunschtag bleibt einige Wochen in Erinnerung (BP-083.05).
             return Yes($"Urlaubswunsch von {w.Name} abgelehnt. Die Schicht am Tag {day} bleibt.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung !approve
         (w.Off??=[]).Add(day);w.Holidays=Math.Max(0,w.Holidays-1);w.Content=Math.Min(100,w.Content+6);  // ↳ Ergänzt day in (w.Off??=[])
+        Memorize(CrewCircle,w.Key,"urlaub_ja");  // ↳ Der gewährte Wunschtag bleibt einige Wochen gut in Erinnerung (BP-083.05).
         return Yes($"{w.Name} hat am Tag {day} bezahlten Urlaub.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von DecideLeave
     public Result GrantLeave(string key,int day){  // ↳ Definiert GrantLeave mit Rückgabetyp Result
@@ -423,7 +459,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if((w.Days>>Weekday(day)&1)==0)return No($"Am Tag {day} hat {w.Name} ohnehin frei.");  // ↳ Ruft No auf, falls (w.Days>>Weekday(day)&1)==0
         if(w.Off?.Contains(day)==true)return No("Dieser Tag ist bereits Urlaub.");  // ↳ Meldet die Ablehnung „Dieser Tag ist bereits Urlaub.“, falls w.Off?.Contains(day)==true
         (w.Off??=[]).Add(day);w.Holidays--;w.Content=Math.Min(100,w.Content+3);  // ↳ Ergänzt day in (w.Off??=[])
-        if(w.Wish==day)w.Wish=0;  // ↳ Setzt w.Wish auf 0, falls w.Wish==day
+        if(w.Wish==day){w.Wish=0;Memorize(CrewCircle,w.Key,"urlaub_ja");}  // ↳ Urlaub genau am Wunschtag erfüllt den Wunsch und bleibt gut in Erinnerung (BP-083.05).
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"{w.Name} hat am Tag {day} bezahlten Urlaub.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von GrantLeave

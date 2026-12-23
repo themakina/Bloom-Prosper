@@ -1,0 +1,233 @@
+using Godot;  // ↳ Baut Wände, Böden, Decke und Dach des Eigenheims als ein Netz je Material.
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
+
+// Darstellung des Eigenheims nach eigenem Grundriss (BP-021.25 bis 021.27). Einzige Quelle ist der HousePlan aus dem Kern.
+// Jedes Wandstück ist einen Meter lang und 16 cm dick. Türen und Fenster sitzen mittig mit 80 cm lichter Breite.
+// „Ganz“ zeigt Decke und Walmdach, „Offen“ volle Wände ohne Dach, „Niedrig“ halbe Wände zum Planen (Stufenplan in ROADMAP.md).
+// Entwürfe nutzen dasselbe Modell ohne Bodenkontakt. Ursprung ist die Mitte der äußersten Wandecken, wie Site.X und Site.Z.
+
+/// <summary>Wie viel vom Eigenheim zu sehen ist.</summary>
+public enum HouseView{Full,Open,Low}  // ↳ Mit Dach, ohne Dach, mit niedrigen Wänden.
+
+public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um das frei geplante Haus.
+{  // ↳ Beginn der Hausdarstellung.
+    internal const float HomeWall=2.6f,HomeLow=1.05f,HomeThick=.16f,HomeDoor=2.1f,HomeSill=.9f;  // ↳ Wandhöhe, Schnitthöhe, Wanddicke, Türsturz und Brüstung in Metern.
+    internal const float OpenFrom=.1f,OpenTo=.9f;  // ↳ Lichte Öffnung im Meterstück, gemeinsam für Modell und Zielhilfe.
+    const float HomeEave=.5f,HomePitch=.62f,HomeRidge=5.5f,HomeFoot=-.2f,HomePlinth=.28f,HomeSkirt=.08f;  // ↳ Dachüberstand, Neigung, Abstand bis zur flachen Dachmitte, Wandfuß unter Gelände, Sockel und Fußleiste.
+    static readonly Dictionary<(string,HouseView),(ArrayMesh Mesh,Vector2[] Sole)> homes=[];  // ↳ Gebaute Häuser und Entwürfe nach sichtbarem Zustand.
+
+    internal static Vector3 HomeCentre(HousePlan plan){  // ↳ Mitte zwischen den äußersten Wandecken, beim gebauten Haus gleich Site.X und Site.Z.
+        if(plan.WallKeys.Count==0)return Vector3.Zero;  // ↳ Ein leerer Entwurf hat keine Lage.
+        int x0=int.MaxValue,z0=int.MaxValue,x1=int.MinValue,z1=int.MinValue;  // ↳ Umgebendes Rechteck der Ecken.
+        foreach(var w in plan.WallKeys){x0=Math.Min(x0,w.X);z0=Math.Min(z0,w.Z);x1=Math.Max(x1,w.End.X);z1=Math.Max(z1,w.End.Z);}  // ↳ Anfang und Ende jedes Stücks.
+        return new((x0+x1)*.5f,0,(z0+z1)*.5f);  // ↳ Mitte in Hofmetern.
+    }  // ↳ Ende von HomeCentre
+
+    internal static MeshInstance3D OwnHome(HousePlan plan,HouseView view,bool draft=false){  // ↳ Ein Netz je sichtbarem Zustand, Entwürfe ohne Bodenkontakt.
+        var key=(plan.Signature,view);  // ↳ Gleiche Häuser teilen sich ihr Netz.
+        if(!homes.TryGetValue(key,out var made)){  // ↳ Nur ein neuer Zustand wird gebaut.
+            if(homes.Count>=24)homes.Clear();  // ↳ Viele Entwurfsschritte füllen den Vorrat nicht unbegrenzt.
+            var b=new Builder();b.Dwelling(plan,view);  // ↳ Wände, Öffnungen, Böden, Decke und Dach.
+            made=(b.Finish(),b.Sole());homes[key]=made;  // ↳ Netz und Bodenkontakt gemeinsam merken.
+        }  // ↳ Ende des Aufbaus.
+        var model=new MeshInstance3D{Name=draft?"Hausentwurf":"Eigenheim",Mesh=made.Mesh};  // ↳ Eigene Instanz für Sichtbarkeit und Lage.
+        if(!draft)bases.Add(model,made.Sole);  // ↳ Nur das gebaute Haus erhält Kontaktschatten am Boden.
+        return model;  // ↳ Die Weltansicht setzt die Lage.
+    }  // ↳ Ende von OwnHome
+
+    // Beläge aus dem Katalog des Kerns: Die Art bestimmt die Oberfläche, der Farbton den Grundton.
+    // Grundtöne bleiben hell, die Oberflächen liefern die Struktur.
+    static Color Shade(int rgb)=>new(((uint)rgb<<8)|0xffu);  // ↳ Farbwert 0xRRGGBB als deckende Godot-Farbe.
+    static (Coat Coat,Color Colour) Covering(string id){  // ↳ Wandbelag je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Coverings,id)??HouseCatalog.Find(HouseCatalog.Coverings,HouseCatalog.Outer)!;  // ↳ Unbekanntes zeigt den Grundputz.
+        return (m.Range switch{"paneel"=>Coat.Timber,"kacheln"=>Coat.Flagstone,"klinker"=>Coat.Brick,"schalung"=>Coat.Siding,"schiefer"=>Coat.Slate,_=>Coat.Lime},Shade(m.Rgb));  // ↳ Holz, Fliesen, Klinker, Schalung und Schiefer, sonst Putz und Tapete.
+    }  // ↳ Ende von Covering
+    static (Coat Coat,Color Colour) Flooring(string id){  // ↳ Bodenbelag je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Floors,id)??HouseCatalog.Find(HouseCatalog.Floors,HouseCatalog.Floor)!;  // ↳ Unbekanntes zeigt die Vorgabe.
+        return (m.Range switch{"fliesen"=>Coat.Flagstone,"estrich"=>Coat.Mineral,"teppich"=>Coat.Canvas,"linoleum"=>Coat.Lime,_=>Coat.Timber},Shade(m.Rgb));  // ↳ Fliesen, Estrich, Teppich und Linoleum, sonst Holzdielen.
+    }  // ↳ Ende von Flooring
+    static (Coat Coat,Color Colour) Roofing(string id){  // ↳ Dachdeckung je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Roofs,id)??HouseCatalog.Find(HouseCatalog.Roofs,HouseCatalog.Roof)!;  // ↳ Unbekanntes zeigt die Vorgabe.
+        return (m.Range=="ziegel"?Coat.Tile:Coat.Slate,Shade(m.Rgb));  // ↳ Schiefer und Holzschindeln teilen die Form kleiner Platten, der Farbton macht das Holz.
+    }  // ↳ Ende von Roofing
+    static Vector2 Grain(Coat coat,float along,float up)=>coat switch{  // ↳ Laufende Meter statt Stückanfang, damit Fugen über Wandstücke weiterlaufen.
+        Coat.Brick=>new(along*.4f,-up*.4f),Coat.Siding=>new(along*.637f,-up*.637f),Coat.Flagstone=>new(along*.313f,-up*.313f),  // ↳ Gleiche Maßstäbe wie an den übrigen Gebäuden.
+        Coat.Timber=>new(up*.54f,along*.95f),_=>new(along*.59f,-up*.59f)  // ↳ Holz mit stehender Faser, Putz und Stein gleichmäßig.
+    };  // ↳ Ende von Grain
+
+    sealed partial class Builder  // ↳ Wände, Öffnungen, Böden und Dach aus dem Grundriss.
+    {  // ↳ Beginn des Hausaufbaus.
+        HousePlan homePlan=null!;Vector3 homeCentre;float homeTop;HouseView homeView;  // ↳ Zustand während eines Aufbaus, nur im Hausbau gesetzt.
+        Dictionary<(int,int),int>? homeJoints;  // ↳ Zahl der Wandstücke je Rasterecke, erst beim Hausbau angelegt.
+
+        internal void Dwelling(HousePlan plan,HouseView view){  // ↳ Baut das ganze Haus in einem Zug.
+            homePlan=plan;homeView=view;homeCentre=HomeCentre(plan);homeTop=view==HouseView.Low?HomeLow:HomeWall;  // ↳ Schnitthöhe nach Ansicht.
+            homeJoints=[];  // ↳ Ecken neu zählen.
+            foreach(var w in plan.WallKeys){homeJoints[w.Start]=homeJoints.GetValueOrDefault(w.Start)+1;homeJoints[w.End]=homeJoints.GetValueOrDefault(w.End)+1;}  // ↳ Beide Enden jedes Stücks.
+            foreach(var w in plan.WallKeys)HomeWallPiece(w);  // ↳ Wände mit Türen und Fenstern.
+            foreach(var c in plan.Cells)HomeFloorPiece(c);  // ↳ Böden nur in geschlossenen Räumen.
+            if(view!=HouseView.Full)return;  // ↳ Offene und niedrige Ansicht zeigen keine Decke und kein Dach.
+            foreach(var c in plan.Cells){var a=HomeLocal(c.X,c.Z)+Y*HomeWall;HomeSheet(Coat.Lime,new("f2ece2"),-Y,a,a+X,a+X+Z,a+Z,Grain(Coat.Lime,c.X,c.Z),Grain(Coat.Lime,c.X+1,c.Z),Grain(Coat.Lime,c.X+1,c.Z+1),Grain(Coat.Lime,c.X,c.Z+1));}  // ↳ Decke je Wohnmeter.
+            HipRoof();  // ↳ Walmdach über dem ganzen Grundriss.
+        }  // ↳ Ende von Dwelling
+
+        Vector3 HomeLocal(float x,float z)=>new(x-homeCentre.X,0,z-homeCentre.Z);  // ↳ Hofmeter in Modellkoordinaten.
+
+        // Ein Viereck mit eigenen Texturkoordinaten. a und b liegen unten und werden leicht abgedunkelt.
+        void HomeSheet(Coat coat,Color col,Vector3 outside,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector2 ua,Vector2 ub,Vector2 uc,Vector2 ud,float low=1){  // ↳ Wie Panel, aber ohne Stückversatz der Textur.
+            if(!surfaces.TryGetValue(coat,out var s)){s=new Batch();surfaces.Add(coat,s);}  // ↳ Eine Oberfläche je Material.
+            var cross=(b-a).Cross(c-a);if(cross.LengthSquared()<1e-12f)return;  // ↳ Entartete Flächen entfallen.
+            bool flip=cross.Dot(outside)>0;var n=outside.Normalized();int i=s.position.Count;  // ↳ Umlaufsinn nach gewünschter Außenseite.
+            s.Add(a,n,ua,Tone(col,low));s.Add(b,n,ub,Tone(col,low));s.Add(c,n,uc,col);s.Add(d,n,ud,col);  // ↳ Vier Ecken.
+            s.indices.Add(i);s.indices.Add(i+(flip?2:1));s.indices.Add(i+(flip?1:2));  // ↳ Erstes Dreieck.
+            s.indices.Add(i);s.indices.Add(i+(flip?3:2));s.indices.Add(i+(flip?2:3));  // ↳ Zweites Dreieck.
+        }  // ↳ Ende von HomeSheet
+        void HomeTri(Coat coat,Color col,Vector3 outside,Vector3 a,Vector3 b,Vector3 c,Vector2 ua,Vector2 ub,Vector2 uc){  // ↳ Ein Dreieck des Dachs.
+            if(!surfaces.TryGetValue(coat,out var s)){s=new Batch();surfaces.Add(coat,s);}  // ↳ Eine Oberfläche je Material.
+            var cross=(b-a).Cross(c-a);if(cross.LengthSquared()<1e-12f)return;  // ↳ Entartete Flächen entfallen.
+            bool flip=cross.Dot(outside)>0;var n=outside.Normalized();int i=s.position.Count;  // ↳ Umlaufsinn nach gewünschter Außenseite.
+            s.Add(a,n,ua,col);s.Add(b,n,ub,col);s.Add(c,n,uc,col);  // ↳ Drei Ecken.
+            s.indices.Add(i);s.indices.Add(i+(flip?2:1));s.indices.Add(i+(flip?1:2));  // ↳ Ein Dreieck.
+        }  // ↳ Ende von HomeTri
+
+        // 0 = freies Ende, 1 = gerade fortgesetzt, 2 = Ecke oder Anschluss. Nur Ecken verlängern das Stück um die halbe Wanddicke.
+        int HomeEnd(WallKey w,bool atStart){  // ↳ Art des Wandendes.
+            var corner=atStart?w.Start:w.End;  // ↳ Betrachtete Rasterecke.
+            if(homeJoints!.GetValueOrDefault(corner)<=1)return 0;  // ↳ Kein weiteres Stück an dieser Ecke.
+            var next=w.AlongX?new WallKey(atStart?w.X-1:w.X+1,w.Z,true):new WallKey(w.X,atStart?w.Z-1:w.Z+1,false);  // ↳ Gleichgerichtetes Nachbarstück.
+            return homePlan.HasWall(next)?1:2;  // ↳ Gerade Fortsetzung oder Ecke.
+        }  // ↳ Ende von HomeEnd
+
+        void HomeWallPiece(WallKey w){  // ↳ Ein Meter Wand samt Öffnung, Laibung und Beschlägen.
+            var dir=w.AlongX?X:Z;var across=w.AlongX?Z:X;var start=HomeLocal(w.X,w.Z);float g0=w.AlongX?w.X:w.Z;  // ↳ Richtung, Vorderseite, Anfang und laufender Meter.
+            int e0=HomeEnd(w,true),e1=HomeEnd(w,false);float t=HomeThick*.5f;  // ↳ Endarten und halbe Dicke.
+            float s0=e0==2?-t:0,s1=e1==2?1+t:1;  // ↳ Ecken schließen sich durch die Verlängerung.
+            bool low=homeView==HouseView.Low;var cap=low?new Color("5b524a"):new Color("e9e1d3");var reveal=new Color("eee5d6");  // ↳ Schnittfarbe im Grundriss, sonst heller Putz.
+            var front=new WallSide(w,true);var back=new WallSide(w,false);  // ↳ Beide gestaltbaren Seiten.
+            Vector3 P(float s,float y,float k)=>start+dir*s+across*k+Y*y;  // ↳ Punkt im Wandstück.
+            void Skin(WallSide side,float a,float b,float y0,float y1){  // ↳ Eine Seite eines Teilstücks mit Sockel oder Fußleiste.
+                float k=side.Front?t:-t;var n=side.Front?across:-across;bool outer=homePlan.Outer(side);  // ↳ Lage und Außenseite.
+                var (coat,col)=Covering(homePlan.SideAt(side));  // ↳ Gewählter Belag.
+                void Band(Coat c,Color colour,float ya,float yb){  // ↳ Ein waagerechtes Band der Seite.
+                    if(yb-ya<.005f)return;  // ↳ Leere Bänder entfallen.
+                    HomeSheet(c,colour,n,P(a,ya,k),P(b,ya,k),P(b,yb,k),P(a,yb,k),Grain(c,g0+a,ya),Grain(c,g0+b,ya),Grain(c,g0+b,yb),Grain(c,g0+a,yb),ya<.5f?.9f:1);  // ↳ Unten etwas dunkler.
+                }  // ↳ Ende von Band
+                if(outer){Band(Coat.Mineral,new("918c80"),y0,Math.Min(y1,HomePlinth));Band(coat,col,Math.Max(y0,HomePlinth),y1);}  // ↳ Außen ein Steinsockel bis 28 cm.
+                else{float floor=Math.Max(y0,0);Band(Coat.Timber,new("ece5d8"),floor,Math.Min(y1,HomeSkirt));Band(coat,col,Math.Max(floor,HomeSkirt),y1);}  // ↳ Innen eine helle Fußleiste über dem Boden.
+            }  // ↳ Ende von Skin
+            void Chunk(float a,float b,float y0,float y1,bool top){  // ↳ Teilstück der Wand mit beiden Seiten und Krone.
+                if(b-a<.005f||y1-y0<.005f)return;  // ↳ Leere Teilstücke entfallen.
+                Skin(front,a,b,y0,y1);Skin(back,a,b,y0,y1);  // ↳ Vorder- und Rückseite.
+                if(top)HomeSheet(Coat.Lime,cap,Y,P(a,y1,-t),P(b,y1,-t),P(b,y1,t),P(a,y1,t),Grain(Coat.Lime,g0+a,-t),Grain(Coat.Lime,g0+b,-t),Grain(Coat.Lime,g0+b,t),Grain(Coat.Lime,g0+a,t));  // ↳ Mauerkrone.
+            }  // ↳ Ende von Chunk
+            void Reveal(Vector3 n,Vector3 a,Vector3 b,Vector3 c,Vector3 d)=>HomeSheet(Coat.Lime,reveal,n,a,b,c,d,new(0,0),new(.1f,0),new(.1f,.6f),new(0,.6f),.94f);  // ↳ Laibungen und Stirnseiten in hellem Putz.
+            if(e0==0)HomeSheet(Coat.Lime,cap,-dir,P(s0,HomeFoot,-t),P(s0,HomeFoot,t),P(s0,homeTop,t),P(s0,homeTop,-t),new(0,0),new(.1f,0),new(.1f,1.6f),new(0,1.6f));  // ↳ Freies Wandende am Anfang.
+            if(e1==0)HomeSheet(Coat.Lime,cap,dir,P(s1,HomeFoot,-t),P(s1,HomeFoot,t),P(s1,homeTop,t),P(s1,homeTop,-t),new(0,0),new(.1f,0),new(.1f,1.6f),new(0,1.6f));  // ↳ Freies Wandende am Schluss.
+            var kind=homePlan.OpeningAt(w);  // ↳ Tür, Fenster oder geschlossene Wand.
+            if(kind==HouseOpening.None){Chunk(s0,s1,HomeFoot,homeTop,true);return;}  // ↳ Geschlossenes Stück.
+            float bottom=kind==HouseOpening.Door?0:HomeSill,head=HomeDoor,shown=Math.Min(head,homeTop);  // ↳ Unterkante, Sturz und sichtbare Oberkante der Öffnung.
+            Chunk(s0,OpenFrom,HomeFoot,homeTop,true);Chunk(OpenTo,s1,HomeFoot,homeTop,true);  // ↳ Beide Pfeiler neben der Öffnung.
+            if(kind==HouseOpening.Window)Chunk(OpenFrom,OpenTo,HomeFoot,Math.Min(bottom,homeTop),homeTop<=bottom);  // ↳ Brüstung unter dem Fenster.
+            if(head<homeTop)Chunk(OpenFrom,OpenTo,head,homeTop,true);  // ↳ Sturz über der Öffnung.
+            if(shown>bottom){  // ↳ Laibungen nur, wenn die Öffnung im Schnitt sichtbar ist.
+                Reveal(dir,P(OpenFrom,bottom,-t),P(OpenFrom,bottom,t),P(OpenFrom,shown,t),P(OpenFrom,shown,-t));  // ↳ Linke Laibung.
+                Reveal(-dir,P(OpenTo,bottom,-t),P(OpenTo,bottom,t),P(OpenTo,shown,t),P(OpenTo,shown,-t));  // ↳ Rechte Laibung.
+                if(head<homeTop)Reveal(-Y,P(OpenFrom,head,-t),P(OpenTo,head,-t),P(OpenTo,head,t),P(OpenFrom,head,t));  // ↳ Untersicht des Sturzes.
+                if(kind==HouseOpening.Window)Reveal(Y,P(OpenFrom,bottom,-t),P(OpenTo,bottom,-t),P(OpenTo,bottom,t),P(OpenFrom,bottom,t));  // ↳ Fensterbank in der Laibung.
+            }  // ↳ Ende der Laibungen.
+            var white=new Color("f1ebe1");  // ↳ Weiß lackierte Rahmen.
+            void Bar(float a,float b,float y0,float y1,float k0,float k1,Color colour,Coat coat=Coat.Timber){  // ↳ Quader im Wandstück zwischen zwei Lagen und zwei Höhen.
+                if(b-a<.005f||y1-y0<.005f)return;  // ↳ Im Schnitt verschwundene Teile entfallen.
+                Prism(P((a+b)*.5f,(y0+y1)*.5f,(k0+k1)*.5f),dir*((b-a)*.5f),Y*((y1-y0)*.5f),across*((k1-k0)*.5f),colour,coat);  // ↳ Quader mit eigener Richtung.
+            }  // ↳ Ende von Bar
+            if(kind==HouseOpening.Door){  // ↳ Tür mit Schwelle, Zarge und offenem Blatt.
+                Bar(OpenFrom,OpenTo,-.02f,.035f,-t-.01f,t+.01f,new("b9b0a2"),Coat.Mineral);  // ↳ Steinschwelle.
+                Bar(OpenFrom,OpenFrom+.05f,0,shown,-t-.012f,t+.012f,white);Bar(OpenTo-.05f,OpenTo,0,shown,-t-.012f,t+.012f,white);  // ↳ Zarge an beiden Seiten.
+                if(head<=homeTop)Bar(OpenFrom,OpenTo,head-.05f,head,-t-.012f,t+.012f,white);  // ↳ Zarge oben.
+                float side=homePlan.Inside(w.Front)?1:-1;float leaf=Math.Min(head-.06f,homeTop-.03f);  // ↳ Blatt öffnet in den Raum, im Schnitt gekürzt.
+                if(leaf>.05f)Prism(P(OpenFrom+.07f,.015f+leaf*.5f,side*(t+.39f)),dir*.02f,Y*(leaf*.5f),across*.39f,new("8a5d3b"),Coat.Joinery);  // ↳ Offenes Türblatt quer zur Wand.
+                return;  // ↳ Tür fertig.
+            }  // ↳ Ende der Tür.
+            if(shown-bottom<.02f)return;  // ↳ Unter dem Schnitt liegt nichts vom Fenster.
+            Bar(OpenFrom,OpenFrom+.05f,bottom,shown,-.035f,.035f,white);Bar(OpenTo-.05f,OpenTo,bottom,shown,-.035f,.035f,white);  // ↳ Seitliche Rahmen.
+            Bar(OpenFrom,OpenTo,bottom,bottom+.05f,-.035f,.035f,white);Bar(.475f,.525f,bottom,shown,-.035f,.035f,white);  // ↳ Unterer Rahmen und Mittelpfosten.
+            if(head<=homeTop)Bar(OpenFrom,OpenTo,head-.05f,head,-.035f,.035f,white);  // ↳ Oberer Rahmen.
+            float g1=bottom+.05f,g2=Math.Min(head-.05f,shown);  // ↳ Glasfläche zwischen den Rahmen.
+            foreach(float k in new[]{.004f,-.004f})if(g2>g1)HomeSheet(Coat.Pane,new("688591"),across*Math.Sign(k),P(OpenFrom+.05f,g1,k),P(OpenTo-.05f,g1,k),P(OpenTo-.05f,g2,k),P(OpenFrom+.05f,g2,k),new(0,0),new(1,0),new(1,1),new(0,1),.32f);  // ↳ Scheibe von beiden Seiten.
+            foreach(var sill in new[]{front,back}){  // ↳ Fensterbank außen aus Stein, innen aus Holz.
+                float k=sill.Front?1:-1;bool outer=homePlan.Outer(sill);  // ↳ Seite und Lage.
+                if(outer)Bar(OpenFrom-.04f,OpenTo+.04f,bottom-.045f,bottom,k*(t-.01f),k*(t+.06f),new("b8ad9c"),Coat.Mineral);  // ↳ Steinbank mit Tropfkante.
+                else Bar(OpenFrom-.03f,OpenTo+.03f,bottom-.03f,bottom,k*(t-.01f),k*(t+.035f),new("9f7148"));  // ↳ Holzbank im Raum.
+            }  // ↳ Ende der Fensterbänke.
+        }  // ↳ Ende von HomeWallPiece
+
+        void HomeFloorPiece(Cell c){  // ↳ Boden eines Wohnmeters knapp über dem Gelände.
+            var (coat,col)=Flooring(homePlan.FloorAt(c));var a=HomeLocal(c.X,c.Z)+Y*.02f;  // ↳ Belag und nordwestliche Ecke.
+            Vector2 U(float x,float z)=>coat==Coat.Flagstone?new(x*.313f,z*.313f):new(x*.59f,z*.59f);  // ↳ Laufende Meter für durchgehende Fugen.
+            HomeSheet(coat,col,Y,a,a+X,a+X+Z,a+Z,U(c.X,c.Z),U(c.X+1,c.Z),U(c.X+1,c.Z+1),U(c.X,c.Z+1));  // ↳ Ein Meter Boden.
+        }  // ↳ Ende von HomeFloorPiece
+
+        // Walmdach aus dem Abstand zum Rand des Grundrisses: Jede Stelle steigt mit ihrem Abstand zur nächsten Außenkante.
+        // Abstände in der Maximumnorm ergeben Grate unter 45° und Kehlen an Innenecken. Ab 5,5 m Abstand bleibt das Dach flach.
+        void HipRoof(){  // ↳ Dachfläche, Untersicht und Stirnbrett.
+            if(homePlan.Cells.Count==0)return;  // ↳ Ohne Raum kein Dach.
+            int x0=homePlan.Anchor.X-1,z0=homePlan.Anchor.Z-1,wide=homePlan.Width+2,deep=homePlan.Depth+2;  // ↳ Grundriss mit einem Meter Rand.
+            var inside=new bool[wide,deep];foreach(var c in homePlan.Cells)inside[c.X-x0,c.Z-z0]=true;  // ↳ Belegte Meter ohne Suche im Satz.
+            float Signed(float px,float pz){  // ↳ Positiv innen, negativ außen.
+                float into=float.MaxValue,outward=float.MaxValue;  // ↳ Nächster Wohnmeter und nächster freier Meter.
+                for(int i=0;i<wide;i++){float x=x0+i,dx=Math.Max(Math.Max(x-px,0),px-x-1);  // ↳ Abstand in Ost-West-Richtung.
+                    for(int j=0;j<deep;j++){float z=z0+j,d=Math.Max(dx,Math.Max(Math.Max(z-pz,0),pz-z-1));  // ↳ Größerer der beiden Achsabstände.
+                        if(inside[i,j])into=Math.Min(into,d);else outward=Math.Min(outward,d);}}  // ↳ Getrennt nach innen und außen.
+                return outward-into;  // ↳ Vorzeichenbehafteter Abstand zum Rand.
+            }  // ↳ Ende von Signed
+            float Crest(float sd)=>HomeWall+.15f+HomePitch*Math.Min(sd,HomeRidge);  // ↳ Oberkante der Deckung, an der Außenwand knapp über der Mauerkrone.
+            const float step=.5f;int nx=(int)Math.Round((homePlan.Width+2*HomeEave)/step),nz=(int)Math.Round((homePlan.Depth+2*HomeEave)/step);  // ↳ Halbmeterraster bis zur Traufe.
+            float ox=homePlan.Anchor.X-HomeEave,oz=homePlan.Anchor.Z-HomeEave;  // ↳ Hofmeter des ersten Rasterpunkts.
+            var h=new float[nx+1,nz+1];for(int i=0;i<=nx;i++)for(int j=0;j<=nz;j++)h[i,j]=Crest(Signed(ox+i*step,oz+j*step));  // ↳ Höhe an jedem Rasterpunkt.
+            var roofed=new bool[nx,nz];var mid=new float[nx,nz];  // ↳ Gedeckte Felder und Abstand ihrer Mitte.
+            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){mid[i,j]=Signed(ox+(i+.5f)*step,oz+(j+.5f)*step);roofed[i,j]=mid[i,j]>-HomeEave+.01f;}  // ↳ Alles innerhalb des Überstands.
+            var (shell,colour)=Roofing(homePlan.RoofMaterial);  // ↳ Deckung und Farbton nach Wahl.
+            Vector3 P(int i,int j,float lift=0)=>HomeLocal(ox+i*step,oz+j*step)+Y*(h[i,j]+lift);  // ↳ Rasterpunkt in Modellkoordinaten.
+            void Cover(Vector3 a,Vector3 b,Vector3 c){  // ↳ Ein Dreieck der Deckung mit Ziegelreihen entlang der Traufe.
+                var n=(b-a).Cross(c-a);if(n.Y<0)n=-n;n=n.Normalized();  // ↳ Normale nach oben.
+                var flat=new Vector2(n.X,n.Z);var up=flat.Length()<1e-4f?new Vector2(0,1):-flat.Normalized();var along=new Vector2(up.Y,-up.X);  // ↳ Fallrichtung und Traufrichtung.
+                Vector2 U(Vector3 p){var w=new Vector2(p.X+homeCentre.X,p.Z+homeCentre.Z);return new(w.Dot(along)*.0997f,w.Dot(up)*.1465f);}  // ↳ Gleiche Ziegelgröße wie an den übrigen Dächern.
+                HomeTri(shell,colour,n,a,b,c,U(a),U(b),U(c));  // ↳ Oberseite.
+            }  // ↳ Ende von Cover
+            void Under(Vector3 a,Vector3 b,Vector3 c){  // ↳ Untersicht im Überstand aus Holz.
+                var lift=Y*-.1f;a+=lift;b+=lift;c+=lift;var n=(b-a).Cross(c-a);if(n.Y>0)n=-n;  // ↳ Zehn Zentimeter unter der Deckung, Normale nach unten.
+                Vector2 U(Vector3 p)=>new((p.X+homeCentre.X)*.59f,(p.Z+homeCentre.Z)*.59f);  // ↳ Bretter in Hofmetern.
+                HomeTri(Coat.Timber,new("6b4a34"),n,a,b,c,U(a),U(b),U(c));  // ↳ Dunkles Holz.
+            }  // ↳ Ende von Under
+            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){  // ↳ Jedes gedeckte Halbmeterfeld.
+                if(!roofed[i,j])continue;  // ↳ Außerhalb des Überstands.
+                var p00=P(i,j);var p10=P(i+1,j);var p11=P(i+1,j+1);var p01=P(i,j+1);float hc=Crest(mid[i,j]);  // ↳ Ecken und wahre Mitte.
+                bool main=Math.Abs((p00.Y+p11.Y)*.5f-hc)<=Math.Abs((p10.Y+p01.Y)*.5f-hc);  // ↳ Die Diagonale, die der wahren Mitte folgt, bildet Grat oder Kehle.
+                var tris=main?new[]{(p00,p10,p11),(p00,p11,p01)}:new[]{(p00,p10,p01),(p10,p11,p01)};  // ↳ Zwei Dreiecke je Feld.
+                foreach(var (a,b,c) in tris){Cover(a,b,c);if(mid[i,j]<0)Under(a,b,c);}  // ↳ Untersicht nur außerhalb der Wände.
+                void Fascia(int di,int dj,Vector3 a,Vector3 b){  // ↳ Stirnbrett an der Traufe.
+                    int ni=i+di,nj=j+dj;if(ni>=0&&nj>=0&&ni<nx&&nj<nz&&roofed[ni,nj])return;  // ↳ Nur am Rand des Dachs, wo kein Nachbarfeld gedeckt ist.
+                    var n=new Vector3(di,0,dj);HomeSheet(Coat.Timber,new("7a5238"),n,a-Y*.19f,b-Y*.19f,b+Y*.015f,a+Y*.015f,Grain(Coat.Timber,(a.X+a.Z),-.19f),Grain(Coat.Timber,(b.X+b.Z),-.19f),Grain(Coat.Timber,(b.X+b.Z),.015f),Grain(Coat.Timber,(a.X+a.Z),.015f));  // ↳ Brett vom Dachrand nach unten.
+                }  // ↳ Ende von Fascia
+                Fascia(0,-1,p00,p10);Fascia(1,0,p10,p11);Fascia(0,1,p11,p01);Fascia(-1,0,p01,p00);  // ↳ Vier Seiten des Felds.
+            }  // ↳ Ende der Dachfelder.
+        }  // ↳ Ende von HipRoof
+    }  // ↳ Ende des Hausaufbaus.
+}  // ↳ Ende der Hausdarstellung.
+
+public partial class WorldView  // ↳ Zeigt Entwurf und gebautes Eigenheim in der Spielwelt.
+{  // ↳ Beginn der Entwurfsanzeige.
+    MeshInstance3D? homeDraft;  // ↳ Laufender Entwurf aus dem Hausbau.
+    string homeDraftKey="";  // ↳ Signatur und Ansicht des gezeigten Entwurfs, leer ohne Entwurf.
+    internal bool HomeDrafting=>homeDraftKey!="";  // ↳ Solange ein Entwurf läuft, bleibt das gebaute Haus verborgen.
+    internal MeshInstance3D? HomeDraftModel=>homeDraft;  // ↳ Für Proben: das gerade gezeigte Entwurfsmodell.
+    internal Node3D? HomeModel=>valley.OwnHouse is {} built&&view.TryGetValue(built.Id,out var shown)?shown.model:null;  // ↳ Für Proben: das Modell des gebauten Hauses, ein Umbau ersetzt es samt Namen.
+    internal void ShowHomeDraft(HousePlan? plan,HouseView mode){  // ↳ Tauscht das Entwurfsmodell nur bei geändertem Entwurf oder Ansicht.
+        string key=plan==null?"":plan.Signature+"@"+mode;  // ↳ Gleicher Entwurf, gleiche Ansicht, kein Neuaufbau.
+        if(key==homeDraftKey)return;  // ↳ Nichts geändert.
+        homeDraftKey=key;homeDraft?.QueueFree();homeDraft=null;  // ↳ Altes Entwurfsmodell entfernen.
+        if(valley.OwnHouse is {} built&&view.TryGetValue(built.Id,out var shown))shown.model.Visible=plan==null;  // ↳ Das gebaute Haus weicht dem Entwurf.
+        if(plan==null||plan.WallKeys.Count==0)return;  // ↳ Ohne Wände gibt es nichts zu zeigen.
+        homeDraft=Architecture.OwnHome(plan,mode,true);homeDraft.Position=OnGround(Architecture.HomeCentre(plan));AddChild(homeDraft);  // ↳ Entwurf an seiner Stelle im Hof.
+    }  // ↳ Ende von ShowHomeDraft
+}  // ↳ Ende der Entwurfsanzeige.

@@ -194,7 +194,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int home=stock,cold=0,local=0;  // ↳ Der Plan enthält bereits alle freien Hausbestände ab der Mindestgüte des Vertrags.
         for(int q=0;q<minimum;q++)home+=FreeForSale(crop,q);  // ↳ Für den Markt auch die übrigen Güten erfassen, keine gebundene Ware.
         foreach(var lot in S.Lots)if(lot.Store>0&&lot.K==crop)cold+=FreeCooled(lot);  // ↳ Gekühlte Ware liegt getrennt und steht nicht automatisch für die Hausabholung bereit.
-        if(S.Flow is {} flow)foreach(var item in flow.Food)if(item.Bought==F.Day&&item.K==crop)local+=item.N;  // ↳ Nur heute tatsächlich eingelagerte Dorfkäufe zählen, keine Weitergabe in die Region.
+        if(S.Flow is {} flow)foreach(var item in flow.Food)if(item.Bought==F.Day&&item.K==crop&&item.From==0)local+=item.N;  // ↳ Nur heute bei dir eingelagerte Dorfkäufe zählen, keine Weitergabe in die Region und kein Hoftor der Nachbarhöfe.
         var request=F.World.Open;  // ↳ Liest die vorhandene Kaufanfrage, ohne selbst eine zu erzeugen.
         if(request!=null&&(request.K!=crop||request.Until<F.Day||!RequestIntact||confirmedSale.Sale?.Request==request.Id))request=null;  // ↳ Eine schon von der Spielfigur oder Mira bediente Anfrage nicht erneut anbieten.
         bool warn=unsecured>0&&(home>0||cold>0);  // ↳ Heutiger Vorrat und ungesicherte Ernte sind ein Risiko, keine gesicherte Überschussmenge.

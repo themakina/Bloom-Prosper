@@ -73,7 +73,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
                 var goal=new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z));  // ↳ Feld unter diesem Punkt.
                 if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
                 if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
-                var target=valley.At(goal) is {Solid:true,Entrance:true} house?house.Door:goal;  // ↳ Wie im Gehbefehl führt ein Gebäude mit Eingang zu seiner Tür.
+                var target=valley.At(goal) is {Solid:true,Entrance:true,House:null} house?house.Door:goal;  // ↳ Wie im Gehbefehl führt ein Gebäude mit Eingang zu seiner Tür, im Eigenheim geht es durch die Räume.
                 if(valley.Map.Free(target)&&!EgoDirect(self,target)){if(refusal=="")refusal="Dieser Platz ist blockiert.";continue;}  // ↳ Ein Feld hinter Hecke oder Zaun und eine Tür um das Haus herum gelten ohne Umweg als versperrt.
                 var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
                 if(result.Ok){EgoGoal=egoSet=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.

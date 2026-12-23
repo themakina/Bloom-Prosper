@@ -73,7 +73,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int Demand(int id){  // ↳ Definiert Demand mit Rückgabetyp int
         if(id is <2 or >5)return 0;  // ↳ Liefert 0, falls id is <2 or >5
         int n=id-2;  // ↳ Initialisiert n mit id-2
-        int target=3+(int)(Mix(S.Seed,F.Day*7+id)%3)+(ScarceDemand?1:0);  // ↳ Initialisiert target mit 3+(int)(Mix(S.Seed,F.Day*7+id)%3)+…
+        int target=3+(int)(Mix(S.Seed,F.Day*7+id)%3)+(ScarceDemand?1:0)-MemoryRestraint(id);  // ↳ Drei bis fünf Portionen am Tag, eine mehr bei Knappheit, eine weniger bei einem verärgerten Haushalt (BP-083.05).
         return Math.Max(0,Math.Min(CupboardSize-Pantry(id),target-(S.Flow?.Bought[n]??0)));  // ↳ Liefert den größeren Wert aus (0,Math.Min(CupboardSize-Pantry(id)…
     }  // ↳ Ende von Demand
     public bool Favorite(int id,string k)=>id switch{  // ↳ Favorite liefert den passenden Fall für id
@@ -83,7 +83,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         5=>Content.Buyers["market"].Wants.Contains(k)||Content.Recipe(k),  // ↳ Für 5 gilt Content.Buyers["market"].Wants.Contains(k…
         _=>false  // ↳ Für _ gilt false
     };  // ↳ Ende von Favorite
-    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+TrustBonus(id)+Loyalty(id)+Seal(k)+Focus(k));  // ↳ DoorPremium liefert den größeren Wert aus (0,(Favorite(id,k)?18:4)+TrustBonus(id)…
+    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+TrustBonus(id)+Loyalty(id)+Seal(k)+Focus(k)+MemoryPoints(id,k));  // ↳ Aufschlag an der Haustür aus Vorliebe, Vertrauen, Kundenbuch, Schausiegel, Schwerpunkt und Erinnerungen (BP-083.05), nie unter dem Marktpreis.
     public int Uncommitted(Lot l){  // ↳ Definiert Uncommitted mit Rückgabetyp int
         if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;  // ↳ Liefert 0, falls l.HeldSince>0||Carried(l.Id…
         int inUse=confirmedFreight?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Eine beschädigte öffentliche Liste gibt reservierte Stücke nicht vorzeitig frei.

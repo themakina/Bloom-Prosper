@@ -734,6 +734,39 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Einbau und Rückverkauf bringt Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
     }  // ↳ Ende von Outfitted.
 
+    // Eigenheim (BP-021.25 bis 021.27): Der Kostenvoranschlag bleibt beim Ansehen ohne Wirkung, gilt nach dem Laden gleich,
+    // verfällt über Mitternacht und mit jeder Änderung der Kasse. Der Bau bucht genau den Voranschlag, derselbe Entwurf bucht
+    // kein zweites Mal, und der Abbau bringt kein Geld zurück.
+    static void Housed(Probe p, Valley v, string where)  // ↳ Verfolgt Voranschlag, Bau, Wiederholung und Abbau des Eigenheims.
+    {  // ↳ Beginn von Housed.
+        if (HouseTests.Lot(v) is not { } lot) { p.Note("P2 Kein Bauplatz für das Eigenheim", where); return; }  // ↳ Freie, ebene Lage auf eigenem Land.
+        var plan = HouseTests.TwoRooms(lot);  // ↳ Zwei Räume mit Haustür, Innentür und Fenster.
+        Previewed(p, v, where + " Eigenheim", [("Hausbau", x => x.QuoteHome(plan))]);  // ↳ Der Voranschlag ändert nichts und bleibt gleich.
+        Reloaded(p, v, where + " Eigenheim", [("Hausbau", x => x.BuildHome(plan, x.QuoteHome(plan)))]);  // ↳ Der Bau verläuft auf zwei geladenen Kopien gleich.
+        Overnight(p, v, where + " Eigenheim", [("Hausbau", x => x.QuoteHome(plan), (x, q) => x.BuildHome(plan, (HomeQuote)q!))]);  // ↳ Ein Voranschlag vom Vorabend baut nicht.
+        var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+        decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Bau.
+        var quote = x.QuoteHome(plan);  // ↳ Voranschlag vor der Änderung der Kasse.
+        x.F.Money += 1;  // ↳ Die Kasse ändert sich nach dem Voranschlag.
+        string before = State(x);  // ↳ Hofzustand vor dem Versuch mit dem alten Voranschlag.
+        var stale = x.BuildHome(plan, quote);  // ↳ Versucht den Bau mit dem veralteten Voranschlag.
+        if (stale.Ok) p.Note("P0 Veralteter Kostenvoranschlag angenommen", where);  // ↳ Ein alter Voranschlag darf nie bauen.
+        else if (State(x) != before) p.Note("P1 Abgelehnter Hausbau bucht", where);  // ↳ Die Ablehnung lässt den Hof unverändert.
+        x.F.Money -= 1;  // ↳ Stellt die Kasse wieder her.
+        var fresh = x.QuoteHome(plan);  // ↳ Frischer Voranschlag.
+        var built = x.BuildHome(plan, fresh);  // ↳ Baut das Haus.
+        p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+        if (!built.Ok) { p.Note("P2 Hausbau nicht ausführbar", $"{where} · {built.Message}"); return; }  // ↳ Meldet einen gesperrten Bau.
+        if (start - x.F.Money != fresh.Cost) p.Note("P0 Hausbau bucht anderen Betrag", $"{where} · zugesagt {fresh.Cost} €, gebucht {start - x.F.Money} €");  // ↳ Genau der Voranschlag.
+        decimal paid = x.F.Money;  // ↳ Kasse nach dem Bau.
+        if (x.BuildHome(plan, x.QuoteHome(plan)).Ok || x.F.Money != paid) p.Note("P0 Derselbe Entwurf bucht zweimal", where);  // ↳ Ein gebautes Haus kostet kein zweites Mal.
+        var gone = x.Dismantle(x.OwnHouse!.Id);  // ↳ Baut das Haus wieder ab.
+        p.Say($"{where} · Eigenheim · Bau {fresh.Cost} € · {(gone.Ok ? "Abbau ohne Erlös" : gone.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (!gone.Ok) p.Note("P2 Abbau des Eigenheims nicht ausführbar", $"{where} · {gone.Message}");  // ↳ Das Haus bleibt abbaubar.
+        else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Bau und Abbau bringt Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
+        else if (x.F.Money != paid) p.Note("P0 Abbau bucht Geld", $"{where} · {x.F.Money - paid} €");  // ↳ Abriss bringt nichts zurück.
+    }  // ↳ Ende von Housed.
+
     // ---------------------------------------------------------------------------------------------------------------
     // Vorgang 8 · Tageswechsel während einer Transaktion. Ein Angebot von 23:55 Uhr wird nach Mitternacht abgelehnt oder gilt
     // unverändert, und ein Verkauf, der über Mitternacht läuft, bringt genau den zugesagten Betrag. Der Verkaufsvergleich
@@ -1264,6 +1297,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (verbose) Console.WriteLine($"ZEIT {name} · {(clock.Elapsed - start).TotalSeconds:0.0} s · {p.Notes.Count} Befunde");  // ↳ Meldet im Kurzlauf Dauer und Zahl der bisherigen Befunde.
         }  // ↳ Ende von Step.
         var (offerSeed, offerDay) = OfferDay();  // ↳ Sucht den letzten Tag des höchsten Bauteilrabatts.
+        int homes = 0;  // ↳ Höfe, auf denen das Eigenheim ohne Befund gebaut und abgebaut wurde.
         foreach (var (seed, day) in new (uint, int)[] { (263, 1), (11, 1), (offerSeed, offerDay) })  // ↳ Vergleicht zwei Starthöfe und einen Hof am Angebotstag.
         {  // ↳ Beginn von Schleife.
             var v = Farm(seed, day: day);  // ↳ Bereitet den aktuellen Prüfhof vor.
@@ -1279,7 +1313,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
             if (day > 1) Step(where + " Einbauten", () => Outfitted(p, v, where));  // ↳ Einbauten im Schuppen bei günstigsten Bauteilpreisen (BP-021.32).
+            Step(where + " Eigenheim", () => { int notes = p.Notes.Count; Housed(p, v, where); if (p.Notes.Count == notes) homes++; });  // ↳ Hausbau nach eigenem Grundriss auf jedem Prüfhof (BP-021.25 bis 021.27), ohne Befund gezählt.
         }  // ↳ Ende von Schleife.
+        if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
+            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.
@@ -1296,6 +1333,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Räucherkammer", () => Smoked(p));  // ↳ Aus frischem Fisch wird Räucherfisch, die Späne verlassen die Kasse (BP-047.13).
         Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
         Step("Heu aus der Mahd", () => Mown(p));  // ↳ Heu aus der eigenen Mahd erreicht den Heuboden ohne Geld (BP-052.05).
+        Step("Gedächtnis", () => { var mem = MemoryTests.Remembered(); Previewed(p, mem, "Gedächtnis", MemoryTests.Views(mem)); Reloaded(p, mem, "Gedächtnis", MemoryTests.Decisions(mem)); });  // ↳ Erinnerungen der Menschen im Tal ändern in der Vorschau nichts und gehen nach dem Laden gleich aus (BP-083.05).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.

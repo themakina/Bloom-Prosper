@@ -23,7 +23,8 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             return vec2(flow,flow*smoothstep(.33,.69,depression+.15*(water-.74)));
         }
         """;  // ↳ Ergänzt das Feld Drainage
-    const string Grass = """
+    // Die Grafikprobe liest den Wasserfilm der Wiese direkt aus diesem Geländeshader.
+    internal const string Grass = """
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
@@ -226,7 +227,9 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 vec2 impact=wave*cos(109.*crest)*(1.-smoothstep(.0,.065,abs(crest)))*(1.-age)*1.73;
                 NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(impact.x,0.,impact.y,0.)).xyz*(film*bp_weather.y));
             }
-            c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
+            // Ohne Spiegelungen bleibt der matte Wasserton. Ab „Himmel“ leuchtet weiter unten
+            // der gespiegelte Himmel selbst, sonst färbt ihn das warme Sonnenlicht grau wie Schnee.
+            c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint)*(1.-step(.5,bp_reflections)));  // ↳ Nur bei „Spiegelungen: Aus“ (BP-103.03).
             if(max(abs(p.x),abs(p.y))<36.){
                 float base=texture(footing,p/72.+.5).r;
                 c*=1.-base*(.34+.08*water);
@@ -239,17 +242,19 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 film*=1.-step_mark*.91;
                 rough=mix(rough,.47,step_mark);
             }
-            if(film>.023&&bp_reflections>1.5&&d<38.){
+            if(film>.023&&bp_reflections>.5){  // ↳ Stehendes Wasser zeigt ab „Himmel“ in jeder Entfernung den Himmel (BP-103.03).
                 vec3 base=mat3(INV_VIEW_MATRIX)*NORMAL;
                 vec3 ripple=normalize(base+vec3(slope.x,0.,-slope.y)*.055);
                 vec3 ray=reflect(-(mat3(INV_VIEW_MATRIX)*VIEW),ripple);
-                vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),max(0.,ray.y));
-                // A low sun fills standing water with pale gold instead of zenith blue.
+                vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),.85*max(0.,ray.y));  // ↳ Etwas heller als reines Zenitblau, Farbton und Sättigung wie die Pfützen im Zielbild.
+                // Bei tiefer Sonne leuchtet nur der Himmel zur Sonne hin golden. Abgewandt bleibt das Wasser blau.
                 float low_sun=(1.-smoothstep(.252,.828,bp_light.y))*(1.-bp_weather.w);
-                sky=mix(sky,vec3(.79,.742,.61),.62*low_sun);
+                float sunward=pow(clamp(dot(ray,normalize(bp_light.xyz+vec3(0.,.0001,0.))),0.,1.),3.);  // ↳ Eins in Sonnenrichtung, null im Rücken der Sonne.
+                sky=mix(sky,vec3(.79,.742,.61),.62*low_sun*sunward);  // ↳ Die Startansicht am Morgen blickt von der Sonne weg und spiegelt Blau.
                 sky=mix(sky,vec3(.559,.61,.65),bp_weather.w)*bp_light.w;
-                sky=garden_mirror(pos,ray,sky);
-                float image=film*(.725+.237*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
+                float mirror=step(1.5,bp_reflections)*(1.-smoothstep(24.,38.,d));  // ↳ Gartenformen nur nah und ab „Himmel & Ufer“.
+                if(mirror>0.)sky=mix(sky,garden_mirror(pos,ray,sky),mirror);  // ↳ Die Formen blenden mit der Entfernung weich aus.
+                float image=film*mix(.18+.56*glint,.78+.2*glint,mirror)*(1.-bp_air.z);  // ↳ Ferne Pfützen spiegeln schwächer, wie vorher der matte Wasserton.
                 EMISSION=(OUTPUT_IS_SRGB?sky:sky*sky)*image;
                 c*=1.-image;
             }

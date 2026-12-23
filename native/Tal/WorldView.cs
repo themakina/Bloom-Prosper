@@ -366,6 +366,11 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};  // ↳ Für "coop" gilt 2.7f
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)  // ↳ Setzt height auf shell.GetAabb().End.Y, falls view.TryGetValue(b.Id,out var shown…
                 height=shell.GetAabb().End.Y;  // ↳ Setzt height auf shell.GetAabb().End.Y
+            if(b.House!=null){  // ↳ Das Eigenheim trifft nur über seinen Wohnmetern, nicht im ganzen umgebenden Rechteck eines Winkelhauses.
+                float floor=Rise((float)b.X,(float)b.Z);  // ↳ Das Haus steht auf ebenem Grund.
+                foreach(var c in b.House.Cells)Consider(new Aabb(new(c.X,floor,c.Z),new(1,height,1)),b);  // ↳ Je Wohnmeter ein Körper bis zum First.
+                continue;  // ↳ Keine zusätzliche Box über freien Hofecken.
+            }  // ↳ Ende des Eigenheims.
             if(b.Angled){  // ↳ Führt den Zweig aus, wenn b.Angled
                 // Intersect in model space. A rigid inverse keeps the ray distance comparable.
                 var oldOrigin=origin;var oldDirection=dir;  // ↳ Initialisiert oldOrigin mit origin
@@ -478,6 +483,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             if(b.Kind=="market")details+=":ort:"+v.S.Village;  // ↳ Der bestätigte Ortsname gehört auch ohne Regalwechsel zum sichtbaren Schild.
+            if(b.House!=null)details=":home:"+b.House.Signature;  // ↳ Jeder Umbau des Eigenheims tauscht sein Modell aus (BP-021.25).
             var outfit=v.FittedAt(b.Id);  // ↳ Einbauten wie Kistenregal und Traufrinne (BP-021.32).
             if(outfit.Count>0)details+=":fit:"+string.Join(",",outfit.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>$"{p.Key}={p.Value}"));  // ↳ Ein Ein- oder Ausbau tauscht das Modell aus.
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
@@ -504,6 +510,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "yard"=>Architecture.SiteWork(b,v.ConstructionPlan(b)),  // ↳ Für "yard" gilt Architecture.SiteWork(b,v.ConstructionPlan…
                 "shed"=>Architecture.Model(b.Kind,stock),  // ↳ Für "shed" gilt Architecture.Model(b.Kind,stock)
                 "lake" or "pond"=>PoolView.Create(b,v.PoolAt(b.Id)!.Reeds),  // ↳ Für "lake" or "pond" gilt PoolView.Create(b,v.PoolAt(b.Id)!.Reeds)
+                Valley.HouseKind=>Architecture.OwnHome(b.House!,HouseView.Full),  // ↳ Eigenheim nach eigenem Grundriss mit Decke und Dach (HouseModel.cs).
                 _=>Architecture.Model(b.Kind,stock,b.Id==sale?.Id?sale.K:"")  // ↳ Für _ gilt Architecture.Model(b.Kind,stock,b.Id=…
             };  // ↳ Ende von Schleife über sites
             if(orchard is {BoughMemory:>0})OrchardTree.BendBranches(model,orchard);  // ↳ Nur dieser Baum erhält seine gespeicherte Restbiegung.
@@ -548,6 +555,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             }  // ↳ Ende von Bedingung bed!=null
             model.Position=OnGround(Locate(b));  // ↳ Setzt model.Position auf OnGround(Locate(b))
             if(b.Kind is not ("path" or "fence"))model.RotationDegrees=new(0,-b.Degrees,0);  // ↳ Setzt model.RotationDegrees auf eine neue Instanz mit (0,-b.Degrees,0), falls b.Kind is not ("path" or "fence")
+            if(b.House!=null)model.Visible=!HomeDrafting;  // ↳ Während eines Entwurfs zeigt der Hausbau sein eigenes Modell an dieser Stelle.
             AddChild(model);view[b.Id]=(model,new ModelSnapshot(key));  // ↳ Speichert den neuen Zustand erst mit dem fertig aufgebauten Modell.
         }  // ↳ Ende von Schleife über sites
         land.GroundShadows(view);  // ↳ Ruft land.GroundShadows mit view auf

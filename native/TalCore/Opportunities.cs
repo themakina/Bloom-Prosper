@@ -10,7 +10,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
     ShowLandMap,  // ↳ Danach die Landkarte (BP-012.01).
     Ego,  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
-    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05).
+    ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
+    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter dem zuerst gelandeten Hausbau.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -170,6 +171,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("lasur",projects,"Haus gestalten","Eigenes Landhaus",  // ↳ Führt zur vorhandenen Hausinstanz des aktuellen Hofs.
             "Drehe die Ansicht zur gewählten Hausseite und vergleiche die Holzfarben. Ein Seitenwechsel verwirft den Entwurf.",  // ↳ Die Anleitung trennt Vorschau und Kauf.
             "","Landhaus ansehen",Destination.Inspect,v.Home.Id);  // ↳ Öffnet das eigene Haus.
+        yield return new("hausbau",projects,"Eigenheim bauen","Haus nach eigenem Grundriss",  // ↳ Eintrag zum Hausbau (BP-021.25), anders benannt als der Treffer „Hausbau“ der Hofsuche.
+            v.OwnHouse is {House:{} home}?$"Dein Eigenheim hat {(home.RoomCount==1?"1 Raum":$"{home.RoomCount} Räume")} auf {home.Cells.Count} m². Beim Umbau kostet nur Neues.":  // ↳ Stand des gebauten Hauses.
+                $"Wände kosten {Euro.Show(HouseCatalog.WallPrice)} je Meter mit Grundputz, Türen {Euro.Show(HouseCatalog.DoorPrice)}, Fenster {Euro.Show(HouseCatalog.WindowPrice)}. Dazu {HouseCatalog.Floors.Length} Böden, {HouseCatalog.Coverings.Length} Wandbeläge und {HouseCatalog.Roofs.Length} Dächer je m².",  // ↳ Preise und Auswahl vor dem ersten Bau.
+            "",v.OwnHouse==null?"Hausbau öffnen":"Eigenheim umbauen",Destination.ShowHouseBuild);  // ↳ Planen ist immer möglich, Sperrgründe nennt der Voranschlag.
         var terrace=v.S.Sites.FirstOrDefault(b=>b.Kind=="terrace"&&b.Owner==0);  // ↳ Bietet auch vor dem ersten Bau einen echten Einstieg.
         yield return new("stuhl",projects,"Stühle und Schirm gestalten","Gartenterrasse",  // ↳ Ein gemeinsamer Einstieg führt zu den Teilen der eigenen Terrasse.
             "Wähle Sitzfläche oder Gestell am Stuhl, Stoff oder Mast am Schirm. Probiere Farben vor dem Bezahlen aus.","",  // ↳ Es erfolgt keine automatische Übernahme.
@@ -189,7 +194,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "Jede Ware hat einen Kurs, der sich jede Nacht bewegt. Er bestimmt die Nachfrage am Markt und damit Marktpreis, Gebote am Hofstand und Anfragen.",  // ↳ Wirkung des Kurses auf die Verkaufswege.
             "","Börse öffnen",Destination.ShowExchange);  // ↳ Auf älteren Höfen schaltet das Fenster die Börse erst ein.
         yield return new("rivals",trade,"Konkurrenz am Regionalmarkt","Nachbarhöfe am Markt",  // ↳ Eintrag zu den Nachbarhöfen (BP-086.02).
-            "Drei Nachbarbetriebe bieten ihre Ernte am Regionalmarkt an. Jede Lieferung senkt dort den Preis dieser Ware, genau wie deine eigenen Verkäufe.",  // ↳ Wirkung der Konkurrenz auf den Marktpreis.
+            "Drei Nachbarbetriebe reagieren auf deine Verkäufe. Sie verkaufen am Hoftor an Haushalte und am Regionalmarkt, wo jede Lieferung den Preis senkt.",  // ↳ Reaktion, Verkauf an Haushalte und Wirkung auf den Marktpreis (BP-086.03).
             "","Nachbarhöfe öffnen",Destination.ShowRivals);  // ↳ Ohne Börse erklärt das Fenster, wie die Betriebe an den Markt kommen.
         yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
             "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.
@@ -228,7 +233,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
         // Die Ego-Ansicht hatte kein Hilfethema, F1 zeigte dort die ersten Schritte der Hofansicht (BP-136.01).
         yield return new("ego",business,"Ego-Ansicht","Aus den Augen der Hofperson gehen und arbeiten",  // ↳ Eintrag zur Ego-Ansicht (BP-100.03), Name wie im Kameramenü.
-            "Gehe mit W, A, S und D selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht.",  // ↳ Was sich ändert und was gleich bleibt.
+            Explanation.Keyed("Gehe mit {up}, {left}, {down} und {right} selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht."),  // ↳ Was sich ändert und was gleich bleibt, mit den belegten Tasten (BP-105.07).
             "","Zur Ego-Ansicht",Destination.Ego);  // ↳ Die Ansicht steht auf jedem Hof offen und gehört nicht zum Spielstand.
         yield return new("projekt",business,"Dorfprojekte unterstützen","Vorhaben des Dorfrats mit Gaben vom Hof",  // ↳ Eintrag zum Fenster „Dorfprojekt“ (BP-088.05), hinten angefügt, damit die Folge der übrigen Einträge bleibt.
             "Der Dorfrat ruft über drei Jahre sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
@@ -304,7 +309,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
     static Opportunity Employees(Valley v){  // ↳ Definiert Employees mit Rückgabetyp Opportunity
         int n=v.Crew.Count();  // ↳ Initialisiert n mit v.Crew.Count()
         return new("crew",business,"Personal einstellen","Angestellte für Pflege und Ernte",  // ↳ Liefert eine neue Instanz mit ("crew",business,"Personal einstellen"…
-            n==0?$"{Applicant.All.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":  // ↳ Übergibt n==0?$"{Applicant.All.Count} Bewerbungen…
+            n==0?$"{v.Applicants.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":  // ↳ Ohne Beschäftigte zählt jede Person, die gerade im Tal ist (BP-025.18).
             $"{n} von {Valley.CrewLimit} Stellen besetzt. Heute {Euro.Show(v.WagesToday)} Lohn gebucht. {v.OpenStaffTasks().Count(t=>t.Holder=="")} Hofarbeiten sind offen.",  // ↳ Vervollständigt den Rückgabewert von Employees
             "","Personal öffnen",Destination.Staff);  // ↳ Übergibt ""
     }  // ↳ Ende von Employees

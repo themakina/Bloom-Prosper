@@ -407,6 +407,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string outlook=weeks.All(w=>w.Balance>=0)?"Realistisch":weeks[0].Balance<0||weeks.Max(w=>w.Stock+w.Growing)<need/2?"Unrealistisch":"Knapp";  // ↳ Nur eine lückenlose Folge ist realistisch, ohne erste Lieferung oder halbe Menge bleibt das Angebot unrealistisch.
         string block=S.Deal!=null&&buyer==null?"Wähle für einen weiteren Vertrag einen Abnehmer.":collision>0?$"Hofabholung an Tag {collision} belegt. Ändere Beginn oder Abstand.":FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Die Tagesbuchung und der Warenbeleg müssen eindeutig bleiben.
             price<=0||!Euro.Valid(price*schedule.Count+bonus)?"Buchungsgrenze erreicht.":"";  // ↳ Der vollständige Vertragswert einschließlich Bonus muss buchbar sein.
+        if(block=="")block=FirmRefusal(id);  // ↳ Nach viel Ärger schließt der Betrieb vorerst keinen neuen Vertrag, Grund und Tag stehen auf der Karte (BP-083.05).
         int displaced=0,loss=0;  // ↳ Eine frühe neue Zusage kann eine spätere bisher gedeckte Lieferung gefährden.
         if(block==""&&related.Length>0){  // ↳ Nur unverbindliche Entwürfe derselben Ware konkurrieren um diese Chargen.
             var proposal=new SupplyDeal{Buyer=id,K=k,Grade=grade,Units=units,Next=first,Cycle=schedule,AllowPartial=allowPartial};  // ↳ Dieser Vergleich erzeugt weder einen Preisbeleg noch einen Auftrag.
@@ -462,6 +463,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result CancelDeal(DealExit offer){  // ↳ Ausschließlich die geprüfte Kündigung des ausgewählten Vertrags übernehmen.
         if(offer==null||QuoteDealExit(offer.Contract)!=offer)return No("Die Vereinbarung hat sich geändert. Prüfe den letzten Abend erneut.");  // ↳ Veraltete, gefälschte und doppelte Bestätigungen bleiben folgenlos.
         var d=offer.Contract;d.Notice=offer.Notice;confirmedDeal=DealState();  // ↳ Keine Ware entnehmen, kein Geld buchen und keine anderen Abnehmer ändern.
+        Memorize(FirmCircle,d.Buyer,"gekuendigt",d.K);  // ↳ Der Betrieb merkt sich die vorzeitige Kündigung, Preise und Strafen des Vertrags bleiben unverändert (BP-083.05).
         string message=$"{Content.Buyers[d.Buyer].Name} · Ende nach Tag {d.Next}. {offer.Notice.Released} weitere Abholungen entfallen. Kein Bonus.";  // ↳ Die letzte fällige Lieferung bleibt ausdrücklich sichtbar.
         ValleyDirector.Note(F.World,$"Tag {F.Day}: {message}");Revision++;  // ↳ Lager, Saatplan und Betriebsübersicht rechnen ab jetzt mit der kürzeren Frist.
         return Yes(message);  // ↳ Die Hofkasse bleibt bis zur letzten tatsächlichen Abholung unverändert.
@@ -524,9 +526,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(spot!=null)pickup=pickup with{Spot=spot};  // ↳ Auch eine ausgefallene Abholung hat einen Tageskurs und getrennt davon null Erlös.
         pickup=pickup with{Before=before};  // ↳ Eine freiwillige Teilklausel bindet auch die leeren und technisch blockierten Abende an ihren Ausgangszustand.
         RememberPickup(d,pickup);  // ↳ Noch vor dem Fortschreiben des Vertrags den abgerechneten Termin am eigenen Hof merken.
+        MemorizeDelivery(d,pickup);  // ↳ Der Betrieb merkt sich volle, zu kleine und ausgefallene Lieferungen, nicht aber die Buchungsgrenze (BP-083.05).
         if(d.Notice==null&&d.Done+d.Missed<d.Schedule.Count)d.Next+=d.Schedule.Every;  // ↳ Berechnet nur für noch laufende Verträge einen Folgetermin.
         if(d.Notice!=null||d.Done+d.Missed>=d.Schedule.Count){  // ↳ Schließt den Vertrag am letzten vereinbarten Abend ab.
             bool kept=d.Done==d.Schedule.Count;  // ↳ Der volle Bonus wurde bereits zusammen mit der letzten Gutschrift geprüft.
+            if(kept)Memorize(FirmCircle,d.Buyer,"erfuellt",d.K);  // ↳ Ein ganz erfüllter Vertrag bleibt dem Betrieb lange gut in Erinnerung (BP-083.05).
             if(kept&&d.Bonus>0)Game.BookMoney("Vertragsbonus",d.Bonus,d.K);  // ↳ Ruft Game.BookMoney auf, falls kept&&d.Bonus>0
             ValleyDirector.Note(w,kept?$"Tag {F.Day}: Liefervertrag mit {name} erfüllt, Bonus {Euro.Show(d.Bonus)}.":  // ↳ Ruft ValleyDirector.Note auf
                 d.Notice!=null?$"Tag {F.Day}: Vertrag mit {name} nach dem letzten vereinbarten Abend beendet. Kein Bonus.":  // ↳ Auch bei vollständiger letzter Lieferung kein Bonus für die entfallenen Termine.

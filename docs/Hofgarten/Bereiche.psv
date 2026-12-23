@@ -142,6 +142,10 @@
 021 068 044 122|Kerntest|native/TalTests|FittingTests
 021 068|Client|native/Tal|ShedFittings
 021 068 134|Clienttest|native/Tal|FittingChecks
+021 014 017 018 071 122|Kern|native/TalCore|HousePlan HomeBuilding
+021 014 017 071|Kerntest|native/TalTests|HouseTests
+021 014 017 018 100 136 140|Client|native/Tal|HouseTool HouseModel
+021 014 017 100 136 140|Clienttest|native/Tal|HouseChecks
 114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
 114 123|Katalog|native/TalCore|Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister
@@ -408,7 +412,11 @@
 066 087|Client|native/Tal|WorldFeed WorldBoard
 066 087|Clienttest|native/Tal|WorldMarketChecks
 086 066 065|Kern|native/TalCore|NeighbourRivals
+086 066 065|Kern|native/TalCore|RivalFirms
+086 066 065|Kern|native/TalCore|RivalHomes
 086 066|Kerntest|native/TalTests|RivalTests
+086 066|Kerntest|native/TalTests|RivalFirmTests
+086 066|Kerntest|native/TalTests|RivalHomeTests
 086 066 087|Client|native/Tal|RivalBoard
 086 087|Clienttest|native/Tal|RivalChecks
 064 080|Kern|native/TalCore|DispatchPlanner
@@ -463,7 +471,7 @@
 021 102 134 014|Client|native/Tal|SeatMotion
 134 021 032|Clienttest|native/Tal|WorldChecks
 025 024 057 064 030 115 045|Kern|native/TalCore|CrewWork
-025 024 057 064|Kern|native/TalCore|Workforce Roster Personal.psv
+025 024 057 064|Kern|native/TalCore|Workforce Roster Newcomers Personal.psv
 025 024 064 115 071 039 030 021|Kerntest|native/TalTests|WorkforceTests
 025 024 057 137|Client|native/Tal|StaffWindow CrewView
 025 024 136|Clienttest|native/Tal|StaffChecks
@@ -578,6 +586,9 @@
 058 088 080 103|Kern|native/TalCore|VillageDays
 058 088 103|Kerntest|native/TalTests|DayRoutineTests
 058 088 134|Clienttest|native/Tal|DayRoutineChecks
+058 094 080 093|Kern|native/TalCore|VillageTales
+058 094|Kerntest|native/TalTests|TaleTests
+058 105 134|Clienttest|native/Tal|TaleChecks
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad
@@ -586,6 +597,10 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
+083 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
+083 066 025|Kerntest|native/TalTests|MemoryTests
+083 090 105 058 025|Client|native/Tal|MemoryBoard
+083 105|Clienttest|native/Tal|MemoryChecks
 088 058 066 071 090 093 094|Kern|native/TalCore|VillageProjects Dorfprojekte.psv
 088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
 088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress

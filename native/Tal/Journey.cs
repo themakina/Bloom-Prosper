@@ -180,13 +180,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowSoilTypes:if(V.SoilPlotsExist)App.Open("soil");else App.SwitchTool("hoe");break;  // ↳ Bodenarten wie aus der Hofsuche, ohne Freilandbeet die Beetplanung.
             case Destination.ShowSettlement:OpenSettlement();break;  // ↳ Ortsentwicklung wie über Karte und Hofsuche, beginnt mit einer frischen Auswahl.
             case Destination.ShowLandMap:OpenLandMap();break;  // ↳ Landkarte mit dem vorgeschlagenen Gebiet am Nebelrand wie aus dem Kartenmenü (BP-012.01).
+            case Destination.ShowHouseBuild:App.Open(Main.HouseTool);break;  // ↳ Hausbau wie über „Eigenheim“ am Landhaus, ein offener Entwurf bleibt (BP-021.25).
             case Destination.ShowProject:OpenProject();break;  // ↳ Fenster „Dorfprojekt“ wie aus Hofpost, Talbote und Dorfkalender (BP-088.05).
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers
             case Destination.ShowDispatch:OpenFreight(7);break;  // ↳ Behandelt den Wert Destination.ShowDispatch
             case Destination.ShowSlips:OpenFreight(3);break;  // ↳ Behandelt den Wert Destination.ShowSlips
-            case Destination.ShowZones:App.Open("zones");break;  // ↳ Behandelt den Wert Destination.ShowZones
+            case Destination.ShowZones:if(App.Panel!="zones")App.Open("zones");break;  // ↳ Aus dem offenen Zonenfenster schließt der Sprung nur die Hilfe, die gewählte Zone bleibt (BP-136.03).
             case Destination.ShowProbe:OpenWater(1);break;  // ↳ Behandelt den Wert Destination.ShowProbe
             case Destination.ShowSoil:OpenWater(2);break;  // ↳ Behandelt den Wert Destination.ShowSoil
             case Destination.ShowBalance:OpenWater(3);break;  // ↳ Behandelt den Wert Destination.ShowBalance
@@ -196,27 +197,28 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowPots:OpenStore();break;  // ↳ Behandelt den Wert Destination.ShowPots
             case Destination.Till:case Destination.Dock:  // ↳ Behandelt den Wert Destination.Till
                 BeginVisit();App.Open("hall");SelectHall(choice.Go==Destination.Till?2:3);break;  // ↳ Ruft BeginVisit auf
-            case Destination.BuildList:App.SwitchTool("build");break;  // ↳ Behandelt den Wert Destination.BuildList
-            case Destination.Compost:App.SwitchTool("feed");break;  // ↳ Behandelt den Wert Destination.Compost
-            case Destination.Weed:App.SwitchTool("weed");break;  // ↳ Behandelt den Wert Destination.Weed
+            case Destination.BuildList:if(App.Tool!="build")App.SwitchTool("build");break;  // ↳ In der offenen Bauplanung bleiben Entwurf und Drehung (BP-136.03).
+            case Destination.Compost:if(App.Tool!="feed")App.SwitchTool("feed");break;  // ↳ Ein offenes Düngewerkzeug bleibt, wie es ist (BP-136.03).
+            case Destination.Weed:if(App.Tool!="weed")App.SwitchTool("weed");break;  // ↳ Ein offenes Jätwerkzeug bleibt, wie es ist (BP-136.03).
             case Destination.Camera:App.Open("camera");break;  // ↳ Behandelt den Wert Destination.Camera
             case Destination.Ego:App.Open("");if(!View.Ego)App.ToggleEgo();break;  // ↳ Wie Taste Y, mit dem Hinweis zur Bedienung. Aus der Ego-Ansicht heraus schließt der Sprung nur die Hilfe.
             case Destination.Overview:App.Open("help");journey=waterBook=false;break;  // ↳ Behandelt den Wert Destination.Overview
-            case Destination.Land:App.Open("land");break;  // ↳ Behandelt den Wert Destination.Land
+            case Destination.Land:if(App.Panel!="land")App.Open("land");break;  // ↳ Aus den offenen Grundstücken schließt der Sprung nur die Hilfe. Kamera und gewähltes Grundstück bleiben (BP-136.03).
             case Destination.Ground:App.Open("terrain");break;  // ↳ Behandelt den Wert Destination.Ground
             case Destination.Settings:App.Open("desk");break;  // ↳ Behandelt den Wert Destination.Settings
             case Destination.Mail:App.Open("inbox");break;  // ↳ Behandelt den Wert Destination.Mail
             case Destination.Save:App.Open("profiles");break;  // ↳ Behandelt den Wert Destination.Save
-            case Destination.Bed:App.SwitchTool("hoe");break;  // ↳ Behandelt den Wert Destination.Bed
+            case Destination.Bed:if(App.Tool!="hoe")App.SwitchTool("hoe");break;  // ↳ Im offenen Beetwerkzeug bleiben Entwurf, Malart und Raster (BP-136.03).
             case Destination.SeedPlan:  // ↳ Behandelt den Wert Destination.SeedPlan
+                if(App.Tool=="sow"&&planningSeed)break;  // ↳ Im offenen Saatplan bleiben Beetzahl, Kultur und Auswahl (BP-136.03).
                 App.SwitchTool("sow");planningSeed=true;desiredBeds=1;break;  // ↳ Ruft App.SwitchTool mit "sow" auf
             case Destination.ShoppingTour:ProjectTour(0,false);break;  // ↳ Behandelt den Wert Destination.ShoppingTour
             case Destination.Receipt:BeginVisit();App.Open("hall");SelectHall(3);break;  // ↳ Behandelt den Wert Destination.Receipt
             case Destination.Seeds:  // ↳ Behandelt den Wert Destination.Seeds
                 if(V.FreeSeed(App.Crop)<=0)App.Crop=Main.CropsList.First(id=>Valley.Content.Crop(id)&&V.FreeSeed(id)>0);  // ↳ Setzt App.Crop auf Main.CropsList.First(id=>Valley.Content…, falls V.FreeSeed(App.Crop)<=0
-                App.SwitchTool("sow");break;  // ↳ Ruft App.SwitchTool mit "sow" auf
-            case Destination.Water:App.SwitchTool("water");break;  // ↳ Behandelt den Wert Destination.Water
-            case Destination.Harvest:App.SwitchTool("harvest");break;  // ↳ Behandelt den Wert Destination.Harvest
+                if(App.Tool!="sow")App.SwitchTool("sow");break;  // ↳ Im offenen Saatwerkzeug bleiben gesetzte Saatpunkte und Einstellungen, nur eine Kultur ohne Saat wird ersetzt (BP-136.03).
+            case Destination.Water:if(App.Tool!="water")App.SwitchTool("water");break;  // ↳ Ein offenes Gießwerkzeug bleibt, wie es ist (BP-136.03).
+            case Destination.Harvest:if(App.Tool!="harvest")App.SwitchTool("harvest");break;  // ↳ Ein offenes Erntewerkzeug bleibt, wie es ist (BP-136.03).
             case Destination.Sleep:App.Open("day");break;  // ↳ Behandelt den Wert Destination.Sleep
             case Destination.Goods:OpenFreight(2);break;  // ↳ Behandelt den Wert Destination.Goods
             case Destination.Quality:OpenFreight(8);break;  // ↳ Behandelt den Wert Destination.Quality
@@ -238,12 +240,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.Finance:OpenFinance();break;  // ↳ Behandelt den Wert Destination.Finance
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
+                if(App.Tool=="build"&&App.Plan==choice.Plan)break;  // ↳ Derselbe Bauentwurf behält Drehung, Breite und Lage, der Sprung schließt nur die Hilfe (BP-136.03).
                 App.StartBuilding(choice.Plan);App.Bays=App.PathWidth=App.DepthRows=1;  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
                 App.Pavers=false;App.Sapling=null;App.RefreshSite();break;  // ↳ Setzt App.Pavers auf false
             case Destination.Map:App.Open("");App.Overlay=key=="water"?"water":"ready";break;  // ↳ Behandelt den Wert Destination.Map
             case Destination.Inspect:App.Inspect(choice.Site,true);break;  // ↳ Behandelt den Wert Destination.Inspect
-            case Destination.Library:OpenPlant(Flora.Profiles["pea"].Ref);break;  // ↳ Behandelt den Wert Destination.Library
-            case Destination.Atlas:OpenCatalog(Db.Cards.Values.First(e=>e.Machine!=null).Id);break;  // ↳ Behandelt den Wert Destination.Atlas
+            case Destination.Library:if(App.Panel!="flora")OpenPlant(Flora.Profiles["pea"].Ref);break;  // ↳ Im offenen Pflanzenbuch bleibt der gelesene Eintrag, sonst beginnt es bei der Erbse (BP-136.03).
+            case Destination.Atlas:if(App.Panel!="catalog")OpenCatalog(Db.Cards.Values.First(e=>e.Machine!=null).Id);break;  // ↳ Im offenen Hofatlas bleibt die gewählte Karte, sonst beginnt er beim ersten Gerät (BP-136.03).
             case Destination.Kitchen:case Destination.Flock:case Destination.Fish:  // ↳ Behandelt den Wert Destination.Kitchen
                 if(site==null){OpenJourney(key);return;}  // ↳ Führt den Zweig aus, wenn site==null
                 App.Selected=site.Id;  // ↳ Setzt App.Selected auf site.Id
