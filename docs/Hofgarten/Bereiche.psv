@@ -73,7 +73,7 @@
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
-091 087 043 044 068 021 134 014 018|Client|native/Tal|Operations
+091 087 043 044 068 021 134 014 018 086|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish FruitForms
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion BodyLanguage
 102 035 030|Client|native/Tal|WorkView
@@ -116,6 +116,7 @@
 094 090 137|Clienttest|native/Tal|StoryChecks StoryOrderChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
+094 090|Clienttest|native/Tal|EntrantChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 036 038 065|Clienttest|native/Tal|TradeSeedChecks
@@ -146,6 +147,9 @@
 021 014 017 071|Kerntest|native/TalTests|HouseTests
 021 014 017 018 100 136 140|Client|native/Tal|HouseTool HouseModel
 021 014 017 100 136 140|Clienttest|native/Tal|HouseChecks
+021 017 103 122|Kern|native/TalCore|HouseRoof
+021 017 103 122|Kerntest|native/TalTests|RoofTests
+021 017 100 101 140|Clienttest|native/Tal|RoofChecks
 021 014 018 065 122|Kern|native/TalCore|Furniture Einrichtung.psv
 021 014 065 122|Kerntest|native/TalTests|FurnishTests
 021 014 018 101 136 140|Client|native/Tal|FurnishTool FurnitureModel FurnitureForms FurnitureFittings
@@ -164,14 +168,15 @@
 094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
 094 063 068|Kern|native/TalCore|JuryVerdicts Jury.psv
+094 038 058 090|Kern|native/TalCore|ShowEntrants Mitbewerber.psv Sonderpreise.psv
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
 014 094 045 068|Kern|native/TalCore|BuildFees
-087 091|Kern|native/TalCore|Edition
+087 091 086|Kern|native/TalCore|Edition
 087 058 065 093 103|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
-087|Kerntest|native/TalTests|NewsTests
+087 086|Kerntest|native/TalTests|NewsTests
 087|Clienttest|native/Tal|NewsChecks
 087 065 066 068|Kern|native/TalCore|DeliveryEchoes Lieferechos.psv
 087|Kerntest|native/TalTests|EchoTests
@@ -247,6 +252,7 @@
 094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 094|Kerntest|native/TalTests|JuryTests
+094|Kerntest|native/TalTests|EntrantTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -373,6 +379,10 @@
 012 064 066|Kerntest|native/TalTests|TownTests
 012 058 105 138|Client|native/Tal|TownView
 012 105|Clienttest|native/Tal|TownMapChecks
+012 010 034 047 052 071 093|Kern|native/TalCore|Outfields OutfieldWork
+012 010 052 071|Kerntest|native/TalTests|OutfieldTests
+012 093 105 138|Client|native/Tal|OutfieldView
+012 105|Clienttest|native/Tal|OutfieldMapChecks
 048 041 063|Kern|native/TalCore|WormBin
 048 041 061 068|Kerntest|native/TalTests|CompostKitTests
 048 041 061|Clienttest|native/Tal|CompostKitChecks
@@ -417,7 +427,7 @@
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
-083 080|Kern|native/TalCore|BloomMemory
+083 080 086|Kern|native/TalCore|BloomMemory
 080 086 065 066|Kern|native/TalCore|NeighbourFarms
 080 086 065|Kern|native/TalCore|DemandPulse
 066 080 086|Kern|native/TalCore|MarketCourse
@@ -431,11 +441,15 @@
 086 066 065|Kern|native/TalCore|NeighbourRivals
 086 066 065|Kern|native/TalCore|RivalFirms
 086 066 065 083|Kern|native/TalCore|RivalHomes
+086 087 090 094|Kern|native/TalCore|RivalYears
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
 086 066 083|Kerntest|native/TalTests|RivalHomeTests
+086 087|Kerntest|native/TalTests|YearRaceTests
 086 066 087|Client|native/Tal|RivalBoard
+086 087|Client|native/Tal|YearPaper
 086 087|Clienttest|native/Tal|RivalChecks
+086 087|Clienttest|native/Tal|YearPaperChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
@@ -591,6 +605,8 @@
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
+088 058 087 094|Kern|native/TalCore|CalendarTexts Dorfkalender.psv
+088|Kerntest|native/TalTests|CalendarTests
 088 066 080 094|Kern|native/TalCore|GameDirector
 088 080|Kerntest|native/TalTests|DirectorTests DirectorBalance
 088 080 087|Clienttest|native/Tal|DirectorChecks
@@ -629,3 +645,6 @@
 088 058 090 115|Kerntest|native/TalTests|FestivalTaskTests
 088 058 090 105 136|Client|native/Tal|FestWindow
 088 058 105 136|Clienttest|native/Tal|FestChecks
+137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
+137|Kerntest|native/TalTests|WarningTests
+137 105|Clienttest|native/Tal|WarningChecks

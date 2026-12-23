@@ -130,12 +130,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung e is InputEventMouseButton{Press…
         GetViewport().SetInputAsHandled();return true;  // ↳ Ruft GetViewport().SetInputAsHandled auf
     }  // ↳ Ende von GuideInput
+    // Der Kamerakurs misst Abstand und Blickrichtung ab dem Beginn jedes Schritts. Bisher blieb der Ausgangsabstand vom ersten
+    // Versuch stehen, nach „Von vorn üben“ schloss der seither geänderte Abstand den Zoomschritt sofort ab (BP-136.04).
+    int lessonStep=-1;  // ↳ Schritt des Kamerakurses, ab dem Abstand und Blickrichtung gemessen werden.
     internal void LessonTick(){  // ↳ Definiert die Aktion LessonTick
-        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;}  // ↳ Führt den Zweig aus, wenn V.HelpState.Course!="orientation"
+        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;lessonStep=-1;}  // ↳ Ohne Kamerakurs gilt keine Messung, ein neuer Kurs beginnt frisch.
         if(Explaining||App.MustChoose||V.HelpState.Course=="")return;  // ↳ Beendet den Aufruf, falls Explaining||App.MustChoose||V.HelpState…
         if(V.HelpState.Course=="orientation"){  // ↳ Führt den Zweig aus, wenn V.HelpState.Course=="orientation"
-            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;  // ↳ Setzt lessonDistance nur dann auf View.Distance, wenn der Wert fehlt
-            if(V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0)lessonYaw=View.Yaw;  // ↳ Setzt lessonYaw auf View.Yaw, falls V.HelpState.Course=="orientation"&&V…
+            int step=V.HelpState.Steps["orientation"];  // ↳ Aktueller Schritt des Kamerakurses.
+            if(step!=lessonStep){lessonDistance=View.Distance;lessonYaw=View.Yaw;lessonStep=step;}  // ↳ Ein neuer Schritt, auch nach „Von vorn üben“, misst ab der jetzigen Ansicht.
+            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;  // ↳ Nach einem Lernweg aus der Liste ist die Messung zurückgesetzt und beginnt hier.
+            if(step==0)lessonYaw=View.Yaw;  // ↳ Drehen im Zoomschritt zählt nicht schon für den Drehschritt.
         }  // ↳ Ende von Bedingung V.HelpState.Course=…
         string view=App.Panel switch{  // ↳ Initialisiert view mit den passenden Fall für App.Panel
             "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0&&Math.Abs(View.Distance-lessonDistance.GetValueOrDefault())>.1f=>"camera",  // ↳ Für "" gilt "camera"

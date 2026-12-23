@@ -137,7 +137,8 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         var outlook=v.Forecast();  // ↳ Initialisiert outlook mit v.Forecast()
         yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis, Bilanz und Prognose",  // ↳ Gibt new("enterprise",business… als nächsten Wert aus
             $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. "+  // ↳ Übergibt $"Ergebnis der letzten 7 Tage {Euro.Show…
-            (outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":  // ↳ Setzt Entries fort
+            (outlook.Closing>0?$"Ohne Verkauf endet der Hof am Abend von Tag {outlook.Closing}. ":  // ↳ In der Sanierung mit Betriebsaufgabe zuerst das Ende des Hofs (BP-072.06).
+            outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":  // ↳ Sonst der erste Engpass.
                 $"Ohne Verkauf blieben bis Tag {outlook.Last} {Euro.Show(outlook.Low)} in der Kasse. ")+  // ↳ Setzt Entries fort
             "Je Produkt siehst du den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",  // ↳ Setzt Entries fort
             "","Betrieb öffnen",Destination.ShowEnterprise);  // ↳ Übergibt ""

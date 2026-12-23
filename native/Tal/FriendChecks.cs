@@ -61,6 +61,15 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         int top=(Valley.GiftLoved+2*Valley.GiftGrade)*Valley.GiftBirthday;  // ↳ Höchste Punktzahl eines Geschenks.
         foreach(var taste in Valley.TasteNames)Fits($"{taste}   ·   +{top} Punkte",14,347-88,"Wirkung");  // ↳ Wirkungszeile jeder Vorliebe.
         Fits("Keine eigenen Erzeugnisse im Hoflager",14,347-88,"Wirkung");  // ↳ Hinweis ohne Ware.
+        // Eigene Sätze beim Plaudern (BP-058.15): Mit den längsten Angaben und den Namen im Spielstand, beim Wetter mit der breitesten
+        // Ansage für morgen, passt die Meldung nach dem Gespräch samt Punkten in die drei Zeilen unter der Begegnung.
+        int voices=0;  // ↳ Geprüfte Sätze.
+        string tomorrow=FriendCards.Tomorrow.Values.MaxBy(t=>Ui.SkyWidth(t,15,false))!;  // ↳ Breiteste Ansage für morgen.
+        foreach(var c in FriendCards.All.Values)foreach(var (key,said) in c.Voice)foreach(var text in said){  // ↳ Jeder Satz jeder Person.
+            string line=V.TaleText(FriendCards.Longest(text))+(key.StartsWith("weather|",StringComparison.Ordinal)?" "+tomorrow:"");voices++;  // ↳ Satz, wie ihn die Person sagen kann.
+            string points=key=="feast|today"?$"+{2*Valley.FriendTalk} Freundschaft am Fest":$"+{Valley.FriendTalk} Freundschaft";  // ↳ Am Fest zählt das Gespräch doppelt.
+            Must(Ui.Rows($"{V.S.People[c.Id].Name}: „{line}“   ·   {points}",347,15).Count<=3,$"Eigener Satz länger als drei Zeilen · {c.Id} {key} · {line}");  // ↳ Wie Paragraph im Fenster.
+        }  // ↳ Ende der Sätze
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
 
@@ -178,6 +187,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK FREUNDE IM DORF · Hofsuche, Personenkarte und Hofpost führen hinein, die Zeit steht im Fenster · Hingehen öffnet das Fenster bei der Person nach {tries} Weg"+(tries==1?"":"en")+$", während des Mähens an {walkLocks} Stellen gesperrt mit dem Grund des Kerns · "+  // ↳ Meldet das Ergebnis.
-            $"Plaudern im Fenster und aus der Personenkarte, Geschenk wie Eigenverbrauch mit Brief der ersten Stufe, Talbote führt zum Geburtstag · Modellwahl unter {offered} erlaubten Zeilen, Nicht warten mit der Kernregel · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Plaudern im Fenster und aus der Personenkarte, Geschenk wie Eigenverbrauch mit Brief der ersten Stufe, Talbote führt zum Geburtstag · Modellwahl unter {offered} erlaubten Zeilen, Nicht warten mit der Kernregel · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung · "+  // ↳ Zählt die geprüften Flächen.
+            $"{voices} eigene Sätze beim Plaudern samt Punkten in höchstens drei Zeilen");  // ↳ Breite der eigenen Stimme im Fenster.
     }  // ↳ Ende von FriendChecks
 }  // ↳ Ende von Main

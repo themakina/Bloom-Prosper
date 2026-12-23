@@ -77,6 +77,9 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         }else if(job!=null&&Townships.FromKey(job.K)!=null){  // ↳ Handelsgang in einen Nachbarort (BP-012.03).
             T(V.Roaming?$"Unterwegs nach {V.ForayName(job.K)}":"Unterwegs zum Hofrand",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
             T(V.ForayBack is {} back?$"Handelsgang   ·   zurück gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":"Handelsgang über die Landstraße",Left,300,Span,15,Fade);  // ↳ Rückkehr, sobald die Hofperson unterwegs ist.
+        }else if(job!=null&&Outfields.FromKey(job.K) is {} field&&V.OutfieldIn(field) is {} plot){  // ↳ Gang zur eigenen Außenfläche (BP-012.05).
+            T(V.Roaming?"Unterwegs zur Fläche":"Unterwegs zum Hofrand",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
+            T(PlotTrip(plot,false,Span),Left,300,Span,15,Fade);  // ↳ Name der Fläche, unterwegs mit Rückkehr, zur Not nur die Nutzung.
         }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0] is {Tool:"deliver"} home&&Outskirts.IsGood(home.K)){  // ↳ Heimweg mit Funden im Korb.
             T("Auf dem Heimweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
             T("Die Funde kommen ins Lager",Left,300,Span,15,Fade);  // ↳ Wohin die Ware geht.
@@ -162,15 +165,17 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     // Wegweiser in der Welt über dem Wanderweg. Wie jedes Schild ist er nur ohne Werkzeug und ohne anderes Fenster
     // ein Bedienelement und öffnet dann das Fenster. Unterwegs nennt er den Ort des Gangs. Geht die Hofperson in ein
     // Gebiet der Landkarte, steht am Ausgang ein zweites Schild mit dem Gebiet, das die Landkarte öffnet (BP-012.01).
-    // Liegen beide Schilder übereinander, bleibt nur das des laufenden Gangs.
+    // Liegen beide Schilder übereinander, bleibt nur das des laufenden Gangs. Beim Gang zur eigenen Außenfläche öffnet das Schild
+    // die Flächenansicht (BP-012.05).
     void TrailMark(){  // ↳ Aufruf aus Marks.
         if(View.InCloseUp||App.Panel is "retreat" or "morning" or "route")return;  // ↳ Nicht in der Nahansicht und nicht in Sitzplatz, Morgenrunde und Gartenroute.
         Rect2? gate=null;  // ↳ Schild am Ausgang eines Gangs in ein Gebiet, sonst null.
-        if(Foraying is {} job&&(Tract.FromKey(job.K)??Townships.FromKey(job.K)) is {} area){  // ↳ Gang in ein Gebiet der Landkarte oder in einen Nachbarort.
-            bool trade=Townships.FromKey(job.K)!=null;string name="Landkarte   ·   "+V.ForayName(job.K);  // ↳ Flurname, „Unerkundetes Gebiet“ oder Name des Orts.
+        if(Foraying is {} job&&(Tract.FromKey(job.K)??Townships.FromKey(job.K)??Outfields.FromKey(job.K)) is {} area){  // ↳ Gang in ein Gebiet der Landkarte, in einen Nachbarort oder zur eigenen Fläche.
+            bool trade=Townships.FromKey(job.K)!=null,own=Outfields.FromKey(job.K)!=null;string name="Landkarte   ·   "+V.ForayName(job.K);  // ↳ Flurname, „Unerkundetes Gebiet“, Name des Orts oder der Fläche.
             gate=RimSign(job.Goal,name);  // ↳ Lage am Ausgang.
-            if(gate is {} r)DrawRimSign(r,name,"Wegweiser Landkarte",trade?"Ausgang zur Landstraße. Öffnet die Landkarte mit dem Ort des Handelsgangs.":"Ausgang zum Gebiet. Öffnet die Landkarte mit dem Ziel des Gangs.",  // ↳ Erklärung je Gang.
-                ()=>{if(trade)OpenTown(area);else OpenLandMap(area);});  // ↳ Beim Handelsgang gleich die Dorfansicht.
+            if(gate is {} r)DrawRimSign(r,name,"Wegweiser Landkarte",trade?"Ausgang zur Landstraße. Öffnet die Landkarte mit dem Ort des Handelsgangs.":  // ↳ Erklärung je Gang.
+                own?"Ausgang zur Außenfläche. Öffnet die Landkarte mit der Fläche.":"Ausgang zum Gebiet. Öffnet die Landkarte mit dem Ziel des Gangs.",  // ↳ Zur Fläche oder ins Gebiet.
+                ()=>{if(trade)OpenTown(area);else if(own)OpenOutfield(area);else OpenLandMap(area);});  // ↳ Beim Handelsgang die Dorfansicht, beim Gang zur Fläche die Flächenansicht.
         }  // ↳ Ende des Gangs in ein Gebiet
         if(V.Trailhead() is not {} t)return;  // ↳ Ohne Wanderweg kein Wegweiser.
         string text=Foraying is {} trip&&Outskirts.Place(trip.K) is {} going?"Umland   ·   "+going.Short:"Umland";  // ↳ Unterwegs mit Ort.

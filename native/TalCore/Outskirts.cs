@@ -245,7 +245,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     // Länge der Arbeit am Wanderweg in Sekunden bei einfacher Geschwindigkeit, fest je Ort.
     internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:  // ↳ Hin, vor Ort und zurück.
         Tract.FromKey(j.K) is {} t?Countryside.Minutes(t,j.Goal,j.Units==1)/ClockRate:  // ↳ Gebiet der Landkarte: Gehzeit ab dem Ausgang am Hofrand (BP-012.01), Menge 1 mit Wanderstiefeln (BP-012.02).
-        Townships.FromKey(j.K)!=null?j.Units/ClockRate:1;  // ↳ Handelsgang: Der Auftrag trägt seine Dauer in Spielminuten, geprüft in ValidForay (BP-012.03).
+        Townships.FromKey(j.K)!=null||Outfields.FromKey(j.K)!=null?j.Units/ClockRate:1;  // ↳ Handelsgang und Gang zur Außenfläche: Der Auftrag trägt seine Dauer in Spielminuten, geprüft in ValidForay (BP-012.03, 012.05).
 
     // Fische je Tag auf der Tageskarte: drei, mit dem eingeweihten Steg am Talbach (BP-088.05) einer mehr.
     public int FishLimit=>Outskirts.DailyFish+ProjectEffect("fisch");  // ↳ Ohne Dorfleben immer drei.
@@ -346,12 +346,14 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     }  // ↳ Ende von Foray
     // Ladeprüfung eines laufenden Streifzugs: genau die Form des Auftrags und ein Randfeld als Ziel. Ältere Spielstände tragen
     // am Talbach Q 0 und angeln damit am Tag wie bisher.
-    internal bool ValidForay(TaskOrder j)=>(Outskirts.Place(j.K)!=null&&Rim(j.Goal)||ValidTractOrder(j)||ValidTownOrder(j))&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K,Q:j.K==Outskirts.Brook&&j.Q is >=0 and <=2?j.Q:0,Units:Tract.FromKey(j.K)!=null?Stride:TownMinutes(j));  // ↳ Ort des Umlands, erreichbares Gebiet oder Handelsgang, die Menge nur mit Wanderstiefeln (BP-012.02) oder als Dauer des Handelsgangs (BP-012.03), am Talbach die Tageszeit 0 bis 2 in Q (BP-047.14). Geld, Vorrat und Besuch prüft erst die Ankunft.
+    internal bool ValidForay(TaskOrder j)=>(Outskirts.Place(j.K)!=null&&Rim(j.Goal)||ValidTractOrder(j)||ValidTownOrder(j)||ValidOutfieldOrder(j))&&  // ↳ Ort des Umlands, erreichbares Gebiet, Handelsgang oder eigene Außenfläche (BP-012.05).
+        j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K,Q:j.K==Outskirts.Brook&&j.Q is >=0 and <=2?j.Q:0,Units:Tract.FromKey(j.K)!=null?Stride:Outfields.FromKey(j.K)!=null?OutfieldMinutes(j):TownMinutes(j));  // ↳ Die Menge nur mit Wanderstiefeln (BP-012.02) oder als Dauer des Handels- oder Flächengangs (BP-012.03, 012.05), am Talbach die Tageszeit 0 bis 2 in Q (BP-047.14). Geld, Vorrat und Besuch prüft erst die Ankunft.
 
     // Rückkehr zum Wanderweg: Tageskarte bezahlen, Funde einlagern, Zähler fortschreiben.
     Result FinishForay(TaskOrder j){  // ↳ Aufruf aus Complete.
         if(Tract.FromKey(j.K) is {} area)return FinishTract(j,area);  // ↳ Rückkehr aus einem Gebiet der Landkarte (BP-012.01).
         if(Townships.FromKey(j.K) is {} town)return FinishTown(j,town);  // ↳ Rückkehr aus einem Nachbardorf oder der Kleinstadt (BP-012.03).
+        if(Outfields.FromKey(j.K) is {} plot)return FinishOutfield(j,plot);  // ↳ Rückkehr von einer eigenen Außenfläche (BP-012.05).
         var spot=Outskirts.Place(j.K);  // ↳ Ort des Gangs.
         if(spot==null||Player.At!=j.Goal)return No("Wanderweg nicht erreicht.");  // ↳ Nur die eigene Figur am Wanderweg.
         bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Tageskarte nur am Bach.
@@ -372,19 +374,24 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     // Funde einlagern wie Obst und Fang: je Ware eine Charge mit Frist ab heute, erst der Korb, dann das Haus, Hofchronik
     // und Tagesbericht zählen mit. count schreibt das Buch des Umlands oder der Landkarte fort (BP-012.01). Liefert die
     // Teile der Rückmeldung, left zählt, was mangels Platz draußen bleibt. Ein Weg für Orte und Gebiete.
-    string StoreFinds(IEnumerable<(WildGood Good,int N,int Q)> finds,Action<WildGood,int> count,out int left){  // ↳ Aufruf aus FinishForay und FinishTract.
+    string StoreFinds(IEnumerable<(WildGood Good,int N,int Q)> finds,Action<WildGood,int> count,out int left)=>  // ↳ Aufruf aus FinishForay und FinishTract.
+        StoreGoods(finds.Select(x=>(x.Good.Key,x.Good.Name,x.N,x.Q)),(k,n)=>count(Outskirts.Find(k)!,n),out left);  // ↳ Derselbe Weg wie für Obst und Fisch der Außenflächen.
+    // Ware von draußen einlagern, je Ware mit Schlüssel und Namen. Auch Obst und Fisch der Außenflächen nehmen diesen Weg
+    // (BP-012.05), so bleiben Lager, Chargen und Hofchronik an einer Stelle.
+    string StoreGoods(IEnumerable<(string Key,string Name,int N,int Q)> goods,Action<string,int> count,out int left){  // ↳ Aufruf aus StoreFinds und FinishOutfield.
         int room=Math.Max(0,Math.Min(LoadLimit,Capacity-Stock));left=0;  // ↳ Was Korb und Lager jetzt fassen.
         var parts=new List<string>();  // ↳ Teile der Rückmeldung.
-        foreach(var (g,found,q) in finds){  // ↳ Je Ware eine Charge.
+        foreach(var (k,name,found,q) in goods){  // ↳ Je Ware eine Charge.
             int n=Math.Min(found,room);room-=n;left+=found-n;  // ↳ Was nicht passt, bleibt draußen.
             if(n==0)continue;  // ↳ Kein Platz mehr.
-            int bag=Math.Min(n,F.Free(true));F.Bag[g.Key][q]+=bag;F.House[g.Key][q]+=n-bag;  // ↳ Wie Obst und Fang: erst der Korb, dann das Haus.
-            F.Collection[g.Key]=F.Collection.GetValueOrDefault(g.Key)+n;  // ↳ Zählt für die Hofchronik.
-            F.Log.Harvest[g.Key]=F.Log.Harvest.GetValueOrDefault(g.Key)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
-            S.Lots.Add(new(F.Next++,g.Key,q,n,F.Day,F.Day+ShelfLife(g.Key)-1));  // ↳ Eine Charge mit der Frist ab heute.
-            count(g,n);  // ↳ Vorrat und Summe im passenden Buch.
-            parts.Add($"{n} × {g.Name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.
-        }  // ↳ Ende von Schleife über finds
+            int bag=Math.Min(n,F.Free(true));F.Bag[k][q]+=bag;F.House[k][q]+=n-bag;  // ↳ Wie Obst und Fang: erst der Korb, dann das Haus.
+            F.Collection[k]=F.Collection.GetValueOrDefault(k)+n;  // ↳ Zählt für die Hofchronik.
+            F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
+            int most=Math.Max(1,Content.Goods[k].Yield);  // ↳ Eine Charge fasst höchstens eine Ernte der Ware, beim Baumobst sechs Stück.
+            for(int rest=n;rest>0;rest-=most)S.Lots.Add(new(F.Next++,k,q,Math.Min(most,rest),F.Day,F.Day+ShelfLife(k)-1));  // ↳ Teilchargen mit der Frist ab heute, Funde im Gebiet bleiben eine Charge.
+            count(k,n);  // ↳ Vorrat und Summe im passenden Buch.
+            parts.Add($"{n} × {name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.
+        }  // ↳ Ende von Schleife über goods
         return string.Join(", ",parts);  // ↳ Leer, wenn nichts heimkam.
-    }  // ↳ Ende von StoreFinds
+    }  // ↳ Ende von StoreGoods
 }  // ↳ Ende von Valley

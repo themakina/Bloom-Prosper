@@ -108,7 +108,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool cash=MissingCare==0&&hive==null&&bill!=null;  // ↳ Danach zur Hofkasse, wenn Geld für den Abend fehlt.
         Button(309,704,213,54,MissingCare>0?"Ställe prüfen":hive!=null?"Bienenstand öffnen":cash?"Hofkasse öffnen":"Zurück zum Hof",()=>{  // ↳ Ställe, Bienenstand, Hofkasse oder zurück zum Hof.
             if(hive!=null){App.Open("flock");App.Selected=hive.Id;return;}  // ↳ Das Fenster der Imkerei mit dem Futter.
-            if(cash){if(V.RateOn(F.Day)>0)OpenFinance();else{OpenReview(3);OpenTaxes();}return;}  // ↳ Mit Rate der Ratenplan wie in „Heute am Hof“, sonst die Seite Steuern.
+            if(cash){if(V.RateOn(F.Day)>0||V.ClosingDay()==F.Day&&V.Restructuring() is {Payment:0})OpenFinance();else{OpenReview(3);OpenTaxes();}return;}  // ↳ Mit Rate oder am letzten Abend der Sanierung ohne Rate der Ratenplan wie in „Heute am Hof“, sonst die Seite Steuern. Bis zum 23.12. führte der letzte Abend zu den Steuern.
             App.Open(MissingCare>0?"farm":"");  // ↳ Hofübersicht mit den Ställen oder zurück zum Hof.
         });  // ↳ Ende der Schaltfläche.
         Button(544,704,298,54,"Bis "+Clock(App.WakeMinute)+" ausruhen",App.EndDay,  // ↳ Bietet „Ruhe beginnen“ als Aktion an

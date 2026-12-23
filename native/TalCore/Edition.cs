@@ -8,9 +8,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
         string season=SeasonHeadline();  // ↳ Am ersten Tag einer Jahreszeit eine eigene Zeile unter der Wetterlage (BP-103.18).
         string village=VillageLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088) und ein bekannter Geburtstag (BP-058.17).
-        string local=LocalNews((dry!=""?1:0)+(season!=""?1:0)+(village!=""?1:0));  // ↳ Nachricht aus dem Dorf in einer freien Zeile oder an Stelle der Erntezeile (BP-087.01, BP-087.02).
+        // In der ersten Woche eines neuen Jahres der Vergleich der vier Höfe (BP-086.04). Er nimmt nur eine freie Kopfzeile:
+        // An Tagen mit Wetterlage, Jahreszeit und Dorfleben weicht er, die Seite trägt wie bisher höchstens drei Kopfzeilen.
+        string year=(dry!=""?1:0)+(season!=""?1:0)+(village!=""?1:0)<3?YearLine():"";  // ↳ Die Meldung in der Hofpost und die Hofsuche führen auch an solchen Tagen zum Vergleich.
+        string local=LocalNews((dry!=""?1:0)+(season!=""?1:0)+(year!=""?1:0)+(village!=""?1:0));  // ↳ Nachricht aus dem Dorf in einer freien Zeile oder an Stelle der Erntezeile (BP-087.01, BP-087.02), der Jahresvergleich zählt mit.
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
         if(season!="")yield return season;  // ↳ Der Anfang der Jahreszeit steht unter einer Wetterwarnung.
+        if(year!="")yield return year;  // ↳ Der Jahresvergleich steht unter dem Anfang des Frühlings.
         if(village!="")yield return village;  // ↳ Das Dorfleben steht unter einer Wetterwarnung.
         if(local!="")yield return local;  // ↳ Die Nachricht aus dem Dorf steht unter dem Termin.
         if(F.World.News.Count==0){  // ↳ Führt den Zweig aus, wenn F.World.News.Count==0
@@ -23,7 +27,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
             // Mit der Börse im Tal ersetzt die Börsenzeile die Preiszeile des Kerns, die immer zuerst steht (BP-066.11).
             if(MarketLine() is {Length:>0} market&&news.Count>0)news[0]=market;  // ↳ Talindex und Anlass statt der größten Einzeländerung.
-            int room=4-(dry!=""?1:0)-(season!=""?1:0)-(village!=""?1:0)-(local!=""?1:0);  // ↳ Zeilen, die neben Wetterlage, Jahreszeit, Dorfleben und Nachricht frei bleiben.
+            int room=4-(dry!=""?1:0)-(season!=""?1:0)-(year!=""?1:0)-(village!=""?1:0)-(local!=""?1:0);  // ↳ Zeilen, die neben Wetterlage, Jahreszeit, Jahresvergleich, Dorfleben und Nachricht frei bleiben.
             while(news.Count>room&&news.Count>2)news.RemoveAt(news.Count-2);  // ↳ Entfernt die Zeile vor dem Wetter, solange zu viele Zeilen da sind.
             // Die Wetterzeile des Kerns kennt keine Temperatur. Sie erscheint mit der Talprognose (BP-103.13).
             foreach(string s in news) yield return s.StartsWith("Wetter · ",StringComparison.Ordinal)?WeatherLine("Wetter"):s.Replace("Münzen","€");  // ↳ Ersetzt nur die Wetterzeile, alle anderen Meldungen bleiben.

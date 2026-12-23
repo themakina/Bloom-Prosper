@@ -86,6 +86,11 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         App.Open("flock");App.Selected=first.Id;  // ↳ Dasselbe Fenster wie über die Zeile in der Hofübersicht.
     }  // ↳ Ende von OpenPasture
 
+    // Lage der Zeile „Pflege und Einstreu“ am Stall (BP-105.05). Passt die Wirkung in eine Zeile, bleiben Titel und Wirkung, wo sie
+    // waren. Braucht sie zwei, rückt der Titel acht Punkte höher, und ihre erste Zeile steht 23 Punkte unter ihm, fast so weit wie die
+    // Unterzeilen von Heuboden und Tränke (25). Vorher waren es 17,5 Punkte. Fold misst wie Twofold beim Zeichnen.
+    internal (float Title,float Effect,bool Two) CareRows(string effect)=>Fold(effect,205,BriefSize(15)).rest==null?(431,458,false):(423,446,true);  // ↳ Für PastureWindow und die Weidetierprobe.
+
     // Kurzer Zustand für Hofübersicht und Fenster, das Dringendste zuerst.
     internal string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall. Die Weidetierprobe liest ihn bei Sommerhitze und Regen.
         if(h.Animals.Count==0)return h.Dung>0?"Leer   ·   Einstreu ausmisten":"Leer   ·   Platz für vier Tiere";  // ↳ Leerer Stall.
@@ -229,16 +234,17 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Button(1211,340,196,45,"Tränke füllen",()=>Work(stall.Id,"pas_water"),blocked:Block(water),primary:lead=="Weidetränke füllen",dark:true,control:"Weidetränke füllen");  // ↳ Wasser in die Tränke.
         DrawLine(new(876,403),new(1407,403),Slate,2);  // ↳ Trennlinie.
         Icon("hand",900,443,40);  // ↳ Pflege.
-        T("Pflege und Einstreu",937,431,205,19,Milk);  // ↳ Bezeichnung.
-        Twofold(h.Cared?"Heute gepflegt":$"Wohlbefinden +8   ·   Mist {Pasture.Weight(h.Dung)}",937,458,205,16,h.Dirty?Ochre:Sub);  // ↳ Wirkung von Pflege und Ausmisten, bei Enge in zwei Zeilen zu 15 Punkten statt in einer zu 13 (BP-105.06).
+        string effect=h.Cared?"Heute gepflegt":$"Wohlbefinden +8   ·   Mist {Pasture.Weight(h.Dung)}";var place=CareRows(effect);  // ↳ Wirkung von Pflege und Ausmisten und ihre Lage.
+        T("Pflege und Einstreu",937,place.Title,205,19,Milk);  // ↳ Bezeichnung, bei zwei Zeilen Wirkung acht Punkte höher.
+        Twofold(effect,937,place.Effect,205,16,h.Dirty?Ochre:Sub,lift:0);  // ↳ Bei Enge in zwei Zeilen zu 15 Punkten statt in einer zu 13 (BP-105.06), die zweite unter der ersten.
         Button(1150,421,124,45,h.Cared?"Gepflegt":"Pflegen",()=>Work(stall.Id,"pas_care"),blocked:Block(care),dark:true,size:16,control:"Weidetiere pflegen");  // ↳ Klauen, Fell und Euter pflegen.
         Button(1283,421,124,45,"Ausmisten",()=>Work(stall.Id,"pas_muck"),blocked:Block(muck),primary:lead=="Offenstall ausmisten",dark:true,size:16,control:"Offenstall ausmisten");  // ↳ Einstreu auf den Misthaufen.
         DrawLine(new(876,484),new(1407,484),Slate,2);  // ↳ Trennlinie.
-        Icon("wolle",903,524,44);  // ↳ Schur und Milch.
-        T("Schur und Melken",943,512,460,19,Milk);  // ↳ Bezeichnung.
+        Icon("wolle",900,524,44);  // ↳ Schur und Milch, mittig unter den Zeichen darüber.
+        T("Schur und Melken",937,512,470,19,Milk);  // ↳ Bezeichnung, bündig mit Heuboden, Tränke und Pflege.
         string shown=shear.Units>0?$"{shear.Units} × Wolle":h.Animals.Any(a=>a.Kind=="schaf")?"Vlies wächst":"keine Schafe";  // ↳ Wolle der nächsten Schur.
         string milked=milk.Units>0?$"{milk.Units} l Milch":h.Animals.Any(a=>Pasture.Dairy(a.Kind))?"Euter füllen sich":"keine Ziegen oder Kühe";  // ↳ Milch des nächsten Melkens. Ziegen und Kühe geben Milch (BP-051.03).
-        T($"{shown}   ·   {milked}"+(n>0?$"   ·   Güte {Valley.Content.Quality[h.Grade]}":""),943,537,464,16,Sub);  // ↳ Mengen und Güte nach dem Wohlbefinden.
+        T($"{shown}   ·   {milked}"+(n>0?$"   ·   Güte {Valley.Content.Quality[h.Grade]}":""),937,537,470,16,Sub);  // ↳ Mengen und Güte nach dem Wohlbefinden, bündig mit dem Titel.
         Button(876,556,257,45,shear.Units>0?$"Scheren   ·   {shear.Units} Portionen":"Scheren",()=>Work(stall.Id,"pas_shear"),blocked:Block(shear),primary:lead=="Schafe scheren",dark:true,size:17,control:"Schafe scheren");  // ↳ Ganze Vliese ab einem Kilogramm.
         Button(1150,556,257,45,milk.Units>0?$"Melken   ·   {milk.Units} l":"Melken",()=>Work(stall.Id,"pas_milk"),blocked:Block(milk),primary:lead=="Melken",dark:true,size:17,control:"Melken");  // ↳ Ganze Liter von Ziegen und Kühen in einem Gang, Kennung seit BP-051.03 „Melken“.
         DrawLine(new(876,619),new(1407,619),Slate,2);  // ↳ Trennlinie.

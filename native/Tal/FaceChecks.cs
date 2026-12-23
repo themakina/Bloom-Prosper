@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     internal long DrawBytes;  // ↳ Legt DrawBytes vom Typ long an
     internal bool Sheet;  // ↳ Legt Sheet vom Typ bool an
+    internal bool SheetLow;  // ↳ Musterbogen mit 36 statt 44 Punkte hohen Platten, nur für die Probe der Zustandszeichen (BP-105.02).
     internal int SheetPresses;  // ↳ Legt SheetPresses vom Typ int an
     readonly SortedSet<string> faceIssues=[];  // ↳ Initialisiert faceIssues mit []
     readonly HashSet<string> seenViews=[];  // ↳ Initialisiert seenViews mit []
@@ -92,6 +93,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(pane.HasPoint(inked[j].GetCenter())&&text.Intersects(InkCore(inked[j])))  // ↳ Die Schriftkörper zweier Zeilen überlagern sich.
                         faceIssues.Add($"Text über Text · {view} · {inked[i]} / {inked[j]}");  // ↳ Nennt beide Lagen.
             }  // ↳ Ende der Zeilen.
+            // Regel „Zeichen verdeckt“: Schloss, Warnung, Haken oder Verarbeitung einer schmalen Schaltfläche berühren weder in der Ecke
+            // noch auf der Oberkante eine Zeile oder fremde Fläche des Fensters. Unter einer Meldung zählt das Zeichen nicht (BP-105.02).
+            for(int k=InPanel?paneFace:0;k<faces.Count;k++)  // ↳ Jede Fläche des Fensters.
+                if(faces[k].Badge is {} sign&&sign.HasArea()&&pane.HasPoint(sign.GetCenter())&&!(ToastShown&&ToastRect.Intersects(sign))&&  // ↳ Zeichen im Fenster, nicht unter einer Meldung.
+                    SignTouches(SignBody(sign,faces[k].Bounds),firstInk,inks,InPanel?paneFace:0,k))faceIssues.Add($"Zeichen verdeckt · {view} · {faces[k].Id}");  // ↳ Nennt Ansicht und Schaltfläche.
             // Im Fenster und in seiner Meldung endet keine Zeile mit „…“. Passt eine Zeile auch in 13 Punkten nicht, helfen schmalere
             // Abstände, ein kürzerer Text, zwei Zeilen (Twofold), eine gezählte Liste (Listed) oder eine Kurzfassung am Satzende mit
             // vollem Text am Zeiger (Gist). Lange Meldungen stehen deshalb in zwei Zeilen.
@@ -141,6 +147,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string ViewName=>Explaining?"Hilfe":sheet!=null?"Produkt":App.Panel==""?"Hof":App.Panel+(App.Panel=="shop"&&shopping?"/Fachmarkt":"");  // ↳ ViewName liefert je nach Explaining entweder "Hilfe" oder sheet!=null?"Prod…
     // Prüft die sichtbare Ansicht sofort und sammelt alle Befunde: Regeln der
     // Schaltflächen, Trefferflächen im Bild und keine Überlagerung.
+    // Zustandszeichen dieses Bildes in der Ecke und auf der Oberkante und wie viele davon eine Zeile oder fremde Fläche berühren (BP-105.02).
+    internal (int Corner,int Edge,int Touching) Badges(){  // ↳ Für die Probe am Musterbogen.
+        int corner=0,edge=0,touching=0;  // ↳ Zähler.
+        for(int k=0;k<faces.Count;k++){  // ↳ Jede Fläche des Bildes.
+            var sign=faces[k].Badge;if(!sign.HasArea())continue;  // ↳ Nur Flächen mit Zeichen in Ecke oder auf Kante.
+            if(sign.Position.Y<faces[k].Bounds.Position.Y)edge++;else corner++;  // ↳ Über der Oberkante beginnt nur die Marke.
+            if(SignTouches(SignBody(sign,faces[k].Bounds),0,Math.Min(inked.Count,overlayInk),0,k))touching++;  // ↳ Alle Zeilen vor der Zeigerschicht und alle Flächen.
+        }  // ↳ Ende der Flächen.
+        return (corner,edge,touching);  // ↳ Liefert die Zähler.
+    }  // ↳ Ende von Badges
     internal int AuditFaces(){  // ↳ Definiert AuditFaces mit Rückgabetyp int
         LintFaces();  // ↳ Ruft LintFaces auf
         string view=ViewName;  // ↳ Initialisiert view mit ViewName
@@ -215,7 +231,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 var role=SheetRoles[r];  // ↳ Initialisiert role mit SheetRoles[r]
                 bool selected=(mode&FaceMode.Selected)!=0,enabled=(mode&(FaceMode.Disabled|FaceMode.Locked))==0;  // ↳ Legt selected, enabled vom Typ bool an
                 pose=mode&~(FaceMode.Selected|FaceMode.Disabled|FaceMode.Locked);  // ↳ Setzt pose auf mode&~(FaceMode.Selected|FaceMode…
-                FaceButton(role,new(134+131*m,y,123,44),SheetLabels[r],sheetPress,selected,enabled,18,SheetIds[r][m],  // ↳ Ruft FaceButton auf
+                FaceButton(role,new(134+131*m,y,123,SheetLow?36:44),SheetLabels[r],sheetPress,selected,enabled,18,SheetIds[r][m],  // ↳ Ruft FaceButton auf, flach für die Probe der Zustandszeichen.
                     (mode&FaceMode.Locked)!=0?"Es fehlen 4,20 €. Verkaufe zuerst Ernte im Handel.":null);  // ↳ Übergibt (mode&FaceMode.Locked)!=0?"Es fehlen 4,20…
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Zählschleife
@@ -236,12 +252,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
         // 1 · Musterbogen: alle Rollen und Zustände, Kontraste, Unterscheidbarkeit.
         Ui.Sheet=true;  // ↳ Setzt Ui.Sheet auf true
-        int cells=0;float lowest=99,edge=99,arrows=99;  // ↳ Initialisiert cells mit 0
+        int cells=0;float lowest=99,edge=99,arrows=99;(int Corner,int Edge,int Touching) badges=default;  // ↳ Initialisiert cells mit 0, badges zählt die Zeichen in Ecke und auf Kante.
         foreach(var (contrast,assist) in new[]{(false,false),(true,false),(false,true)}){  // ↳ Setzt FaceChecks fort
             Desk.Contrast=contrast;Desk.ColourAssist=assist;  // ↳ Setzt Desk.Contrast auf contrast
             for(int i=0;i<3;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<3
             var all=Ui.Faces;  // ↳ Initialisiert all mit Ui.Faces
             Must(all.Count==14*11,"Musterbogen "+all.Count);  // ↳ Prüft all.Count==14*11
+            // Zustandszeichen ohne Platz vor der Beschriftung: Auf 44 Punkte hohen Platten bleibt die Ecke frei (BP-105.02).
+            badges=Ui.Badges();Must(badges.Touching==0&&badges.Corner>0,$"Zeichen in der Ecke {badges}");  // ↳ Kein Zeichen berührt eine Zeile oder Fläche.
             foreach(var f in all){  // ↳ Verarbeitet jedes f aus all
                 bool dim=(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0;  // ↳ Initialisiert dim mit (f.Mode&(FaceMode.Disabled|FaceMode.Locked…
                 float ratio=Hud.Contrast(f.Ink,f.Ground);  // ↳ Initialisiert ratio mit Hud.Contrast(f.Ink,f.Ground)
@@ -268,6 +286,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(own&&live>=4.5f&&matt>=3f,$"Pfeile der Zahlenfelder {own} {live:0.00} {matt:0.00}");  // ↳ Prüft own&&live>=4.5f&&matt>=3f
             arrows=Math.Min(arrows,live);  // ↳ Setzt arrows auf den kleineren Wert aus (arrows,live)
         }  // ↳ Ende von FaceChecks
+        // Auf 36 Punkte hohen Platten wie „Rückgängig“ im Hausbau reicht „Nach Bedarf“ bis in die Ecke. Sein Schloss sitzt dann als
+        // Marke auf der Oberkante, „Bestätigen“ lässt die Ecke frei und behält es dort. Keines berührt eine Zeile oder Fläche (BP-105.02).
+        Ui.SheetLow=true;yield return 0;yield return 0;  // ↳ Musterbogen mit flachen Platten.
+        var low=Ui.Badges();var up=Ui.FaceOf("Option/Gesperrt");var stay=Ui.FaceOf("Confirm/Gesperrt");  // ↳ Zähler, lange und kurze Beschriftung.
+        Must(low.Touching==0&&up.Badge.Position.Y<up.Bounds.Position.Y&&stay.Bounds.Encloses(stay.Badge),$"Zeichen auf flachen Platten {low}");  // ↳ Kante, Ecke und nichts verdeckt.
+        Ui.SheetLow=false;yield return 0;  // ↳ Zurück zu 44 Punkten.
         Desk.Contrast=Desk.ColourAssist=false;yield return 0;yield return 0;  // ↳ Setzt Desk.Contrast auf Desk.ColourAssist=false
         // Fokus und Auswahl zugleich: Der Fokus liegt außen, die Auswahl bleibt innen sichtbar.
         Ui.FocusOn("Tool/Ausgewählt");yield return 0;  // ↳ Ruft Ui.FocusOn mit "Tool/Ausgewählt" auf
@@ -288,7 +312,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         long sheetBytes=Ui.DrawBytes;  // ↳ Initialisiert sheetBytes mit Ui.DrawBytes
         Must(sheetBytes<=2048,$"Musterbogen {sheetBytes} Bytes je Bild");  // ↳ Prüft sheetBytes<=2048
         Ui.Sheet=false;yield return 0;  // ↳ Setzt Ui.Sheet auf false
-        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Zahlenfeldpfeile {arrows:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");  // ↳ Gibt $"OK SCHALTFLÄCHEN MUSTER · 14… aus
+        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Zahlenfeldpfeile {arrows:0.0} : 1 · Fokus mit Auswahl · Doppelklick · Zeichen frei in {badges.Corner} Ecken, auf 36 Punkte hohen Platten {low.Edge} auf der Oberkante und {low.Corner} in der Ecke · {sheetBytes} Bytes je Bild");  // ↳ Gibt $"OK SCHALTFLÄCHEN MUSTER · 14… aus
 
         // 2 · Werkzeugwechsel: genau ein gewähltes Werkzeug, Auswahl ist keine Haupthandlung.
         LoadWorld(Example());World.MorningView(V);  // ↳ Ruft LoadWorld mit Example() auf

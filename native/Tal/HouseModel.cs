@@ -3,7 +3,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Darstellung des Eigenheims nach eigenem Grundriss (BP-021.25 bis 021.27). Einzige Quelle ist der HousePlan aus dem Kern.
 // Jedes Wandstück ist einen Meter lang und 16 cm dick. Türen und Fenster sitzen mittig mit 80 cm lichter Breite.
-// „Ganz“ zeigt Decke und Walmdach, „Offen“ volle Wände ohne Dach, „Niedrig“ halbe Wände zum Planen (Stufenplan in ROADMAP.md).
+// „Ganz“ zeigt Decke, Dach und Giebel nach der gewählten Dachform (HouseRoof im Kern, BP-021.33), „Offen“ volle Wände ohne Dach,
+// „Niedrig“ halbe Wände zum Planen (Stufenplan in ROADMAP.md).
 // Entwürfe nutzen dasselbe Modell ohne Bodenkontakt. Ursprung ist die Mitte der äußersten Wandecken, wie Site.X und Site.Z.
 
 /// <summary>Wie viel vom Eigenheim zu sehen ist.</summary>
@@ -13,7 +14,7 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
 {  // ↳ Beginn der Hausdarstellung.
     internal const float HomeWall=2.6f,HomeLow=1.05f,HomeThick=.16f,HomeDoor=2.1f,HomeSill=.9f;  // ↳ Wandhöhe, Schnitthöhe, Wanddicke, Türsturz und Brüstung in Metern.
     internal const float OpenFrom=.1f,OpenTo=.9f;  // ↳ Lichte Öffnung im Meterstück, gemeinsam für Modell und Zielhilfe.
-    const float HomeEave=.5f,HomePitch=.62f,HomeRidge=5.5f,HomeFoot=-.2f,HomePlinth=.28f,HomeSkirt=.08f;  // ↳ Dachüberstand, Neigung, Abstand bis zur flachen Dachmitte, Wandfuß unter Gelände, Sockel und Fußleiste.
+    const float HomeFoot=-.2f,HomePlinth=.28f,HomeSkirt=.08f;  // ↳ Wandfuß unter Gelände, Sockel und Fußleiste, Überstand und Neigung liefert das Dachmodell des Kerns.
     static readonly Dictionary<(string,HouseView),(ArrayMesh Mesh,Vector2[] Sole)> homes=[];  // ↳ Gebaute Häuser und Entwürfe nach sichtbarem Zustand.
 
     internal static Vector3 HomeCentre(HousePlan plan){  // ↳ Mitte zwischen den äußersten Wandecken, beim gebauten Haus gleich Site.X und Site.Z.
@@ -50,10 +51,12 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
         var m=HouseCatalog.Find(HouseCatalog.Floors,id)??HouseCatalog.Find(HouseCatalog.Floors,HouseCatalog.Floor)!;  // ↳ Unbekanntes zeigt die Vorgabe.
         return (m.Range switch{"fliesen"=>Coat.Flagstone,"estrich"=>Coat.Mineral,"teppich"=>Coat.Canvas,"linoleum"=>Coat.Lime,_=>Coat.Timber},Shade(m.Rgb));  // ↳ Fliesen, Estrich, Teppich und Linoleum, sonst Holzdielen.
     }  // ↳ Ende von Flooring
-    static (Coat Coat,Color Colour) Roofing(string id){  // ↳ Dachdeckung je Kennung.
-        var m=HouseCatalog.Find(HouseCatalog.Roofs,id)??HouseCatalog.Find(HouseCatalog.Roofs,HouseCatalog.Roof)!;  // ↳ Unbekanntes zeigt die Vorgabe.
-        return (m.Range=="ziegel"?Coat.Tile:Coat.Slate,Shade(m.Rgb));  // ↳ Schiefer und Holzschindeln teilen die Form kleiner Platten, der Farbton macht das Holz.
+    static (Coat Coat,Color Colour) Roofing(string id){  // ↳ Dachdeckung je Kennung, auch für das Flachdach.
+        var m=HouseCatalog.Roofing(id)??HouseCatalog.Find(HouseCatalog.Roofs,HouseCatalog.Roof)!;  // ↳ Unbekanntes zeigt die Vorgabe.
+        return (m.Range switch{"ziegel"=>Coat.Tile,"kies"=>Coat.RiverStone,"gruen"=>Coat.Run,"bahn"=>Coat.Asphalt,_=>Coat.Slate},Shade(m.Rgb));  // ↳ Schiefer und Holzschindeln teilen die Form kleiner Platten, Kies zeigt Stein, das Gründach bewachsenen Boden, die Bahn glatten Belag.
     }  // ↳ Ende von Roofing
+    internal static Material HomeFinish(string covering)=>Material(Covering(covering).Coat);  // ↳ Für Proben: Material eines Wandbelags, auch an Giebel und Attika.
+    internal static Material HomeRoofFinish(string roofing)=>Material(Roofing(roofing).Coat);  // ↳ Für Proben: Material einer Dachdeckung.
     static Vector2 Grain(Coat coat,float along,float up)=>coat switch{  // ↳ Laufende Meter statt Stückanfang, damit Fugen über Wandstücke weiterlaufen.
         Coat.Brick=>new(along*.4f,-up*.4f),Coat.Siding=>new(along*.637f,-up*.637f),Coat.Flagstone=>new(along*.313f,-up*.313f),  // ↳ Gleiche Maßstäbe wie an den übrigen Gebäuden.
         Coat.Timber=>new(up*.54f,along*.95f),_=>new(along*.59f,-up*.59f)  // ↳ Holz mit stehender Faser, Putz und Stein gleichmäßig.
@@ -72,7 +75,7 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
             foreach(var c in plan.Cells)HomeFloorPiece(c);  // ↳ Böden nur in geschlossenen Räumen.
             if(view!=HouseView.Full)return;  // ↳ Offene und niedrige Ansicht zeigen keine Decke und kein Dach.
             foreach(var c in plan.Cells){var a=HomeLocal(c.X,c.Z)+Y*HomeWall;HomeSheet(Coat.Lime,new("f2ece2"),-Y,a,a+X,a+X+Z,a+Z,Grain(Coat.Lime,c.X,c.Z),Grain(Coat.Lime,c.X+1,c.Z),Grain(Coat.Lime,c.X+1,c.Z+1),Grain(Coat.Lime,c.X,c.Z+1));}  // ↳ Decke je Wohnmeter.
-            HipRoof();  // ↳ Walmdach über dem ganzen Grundriss.
+            HomeRoof();  // ↳ Dach nach der gewählten Form über dem ganzen Grundriss.
         }  // ↳ Ende von Dwelling
 
         Vector3 HomeLocal(float x,float z)=>new(x-homeCentre.X,0,z-homeCentre.Z);  // ↳ Hofmeter in Modellkoordinaten.
@@ -127,6 +130,23 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
             void Reveal(Vector3 n,Vector3 a,Vector3 b,Vector3 c,Vector3 d)=>HomeSheet(Coat.Lime,reveal,n,a,b,c,d,new(0,0),new(.1f,0),new(.1f,.6f),new(0,.6f),.94f);  // ↳ Laibungen und Stirnseiten in hellem Putz.
             if(e0==0)HomeSheet(Coat.Lime,cap,-dir,P(s0,HomeFoot,-t),P(s0,HomeFoot,t),P(s0,homeTop,t),P(s0,homeTop,-t),new(0,0),new(.1f,0),new(.1f,1.6f),new(0,1.6f));  // ↳ Freies Wandende am Anfang.
             if(e1==0)HomeSheet(Coat.Lime,cap,dir,P(s1,HomeFoot,-t),P(s1,HomeFoot,t),P(s1,homeTop,t),P(s1,homeTop,-t),new(0,0),new(.1f,0),new(.1f,1.6f),new(0,1.6f));  // ↳ Freies Wandende am Schluss.
+            if(homeView==HouseView.Full)foreach(var side in new[]{front,back})if(homePlan.Outer(side))Above(side);  // ↳ Giebel oder Attika über der Außenseite (BP-021.33).
+            void Above(WallSide side){  // ↳ Mauerwerk über der Mauerkrone: Giebel bis unter das Dach, beim Flachdach die Attika.
+                var roof=homePlan.RoofModel;float k=side.Front?t:-t;var n=side.Front?across:-across;var (coat,col)=Covering(homePlan.SideAt(side));  // ↳ Dachmodell, Lage, Außenrichtung und Belag der Seite.
+                if(roof.Form.Flat){  // ↳ Attika ringsum, außen im Fassadenbelag.
+                    float eave=HouseRoof.EaveHeight,crest=eave+RoofCatalog.Parapet;  // ↳ Dachfläche und Oberkante der Attika.
+                    HomeSheet(coat,col,n,P(s0,HomeWall,k),P(s1,HomeWall,k),P(s1,crest,k),P(s0,crest,k),Grain(coat,g0+s0,HomeWall),Grain(coat,g0+s1,HomeWall),Grain(coat,g0+s1,crest),Grain(coat,g0+s0,crest));  // ↳ Außenseite.
+                    HomeSheet(Coat.Lime,new("d8d1c3"),-n,P(s0,eave,-k),P(s1,eave,-k),P(s1,crest,-k),P(s0,crest,-k),Grain(Coat.Lime,g0+s0,eave),Grain(Coat.Lime,g0+s1,eave),Grain(Coat.Lime,g0+s1,crest),Grain(Coat.Lime,g0+s0,crest),.92f);  // ↳ Innenseite über der Dachfläche in hellem Putz.
+                    Bar(s0,s1,crest,crest+.05f,-t-.04f,t+.04f,new("a39d92"),Coat.Mineral);  // ↳ Abdeckung aus Stein mit Tropfkante nach beiden Seiten.
+                    return;  // ↳ Attika fertig.
+                }  // ↳ Ende der Attika.
+                if(!roof.Gables.TryGetValue(side,out var rise))return;  // ↳ Traufseiten tragen keinen Giebel.
+                float Crown(float s){float f=Math.Clamp(s,0,1)*4;int i=Math.Min((int)f,3);return HouseRoof.EaveHeight-.1f+rise[i]+(rise[i+1]-rise[i])*(f-i);}  // ↳ Oberkante unter der Untersicht des Dachs, zwischen den fünf Punkten des Kerns gerade.
+                for(int u=0;u<4;u++){  // ↳ Vier Viertelmeter, an Ecken bis an die Nachbarwand verlängert.
+                    float a=u==0?s0:u*.25f,b=u==3?s1:(u+1)*.25f;  // ↳ Anfang und Ende des Abschnitts.
+                    HomeSheet(coat,col,n,P(a,HomeWall,k),P(b,HomeWall,k),P(b,Crown(b),k),P(a,Crown(a),k),Grain(coat,g0+a,HomeWall),Grain(coat,g0+b,HomeWall),Grain(coat,g0+b,Crown(b)),Grain(coat,g0+a,Crown(a)));  // ↳ Giebelfläche im Belag der Fassade.
+                }  // ↳ Ende der Abschnitte.
+            }  // ↳ Ende von Above
             var kind=homePlan.OpeningAt(w);  // ↳ Tür, Fenster oder geschlossene Wand.
             if(kind==HouseOpening.None){Chunk(s0,s1,HomeFoot,homeTop,true);return;}  // ↳ Geschlossenes Stück.
             float bottom=kind==HouseOpening.Door?0:HomeSill,head=HomeDoor,shown=Math.Min(head,homeTop);  // ↳ Unterkante, Sturz und sichtbare Oberkante der Öffnung.
@@ -171,26 +191,22 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
             HomeSheet(coat,col,Y,a,a+X,a+X+Z,a+Z,U(c.X,c.Z),U(c.X+1,c.Z),U(c.X+1,c.Z+1),U(c.X,c.Z+1));  // ↳ Ein Meter Boden.
         }  // ↳ Ende von HomeFloorPiece
 
-        // Walmdach aus dem Abstand zum Rand des Grundrisses: Jede Stelle steigt mit ihrem Abstand zur nächsten Außenkante.
-        // Abstände in der Maximumnorm ergeben Grate unter 45° und Kehlen an Innenecken. Ab 5,5 m Abstand bleibt das Dach flach.
-        void HipRoof(){  // ↳ Dachfläche, Untersicht und Stirnbrett.
+        // Dach aus dem Höhenfeld des Kerns (HouseRoof, BP-021.33). Rasterpunkte und Feldmitten liegen auf dessen Viertelmeterraster,
+        // die Höhen sind also dieselben wie im Voranschlag und im Regenschatten. Jedes Halbmeterfeld folgt mit seiner Diagonale der
+        // wahren Mitte, so entstehen Grate, Kehlen, Knicke der Mansarde und der Bogen ohne Sonderfälle. Das Flachdach liegt eben.
+        void HomeRoof(){  // ↳ Dachfläche, Untersicht und Stirnbrett.
             if(homePlan.Cells.Count==0)return;  // ↳ Ohne Raum kein Dach.
-            int x0=homePlan.Anchor.X-1,z0=homePlan.Anchor.Z-1,wide=homePlan.Width+2,deep=homePlan.Depth+2;  // ↳ Grundriss mit einem Meter Rand.
-            var inside=new bool[wide,deep];foreach(var c in homePlan.Cells)inside[c.X-x0,c.Z-z0]=true;  // ↳ Belegte Meter ohne Suche im Satz.
-            float Signed(float px,float pz){  // ↳ Positiv innen, negativ außen.
-                float into=float.MaxValue,outward=float.MaxValue;  // ↳ Nächster Wohnmeter und nächster freier Meter.
-                for(int i=0;i<wide;i++){float x=x0+i,dx=Math.Max(Math.Max(x-px,0),px-x-1);  // ↳ Abstand in Ost-West-Richtung.
-                    for(int j=0;j<deep;j++){float z=z0+j,d=Math.Max(dx,Math.Max(Math.Max(z-pz,0),pz-z-1));  // ↳ Größerer der beiden Achsabstände.
-                        if(inside[i,j])into=Math.Min(into,d);else outward=Math.Min(outward,d);}}  // ↳ Getrennt nach innen und außen.
-                return outward-into;  // ↳ Vorzeichenbehafteter Abstand zum Rand.
-            }  // ↳ Ende von Signed
-            float Crest(float sd)=>HomeWall+.15f+HomePitch*Math.Min(sd,HomeRidge);  // ↳ Oberkante der Deckung, an der Außenwand knapp über der Mauerkrone.
-            const float step=.5f;int nx=(int)Math.Round((homePlan.Width+2*HomeEave)/step),nz=(int)Math.Round((homePlan.Depth+2*HomeEave)/step);  // ↳ Halbmeterraster bis zur Traufe.
-            float ox=homePlan.Anchor.X-HomeEave,oz=homePlan.Anchor.Z-HomeEave;  // ↳ Hofmeter des ersten Rasterpunkts.
-            var h=new float[nx+1,nz+1];for(int i=0;i<=nx;i++)for(int j=0;j<=nz;j++)h[i,j]=Crest(Signed(ox+i*step,oz+j*step));  // ↳ Höhe an jedem Rasterpunkt.
-            var roofed=new bool[nx,nz];var mid=new float[nx,nz];  // ↳ Gedeckte Felder und Abstand ihrer Mitte.
-            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){mid[i,j]=Signed(ox+(i+.5f)*step,oz+(j+.5f)*step);roofed[i,j]=mid[i,j]>-HomeEave+.01f;}  // ↳ Alles innerhalb des Überstands.
-            var (shell,colour)=Roofing(homePlan.RoofMaterial);  // ↳ Deckung und Farbton nach Wahl.
+            var roof=homePlan.RoofModel;var (shell,colour)=Roofing(homePlan.RoofMaterial);  // ↳ Höhenfeld, Deckung und Farbton nach Wahl.
+            if(roof.Form.Flat){  // ↳ Flachdach hinter der Attika.
+                float y=HouseRoof.EaveHeight;Vector2 U(float x,float z)=>shell==Coat.Asphalt?new(x/3,z/3):new(x*.8f,z*.8f);  // ↳ Höhe und Maßstab der Oberfläche in Hofmetern.
+                foreach(var c in homePlan.Cells){var a=HomeLocal(c.X,c.Z)+Y*y;HomeSheet(shell,colour,Y,a,a+X,a+X+Z,a+Z,U(c.X,c.Z),U(c.X+1,c.Z),U(c.X+1,c.Z+1),U(c.X,c.Z+1));}  // ↳ Ein Meter Deckung je Wohnmeter.
+                return;  // ↳ Attika entsteht mit den Außenwänden.
+            }  // ↳ Ende des Flachdachs.
+            float eave=roof.Overhang;const float step=.5f;int nx=(int)Math.Round((homePlan.Width+2*eave)/step),nz=(int)Math.Round((homePlan.Depth+2*eave)/step);  // ↳ Halbmeterraster bis zur Traufe.
+            float ox=homePlan.Anchor.X-eave,oz=homePlan.Anchor.Z-eave;  // ↳ Hofmeter des ersten Rasterpunkts.
+            var h=new float[nx+1,nz+1];for(int i=0;i<=nx;i++)for(int j=0;j<=nz;j++)h[i,j]=roof.Height(ox+i*step,oz+j*step);  // ↳ Höhe an jedem Rasterpunkt.
+            var roofed=new bool[nx,nz];var mid=new float[nx,nz];var crest=new float[nx,nz];  // ↳ Gedeckte Felder, Abstand und Höhe ihrer Mitte.
+            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){float cx=ox+(i+.5f)*step,cz=oz+(j+.5f)*step;mid[i,j]=roof.Signed(cx,cz);crest[i,j]=roof.Height(cx,cz);roofed[i,j]=mid[i,j]>-eave+.01f;}  // ↳ Alles innerhalb des Überstands.
             Vector3 P(int i,int j,float lift=0)=>HomeLocal(ox+i*step,oz+j*step)+Y*(h[i,j]+lift);  // ↳ Rasterpunkt in Modellkoordinaten.
             void Cover(Vector3 a,Vector3 b,Vector3 c){  // ↳ Ein Dreieck der Deckung mit Ziegelreihen entlang der Traufe.
                 var n=(b-a).Cross(c-a);if(n.Y<0)n=-n;n=n.Normalized();  // ↳ Normale nach oben.
@@ -205,7 +221,7 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
             }  // ↳ Ende von Under
             for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){  // ↳ Jedes gedeckte Halbmeterfeld.
                 if(!roofed[i,j])continue;  // ↳ Außerhalb des Überstands.
-                var p00=P(i,j);var p10=P(i+1,j);var p11=P(i+1,j+1);var p01=P(i,j+1);float hc=Crest(mid[i,j]);  // ↳ Ecken und wahre Mitte.
+                var p00=P(i,j);var p10=P(i+1,j);var p11=P(i+1,j+1);var p01=P(i,j+1);float hc=crest[i,j];  // ↳ Ecken und wahre Mitte.
                 bool main=Math.Abs((p00.Y+p11.Y)*.5f-hc)<=Math.Abs((p10.Y+p01.Y)*.5f-hc);  // ↳ Die Diagonale, die der wahren Mitte folgt, bildet Grat oder Kehle.
                 var tris=main?new[]{(p00,p10,p11),(p00,p11,p01)}:new[]{(p00,p10,p01),(p10,p11,p01)};  // ↳ Zwei Dreiecke je Feld.
                 foreach(var (a,b,c) in tris){Cover(a,b,c);if(mid[i,j]<0)Under(a,b,c);}  // ↳ Untersicht nur außerhalb der Wände.
@@ -215,7 +231,7 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
                 }  // ↳ Ende von Fascia
                 Fascia(0,-1,p00,p10);Fascia(1,0,p10,p11);Fascia(0,1,p11,p01);Fascia(-1,0,p01,p00);  // ↳ Vier Seiten des Felds.
             }  // ↳ Ende der Dachfelder.
-        }  // ↳ Ende von HipRoof
+        }  // ↳ Ende von HomeRoof
     }  // ↳ Ende des Hausaufbaus.
 }  // ↳ Ende der Hausdarstellung.
 

@@ -82,7 +82,7 @@ Seit dem 22. Dezember 2026 gilt eine vierte Frage. Die Projektleitung fand nach 
 
 7. **Spielprofile** · BP-007.03 · Vorbilder RimWorld, The Long Dark, Planet Zoo, Timberborn. Gemütlich, Ausgewogen und Experte bündeln beim neuen Hof die vorhandenen Einzelregeln samt Frist des Meisterbriefs. Wer nur gärtnern will, findet so schneller seinen Hof, wer Druck sucht, ebenfalls.
 8. **Hofhund und Hofkatze** · BP-052.03 · Vorbilder Stardew Valley, Coral Island. Ein Begleiter ohne Warenerzeugung, mit Pflege und Zuneigung. Braucht Modelle und Bewegungen aus der Grafik.
-9. **Höfe im Jahresvergleich** · BP-086.04 · Vorbilder My Time at Sandrock, Stardew Valley. Der Talbote vergleicht am Jahresende den eigenen Hof mit den drei Nachbarhöfen. Gehört zum Ausbau der Nachbarhöfe. Mitbewerber an der Dorfschau stehen schon offen in BP-094.04.
+9. **Höfe im Jahresvergleich** · BP-086.04 · in Entwicklung auf main · Vorbilder My Time at Sandrock, Stardew Valley. In der ersten Woche jedes Jahres vergleicht der Talbote den eigenen Hof mit den drei Nachbarhöfen nach Umsatz, Ergebnis, Stück und Marktanteil, dazu Medaillen und Ansehen des eigenen Hofs, siehe [Spieltipps](SPIELTIPPS.md#wer-hatte-das-beste-jahr-im-tal). Gehört zum Ausbau der Nachbarhöfe. Mitbewerber an der Dorfschau stehen schon offen in BP-094.04.
 
 Später zu prüfen: Stimmung mit Anlass (BP-056.03), ein Lebensziel über mehrere Jahre (BP-056.06), Familien und Generationen im Dorf (BP-058.07, BP-058.11) und der Fotomodus (BP-107.01).
 

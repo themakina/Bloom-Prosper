@@ -47,13 +47,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Suggestions(investment).Where(x=>!h.Silent.Contains(x.Group)&&!h.Understood.Contains(x.Topic))  // ↳ Liefert Suggestions(investment).Where(x=>!h.Silent…
             .OrderBy(x=>x.Urgency).ThenBy(x=>x.Group);  // ↳ Ergänzt die Argumente von Suggestions(investment)…
     }  // ↳ Ende von Counsel
-    public decimal RequiredCash=>Bank.Loan?.Next.Total??0;  // ↳ RequiredCash liefert Bank.Loan?.Next… oder ersatzweise 0
+    // Die nächste Rate eines laufenden Kredits. In der Sanierung gibt es keine feste Rate, die Bank nimmt jeden Abend die
+    // Hälfte über 8,00 € (BP-072.06). Bis zum 23.12. stand hier auch dort die ganze Restschuld.
+    public decimal RequiredCash=>Bank.Loan is {Crisis:0} loan?loan.Next.Total:0;  // ↳ Ohne Kredit und in der Sanierung null.
     // Geld, das vor einer Ausgabe gebunden bleibt: die nächste Rate und die Steuern des heutigen Abends, die die Hofkasse
     // nach der Rate einzieht (BP-071.10). Hofrat, Wegweiser und Nachtvorschau rechnen damit, vorher mit dem, was der Abend
-    // vor dem Kredit bucht (AheadOfCredit).
-    public decimal BoundCash=>RequiredCash+TaxTonight;  // ↳ Ohne Kredit und Steuern null.
+    // vor dem Kredit bucht (AheadOfCredit). In der Sanierung bindet nur der Bedarf des Abends für Steuern und den letzten
+    // Abend ohne Rate (RecoveryNeed). Bis zum 23.12. galt jeder Kauf dort als Gefahr für die nächste Rate.
+    public decimal BoundCash=>Bank.Loan is {Crisis:>0}?RecoveryNeed(TaxTonight):RequiredCash+TaxTonight;  // ↳ Ohne Kredit und Steuern null.
     public string Spending(decimal amount)=>$"Einmalig {Euro.Show(amount)} · danach {Euro.Show(F.Money-amount)}. "+  // ↳ Spending liefert $"Einmalig {Euro.Show(amount)} · danach…
-        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.")+  // ↳ Die Rate oder kein Kredit.
+        (Bank.Loan is {Crisis:>0} open?$"Sanierung · {Euro.Show(open.Balance)} offen, die Bank nimmt jeden Abend die Hälfte über {Euro.Show(Financing.ProtectedCash)}.":  // ↳ In der Sanierung statt einer Rate an einem vergangenen Tag.
+            Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.")+  // ↳ Die Rate oder kein Kredit.
         (TaxTonight>0?$" Steuern heute Abend · {Euro.Show(TaxTonight)}.":"");  // ↳ Mit fälligen Steuern auch deren Betrag, sonst unverändert.
     // Kurzer Hinweis nach dem Betrag einer Ausgabe im Fensterkopf von Fachmarkt, Markthalle und Baumenü (BP-131.01): zuerst
     // fehlendes Guthaben, dann offene Löhne und Kühlstrom von heute, nach einer Vertragsstrafe die Police, danach die Steuern
@@ -63,6 +67,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal after=F.Money-amount;var ahead=AheadOfCredit(null,after);  // ↳ Posten des Abends mit der Kasse nach dem Kauf.
         decimal own=ahead[0].Amount+ahead[1].Amount,first=ahead.Sum(p=>p.Amount);  // ↳ Löhne und Kühlstrom, dann alles vor dem Kredit.
         return after<0?"Guthaben reicht nicht":after<own?Named(ahead[..2])+" heute gefährdet":after<first?"Police heute gefährdet":  // ↳ In der Folge des Abends, die Police nur, wenn sie etwas kostet.
+            Bank.Loan is {Crisis:>0}?(after<first+RecoveryNeed(0)?"Sanierungsrate heute Abend gefährdet":after<first+BoundCash?"Steuern heute Abend gefährdet":"Danach "+Euro.Show(after)):  // ↳ In der Sanierung nur der letzte Abend und die Steuern (BP-072.06).
             after<first+TaxTonight?"Steuern heute Abend gefährdet":after<first+BoundCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(after);  // ↳ Danach Steuern und Rate wie bisher, sonst die Kasse nach dem Kauf.
     }  // ↳ Ende von SpendingRisk
     // Satz der Nachtvorschau unter Kosten und Folgen: was nach Strom, offenen Löhnen, Vertragsstrafe, Police, den Steuern des
@@ -74,11 +79,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(ahead[2].Amount>0)posts.Add(Penalty);  // ↳ Eine heute verpasste Vertragsabholung.
         if(ahead[3].Amount>0)posts.Add("Police");  // ↳ Beitrag der Ernteversicherung.
         if(TaxTonight>0)posts.Add("Steuern");  // ↳ Wie bisher nur mit fälligen Steuern.
+        if(Bank.Loan is {Crisis:>0} loan){  // ↳ In der Sanierung nimmt die Bank die Hälfte über 8,00 € statt einer festen Rate, wie die Kassenprognose (BP-072.06).
+            decimal left=F.Money-ahead.Sum(p=>p.Amount),need=RecoveryNeed(TaxTonight);  // ↳ Kasse nach den Zahlungen vor dem Kredit und Bedarf des Abends.
+            return $"Nach {string.Join(", ",posts)} und Sanierungsrate blieben {Euro.Show(left<need?left-need:left-RecoveryRate(loan,left)-TaxTonight)} ohne weitere Buchungen.";  // ↳ Fehlt Geld, steht der Fehlbetrag des Ruhefensters mit Minus da. Bis zum 23.12. zog der Satz die ganze Restschuld ab.
+        }  // ↳ Ende der Sanierung
         return $"Nach {string.Join(", ",posts)} und nächster Rate blieben {Euro.Show(F.Money-ahead.Sum(p=>p.Amount)-BoundCash)} ohne weitere Buchungen.";  // ↳ Kasse nach allen Zahlungen des Abends und der nächsten Rate.
     }  // ↳ Ende von NightRest
     // Posten des Hinweises „Budget vor dem Kauf“ im Dativ: Rate und Steuern wie bisher vorn, der geschätzte Kühlstrom zuletzt.
     string BudgetPosts((decimal Amount,string Name)[] ahead){  // ↳ ahead sind die Posten des Abends nach dem Kauf.
-        List<string> posts=["der nächsten Rate"];  // ↳ Wie bisher zuerst.
+        List<string> posts=[Bank.Loan is {Crisis:>0}?"der Sanierungsrate":"der nächsten Rate"];  // ↳ Wie bisher zuerst, in der Sanierung deren Rate (BP-072.06).
         if(TaxTonight>0)posts.Add("den Steuern des Abends");  // ↳ Nur mit fälligen Steuern.
         if(ahead[0].Amount>0)posts.Add("den offenen Löhnen");  // ↳ Schichten von heute, die noch nicht gebucht sind.
         if(ahead[2].Amount>0)posts.Add("der Vertragsstrafe");  // ↳ Eine heute verpasste Vertragsabholung.

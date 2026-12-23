@@ -138,10 +138,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow&&F.Weather=="rain"&&S.Water.OpenGround>=50){  // ↳ Führt den Zweig aus, wenn tomorrow&&F.Weather=="rain"&&S.Water…
             var covered=S.Sites.FirstOrDefault(b=>b.Owner==0&&b.Kind=="glass"&&  // ↳ Initialisiert covered mit den ersten Treffer oder den Standardwert aus S.Sites
                 F.Find(b.Id) is {Crop.Length:>0} plant&&S.Water.Need(plant)>0);  // ↳ Ruft F.Find mit b.Id auf
-            if(covered!=null)Note("Regen erreicht das Beet unter Glas nicht. Bodenfeuchte prüfen.",BulletinKind.Warning,"water",covered.Id);  // ↳ Ruft Note auf, falls covered!=null
+            if(covered!=null)Note(WarningText("glas"),BulletinKind.Warning,"water",covered.Id);  // ↳ Wechselnde Einleitung, danach wie bisher „Bodenfeuchte prüfen.“ (BP-137.02)
         }  // ↳ Ende von Bedingung tomorrow&&F.Weather=="rain"&&S…
         if(tomorrow&&F.Weather=="snow"&&F.Tiles.Any(t=>t.Crop!=""))  // ↳ Ruft Note auf, falls tomorrow&&F.Weather=="snow"&&F.Tiles.Any…
-            Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");  // ↳ Ruft Note auf
+            Note(WarningText("schnee"),BulletinKind.Warning,"nature");  // ↳ Wechselnde Einleitung, danach wie bisher der Rat zu Kälte und Standort (BP-137.02)
         if(tomorrow&&DryNotice() is {} drought)Note(drought,BulletinKind.Supply,"chain");  // ↳ Ruft Note auf, falls tomorrow&&DryNotice() is {} drought
         if(tomorrow&&WetNotice() is {} soaked)Note(soaked,BulletinKind.Supply,"chain");  // ↳ Ruft Note auf, falls tomorrow&&WetNotice() is {} soaked
         if(tomorrow&&FrostNotice() is {} frost)Note(frost,BulletinKind.Warning,"chain");  // ↳ Ruft Note auf, falls tomorrow&&FrostNotice() is {} frost
@@ -153,6 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow)foreach(var held in PreorderNews())Note(held,BulletinKind.Market,"supplies",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow)foreach(var last in ReturnNews())Note(last,BulletinKind.Market,"receipt",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");  // ↳ Ruft Note auf, falls tomorrow&&CreditWarning() is {} credit
+        if(tomorrow&&PrizeNotice() is {} prize)Note(prize,BulletinKind.Honour,"chronicle");  // ↳ Sonderpreis am Vorabend der Schau (BP-094.21), vor der Ankündigung, damit sie oben steht.
         if(tomorrow&&EventNotice() is {} village)Note(village,BulletinKind.Market,"events");  // ↳ Markttag und Wanderhändler am Vortag und am ersten Tag (BP-088).
         if(tomorrow&&ProjectNotice() is {} project)Note(project,BulletinKind.Market,"projekt");  // ↳ Aufruf, letzter Bautag und Einweihung eines Dorfprojekts kommen wie die Dorftermine als Karte und führen ins Fenster „Dorfprojekt“ (BP-088.05).
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show

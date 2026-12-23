@@ -774,7 +774,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
 
     // Eigenheim (BP-021.25 bis 021.27): Der Kostenvoranschlag bleibt beim Ansehen ohne Wirkung, gilt nach dem Laden gleich,
     // verfällt über Mitternacht und mit jeder Änderung der Kasse. Der Bau bucht genau den Voranschlag, derselbe Entwurf bucht
-    // kein zweites Mal, und der Abbau bringt kein Geld zurück.
+    // kein zweites Mal, und der Abbau bringt kein Geld zurück. Dachform (BP-021.33): Ein Satteldach bucht genau Deckung und
+    // Giebel des Voranschlags, der Voranschlag einer anderen Neigung baut nicht, der Rückweg zum Walmdach bringt nichts zurück.
     static void Housed(Probe p, Valley v, string where)  // ↳ Verfolgt Voranschlag, Bau, Wiederholung und Abbau des Eigenheims.
     {  // ↳ Beginn von Housed.
         if (HouseTests.Lot(v) is not { } lot) { p.Note("P2 Kein Bauplatz für das Eigenheim", where); return; }  // ↳ Freie, ebene Lage auf eigenem Land.
@@ -798,6 +799,20 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (start - x.F.Money != fresh.Cost) p.Note("P0 Hausbau bucht anderen Betrag", $"{where} · zugesagt {fresh.Cost} €, gebucht {start - x.F.Money} €");  // ↳ Genau der Voranschlag.
         decimal paid = x.F.Money;  // ↳ Kasse nach dem Bau.
         if (x.BuildHome(plan, x.QuoteHome(plan)).Ok || x.F.Money != paid) p.Note("P0 Derselbe Entwurf bucht zweimal", where);  // ↳ Ein gebautes Haus kostet kein zweites Mal.
+        var gabled = plan.WithRoofForm("sattel").WithPitch(2);  // ↳ Satteldach mit 45° auf demselben Grundriss (BP-021.33).
+        Previewed(p, x, where + " Dachform", [("Dachform", y => y.QuoteHome(gabled))]);  // ↳ Der Voranschlag für Deckung und Giebel ändert nichts.
+        var roofQuote = x.QuoteHome(gabled);  // ↳ Voranschlag für das neue Dach.
+        string unroofed = State(x);  // ↳ Hofzustand vor dem Versuch mit einer anderen Neigung.
+        if (x.BuildHome(gabled.WithPitch(0), roofQuote).Ok) p.Note("P0 Voranschlag einer anderen Dachneigung angenommen", where);  // ↳ Der Voranschlag gilt nur für seinen Entwurf.
+        else if (State(x) != unroofed) p.Note("P1 Abgelehnte Dachform bucht", where);  // ↳ Die Ablehnung lässt den Hof unverändert.
+        var reroofed = x.BuildHome(gabled, roofQuote);  // ↳ Deckt das Dach neu und mauert die Giebel.
+        p.Bought++;  // ↳ Zählt den geprüften Weg der Dachform.
+        if (!reroofed.Ok) p.Note("P2 Neue Dachform nicht ausführbar", $"{where} · {reroofed.Message}");  // ↳ Meldet ein gesperrtes Dach.
+        else if (paid - x.F.Money != roofQuote.Cost || roofQuote.Bill.GableArea <= 0) p.Note("P0 Dachform bucht anderen Betrag", $"{where} · zugesagt {roofQuote.Cost} €, gebucht {paid - x.F.Money} €");  // ↳ Genau der Voranschlag mit Giebeln.
+        decimal gabledMoney = x.F.Money;  // ↳ Kasse nach dem neuen Dach.
+        var hipQuote = x.QuoteHome(plan);var hipped = x.BuildHome(plan, hipQuote);  // ↳ Zurück zum Walmdach.
+        if (hipped.Ok && (gabledMoney - x.F.Money != hipQuote.Cost || hipQuote.Bill.GableCost != 0)) p.Note("P0 Rückbau der Giebel bucht anderen Betrag", $"{where} · zugesagt {hipQuote.Cost} €, gebucht {gabledMoney - x.F.Money} €");  // ↳ Nur die neue Deckung, kein Erlös für Giebel.
+        paid = x.F.Money;  // ↳ Kasse vor dem Abbau.
         var gone = x.Dismantle(x.OwnHouse!.Id);  // ↳ Baut das Haus wieder ab.
         p.Say($"{where} · Eigenheim · Bau {fresh.Cost} € · {(gone.Ok ? "Abbau ohne Erlös" : gone.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
         if (!gone.Ok) p.Note("P2 Abbau des Eigenheims nicht ausführbar", $"{where} · {gone.Message}");  // ↳ Das Haus bleibt abbaubar.
@@ -1421,6 +1436,78 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Console.WriteLine($"OK DORFWÜNSCHE IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, ein Gang nach {town.Name} nach Laden gleich, {wish.Units - 1} Stück ohne Aufschlag, {wish.Units} Stück für genau {Euro.Show(quote.Total)}, " +  // ↳ Meldet den Vorgang.
                 $"{more} Stück mit Aufschlag nur auf {wish.Units}, nach der Rückkehr erfüllt, kein zweiter Aufschlag in derselben Woche");  // ↳ Grenzen.
     }  // ↳ Ende von Wishes.
+    // Außenflächen (BP-012.05): Geld verlässt den Hof nur für Kauf und Weg in genau der angezeigten Höhe. Heu, das nicht auf
+    // einen Heuboden passt, bringt genau 18 Cent je kg und wird nie zu Ware, Obst kommt ohne Geld ins Lager, und die Pacht
+    // kommt einmal am ersten Morgen ihrer Jahreszeit. Angebote, Weg, Gang und Pacht ändern beim Ansehen nichts, Kauf, Gang und
+    // Tagesabschluss führen auf zwei geladenen Kopien zum selben Hof, und weder ein zweiter Kauf noch ein zweiter Gang am selben
+    // Tag ist möglich.
+    static void OwnLand(Probe p)  // ↳ Vergleichshof am letzten Sommertag mit erkundeter Heuwiese, Streuobstwiese und Acker.
+    {  // ↳ Beginn von OwnLand.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm(day: 28); v.S.Barrow = true; v.F.Weather = "sun";  // ↳ Trockener letzter Sommertag, Schubkarre für bis zu 24 Stück.
+        Tract Nearest(Valley x, string use) => (from a in Enumerable.Range(-6, 13) from b in Enumerable.Range(-6, 13) let t = new Tract(a, b)  // ↳ Gebiete bis sechs weit.
+            where x.OutfieldIn(t)?.Use.Key == use orderby t.Ring, t.X, t.Z select t).First();  // ↳ Die nächste Fläche dieser Nutzung.
+        Tract hay = Nearest(v, "heu"), orchard = Nearest(v, "obst"), field = Nearest(v, "acker");  // ↳ Je eine Fläche zum Mähen, Pflücken und Verpachten.
+        foreach (var t in new[] { hay, orchard, field }) TownTests.Explore(v, t);  // ↳ Wege und Gebiete erkundet.
+        v = Load(Save(v));  // ↳ Gültiger Spielstand.
+        Previewed(p, v, "Außenflächen", [  // ↳ Alle Vorschauen vor dem Kauf.
+            ("Angebot der Heuwiese", x => x.PreviewBuyOutfield(hay)), ("Angebot des Ackers", x => x.PreviewBuyOutfield(field)),  // ↳ Preis und Sperrgrund.
+            ("Flächen ringsum", x => Enumerable.Range(-4, 9).SelectMany(a => Enumerable.Range(-4, 9).Select(b => x.OutfieldIn(new(a, b))?.Base)).ToArray()),  // ↳ Angebote der Karte.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Außenflächen", [("Kauf der Heuwiese", x => x.BuyOutfield(x.PreviewBuyOutfield(hay)))]);  // ↳ Derselbe Kauf auf geladenen Kopien.
+        var y = Load(Save(v));  // ↳ Hof für die Käufe.
+        foreach (var t in new[] { hay, orchard, field })  // ↳ Drei Käufe nacheinander, jeder ein Viertel teurer als der Grundpreis davor.
+        {  // ↳ Beginn von Schleife.
+            decimal cash = y.F.Money; int units = Units(y); var offer = y.PreviewBuyOutfield(t);  // ↳ Kasse, Ware und Angebot vorher.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!offer.Ok || !y.BuyOutfield(offer).Ok) { p.Note("P0 Außenfläche lehnt einen gültigen Kauf ab", $"{t.Id} · {offer.Problem}"); return; }  // ↳ Der Kauf ist hier zulässig.
+            if (y.F.Money != cash - offer.Price || Units(y) != units) p.Note("P0 Außenfläche kostet anders als angezeigt", $"{t.Id} · {cash} − {offer.Price} ≠ {y.F.Money}");  // ↳ Genau der Preis, keine Ware.
+            if (y.BuyOutfield(offer).Ok || y.PreviewBuyOutfield(t).Ok) p.Note("P0 Außenfläche lässt sich zweimal kaufen", t.Id);  // ↳ Nur einmal.
+        }  // ↳ Ende von Schleife.
+        decimal purse = y.F.Money; var path = y.PreviewOutfieldPath(hay);  // ↳ Kasse und Angebot des Wegs.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!path.Ok || !y.BuildOutfieldPath(path).Ok || y.F.Money != purse - path.Price || y.BuildOutfieldPath(path).Ok)  // ↳ Genau einmal zum angezeigten Preis.
+            p.Note("P0 Weg zur Außenfläche kostet anders als angezeigt", $"{hay.Id} · {purse} − {path.Price} ≠ {y.F.Money} · {path.Problem}");  // ↳ Nennt Kasse und Preis.
+        y = Load(Save(y));  // ↳ Gültiger Spielstand mit drei Flächen und Weg.
+        Previewed(p, y, "Außenflächen", [  // ↳ Alle Vorschauen nach dem Kauf.
+            ("Weg zur Streuobstwiese", x => x.PreviewOutfieldPath(orchard)), ("Gang zur Heuwiese", x => x.PreviewOutfield(hay)),  // ↳ Weg und Schnitt.
+            ("Gang zur Streuobstwiese", x => x.PreviewOutfield(orchard)), ("Nächste Pacht", x => x.NextRent(x.OutfieldIn(field)!)),  // ↳ Ertrag und Zahltag.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, y, "Außenflächen", [("Gang zur Heuwiese", x => x.GoToOutfield(x.PreviewOutfield(hay))), ("Gang zur Streuobstwiese", x => x.GoToOutfield(x.PreviewOutfield(orchard))),  // ↳ Dieselben Gänge auf geladenen Kopien.
+            ("Pacht am ersten Herbstmorgen", x => x.Finish())]);  // ↳ Derselbe Morgen mit Pacht.
+        var a = Load(Save(y)); decimal before = a.F.Money; int stock = Units(a); var cut = a.PreviewOutfield(hay);  // ↳ Kasse, Ware und Schnitt vorher.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!cut.Ok || !a.GoToOutfield(cut).Ok) p.Note("P0 Außenfläche lehnt einen gültigen Gang ab", $"{hay.Id} · {cut.Problem}");  // ↳ Der Schnitt ist hier zulässig.
+        else  // ↳ Gang bis zum Ende.
+        {  // ↳ Beginn des Gangs.
+            if (a.F.Money != before) p.Note("P0 Heu zahlt vor der Rückkehr", hay.Id);  // ↳ Geld erst am Ende.
+            Drain(a);  // ↳ Gang und Heimweg abschließen.
+            if (a.F.Money != before + cut.Units * Outfields.HayRate) p.Note("P0 Heu an den Nachbarhof zahlt anders als angekündigt", $"{hay.Id} · {before} + {cut.Units} × {Outfields.HayRate} ≠ {a.F.Money}");  // ↳ Ohne Heuboden alles zum festen Preis.
+            if (Units(a) != stock) p.Note("P0 Heu von der Außenfläche wird zu Ware", $"{hay.Id} · {stock} ≠ {Units(a)}");  // ↳ Heu ist keine Ware im Lager.
+            if (a.PreviewOutfield(hay).Ok) p.Note("P0 Außenfläche erlaubt einen zweiten Gang am selben Tag", hay.Id);  // ↳ Ein Gang je Fläche und Tag.
+            if (Consistent(a) is { Length: > 0 } broken) p.Note("P0 Ware nach der Heuwiese ohne eindeutige Charge", $"{hay.Id} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende des Gangs.
+        var b = Load(Save(y)); before = b.F.Money; stock = Units(b); var fruit = b.PreviewOutfield(orchard); int room = Math.Min(b.LoadLimit, b.Capacity - b.Stock);  // ↳ Kasse, Ware, Ertrag und Platz vorher.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!fruit.Ok || !b.GoToOutfield(fruit).Ok) p.Note("P0 Außenfläche lehnt einen gültigen Gang ab", $"{orchard.Id} · {fruit.Problem}");  // ↳ Die Ernte ist hier zulässig.
+        else  // ↳ Gang bis zum Ende.
+        {  // ↳ Beginn des Gangs.
+            Drain(b);  // ↳ Gang und Heimweg abschließen.
+            if (b.F.Money != before) p.Note("P0 Obst von der Außenfläche bucht Geld", $"{orchard.Id} · {before} ≠ {b.F.Money}");  // ↳ Ernte ist kein Geld.
+            if (Units(b) != stock + Math.Min(fruit.Units, room)) p.Note("P0 Obst von der Außenfläche weicht vom Angebot ab", $"{orchard.Id} · {stock} + {fruit.Units} ≠ {Units(b)}");  // ↳ Genau das Angebot, soweit es passt.
+            if (Consistent(b) is { Length: > 0 } broken) p.Note("P0 Ware nach der Streuobstwiese ohne eindeutige Charge", $"{orchard.Id} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende des Gangs.
+        var c = Load(Save(y)); decimal rent = Outfields.RentOf(c.OutfieldIn(field)!);  // ↳ Pacht des Ackers.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!c.Finish().Ok) p.Note("P0 Tagesabschluss mit Außenflächen scheitert", field.Id);  // ↳ Erster Herbstmorgen.
+        else if (c.F.Log.Income.GetValueOrDefault(Outfields.RentAccount) != rent || c.S.Outfields!.Rent != rent)  // ↳ Genau die Pacht des Ackers.
+            p.Note("P0 Pacht weicht von der Fläche ab", $"{field.Id} · {c.F.Log.Income.GetValueOrDefault(Outfields.RentAccount)} € statt {rent} €");  // ↳ Nennt beide Beträge.
+        else if (!c.Finish().Ok || c.F.Log.Income.ContainsKey(Outfields.RentAccount) || c.S.Outfields!.Rent != rent)  // ↳ Am zweiten Morgen nichts.
+            p.Note("P0 Pacht kommt zweimal in einer Jahreszeit", field.Id);  // ↳ Einmal je Zahltag.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK AUSSENFLÄCHEN IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, Kauf, Gänge und Pachtmorgen nach Laden gleich · 3 Käufe und ein Weg für genau den angezeigten Preis, keiner zweimal · " +  // ↳ Meldet den Vorgang.
+                $"{cut.Units} kg Heu ohne Heuboden für genau {Euro.Show(cut.Units * Outfields.HayRate)} und nie als Ware · {Math.Min(fruit.Units, room)} Stück Obst ohne Geld · Pacht {Euro.Show(rent)} einmal am ersten Herbstmorgen · kein zweiter Gang am selben Tag");  // ↳ Grenzen.
+    }  // ↳ Ende von OwnLand.
     // Dorfprojekte (BP-088.05): Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück. Bedarf,
     // freie Ware, Wahl, Sperrgründe, Talbote und Hofpost ändern nichts, dieselben Gaben führen auf zwei geladenen Kopien
     // zum selben Hof, die Kasse sinkt genau um die Geldgabe und das Lager genau um die gegebenen Stück. Gaben über den
@@ -1552,7 +1639,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Einrichtung", () => { int notes = p.Notes.Count; Furnished(p, v, where); if (p.Notes.Count == notes) furnished++; });  // ↳ Möbel im Eigenheim auf jedem Prüfhof (BP-021.36, 021.28), ohne Befund gezählt.
         }  // ↳ Ende von Schleife.
         if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
-            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
+            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Satteldach mit 45° genau zum Voranschlag, Voranschlag einer anderen Neigung abgelehnt, zurück zum Walmdach ohne Erlös für Giebel, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         if (furnished == 3)  // ↳ Eigene Zeile für das Einrichten, nur wenn alle drei Höfe ohne Befund bleiben.
             Console.WriteLine($"OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für {Euro.Show(FurnishTests.SetPrice)} in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Einlagern und Aufstellen aus dem Lager kostenlos, Verkauf dreimal ohne Wirkung im Voranschlag, auf zwei geladenen Kopien gleich, vom Vorabend abgelehnt, genau zum halben Katalogpreis und kein zweites Mal, verkauftes Stück kostet beim Wiederaufstellen den vollen Preis, Abbau mit Rückkauf der übrigen Möbel ohne Gewinn");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
@@ -1575,6 +1662,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Gedächtnis", () => { var mem = MemoryTests.Remembered(); Previewed(p, mem, "Gedächtnis", MemoryTests.Views(mem)); Reloaded(p, mem, "Gedächtnis", MemoryTests.Decisions(mem)); });  // ↳ Erinnerungen der Menschen im Tal ändern in der Vorschau nichts und gehen nach dem Laden gleich aus (BP-083.05).
         Step("Nachbardörfer", () => Towns(p));  // ↳ Ware verlässt den Hof im Nachbardorf, das Geld kommt genau mit der Rückkehr (BP-012.03).
         Step("Dorfwünsche", () => Wishes(p));  // ↳ Der Aufschlag des Wunschs der Woche gilt nur für die volle Menge, einmal je Woche und Ort (BP-012.04).
+        Step("Außenflächen", () => OwnLand(p));  // ↳ Geld nur für Kauf, Weg, Heu und Pacht in angezeigter Höhe, Obst ohne Geld ins Lager (BP-012.05).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         Step("Mitmachen beim Fest", () => Feasted(p));  // ↳ Hofware verlässt den Hof als Beitrag zur Festaufgabe, Geld fließt keines (BP-088.06).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.

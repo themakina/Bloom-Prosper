@@ -200,13 +200,15 @@ public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBo
     // Later additions are optional, so an older farm keeps its exact bytes until they are used.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DemandFocus? Demand;  // ↳ Legt Demand vom Typ DemandFocus? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<NeighbourFarm>? Farms;  // ↳ Legt Farms vom Typ List<NeighbourFarm>? an
+    // BP-086.04: Umsatz, Ergebnis und Feldfrüchte deines Hofs je abgeschlossenem Jahr neben den Betriebsbüchern der Nachbarhöfe.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HomeYear>? HomeYears;  // ↳ Fehlt vor dem ersten Jahreswechsel mit Nachbarhöfen, ältere Höfe behalten ihre Bytes.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;  // ↳ Legt Habits vom Typ Dictionary<string,HabitMemory>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Decision>? Trail;  // ↳ Legt Trail vom Typ List<Decision>? an
     internal bool Valid(State s){  // ↳ Definiert Valid mit Rückgabetyp bool
         if(Volume!=null&&!Volume.Valid(s.Farm.Day,Serial))return false;  // ↳ Kein negatives oder unplausibles Verkaufsvolumen laden.
         if(Contracts!=null&&!ContractMemory.Valid(Contracts,s.Farm.Day))return false;  // ↳ Unplausible Abholungen vor der Anzeige abweisen.
         if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||  // ↳ Liefert false, falls Demand!=null&&!Demand.Valid(s.Farm.Day…
-           Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||  // ↳ Verknüpft die Teilausdrücke mit &&
+           Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||HomeYears!=null&&!Valley.HomeYearsValid(HomeYears,s)||  // ↳ Jahresstände deines Hofs nur neben den Betriebsbüchern (BP-086.04).
            Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
         if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||  // ↳ Liefert false, falls Village!=null&&!Village.Valid(s.Farm.Day…
            Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||  // ↳ Verknüpft die Teilausdrücke mit ==

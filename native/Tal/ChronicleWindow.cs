@@ -95,6 +95,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SelectInn(line);  // ↳ Erst nach dem Zurücksetzen des Fensters die Linie wählen.
     }  // ↳ Ende der Rückkehr zur Einladung.
     int showLot;  // ↳ Die Wahl gilt nur im geöffneten Fenster und verweist immer auf die tatsächliche Chargen-ID.
+    bool showField;  // ↳ Unterseite mit Mitbewerbern und Sonderpreis der gewählten Klasse (BP-094.21), nur im geöffneten Fenster.
+    // Zuletzt gezeigte Zeilen der Unterseite und Zeile des Sonderpreises, für die Bedienprobe (BP-094.21).
+    internal (string[] Rows,string Prize) FieldView {get;private set;}=([],"");  // ↳ Leer, solange die Unterseite nicht gezeichnet wurde.
     internal string JuryText {get;private set;}="";  // ↳ Zuletzt gezeigtes Urteil der Jury unter der Wertung, auch für die Bedienprobe (BP-094.20).
     string chronicleQuery="";  // ↳ Initialisiert chronicleQuery mit ""
     // Read by the client probe.
@@ -110,6 +113,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void ResetChronicle(){  // ↳ Definiert die Aktion ResetChronicle
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        showField=false;  // ↳ Auch ohne die Unterseite der Mitbewerber.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";  // ↳ Setzt chronicleTab auf honourChoice=honourPage=chroniclePage…
         unlockChoice=0;  // ↳ Ein anderer Hof beginnt bei der ersten Freischaltung.
@@ -117,6 +121,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void OpenChronicle(int tab=0,string honour=""){  // ↳ Definiert die Aktion OpenChronicle
         OpenReview(ChronicleTab);  // ↳ Ruft OpenReview mit ChronicleTab auf
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        showField=false;  // ↳ Auch ohne die Unterseite der Mitbewerber.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=tab;memoryShown=false;  // ↳ Setzt chronicleTab auf tab, die Stammkunden beginnen mit der Treue.
         if(HonourBook.ById.TryGetValue(honour,out var def)){  // ↳ Führt den Zweig aus, wenn HonourBook.ById.TryGetValue(honour,out…
@@ -165,6 +170,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ChronicleSection(int tab){  // ↳ Öffnet einen Bereich der Hofchronik.
         int origin=tab==1?menuOrigin:0;  // ↳ Bewahrt das Ziel nur bei direkter Rückkehr zur Chronik.
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        showField=false;  // ↳ Auch ohne die Unterseite der Mitbewerber.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=tab;chroniclePage=yearPage=sealPage=0;memoryShown=false;  // ↳ Neue Abschnitte beginnen auf der ersten Seite, die Stammkunden mit der Treue.
         if(origin>0){  // ↳ Nur der Rückweg von einer angewählten Gasthauszeile benötigt die erneute Suche.
@@ -549,6 +555,48 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },true,size:17,control:"Schaucharge "+lot.Id);  // ↳ Eindeutiges Bedienziel für mehrere Chargen derselben Ware.
         }  // ↳ Ende der Abgabe.
     }  // ↳ Ende der Chargenauswahl.
+    // BP-094.21 · Mitbewerber und Sonderpreis der gewählten Klasse. Vor der eigenen Einreichung nennt die Seite Name,
+    // Herkunft und Ware der Leute aus dem Dorf, danach alle Stücke nach Punkten mit Medaille, den Hof bei Gleichstand vorn.
+    // Darunter steht der Sonderpreis der Schau mit Stifter, Ziel, Bedingung, Anlass und Vergabe. Die Seite bucht nichts.
+    internal const int FieldRow=56,FieldTop=292,PrizeTop=582,PrizeWidth=402,PrizeSize=14,PrizeLine=19;  // ↳ Maße der Unterseite, auch für die Bedienprobe
+    void ShowFieldPage(ShowClass chosen,int day){  // ↳ Zeichnet die Unterseite der Mitbewerber
+        var field=V.ShowField(day,chosen.Key);  // ↳ Feld der Klasse zur nächsten Schau, ohne Zufallszug
+        var done=day==F.Day?V.EnteredToday(chosen.Key):null;  // ↳ Punkte erst nach der eigenen Einreichung
+        T(chosen.Name,1002,250,438,19,Ink,false,true);  // ↳ Die Klasse bleibt oben stehen
+        T(field.Count==0?"Zu dieser Schau meldet niemand aus dem Dorf an.":$"{field.Count} Leute aus dem Dorf melden zur {V.ShowName(day)} an.",1002,274,438,14,Fade);  // ↳ Größe des Felds
+        List<(string Head,string Line,bool Farm)> rows=[];  // ↳ Zeilen der Liste
+        if(done==null)foreach(var p in field)rows.Add(($"{p.Who!.Name} {p.Who.From}",$"bringt {Product(p.Item)}",false));  // ↳ Vorher nur, wer was bringt
+        else{  // ↳ Nach der Einreichung alle Stücke nach Punkten
+            var own=new ShowPiece(null,done.Item,V.ShowScoreOf(done));  // ↳ Das Stück des Hofs
+            int rank=0;  // ↳ Laufender Platz
+            foreach(var p in field.Prepend(own).OrderByDescending(p=>p.Score.Total)){  // ↳ Stabil sortiert, der Hof steht bei Gleichstand vorn
+                rank++;  // ↳ Platz dieses Stücks
+                rows.Add(($"{rank}.   {(p.Farm?"Dein Hof":$"{p.Who!.Name} {p.Who.From}")}",$"{Product(p.Item)}   ·   {p.Score.Total} Punkte   ·   {ShowBook.Medals[p.Score.Medal]}",p.Farm));  // ↳ Platz, Name, Ware, Punkte und Medaille
+            }  // ↳ Ende der Stücke
+        }  // ↳ Ende der Liste
+        int y=FieldTop;  // ↳ Erste Zeile unter dem Kopf
+        foreach(var row in rows){  // ↳ Je Person eine Karte
+            Box(1002,y,438,FieldRow-6,Leaf,12);  // ↳ Hintergrund der Zeile
+            T(row.Head,1020,y+17,402,16,row.Farm?Green:Ink,false,true);  // ↳ Platz und Name
+            T(row.Line,1020,y+37,402,14,row.Farm?Green:Sub);  // ↳ Ware, Punkte und Medaille
+            y+=FieldRow;  // ↳ Nächste Zeile
+        }  // ↳ Ende der Zeilen
+        string result="";  // ↳ Letzte Zeile des Sonderpreises
+        if(V.ShowPrizeOn(day) is {} prize){  // ↳ Jede Schau hat einen Sonderpreis
+            var cls=ShowBook.Class(prize.Class)!;  // ↳ Klasse des Preises
+            Box(1002,PrizeTop,438,741-PrizeTop,Leaf,14);  // ↳ Kasten bis zum Rand der Spalte
+            T(prize.Title,1020,PrizeTop+22,PrizeWidth,17,Green,false,true);  // ↳ Stifter
+            T($"{char.ToUpperInvariant(prize.Aim[0])}{prize.Aim[1..]}   ·   {cls.Name}",1020,PrizeTop+45,PrizeWidth,PrizeSize,Ink);  // ↳ Ziel und Klasse
+            T(prize.Need,1020,PrizeTop+66,PrizeWidth,PrizeSize,Fade);  // ↳ Welche Stücke zählen
+            Paragraph(prize.Reason,1020,PrizeTop+89,PrizeWidth,Ink,2,PrizeSize,PrizeLine);  // ↳ Anlass in höchstens zwei Zeilen
+            var won=prize.Class==chosen.Key?V.PrizeOutcome(day):null;  // ↳ Vergabe erst nach der Einreichung in der Preisklasse
+            if(prize.Class!=chosen.Key)result=$"Gilt in dieser Schau für {cls.Name}.";  // ↳ Andere Klasse
+            else if(won==null)result="Vergabe nach deiner Einreichung in dieser Klasse.";  // ↳ Noch offen
+            else result=won.Winner switch{null=>"Diesmal nicht vergeben",{Farm:true}=>"Gewonnen von deinem Hof",{} w=>$"Gewonnen von {w.Who!.Name}   ·   {Valley.PrizeValue(prize.Rule,w)}"};  // ↳ Vergabe der Jury, die Ware steht in der Liste
+            T(result,1020,PrizeTop+136,PrizeWidth,15,won is {Winner.Farm:true}?Green:Ink);  // ↳ Vergabe oder Hinweis, grün beim Gewinn
+        }  // ↳ Ende des Sonderpreises
+        FieldView=(rows.Select(r=>r.Head+" · "+r.Line).ToArray(),result);  // ↳ Gezeichnete Zeilen für die Bedienprobe
+    }  // ↳ Ende der Unterseite
     // Höchstens so viele Erzeugnisse nennt der Hinweis einer Schauklasse ohne Ware (BP-094.04). Die Beetklassen und der Stall
     // bleiben ganz. Das Eingemachte mit allen Gläsern der Hofküche endet mit „und n weitere“, damit der Hinweis über den
     // Schausiegeln endet, auch wenn Umland und Hofküche weitere Gläser bringen (BP-093.04).
@@ -569,6 +617,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string tally=won.Entries==0?"Noch keine Wertung":$"{won.Gold} Gold · {won.Silver} Silber · {won.Bronze} Bronze";  // ↳ Die Medaillen bleiben auch beim Blättern sichtbar.
         T(tally,1190,210,250,14,Green,false,false,true);  // ↳ Hält links neben der Wertung den Zugang zur Einzelwahl frei.
         if(showLot!=0)Button(1002,191,180,36,"Zurück",()=>showLot=0,size:16,control:"Zurück zur Empfehlung");  // ↳ Kehrt ohne Buchung zur selben Klasse zurück.
+        else if(showField)Button(1002,191,180,36,"Zurück",()=>showField=false,size:16,control:"Zurück zur Klasse");  // ↳ Von den Mitbewerbern zurück zur Wertung der Klasse.
         else if(canChoose)Button(1002,191,180,36,"Andere Charge",()=>showLot=V.ShowLots(chosen.Key).FirstOrDefault()?.Lot.Id??0,size:16,control:"Andere Charge");  // ↳ Ermittelt beim Öffnen das erste noch vorhandene Los.
         for(int i=0;i<classes.Count;i++){  // ↳ Wiederholt den Schritt, solange i<classes.Count
             var c=classes[i];  // ↳ Initialisiert c mit classes[i]
@@ -580,7 +629,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string state;  // ↳ Legt state vom Typ string an
             if(V.EnteredToday(c.Key) is {} entered){  // ↳ Führt den Zweig aus, wenn V.EnteredToday(c.Key) is {} entered
                 var score=V.ShowScoreOf(entered);  // ↳ Initialisiert score mit V.ShowScoreOf(entered)
-                state=$"Eingereicht   ·   {Product(entered.Item)}   ·   {score.Total} Punkte";  // ↳ Setzt state auf $"Eingereicht · {Product(entered.Item)} ·…
+                var place=V.ShowPlaceOf(entered);  // ↳ Platz unter den Leuten aus dem Dorf (BP-094.21)
+                state=$"{(place.Field>1?$"Platz {place.Place} von {place.Field}":"Eingereicht")}   ·   {Product(entered.Item)}   ·   {score.Total} Punkte";  // ↳ Statt „Eingereicht“ der Platz, ohne Feld wie bisher
             }else if(V.ShowCandidates(c.Key).FirstOrDefault() is {} best)  // ↳ Ende von Bedingung V.EnteredToday(c.Key) is {}…
                 state=best.Ready?$"{Product(best.Lot.K)}   ·   {(today?"heute":"voraussichtlich")} {best.Score.Total} Punkte":  // ↳ Setzt state auf je nach best.Ready entweder $"{Product(best… oder $"{Product(best…
                     $"{Product(best.Lot.K)}   ·   {(best.Lot.Until<day?"hält nicht bis zur Schau":"derzeit nicht frei")}";  // ↳ Vervollständigt die Zuweisung an state
@@ -598,8 +648,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Bronze ab 55 Punkten   ·   Silber ab 70   ·   Gold ab 85",562,725,408,14,Green);  // ↳ Zeichnet den Text „Bronze ab 55 Punkten  ·  Silber ab 70  ·  Gold ab 85“
 
         if(showLot!=0){ShowLotPage(chosen,day);return;}  // ↳ Für alle Chargendetails vorübergehend auch den Platz der Siegel nutzen.
+        if(showField){ShowFieldPage(chosen,day);return;}  // ↳ Mitbewerber und Sonderpreis nutzen ebenso die ganze rechte Spalte.
         var seasonal=chosen.Items.Where(k=>ShowBook.InSeason(k,season)).Select(Product).ToArray();  // ↳ Initialisiert seasonal mit ein Array aus chosen.Items.Where(k=>ShowBook.InSeason(k…
-        T(chosen.Name,1002,250,438,19,Ink,false,true);  // ↳ Ruft T auf
+        T(chosen.Name,1002,250,300,19,Ink,false,true);  // ↳ Klassenname links, rechts daneben der Weg zu den Mitbewerbern
+        LinkButton(1316,235,124,27,"Mitbewerber",()=>showField=true,size:15,control:"Mitbewerber",  // ↳ Öffnet die Unterseite ohne Buchung (BP-094.21)
+            advice:$"{V.ShowField(day,chosen.Key).Count} Leute aus dem Dorf melden in dieser Klasse an. Dazu steht der Sonderpreis der {V.ShowName(day)}.");  // ↳ Zahl der Leute im Hinweis
         T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":Listed(chosen.Key,season,"In Saison   ·   ",chosen.Items,438),1002,274,438,14,Fade);  // ↳ Saisonware der Klasse, bei Enge mit „und 3 weitere“ (BP-105.05).
         if(V.EnteredToday(chosen.Key) is {} done){  // ↳ Führt den Zweig aus, wenn V.EnteredToday(chosen.Key) is {} done
             var score=V.ShowScoreOf(done);  // ↳ Initialisiert score mit V.ShowScoreOf(done)

@@ -235,8 +235,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         {  // ↳ Beginn von Roof
             float a=w*.5f,b=d*.5f;  // ↳ Legt a, b vom Typ float an
             var shell=slate?Coat.Slate:Coat.Tile;  // ↳ Initialisiert shell mit je nach slate entweder Coat.Slate oder Coat.Tile
-            int rows=(int)Math.Ceiling(Math.Sqrt(b*b+rise*rise)/(slate?.256:.34));  // ↳ Initialisiert rows mit (int)Math.Ceiling(Math.Sqrt(b*b+rise*rise…
-            int count=(int)Math.Ceiling(w/(slate?.264:.206));  // ↳ Initialisiert count mit (int)Math.Ceiling(w/(slate?.264:.206))
+            int rows=(int)Math.Ceiling(Math.Sqrt(b*b+rise*rise)/(slate?.33:.34));  // ↳ Schieferreihen bis 33 cm statt 26 cm wie die großen Platten im Zielbild, Ziegel unverändert.
+            int count=(int)Math.Ceiling(w/(slate?.34:.206));  // ↳ Schieferplatten bis 34 cm statt 26 cm breit, Ziegel unverändert.
             float spacing=w/count;  // ↳ Initialisiert spacing mit w/count
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 Vector3 ridge=Y*(eave+rise),edge=new(0,eave,b*side);  // ↳ Legt ridge, edge vom Typ Vector3 an
@@ -254,7 +254,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         if(patina){  // ↳ Führt den Zweig aus, wenn patina
                             // Mineral staining along the drip edge and at overlaps.
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);  // ↳ Initialisiert wear mit .35f+.29f*MathF.Sin(i*.51f+row*.89f)+…
-                            clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(slate?row==0?.46f:.15f:row==0?.79f:.38f));  // ↳ Setzt clay auf clay.Lerp(new Color("645440"),Math.Max(0…
+                            clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(slate?row==0?.2f:.05f:row==0?.79f:.38f));  // ↳ Schiefer bräunt an der Traufe nur leicht und bleibt blaugrau, Ziegel unverändert.
                         }  // ↳ Ende von Bedingung patina
                         float start=Math.Max(x,-a),finish=Math.Min(x+spacing,a);  // ↳ Legt start, finish vom Typ float an
                         Pantile(lo,hi,n,start,finish-start,clay,patina,row,i,shell);  // ↳ Ruft Pantile auf
@@ -780,7 +780,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             const float x=2.515f, rear=-2.251f, front=-.804f, eave=CoopEave;  // ↳ Legt x, rear, front, eave vom Typ float an
             var red=new Color("c95032");  // ↳ Initialisiert red mit ein neues Objekt vom Typ Color
             var trim=new Color("e6dac1");  // ↳ Initialisiert trim mit ein neues Objekt vom Typ Color
-            var slate=new Color("424d54");  // ↳ Initialisiert slate mit ein neues Objekt vom Typ Color
+            var slate=new Color("42536a");  // ↳ Blaugrauer Schiefer wie das Dach im Zielbild, vorher grauer und dunkler.
             Box(0,1.04f,-1.527f,2*x,1.65f,front-rear,shadow);  // ↳ Ruft Box auf
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 float end=side*x;  // ↳ Initialisiert end mit side*x
