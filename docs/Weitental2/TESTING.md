@@ -1,5 +1,18 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Geschichten nach der Haltung
+
+[Spielcode 06455fb53916](https://github.com/themakina/Bloom-Prosper/commit/06455fb53916b608d1eca96d6327b96b72b26c05538254a339c0d5a1f6881c19) · [Prüfstand 1f14a4e5273f](https://github.com/themakina/Bloom-Prosper/commit/1f14a4e5273f7c6fdc01b16323ce311834fbde10e589470a0356d13931f19146) · [Vollständiger Prüflauf unter Linux](Tests31/Haltung-Geschichten-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Haltung-Geschichten-Linux.txt "Geschichten nach der Haltung (BP-058.19 mit BP-083.05) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 mit BP-083.05 auf dem Stand der [Sammellandung 27 mit Nachbardörfern, Echo der Lieferungen, Erinnerung im Plaudern und Spiellogik beim Durchspielen](#sammellandung-27-mit-nachbardörfern-echo-der-lieferungen-erinnerung-im-plaudern-und-spiellogik-beim-durchspielen). Er hat 1446 OK-Zeilen ohne Fehler, so viele wie der [Sammellauf](Tests31/Sammlung27-Linux.txt). Neu ist nur der Abschnitt zur Haltung in `OK DORFGESCHICHTEN`, das Fenster misst 161 statt 137 Kapiteltexte, die übrigen Zeilen unterscheiden sich nur in gemessenen Zeiten.
+
+- **Kern.** Die [Kernprobe der Geschichten](../../native/TalTests/TaleTests.cs) (`--dorfgeschichten`) zählt 161 Fassungen und 46 Bitten. Die 24 Fassungen nach der Haltung stehen in jedem Kapitel direkt vor der Grundfassung und tragen deren Bitte. Auf einem neuen Hof mit Dorfleben merkt sich Leons Haushalt zweimal beste Güte oder eine abgesagte Übergabe. Am selben Tag gilt keine Haltung, am Morgen danach heißt sie zufrieden oder skeptisch wie im Fenster, und das erste Kapitel kommt in drei verschiedenen Fassungen, ohne dass Kasse, Lager, Kundenbuch, Markt oder Vertrauen sich ändern. Ein Hof ohne Dorfleben erzählt mit demselben Anlass die Grundfassung.
+- **Spiel.** `OK DORFGESCHICHTEN IM FENSTER` misst alle 161 Kapiteltexte mit den Namen aus dem Spielstand in höchstens drei Zeilen.
+
 ## Nachrichten aus dem Umland im zweiten bis fünften Jahr
 
 [Spielcode e2c57c2b0de6](https://github.com/themakina/Bloom-Prosper/commit/e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d) · [Prüfstand 45090d71ab67](https://github.com/themakina/Bloom-Prosper/commit/45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0) · [Vollständiger Prüflauf unter Linux](Tests31/Umlandnachrichten-Linux.txt)
