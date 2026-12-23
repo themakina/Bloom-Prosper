@@ -103,7 +103,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Side("Kostenlose Vorschau","Sitzplatz",seat==null?pick+12:657);  // ↳ Ohne Vorschlag endet das Fenster 30 Pixel unter „Abbrechen“, mit Vorschlag wie bisher.
         SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,  // ↳ Ruft SearchField auf
             "z. B. Schatten bis 55,50 €");  // ↳ Übergibt "z. B. Schatten bis 55,50 €"
-        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true,seat?.Request.Variant??0),enabled:opinionJob==null,  // ↳ Prüft die sichtbare Lage erneut. Erst ein neuer Wunsch beginnt wieder bei Lage eins.
+        // Die lokale Prüfung läuft im Hintergrund. Solange zeigt die Schaltfläche Verarbeitung statt einer Sperre und nimmt keinen zweiten Wunsch an.
+        if(opinionJob!=null)Busy("Wunsch prüfen");  // ↳ Markiert „Wunsch prüfen“ während der laufenden Anfrage als in Arbeit, ein Klick löst dann nichts aus.
+        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true,seat?.Request.Variant??0),  // ↳ Prüft die sichtbare Lage erneut. Erst ein neuer Wunsch beginnt wieder bei Lage eins.
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");  // ↳ Übergibt "Pflegeleicht, kurzer Weg, Sonne, Schatten…
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":  // ↳ Ruft T auf
             opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:  // ↳ Verknüpft die Teilausdrücke mit !=

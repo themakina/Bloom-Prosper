@@ -600,6 +600,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(BedService.CheckReplies(),"Modellliste, exakter Name, Kodierung und Größenlimit");  // ↳ Kein Erfolg allein durch eine offene Verbindung.
         var prior=Ui.Endpoint;var bytes=ValleyStore.Encode(V);  // ↳ Rücknahme darf weder Gerät noch Hof verändern.
         Hit("Einrichtung");yield return 0;Ui.AuditPremium();  // ↳ Alle Eingabeflächen mit dem tatsächlichen Layout prüfen.
+        // Ohne Windows-Paket für x64 nennt der gesperrte Offline-Start denselben Grund wie die Statuszeile (BP-136.01).
+        Must(Hud.SetupSupported||Ui.BlockReason("Offline starten")==Hud.SetupUnsupported,"Offline-Start nennt den Grund · "+Ui.BlockReason("Offline starten"));  // ↳ Im Windows-Paket ist er frei.
         Must(!Ui.HasAction("Herunterladen und starten")&&!Ui.HasAction("Geräteprofil speichern"),"Kein direkter Download");  // ↳ Keine implizite Einwilligung durch den Seitenwechsel.
         Hit("Einrichten und starten");yield return 0;Ui.AuditPremium();  // ↳ Zeigt den belegten Downloadweg, ohne ihn auszuführen.
         Must(Ui.HasAction("Herunterladen und starten"),"Zweite Entscheidung zum Download");  // ↳ Eine eigene Taste ist für den Abruf notwendig.
@@ -865,6 +867,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(dose.Text=="0,7"&&Ui.HasAction("Gießen bestätigen")&&w.Total==total&&!V.Busy,"Menge im Fragetext");  // ↳ Prüft „Menge im Fragetext“
         EnterQuestion("700 ml oder 1,2 l?");yield return 0;  // ↳ Ruft EnterQuestion mit "700 ml oder 1,2 l?" auf
         Must(!Ui.HasAction("Gießen bestätigen")&&!Ui.HasAction("Lokalen Rat fragen")&&!V.Busy,"Unklare Dosis sperrt Bestätigung");  // ↳ Prüft „Unklare Dosis sperrt Bestätigung“
+        // Beide gesperrten Wege nennen denselben Grund. Bisher blieb der lokale Rat dabei ohne Hinweis matt (BP-136.01).
+        string doubt=Ui.BlockReason("Lokalen Rat fragen");  // ↳ Sperrgrund des Rats bei zwei Mengen in der Frage.
+        Must(doubt.EndsWith(Hud.DoseAgain,StringComparison.Ordinal)&&doubt==Ui.BlockReason("Gießen bestätigen"),"Unklare Dosis nennt an beiden Knöpfen den Grund · "+doubt);  // ↳ Gleiche Worte am Rat und am Gießen.
         dose.Text="1,2";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;  // ↳ Setzt dose.Text auf "1,2"
         Must(Math.Abs(Ui.Widget<HSlider>("bed.dose").Value-120)<.001&&Ui.HasAction("Gießen bestätigen")&&  // ↳ Prüft „Manuelle Korrektur mit Dezimalkomma“
             question.Text=="Muss ich heute gießen?","Manuelle Korrektur mit Dezimalkomma");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -1021,6 +1026,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Anderen Weg ohne Ausführung ansehen");  // ↳ Übergibt "Anderen Weg ohne Ausführung ansehen"
         Hit("Weg ansehen 0");yield return 0;  // ↳ Löst „Weg ansehen 0“ im Test aus
         Must(Ui.PreviewKey==ideas[0].Key&&Ui.HasAction("Heute starten"),"Reihenfolge beim Wegvergleich behalten");  // ↳ Prüft „Reihenfolge beim Wegvergleich behalten“
+        // Am Anfang und am Ende der Runde bleiben die Pfeile matt und nennen am Zeiger den Grund (BP-136.01).
+        Must(Ui.BlockReason("Vorziehen 0")==Hud.FirstStep&&Ui.BlockReason("Später 2")==Hud.LastStep&&Ui.HasAction("Später 0")&&Ui.HasAction("Vorziehen 2"),  // ↳ Innen frei, am Rand mit Grund.
+            "Pfeile am Rand der Runde nennen den Grund · "+Ui.BlockReason("Vorziehen 0")+" · "+Ui.BlockReason("Später 2"));  // ↳ Nennt bei Abweichung beide Sperrgründe.
         Hit("Lokale Empfehlung für Schritt 1");yield return 0;Hit("Vorziehen 1");yield return 0;  // ↳ Löst „Lokale Empfehlung für Schritt 1“ im Test aus
         Hit("Heute starten");yield return 0;  // ↳ Löst „Heute starten“ im Test aus
         Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[1].Key,"Nur geänderter erster Schritt");  // ↳ Prüft „Nur geänderter erster Schritt“

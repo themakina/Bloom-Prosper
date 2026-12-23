@@ -125,9 +125,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int count=Ui.GardenFinished;  // ↳ Zählt Abschlüsse unabhängig von vorherigen Gartenproben.
         Hit("Wunsch prüfen");yield return 0;  // ↳ Die Prüfung soll die gezeigte Variante nur nach einer gültigen Empfehlung wechseln.
         Must(World.SeatModels==3&&World.Target.IsEqualApprox(manual)&&Ui.HasAction("Vorige Lage"),"Wiederholung verwirft Lage oder Pflaster");  // ↳ Erkennt das Zurückspringen zur ersten Lage noch vor der Antwort.
-        Must(Ui.WaitingForOpinion&&!Ui.HasAction("Wunsch prüfen")&&Ui.HasAction("Sitzplatz light"),"Keine Doppelanfrage bei freier Handwahl");  // ↳ Nur die laufende Prüfung ist vor erneutem Start geschützt.
+        Must(Ui.WaitingForOpinion&&!Ui.HasAction("Wunsch prüfen")&&(Ui.ModeOf("Wunsch prüfen")&FaceMode.Busy)!=0&&(Ui.ModeOf("Wunsch prüfen")&FaceMode.Locked)==0&&  // ↳ Die laufende Prüfung zeigt Verarbeitung statt einer Sperre
+            Ui.HasAction("Sitzplatz light"),"Keine Doppelanfrage bei freier Handwahl, Verarbeitung sichtbar");  // ↳ und ist vor erneutem Start geschützt, die Handwahl bleibt frei.
         for(int i=0;i<200&&Ui.WaitingForOpinion;i++){OS.DelayMsec(16);yield return 0;}  // ↳ Wartet höchstens bis zur regulären Frist und einigen zusätzlichen Bildern.
-        yield return 0;  // ↳ Lässt die Schaltfläche für den nächsten Versuch neu zeichnen.
+        yield return 0;yield return 0;  // ↳ Zeichnet die Schaltfläche zweimal neu, die Verarbeitung gilt wie jede Marke noch ein Bild nach.
         Must(wait.Started&&Ui.GardenFinished==count+1&&Ui.GardenResult is {Kind:ReplyKind.TimedOut,Action:"creative.seat"}&&  // ↳ Verlangt exakt einen Fristablauf nach tatsächlichem Aufruf.
             Ui.HasAction("Wunsch prüfen")&&World.SeatModels==3&&World.Target.IsEqualApprox(manual),"Zeitlimit mit alter Wahl");  // ↳ Die bisherige Vorschau und eine freiwillige Wiederholung bleiben verfügbar.
         Must(Ui.GardenDelay.Contains("Sitzplatz"),"Sitzplatzfrist nach Versand");  // ↳ Der abgelaufene Auftrag im offenen Fenster ist tatsächlich beim Prüfdienst angekommen.
@@ -146,7 +147,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.GardenDelay=="","Rechtzeitige neue Sitzplatzwahl hebt den Hinweis auf");  // ↳ Dieselbe Hilfe hat eine neue zulässige Antwort übernommen.
         Hit("Entwurf verwerfen");yield return 0;Ui.EndProbe();  // ↳ Verlässt die Vorschau ohne Kauf und stellt den regulären Dienst wieder her.
         Must(World.SeatModels==0&&before.SequenceEqual(ValleyStore.Encode(V)),"Wiederholte Prüfung ohne Baukosten");  // ↳ Vergleicht den vollständigen Spielstand.
-        GD.Print("OK SITZWIEDERHOLUNG · zweite Lage und Pflaster nach Zeitlimit, freie Handwahl, keine Doppelanfrage und keine Buchung");  // ↳ Kennzeichnet den bestandenen Bedienweg.
+        GD.Print("OK SITZWIEDERHOLUNG · zweite Lage und Pflaster nach Zeitlimit, freie Handwahl, Verarbeitung statt Sperre, keine Doppelanfrage und keine Buchung");  // ↳ Kennzeichnet den bestandenen Bedienweg samt sichtbarer Verarbeitung.
     }  // ↳ Ende der Sitzplatzprobe.
 
     // The eight modules through the game's own windows: settings, the day's decisions of the
@@ -162,6 +163,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<200&&Ui.WaitingForOpinion;i++){OS.DelayMsec(16);yield return 0;}  // ↳ Verwendet die echte kurze Gartenfrist ohne Änderung der Spieluhr.
         Must(pending.Started&&Ui.GardenResult is {Kind:ReplyKind.TimedOut,Times:{Sent:true}}&&Ui.GardenDelay.Contains("Pflanzenrat")&&Ui.HasAction("Gießen bestätigen"),"Frist im Pflanzenrat bei freier Handwahl");  // ↳ Nur eine versandte, zu spät abgeholte Anfrage zählt.
         Open("");yield return 0;  // ↳ Löst die manuelle Gießmöglichkeit ohne Buchung.
+        // Während die Empfehlung der Morgenrunde wartet, zeigt ihre Schaltfläche Verarbeitung statt einer Sperre. Die Schritte bleiben frei (BP-024.05).
+        var hold=new AnswerProbe(System.Environment.CurrentManagedThreadId);Ui.UseProbe(hold,new MachineLoad(.1,4096,512,.1));  // ↳ Hält die Antwort zurück, bis das Fenster schließt.
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Öffnet die ganze Runde mit mehreren Schritten.
+        Hit("Lokale Empfehlung für Schritt 1");yield return 0;  // ↳ Startet die lokale Anfrage wie im Spiel.
+        for(int i=0;i<100&&!hold.Started;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Wartet begrenzt, bis der Prüfdienst die Anfrage erhalten hat.
+        Must(hold.Started&&Ui.WaitingForOpinion&&(Ui.ModeOf("Lokale Empfehlung für Schritt 1")&FaceMode.Busy)!=0&&  // ↳ Verarbeitung ist sichtbar,
+            !Ui.HasAction("Lokale Empfehlung für Schritt 1")&&Ui.HasAction("Heute starten")&&Ui.HasAction("Später 0"),"Laufende Empfehlung zeigt Verarbeitung");  // ↳ keine zweite Anfrage, Start und Reihenfolge bleiben frei.
+        Open("");yield return 0;  // ↳ Schließt das Fenster, das bricht die wartende Anfrage ohne Antwort ab.
+        Must(!Ui.WaitingForOpinion&&Ui.GardenResult is {Action:"priority.morning",Kind:ReplyKind.Cancelled},"Fensterwechsel beendet die wartende Empfehlung");  // ↳ Kein Rest der Anfrage im folgenden Test.
         var quick=new ScriptedMind(_=>null);Ui.UseProbe(quick,new MachineLoad(.1,4096,512,.1),()=>100*quick.Calls);  // ↳ Die Prüfuhr steuert nur die sechs folgenden Gerätetestaufgaben.
         Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Wählt eine zweite Hilfe im selben Hof.
         Hit("Lokale Empfehlung für Schritt 1");yield return 0;  // ↳ Lässt nur die Reihenfolge vorschlagen.
@@ -188,7 +198,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.GardenDelay.Contains("Pflanzenrat")&&Ui.StoredGardenLimit==stored&&quick.Calls==7&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Keine Änderung von Hof und gespeicherter Frist");  // ↳ Der bloße Vergleich löst keine Buchung aus.
         Desk.Text=size;Open("");LoadWorld(Example());yield return 0;  // ↳ Wechselt bewusst auf einen neu geladenen Hof.
         Must(Ui.Endpoint.Enabled&&Ui.GardenDelay=="","Neuer Hof übernimmt keine Fristwarnung");Ui.EndProbe();  // ↳ Auch bei identischer Vorlage darf kein Hinweis mitwandern.
-        GD.Print("OK GARTENFRIST · Zeitlimit im Pflanzenrat, getrennte Morgenrunde, Gerätetest 6 von 6, F1 und 120 % Schrift ohne Profilwechsel");  // ↳ Kennzeichnet die kontrollierte Spielprobe ohne Modellgewichte.
+        GD.Print("OK GARTENFRIST · Zeitlimit im Pflanzenrat, wartende Empfehlung der Morgenrunde mit Verarbeitung, getrennte Morgenrunde, Gerätetest 6 von 6, F1 und 120 % Schrift ohne Profilwechsel");  // ↳ Kennzeichnet die kontrollierte Spielprobe ohne Modellgewichte samt sichtbarer Verarbeitung.
     }  // ↳ Ende der Gegenprobe zur Geräteempfehlung.
 
     IEnumerable<int> DeviceTabs(){  // ↳ Prüft die Geräteunterreiter mit einem absichtlich noch offenen Auftrag.
