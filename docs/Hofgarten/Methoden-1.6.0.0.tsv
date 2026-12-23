@@ -7050,19 +7050,19 @@ neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketCandidates(int).Add(
 neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketCandidates(int).In(string,int)	230	–	BP-066 BP-080 BP-086	Fachvergleich offen
 neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketCandidates(int).Name(string)	231	–	BP-066 BP-080 BP-086	Fachvergleich offen
 neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketCandidates(int).Apart(string)	234	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.Business(string)	275	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.Fit(string,int)	276	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketFacts()	278	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.ChooseMarketNews(string)	281	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.FinalizeMarket(string)	289	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketLine()	294	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketIndexLine	296	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketLead	298	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Spec.get	309	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Name(string)	314	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Read(Valley,Intention)	315	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Check(Valley,Intention,OptionNote)	326	–	BP-066 BP-080 BP-086	Fachvergleich offen
-neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Execute(Valley,Intention,OptionNote)	330	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.Business(string)	277	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.Fit(string,int)	278	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketFacts()	280	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.ChooseMarketNews(string)	283	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.FinalizeMarket(string)	291	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketLine()	296	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketIndexLine	298	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.Valley.MarketLead	300	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Spec.get	311	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Name(string)	316	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Read(Valley,Intention)	317	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Check(Valley,Intention,OptionNote)	328	–	BP-066 BP-080 BP-086	Fachvergleich offen
+neu	–	–	native/TalCore/MarketCourse.cs	Tal.MarketPulse.Execute(Valley,Intention,OptionNote)	332	–	BP-066 BP-080 BP-086	Fachvergleich offen
 neu	–	–	native/TalCore/MarketHall.cs	Tal.MarketHall.Shift.get	17	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/MarketHall.cs	Tal.MarketHall.Queue(int)	31	–	BP-065 BP-062	Fachvergleich offen
 geändert	native/TalCore/MarketHall.cs	Tal.MarketHall.Local(Cell)	native/TalCore/MarketHall.cs	Tal.MarketHall.Local(Cell)	38	–	BP-065 BP-062	Fachvergleich offen
@@ -9594,14 +9594,14 @@ neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Calm(Valley,Valle
 neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Run()	38	–	BP-088 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Plain()	54	–	BP-088 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Lead()	67	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Occasion()	102	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Occasion().Plain(DirectorOption)	105	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Handback()	121	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.ModelChoice()	139	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.ModelChoice().Ask(Valley)	141	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken()	185	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken().Bad(string,Action < DirectorBook >)	191	–	BP-088 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken().at(DirectorOption)	197	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Occasion()	108	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Occasion().Plain(DirectorOption)	111	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Handback()	130	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.ModelChoice()	148	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.ModelChoice().Ask(Valley)	150	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken()	194	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken().Bad(string,Action < DirectorBook >)	200	–	BP-088 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/DirectorTests.cs	Tal.DirectorTests.Broken().at(DirectorOption)	206	–	BP-088 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Check(bool,string)	9	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Work(Valley,Result)	10	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Reload(Valley)	15	–	BP-103 BP-032 BP-091	Fachvergleich offen
@@ -10153,25 +10153,26 @@ neu	–	–	native/TalTests/MarketBalance.cs	Tal.MarketBalance.WorldSeed(int)	13
 neu	–	–	native/TalTests/MarketBalance.cs	Tal.MarketBalance.Compare(int,int)	14	–	BP-066 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/MarketBalance.cs	Tal.MarketBalance.Compare(int,int).Gap(List < BalanceTrials . Pace >,Func < BalanceTrials . Pace , decimal >)	23	–	BP-066 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/MarketBalance.cs	Tal.MarketBalance.Compare(int,int).Part(string,Func < BalanceTrials . Pace , decimal >)	28	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Check(bool,string)	13	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Reload(Valley)	14	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Reject(Valley,string)	16	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Failure.ctor(ReplyKind)	24	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Failure.Complete(ModelQuery,CancellationToken)	26	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Traded(Valley)	31	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Demand(Valley)	32	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Same(Dictionary < string , double >,Dictionary < string , double >)	33	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Percent(int)	34	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Run()	37	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Founding()	55	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Course()	88	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Effect()	137	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Glut()	167	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.ModelChoice()	180	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.ModelChoice().Ask(Valley)	182	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Toggle()	228	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Broken()	258	–	BP-066 BP-080	Fachvergleich offen
-neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Broken().Bad(string,Action < MarketTape >)	267	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Check(bool,string)	16	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Reload(Valley)	17	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Reject(Valley,string)	19	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Failure.ctor(ReplyKind)	27	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Failure.Complete(ModelQuery,CancellationToken)	29	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Traded(Valley)	34	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Demand(Valley)	35	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Same(Dictionary < string , double >,Dictionary < string , double >)	36	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Percent(int)	37	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Neutral(string,string)	40	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Run()	45	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Founding()	64	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Course()	97	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Effect()	154	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Glut()	184	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.ModelChoice()	200	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.ModelChoice().Ask(Valley)	202	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Toggle()	248	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Broken()	278	–	BP-066 BP-080	Fachvergleich offen
+neu	–	–	native/TalTests/MarketTests.cs	Tal.MarketTests.Broken().Bad(string,Action < MarketTape >)	287	–	BP-066 BP-080	Fachvergleich offen
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.Points(paramsint [  ])	11	–	BP-094 BP-007 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.Council(Valley)	12	–	BP-094 BP-007 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.Close(Valley)	14	–	BP-094 BP-007 BP-090	Fachvergleich offen

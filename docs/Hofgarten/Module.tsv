@@ -718,7 +718,7 @@ native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	16	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064 BP-066 BP-115	24	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	5	–
 native/TalTests/MarketBalance.cs	Kerntest	BP-066 BP-080	4	–
-native/TalTests/MarketTests.cs	Kerntest	BP-066 BP-080	19	–
+native/TalTests/MarketTests.cs	Kerntest	BP-066 BP-080	20	–
 native/TalTests/MasterTests.cs	Kerntest	BP-094 BP-007 BP-090	13	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115 BP-042	14	–
