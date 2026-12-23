@@ -13,7 +13,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
     ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
     ShowProject,  // ↳ Danach das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
-    ShowCover, ShowTakeover }  // ↳ Zuletzt Versicherung und Hofübergabe der Hofkasse (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
+    ShowCover, ShowTakeover,  // ↳ Danach Versicherung und Hofübergabe der Hofkasse (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
+    ShowFarmOverview, ShowRules, ShowCauses }  // ↳ Zuletzt Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01). „Overview“ bleibt die Hilfeübersicht.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -131,6 +132,16 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Receipt(v);  // ↳ Gibt Receipt(v) als nächsten Wert aus
         yield return new("post",business,"Hofpost","Entdeckungen und Warnungen",$"{v.Notices.Count(n=>!n.Read)} ungelesene Hinweise.","","Zur Hofpost",Destination.Mail);  // ↳ Gibt new("post",business,"Hofpost"… als nächsten Wert aus
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);  // ↳ Gibt new("saving",business,"Spielstände"… als nächsten Wert aus
+        // Betriebsübersicht, Betriebsregeln und Ursachen haben eigene Themen. Bis zum 23.12. erklärten F1 und Kurzhilfe dort den Zeitvergleich (BP-136.01).
+        yield return new("uebersicht",business,"Lage des Hofs auf einen Blick","Betriebsübersicht im Hofbuch",  // ↳ Anders benannt als der Treffer „Betriebsübersicht“ der Hofsuche.
+            "Neun Bereiche von der Zahlungsfähigkeit bis zum Wetterrisiko mit Stufe, Ursache und Weg dorthin. Die Übersicht liest nur und ändert nichts am Hof.",  // ↳ Was die Seite zeigt und dass sie nichts bucht.
+            "","Übersicht öffnen",Destination.ShowFarmOverview);  // ↳ Die Seite steht jedem Hof offen.
+        yield return new("regeln",business,"Betrieb mit Regeln entlasten","Betriebsregeln im Hofbuch",  // ↳ Anders benannt als der Treffer „Betriebsregeln“ der Hofsuche.
+            "Eine Regel prüft zu jeder vollen Stunde ihren Auslöser und meldet sich in der Hofpost. Auf Wunsch schlägt sie ihre Handlung vor oder erledigt sie bis zum Kostenlimit selbst.",  // ↳ Die drei Arbeitsweisen wie in RulesWindow.
+            "","Regeln öffnen",Destination.ShowRules);  // ↳ Auch mit zwölf Regeln offen, gesperrt ist dann nur „Regel anlegen“.
+        yield return new("ursachen",business,"Gründe für Güte und Ertrag","Ursachen im Hofbuch",  // ↳ Anders benannt als der Treffer „Ursachen“ der Hofsuche.
+            "Je Beet jeder Einfluss auf Güte und erwartete Ernte, aus derselben Rechnung wie Wachstum und Ernte. Dazu Warum-Fragen zum ganzen Betrieb. Die Seite ändert nichts.",  // ↳ Beide Reiter der Seite.
+            "","Ursachen öffnen",Destination.ShowCauses);  // ↳ Ohne Beet bleiben die Warum-Fragen, daher ohne Sperre.
         yield return new("night",business,"Heute Nacht","Vor dem Ausruhen",  // ↳ Gibt new("night",business,"Heute Nacht","Vor… als nächsten Wert aus
             "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);  // ↳ Übergibt "Prüfe, welche Ware ausläuft und wie viel…
         yield return Chain(v);  // ↳ Gibt Chain(v) als nächsten Wert aus
