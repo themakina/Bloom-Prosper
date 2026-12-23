@@ -268,6 +268,7 @@ native/Tal/MorningPanel.cs	Client	BP-024 BP-042	11	–
 native/Tal/NatureInspector.cs	Client	BP-103 BP-106 BP-134 BP-032 BP-046 BP-018	50	–
 native/Tal/NatureRules.cs	Client	BP-106	24	–
 native/Tal/Navigation.cs	Client	BP-105 BP-106 BP-130 BP-134 BP-032	12	–
+native/Tal/NeighbourNoteChecks.cs	Clienttest	BP-086 BP-137	6	–
 native/Tal/NewsChecks.cs	Clienttest	BP-087	3	–
 native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	15	–
 native/Tal/Operations.cs	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018 BP-086	35	–
@@ -597,8 +598,10 @@ native/TalCore/MixedSowing.cs	Kern	BP-031	4	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	5	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080 BP-066	23	–
 native/TalCore/MorningRound.cs	Kern	BP-024 BP-042 BP-115	53	–
+native/TalCore/Nachbarmeldungen.psv	Kern	BP-086 BP-137	0	–
 native/TalCore/NeighbourBid.cs	Kern	BP-085 BP-065	36	–
-native/TalCore/NeighbourFarms.cs	Kern	BP-080 BP-086 BP-065 BP-066	47	–
+native/TalCore/NeighbourFarms.cs	Kern	BP-080 BP-086 BP-065 BP-066	48	–
+native/TalCore/NeighbourNotes.cs	Kern	BP-086 BP-137	12	–
 native/TalCore/NeighbourRivals.cs	Kern	BP-086 BP-066 BP-065	19	–
 native/TalCore/Neighbourhood.cs	Kern	BP-058 BP-080	23	–
 native/TalCore/Newcomers.cs	Kern	BP-025 BP-024 BP-057 BP-064	13	–
@@ -801,6 +804,7 @@ native/TalTests/MasterTests.cs	Kerntest	BP-094 BP-007 BP-090	13	–
 native/TalTests/MemoryTests.cs	Kerntest	BP-083 BP-066 BP-025	25	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115 BP-042	14	–
+native/TalTests/NeighbourNoteTests.cs	Kerntest	BP-086 BP-137	13	–
 native/TalTests/NewsTests.cs	Kerntest	BP-087 BP-086	15	–
 native/TalTests/OccasionTests.cs	Kerntest	BP-065 BP-067	8	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	7	–

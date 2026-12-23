@@ -637,6 +637,8 @@ nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK
 hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
 jahresvergleich|TalCore/RivalYears.cs|TalTests/YearRaceTests.cs|Jahresvergleichkern|OK JAHRESVERGLEICH ·|Run
 jahresvergleichspiel|Tal/YearPaper.cs|Tal/YearPaperChecks.cs|Jahresvergleichspiel|OK JAHRESVERGLEICH SEITE ·|YearPaperChecks
+nachbarmeldungen|TalCore/NeighbourNotes.cs|TalTests/NeighbourNoteTests.cs|Nachbarmeldungenkern|OK NACHBARMELDUNGEN ·|Run
+nachbarmeldungenspiel|Tal/Operations.cs|Tal/NeighbourNoteChecks.cs|Nachbarmeldungenspiel|OK NACHBARMELDUNGEN 3D ·|NeighbourNoteChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks

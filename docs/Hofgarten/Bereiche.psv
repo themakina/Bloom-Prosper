@@ -442,14 +442,17 @@
 086 066 065|Kern|native/TalCore|RivalFirms
 086 066 065 083|Kern|native/TalCore|RivalHomes
 086 087 090 094|Kern|native/TalCore|RivalYears
+086 137|Kern|native/TalCore|NeighbourNotes Nachbarmeldungen.psv
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
 086 066 083|Kerntest|native/TalTests|RivalHomeTests
 086 087|Kerntest|native/TalTests|YearRaceTests
+086 137|Kerntest|native/TalTests|NeighbourNoteTests
 086 066 087|Client|native/Tal|RivalBoard
 086 087|Client|native/Tal|YearPaper
 086 087|Clienttest|native/Tal|RivalChecks
 086 087|Clienttest|native/Tal|YearPaperChecks
+086 137|Clienttest|native/Tal|NeighbourNoteChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
