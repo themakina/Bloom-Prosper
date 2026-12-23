@@ -186,10 +186,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(why,Left+12,596,Span-24,16,Sub);  // ↳ Verwendet die Entscheidung des Kerns ohne zweite Stromregel.
         }else Paragraph(estimate.Message,Left+12,549,Span-24,Ochre,3,16,23);  // ↳ Erläutert einen ungültigen Entwurf anstelle erfundener Werte.
         bool changed=V.CurrentStation()!=plan;  // ↳ Initialisiert changed mit V.CurrentStation()!=plan
-        ConfirmButton(Left,624,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Ruft ConfirmButton auf
-            blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");  // ↳ Übergibt (estimate.Ok&&changed…
-        Button(Left+232,624,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Bietet „Zurücksetzen“ als Aktion an
-            blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);  // ↳ Übergibt (changed)?null:"Das Programm wurde noch…
+        ConfirmButton(Left,624,204,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Hauptschaltfläche, 20 Punkte schmaler für ein breiteres „Zurücksetzen“ daneben.
+            blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,size:16,control:"Programm übernehmen");  // ↳ Gesperrt, solange nichts geändert ist, in 16 Punkten wie „Zurücksetzen“ (BP-105.02).
+        Button(Left+212,624,135,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Nimmt den Entwurf zurück, breit genug für 16 Punkte mit dem Schloss in der Ecke.
+            blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:16);  // ↳ Ohne Änderung gesperrt, Grad wie die Hauptschaltfläche.
         if(App.StationPower){  // ↳ Die Wartungsleiste wird auf der Stromseite für den sicheren Abstecher frei.
             LinkButton(Left,680,Span,42,"Zur Kühltechnik",()=>PumpCooling(plan),size:17,across:true);  // ↳ Führt zum Einbau oder zur Freigabe der Reserve mit Rückweg, ↗ hinüber (BP-105.05).
             return;  // ↳ Zeigt keine übereinanderliegenden Wartungsaktionen.

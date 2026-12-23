@@ -447,8 +447,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(idle)return;  // ↳ Ohne Auswahl enden die Bedienelemente mit „Alle reifen“ und „Alle trockenen“.
         Button(Left,643+dy,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",  // ↳ Bietet „Morgenrunde“ als Aktion an
             advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");  // ↳ Übergibt beds.Length>0?"Nur markierte Beete prüfen.…
-        Button(Left+178,643+dy,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},  // ↳ Bietet „Gruppierung auflösen“ als Aktion an
-            blocked:(group!=null)?null:"Wähle eine gespeicherte Gruppe.");  // ↳ Übergibt (group!=null)?null:"Wähle eine…
+        Button(Left+178,643+dy,168,42,"Gruppe auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},  // ↳ Löst die gespeicherte Gruppe auf, die Beete bleiben.
+            blocked:(group!=null)?null:"Wähle eine gespeicherte Gruppe.",control:"Gruppierung auflösen");  // ↳ Kurzer Titel passt neben „Morgenrunde“ in 16 Punkten, die Kennung bleibt (BP-105.02).
     }  // ↳ Ende von Zones
     internal void SyncSeeds()=>seedPage=Math.Max(0,Array.IndexOf(Main.CropsList,App.Crop))/SeedRows;  // ↳ SyncSeeds liefert seedPage=Math.Max(0,Array.IndexOf(Main…
     void Seeds(){  // ↳ Definiert die Aktion Seeds
