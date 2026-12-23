@@ -2262,10 +2262,10 @@ EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Me
 # Offenstall, Seite „Rassen“ in beiden Ställen mit Reitern für Schafe, Ziegen und Rinder und der Weg aus dem Hofatlas. Paket 3 bringt
 # das Hausrind mit Weidetränke und Kuhmilch. Hühnerstall, Brutnest, Offenstall, Fertigkeiten, Anfragen und Ressourcenregister ändern
 # sich mit, darum ziehen ihre Nachweise auf denselben Lauf.
-LOG.update(Rassenkern="Tierrassen4-Linux", Rassenspiel="Tierrassen4-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
-LOG.update(Stallkern="Tierrassen4-Linux", Stallspiel="Tierrassen4-Linux", Weidekern="Tierrassen4-Linux", Weidespiel="Tierrassen4-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
-LOG.update(Ressourcenkern="Tierrassen4-Linux", Ressourcenliste="Tierrassen4-Linux", Ressourcenwege="Tierrassen4-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
-LOG.update(Fertigkeitskern="Tierrassen4-Linux", Anlasskern="Tierrassen4-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung, Kuhmilch mit eigenen Anlässen in Café und Gasthof.
+LOG.update(Rassenkern="Tierrassen5-Linux", Rassenspiel="Tierrassen5-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
+LOG.update(Stallkern="Tierrassen5-Linux", Stallspiel="Tierrassen5-Linux", Weidekern="Tierrassen5-Linux", Weidespiel="Tierrassen5-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
+LOG.update(Ressourcenkern="Tierrassen5-Linux", Ressourcenliste="Tierrassen5-Linux", Ressourcenwege="Tierrassen5-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
+LOG.update(Fertigkeitskern="Tierrassen5-Linux", Anlasskern="Tierrassen5-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung, Kuhmilch mit eigenen Anlässen in Café und Gasthof.
 PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
 EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
                 "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, Weidetränke mit Ventil am Brunnen, "
