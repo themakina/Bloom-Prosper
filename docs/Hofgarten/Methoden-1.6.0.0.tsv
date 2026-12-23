@@ -1216,7 +1216,7 @@ neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Page(stri
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Balanced(string)	743	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Statements()	751	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Outlook(string)	755	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().AddTomato()	1386	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().AddTomato()	1392	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.EnterpriseArea.get	10	–	BP-071 BP-069	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.EnterpriseArea.set	10	–	BP-071 BP-069	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.EnterpriseEquity.get	11	–	BP-071 BP-069	Fachvergleich offen
@@ -2448,9 +2448,9 @@ neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinueGoal(string)	74	–	BP-137 BP-
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.IsPeaStudy(FieldTrial)	82	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinuePeas()	83	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinuePeas().Demand()	105	–	BP-137 BP-136 BP-094	Fachvergleich offen
-geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	261	–	BP-137 BP-136 BP-094	Fachvergleich offen
+geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	263	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinueDelivery()	121	–	BP-137 BP-136 BP-094	Fachvergleich offen
-geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	295	–	BP-137 BP-136 BP-094	Fachvergleich offen
+geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	297	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.NoteFits(string)	154	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/KeyWindow.cs	Tal.Hud.KeysOpen	14	–	BP-105 BP-006	Fachvergleich offen
 neu	–	–	native/Tal/KeyWindow.cs	Tal.Hud.PadView	18	–	BP-105 BP-006	Fachvergleich offen
@@ -4104,7 +4104,7 @@ neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks()	10	–	BP-072
 neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks().Name(string)	16	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks().Page()	20	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks().Found(string)	27	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks().Drain()	86	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/Tal/TakeoverChecks.cs	Tal.Main.TakeoverChecks().Drain()	92	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverDraft	13	–	BP-072	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverCut.get	14	–	BP-072	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverCut.set	14	–	BP-072	Fachvergleich offen
@@ -8265,13 +8265,13 @@ geändert	native/TalCore/Nursery.cs	Tal.Valley.GardenGoods()	native/TalCore/Nurs
 geändert	native/TalCore/Nursery.cs	Tal.Valley.SeedOf(string)	native/TalCore/Nursery.cs	Tal.Valley.SeedOf(string)	48	–	BP-018 BP-065	Fachvergleich offen
 geändert	native/TalCore/Nursery.cs	Tal.Valley.ShopTerms(SupplyItem)	native/TalCore/Nursery.cs	Tal.Valley.ShopTerms(SupplyItem)	49	–	BP-018 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/Nursery.cs	Tal.Valley.OfferTime(SupplyKind)	44	–	BP-018 BP-065	Fachvergleich offen
-geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	32	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Harvest(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Harvest(Valley)	279	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.ShoppingRoute(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.ShoppingRoute(Valley)	375	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Receipt(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Receipt(Valley)	384	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Chain(Valley)	250	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Breeding(Valley)	295	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Employees(Valley)	315	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	33	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Harvest(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Harvest(Valley)	287	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.ShoppingRoute(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.ShoppingRoute(Valley)	383	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Receipt(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Receipt(Valley)	392	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Chain(Valley)	258	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Breeding(Valley)	303	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Employees(Valley)	323	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Orchard.cs	Tal.Valley.Valley()	native/TalCore/Orchard.cs	Tal.Valley.Valley()	81	–	BP-034	Fachvergleich offen
 neu	–	–	native/TalCore/Orchard.cs	Tal.FruitTree.BoughNights(int)	19	–	BP-034	Fachvergleich offen
 neu	–	–	native/TalCore/Orchard.cs	Tal.FruitTree.ResidualBendMm(int)	23	–	BP-034	Fachvergleich offen
@@ -11528,7 +11528,7 @@ neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Round(Valley)	84	–	BP
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Announced(Valley,int,int,string)	93	–	BP-094 BP-066 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Night(Valley,int,int)	105	–	BP-094 BP-066 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Farm()	112	–	BP-094 BP-066 BP-090	Fachvergleich offen
-geändert	native/TalTests/GuideTests.cs	GuideTests.Run()	native/TalTests/GuideTests.cs	GuideTests.Run()	211	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+geändert	native/TalTests/GuideTests.cs	GuideTests.Run()	native/TalTests/GuideTests.cs	GuideTests.Run()	238	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints()	20	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints().Correct(StartStep)	40	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.RowHints()	65	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
@@ -11538,6 +11538,7 @@ neu	–	–	native/TalTests/GuideTests.cs	GuideTests.MarketPost()	128	–	BP-137
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.MarketPost().Copy()	130	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.WindowHelp()	174	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.WindowHelp().Get(Valley,string)	178	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+neu	–	–	native/TalTests/GuideTests.cs	GuideTests.CashHelp()	212	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 geändert	native/TalTests/HabitatTests.cs	HabitatTests.Run()	native/TalTests/HabitatTests.cs	HabitatTests.Run()	288	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HabitatTests.cs	HabitatTests.CutTests()	25	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HabitatTests.cs	HabitatTests.PavingMoss()	70	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen

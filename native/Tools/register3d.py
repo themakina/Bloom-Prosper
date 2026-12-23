@@ -2528,6 +2528,15 @@ EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortrege
                 Warnungenspiel="Alle 52 Einleitungen mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit dem dreizeiligen Satz zu den Lieferwagen, "
                 "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+# Bedienung, Paket 29: Versicherung und Hofübergabe der Hofkasse haben eigene Hilfethemen. F1 und Kurzhilfe erklären
+# dort Police und Übergabe statt des Kredits (BP-136.01). Die neue Kernprobe und die erweiterten Clientproben stehen
+# darum auf diesem Lauf.
+LOG.update(Kassenhilfekern="Bedienung-Kassenhilfe-Linux", Hofuebergabespiel="Bedienung-Kassenhilfe-Linux", Frostversicherungswahl="Bedienung-Kassenhilfe-Linux")  # ↳ Kernprobe der Themen und beide Clientproben mit F1 aus einem Lauf.
+PROBE_TYPES.update(Kassenhilfekern="Kern")  # ↳ Themen, Folgen und Einträge prüft der Kern.
+EVIDENCE.update(Kassenhilfekern="Versicherung und Hofübergabe mit eigenem Thema, Weg in die Hofkasse und erstem Schritt auf der Seite, Folgen mit dem Anteil der Police ohne Hagel und den Grenzen der Übergabe, Suchwörter und Einträge unter Möglichkeiten auf drei Höfen ohne Änderung am Spielstand im Linux-Kern",  # ↳ Nennt den Umfang der neuen Probe.
+                Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Kurzhilfe, F1 und Esc auf der Seite, Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung, volle Gegenüberstellung mit Steuern und Tieren ohne Kürzung",  # ↳ Die Übergabeprobe prüft jetzt auch die Hilfe der Seite.
+                Frostversicherungswahl="Hofkasse mit Kurzhilfe, F1 und Esc auf der Seite Versicherung, Wahl bei großer Schrift, Kündigung vor dem ersten Beitrag und Grunddeckung")  # ↳ Die Versicherungsprobe prüft jetzt auch die Hilfe der Seite.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

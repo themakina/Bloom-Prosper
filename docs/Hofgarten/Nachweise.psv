@@ -1506,6 +1506,7 @@ talhang34|TalCore/Outskirts.cs||Verweis|umland31|
 talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
 fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
 fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp
+kassenhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Kassenhilfekern|OK KASSENHILFE ·|CashHelp
 raeuchergang|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERGANG ·|Start
 raeucherwaren|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERWAREN ·|Kinds
 raeucherstand|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM SPIELSTAND ·|Rules
