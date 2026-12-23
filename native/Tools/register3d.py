@@ -2080,11 +2080,11 @@ PROBE_TYPES.update(Bewerbungskern="Kern", Bewerbungsspiel="Spiel")  # ↳ Trennt
 EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Jahreszeiten, Hofpost je Ankunft einmal, Anlass im Urlaubswunsch, Laden und älterer Spielstand", Bewerbungsspiel="Fenster Personal in drei Jahreszeiten mit allen Seiten in normaler und großer Schrift, 26 Lebensläufe mit Aufenthalt und eine Einstellung")  # ↳ Beschreibt die belegten Fälle.
 
 # Pfützen spiegeln den Himmel: Wiesenwasser blau mit der Sonne im Rücken, Gold nur zur tiefen Sonne (BP-103.03).
-LOG.update(Lichtspiel="Sammlung24-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 24 als Zusatzlauf anhängt.
+LOG.update(Lichtspiel="Sammlung31-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 31 mit dem Schiefer als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht, Pfützenhimmel nach Sonnenrichtung und Spiegelungsstufe sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
-# Schiefer mit Flechten wie im Zielbild (BP-021.03): Schieferprobe aus jeder Klickfolge im eigenen Lauf.
-LOG.update(Schieferflechten="Schieferflechten-S28-Linux")  # ↳ Die Schieferprobe steht auf diesem Lauf.
+# Schiefer mit Flechten wie im Zielbild (BP-021.03): Schieferprobe aus jeder Klickfolge im Sammellauf 31.
+LOG.update(Schieferflechten="Sammlung31-Linux")  # ↳ Die Schieferprobe steht auf dem Sammellauf 31.
 PROBE_TYPES.update(Schieferflechten="Spiel")  # ↳ Sie läuft im Client nach der Dachhaut in jeder Klickfolge.
 EVIDENCE.update(Schieferflechten="Plattengröße, Schieferfarbe und Oberkante am Modell des Hühnerstalls, Regeln für Flechten und Moos im Shader und ihre Nachrechnung auf allen Schieferflächen, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Schieferprobe.
 
@@ -2298,7 +2298,7 @@ EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets
 
 # BP-021.28, BP-021.36 und BP-021.37: Einrichten des Eigenheims als Stufe 2 des Hausbaus. Möbelkatalog mit Suche, Filtern und Farbvarianten,
 # Aufstellen mit Bedienseite, Drehen, Umsetzen, Umfärben, Benennen, Hingehen, Möbellager und Rückkauf. Gebucht wird über den Voranschlag des Hausbaus.
-LOG.update(Einrichtungskern="Sammlung29-Linux", Einrichtungsspiel="Sammlung29-Linux")  # ↳ Kern- und Spielprobe aus dem Sammellauf 29.
+LOG.update(Einrichtungskern="Sammlung29-Linux", Einrichtungsspiel="Sammlung31-Linux")  # ↳ Kernprobe aus dem Sammellauf 29, Spielprobe mit dem Abstand der Handgriffe im Möbellager aus dem Sammellauf 31.
 PROBE_TYPES.update(Einrichtungskern="Kern", Einrichtungsspiel="Spiel")  # ↳ Trennt Katalog, Regeln, Kosten, Wegnetz und Spielstand von der Bedienprobe.
 EVIDENCE.update(Einrichtungskern="Katalog mit 143 Stücken in zehn Gruppen und 1052 Varianten, Suche auch ohne Umlaut, Filter und Preisfolge, Regeln für Wand, Wasser, Abzug, Türplätze, Ablage, Wand-, Fenster- und Deckenstücke, zur Wand gedrehte Werkbank nicht erreichbar und nach dem Drehen erreichbar, von zwei gleichen nur eine umbenannt, Kauf und Umfärben zum Katalogpreis, Möbel als eigene Anlage am Haus, Umstellen und Einlagern kostenlos, Möbellager im Spielstand, Aufstellen in einem anderen Raum, Rückkauf zum halben Preis mit anteiligem Anlagenabgang und volle Kasse gesperrt, Abbau mit Rückkauf aller Möbel, Möbelzellen im Wegnetz, Hingehen zur richtigen Werkbank, ungültige Einträge und Spielstände abgelehnt, Preisschutz auf drei Höfen im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Einrichtungsspiel="Reiter Einrichten am Eigenheim auch bei 120 % Schrift, Katalog mit Seiten, Preisfolge, Raum- und Zweckfilter, Spüle gesucht, ohne Wand abgelehnt, in Salbei aufgestellt, gebucht und nach dem Laden gleich, zwei Werkbänke mit Drehen, Namen und Hingehen, Dach über der Figur abgehoben, Umsetzen, Umfärben, Einlagern mit Entf, Name mit der Eingabetaste und Strg + Z, Wandbild mit Umschalt, Rechtsklick und Esc, Hobelplatz eingelagert, in der Lagerliste gefunden, in der Küche aufgestellt und verkauft, Hofsuche nach Einrichten und Möbellager, F1 und 143 Modelle in ihrer Standfläche im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
@@ -2368,11 +2368,11 @@ EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen
 
 # BP-105.02 und BP-012.01: Zustandszeichen schmaler Schaltflächen rücken auf die Oberkante oder vor die Beschriftung, Regel
 # „Zeichen verdeckt“ in jedem Fenster. Das Steuerkreuz der Landkarte blättert wie die Zoomtasten und ist am Rand nur matt.
-LOG.update(Schalterspiel="Fensteroptik14-Linux", Landkartespiel="Fensteroptik14-Linux")  # ↳ Musterbogen, Regeln und Landkarte aus dem Lauf von Paket 14.
+LOG.update(Schalterspiel="Sammlung31-Linux", Landkartespiel="Sammlung31-Linux")  # ↳ Musterbogen, Regeln und Landkarte aus dem Sammellauf 31 mit Paket 14.
 
 # Bedienung, Paket 25: Mausrad, Zoomtasten und Trigger nennen in der Ego-Ansicht einmal je Besuch den Weg zur Hofansicht
-# (BP-100.03). Die Egoprobe prüft das, die Belegart steht darum auf diesem Lauf.
-LOG.update(Egospiel="Bedienung-Ego-Zoom-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
+# (BP-100.03). Die Egoprobe prüft das, die Belegart steht darum auf dem Sammellauf 31.
+LOG.update(Egospiel="Sammlung31-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
 EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
