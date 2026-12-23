@@ -2004,6 +2004,13 @@ EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends in der Kasse 
 LOG.update(Steuerkern="Spiellogik12-Linux")  # ↳ Geld des Abends vor Rate und Steuern aus einem Lauf.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik12-Linux.
 
+# Spiellogik beim Durchspielen, Paket 13: Hofkasse, „Heute am Hof“, Kreditwarnung, Ruhefenster, Betriebsregeln, Kostenhinweis,
+# Hofrat und Nachtvorschau rechnen Löhne, Kühlstrom, Vertragsstrafe und Police des Abends gleich (BP-071.10, BP-131.01, BP-079.01, BP-072.01).
+LOG.update(Steuerkern="Spiellogik13-Linux", Steuerspiel="Spiellogik13-Linux", Regelkern="Spiellogik13-Linux")  # ↳ Vertragsstrafe und Löhne im Geld des Abends aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung, Vertragsstrafe vor der Rate, offene Löhne im Kostenhinweis, Hofrat und Nachtvorschau im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik13-Linux.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends, Kassenkopf und Kassenstand mit Lohn, Kostenhinweis zuerst vor dem Lohn im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik13-Linux.
+EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends samt Vertragsstrafe in der Kasse lassen, im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik13-Linux vollständig.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
