@@ -400,7 +400,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
 
     // A pure line as longer breeding would have left it: its parent is no longer in the book.
     // Every trait stands at the middle level, so the line grows like trade seed.
-    static Strain Bred(Valley v,string crop,int marker){  // ↳ Definiert Bred mit Rückgabetyp Strain
+    internal static Strain Bred(Valley v,string crop,int marker){  // ↳ Legt eine gezüchtete Linie mit einer Saatportion an, auch für die Zähltexte der Betriebsprobe.
         var bank=v.Diary.Bank??=new();  // ↳ Initialisiert bank mit v.Diary.Bank??=new()
         int genes=0;  // ↳ Initialisiert genes mit 0
         for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,i>=Genome.TraitLoci||i%2==0?2:0);  // ↳ Wiederholt den Schritt, solange i<Genome.Loci

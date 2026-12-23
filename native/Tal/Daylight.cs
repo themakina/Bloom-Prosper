@@ -16,6 +16,12 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     // Belichtung und Abenddunst des letzten Bildes für die Proben.
     internal float Exposure=>env.TonemapExposure;  // ↳ Liest den zuletzt gesetzten Wert der Tonwertkurve.
     internal float DuskHaze {get;private set;}  // ↳ Abenddunst vor der Übergabe an den Linsenpass.
+    // Dunst des letzten Bildes für die Probe der klaren Morgenluft (BP-103.03): Dichte je Meter
+    // wie beim früheren exponentiellen Nebel und Anteil der klaren Luft über dem Hof.
+    internal float Extinction {get;private set;}  // ↳ Dichte je Meter, aus der Dunstweite und Belichtungsanhebung folgen.
+    internal float ClearAir {get;private set;}  // ↳ Eins bei Sonne ohne Abenddunst, null bei Nebel, Regen und Schnee.
+    internal (float Begin,float End,float Curve,float Peak) DepthFog=>(env.FogDepthBegin,env.FogDepthEnd,env.FogDepthCurve,env.FogDensity);  // ↳ Tiefennebel so, wie Godot ihn zeichnet.
+    internal bool DepthMode=>env.FogMode==Godot.Environment.FogModeEnum.Depth;  // ↳ Wahr, solange der Nebel nach Entfernung statt exponentiell wirkt.
     float overcast=-1;  // ↳ Initialisiert overcast mit -1
     float mist;  // ↳ Legt mist vom Typ float an
     int lightQuality=1;  // ↳ Initialisiert lightQuality mit 1
@@ -149,13 +155,26 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             .Lerp(new Color("ffb584"),.64f*gold).Lerp(new Color("a6b5c3"),overcast*.82f*day);  // ↳ Ergänzt die Argumente von new Color("0d1c39").Lerp(new…
         env.FogLightColor=new Color("253c60").Lerp(new Color("bfd8e1"),day)  // ↳ Setzt env.FogLightColor auf new Color("253c60").Lerp(new Color…
             .Lerp(new Color("efb083"),.7f*gold).Lerp(new Color("afbec8"),day*.72f*overcast);  // ↳ Ergänzt die Argumente von new Color("253c60").Lerp(new…
-        env.FogDensity=.00093f+.00216f*overcast+.0068f*mist+.00048f*gold+.00135f*haze;  // ↳ Setzt env.FogDensity auf .00093f+.00216f*overcast+.0068f*mist+…
+        Extinction=.00093f+.00216f*overcast+.0068f*mist+.00048f*gold+.00135f*haze;  // ↳ Dunstdichte je Meter wie beim früheren exponentiellen Nebel.
         env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast)+.0038f*haze;  // ↳ Setzt env.FogHeightDensity auf .0085f*mist+sky.Morning*.00085f*(1-…
         if(scattering>0){  // ↳ Führt den Zweig aus, wenn scattering>0
             env.VolumetricFogDensity=(.00014f+.00175f*haze+.0033f*mist+.00041f*overcast)*scattering;  // ↳ Setzt env.VolumetricFogDensity auf (.00014f+.00175f*haze+.0033f*mist+…
             env.VolumetricFogAlbedo=new Color("a6c4df").Lerp(new Color("ffe6b4"),gold);  // ↳ Setzt env.VolumetricFogAlbedo auf new Color("a6c4df").Lerp(new Color…
-            env.FogDensity*=.74f;  // ↳ Multipliziert env.FogDensity mit .74f
+            Extinction*=.74f;  // ↳ Das räumliche Streulicht übernimmt ein Viertel des Dunsts.
         }  // ↳ Ende von Bedingung scattering>0
+        // Klare Morgenluft wie im Zielbild: Der frühere exponentielle Nebel legte schon an der Kamera
+        // einen milchigen Schleier über Hof und Beete. Godots Tiefennebel folgt ihm bis zur Dunstweite
+        // auf etwa ein Zehntel genau, wenn die Dunsttiefe dort zwischen 1,25 und 2,5 liegt und die Kurve
+        // mit ihr flacher wird. Bei klarer Luft setzt der Dunst erst hinter 24 m ein. Nebel, Regen, Schnee,
+        // dichte Wolken und der Abenddunst der tiefen Sonne beginnen wie bisher an der Kamera.
+        ClearAir=(1-mist)*(1-Mathf.SmoothStep(.3f,.9f,overcast))*(1-Mathf.SmoothStep(0,.3f,DuskHaze));  // ↳ Knapp die Hälfte bei Wolken, null bei Nebel, Regen, Schnee und Abenddunst.
+        float range=Math.Clamp(Eye.Far,1.25f/Extinction,2.5f/Extinction);  // ↳ Dunstweite: die Sichtweite, bei dünner Luft weiter, bei Nebel kürzer.
+        float depth=Extinction*range;  // ↳ Dunsttiefe an der Dunstweite zwischen 1,25 und 2,5.
+        env.FogDepthBegin=24*ClearAir;  // ↳ Bei klarer Luft liegen die Beete der Startansicht vor dem Dunst.
+        env.FogDepthEnd=range;  // ↳ Dort erreicht der Tiefennebel denselben Anteil wie der frühere Nebel.
+        env.FogDepthCurve=.57f-.058f*depth;  // ↳ Angepasster Anstieg: dünne Luft fast gerade, Nebel steiler an der Kamera.
+        env.FogDensity=1-Mathf.Exp(-depth);  // ↳ Im Tiefennebel ist die Dichte der Anteil an der Dunstweite.
+        env.TonemapExposure*=1+75*Extinction*ClearAir;  // ↳ Ersetzt die Aufhellung durch den Schleier, am klaren Morgen etwa 14 Prozent.
         weather.SkyLight(sky,overcast,Eye.Far);  // ↳ Ruft weather.SkyLight auf
         var d=sky.Direction;  // ↳ Initialisiert d mit sky.Direction
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf

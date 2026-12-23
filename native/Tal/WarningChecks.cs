@@ -18,7 +18,7 @@ public partial class Main  // ↳ Ergänzt die Bedienprobe
 
         // Jede Warnung mit jeder Einleitung passt in die zwei Zeilen von Karte und Liste.
         int texts=0;  // ↳ Gemessene Warnungen
-        foreach(var f in WarningBook.Frames)foreach(var r in WarningBook.Leads(f.Kind)){  // ↳ Alle Einleitungen aller Warnungen
+        foreach(var f in WarningBook.Warnings)foreach(var r in WarningBook.Leads(f.Kind)){  // ↳ Alle Einleitungen aller Warnungen, die Hinweise misst HintChecks
             string text=WarningBook.Compose(f.Kind,r.Text);  // ↳ Ganzer Text wie in der Hofpost
             Must(Ui.CardLines(text)<=Hud.CardRows&&Ui.PostLines(text)<=Hud.PostRows,$"Warnung zu lang · Karte {Ui.CardLines(text)}, Hofpost {Ui.PostLines(text)} Zeilen · {text}");texts++;  // ↳ Keine Auslassung „…“
         }  // ↳ Ende der Einleitungen
@@ -37,7 +37,7 @@ public partial class Main  // ↳ Ergänzt die Bedienprobe
         Must(Ui.Shown==first&&Ui.HasAction("Meldung ansehen")&&Ui.CardLines(Ui.Shown!.Text)<=Hud.CardRows,"Karte zur Warnung · "+Ui.Shown?.Text);  // ↳ Ganzer Text auf der Karte
         Ui.AuditPremium();Hit("Meldung später");yield return 0;  // ↳ Regelprüfung der Karte, dann zurück zum Hof
         Open("inbox");yield return 0;yield return 0;  // ↳ Liste unter Meldungen
-        Must(Panel=="inbox"&&News.Contains(first)&&!first.Read&&Ui.PostLines(first.Text)<=Hud.PostRows,"Warnung unter Meldungen · "+first.Text);  // ↳ Ungelesen und ganz in ihrer Zeile
+        Must(Panel=="inbox"&&News.Contains(first)&&!first!.Read&&Ui.PostLines(first!.Text)<=Hud.PostRows,"Warnung unter Meldungen · "+first!.Text);  // ↳ Ungelesen und ganz in ihrer Zeile, die Warnung selbst prüft schon die Probe oben
         Ui.AuditPremium();Open("");yield return 0;  // ↳ Regelprüfung der Liste
         Night("snow");yield return 0;  // ↳ Zweiter Schneetag
         var second=Snow();  // ↳ Warnung des zweiten Tages

@@ -79,6 +79,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             App.Open("jobs");View.Track(V.Player);  // ↳ Den Auftrag im Arbeitsplan weiterverfolgen.
         },blocked:p.Block==""?null:p.Block,primary:true,size:17,control:"Fläche gießen");  // ↳ Ohne vollständige Gabe bleibt der Start gesperrt.
     }  // ↳ Ende der direkten Flächenvorschau.
+    // Rest nach der Morgenrunde. Ein freier Lagerplatz steht in der Einzahl (BP-105.06), die Proben lesen denselben Satz.
+    internal static string LeftOver(decimal water,int places)=>$"Übrig  {Litres(water)} Wasser   ·   {Many(places,"Lagerplatz","Lagerplätze")}";  // ↳ Etwa „Übrig 2,00 l Wasser · 1 Lagerplatz“.
     void MorningPanel(){  // ↳ Definiert die Aktion MorningPanel
         if(waterArea is {} area){WaterAreaPanel(area);return;}  // ↳ Die Markierung aus dem Gießwerkzeug benötigt keine gespeicherte Zone.
         if(morning==null||!morning.BelongsTo(V)){App.Open("jobs");return;}  // ↳ Führt den Zweig aus, wenn morning==null||!morning.BelongsTo(V)
@@ -119,7 +121,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int open=p.Beds.Count(b=>b.Note!=""&&b.Crop!="");  // ↳ Initialisiert open mit p.Beds.Count(b=>b.Note!=""&&b.Crop!="")
         string note=!valid?"Gültige Literzahl eingeben.":p.Overnight?"Über Mitternacht · neuer Bedarf möglich.":  // ↳ Initialisiert note mit je nach !valid entweder "Gültige… oder p.Overnight?"Über…
             p.Block!=""?p.Block:open>0?$"{Many(open,"Beet","Beete")} mit Hinweisen · unter „Beete“ prüfen.":  // ↳ Ein einzelnes Beet steht in der Einzahl.
-            $"Übrig  {Litres(p.Supply-p.Water)} Wasser   ·   {p.Space-p.Harvest} Lagerplätze";  // ↳ Ergänzt den Wert für note
+            LeftOver(p.Supply-p.Water,p.Space-p.Harvest);  // ↳ Wasser und freie Lagerplätze nach der Runde.
         T(note,Left,606,Span,16,valid&&p.Block==""&&!p.Overnight?Green:Rust);  // ↳ Ruft T auf
         CancelButton(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");  // ↳ Ruft CancelButton auf
         if(careTab!=4&&p.Beds.Any(b=>b.WaterPending)){  // ↳ Eine Teilmenge braucht eine eigene Entscheidung, auch wenn andere Pflegearbeiten möglich sind.

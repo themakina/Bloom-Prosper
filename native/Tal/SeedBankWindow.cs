@@ -83,11 +83,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return [V.TradeSeed(bankCrop),..own];  // ↳ Liefert [V.TradeSeed(bankCrop),..own]
     }  // ↳ Ende von BankList
 
+    // Zahlen des Zuchtbuchs im Titel und in der Übersicht. Eine Linie, Kreuzung, Hofsorte oder Mutation steht in der
+    // Einzahl (BP-105.06), die Proben lesen dieselben Sätze.
+    internal static string BookCount(BreedingTally book)=>$"{Many(book.Lines,"Linie","Linien")}   ·   {Many(book.Named,"Hofsorte","Hofsorten")}";  // ↳ Etwa „1 Linie · 0 Hofsorten“.
+    internal static string BookSummary(BreedingTally book)=>$"{Many(book.Lines,"Linie","Linien")} gezogen   ·   {Many(book.Crosses,"Kreuzung","Kreuzungen")}   ·   {Many(book.Named,"Hofsorte","Hofsorten")}   ·   "+  // ↳ Linien, Kreuzungen und Hofsorten.
+        $"{book.Stable} samenfest   ·   höchste Generation {book.TopGeneration}   ·   {book.Rare} selten   ·   {Many(book.Mutations,"Mutation","Mutationen")}";  // ↳ Stand der Zucht, „samenfest“ und „selten“ ohne Hauptwort.
     void SeedBankWindow(){  // ↳ Definiert die Aktion SeedBankWindow
         var bankCrops=BankCrops();  // ↳ Erbse, Buschbohne und Kulturen mit gelieferten Handelssorten.
         if(!bankCrops.Contains(bankCrop))bankCrop=seedCrops[0];  // ↳ Eine unbekannte Kultur fällt auf die erste Saatkultur zurück.
         var book=V.BreedingRecord();  // ↳ Initialisiert book mit V.BreedingRecord()
-        Modal(139,65,1322,745,$"Zuchtbuch    /    {F.Stamp}    /    {book.Lines} Linien   ·   {book.Named} Hofsorten","Saatgutbank");  // ↳ Ruft Modal auf
+        Modal(139,65,1322,745,$"Zuchtbuch    /    {F.Stamp}    /    {BookCount(book)}","Saatgutbank");  // ↳ Titel mit Linien und Hofsorten.
         LinkButton(1037,104,150,43,"Aussaat",()=>{App.Crop=bankCrop;App.SwitchTool("sow");},size:17,control:"Zur Aussaat",  // ↳ Ruft LinkButton auf
             advice:"Öffnet das Saatmenü mit dieser Kultur. Der gewählte Saatposten gilt für das nächste Beet.");  // ↳ Übergibt "Öffnet das Saatmenü mit dieser Kultur.…
         LinkButton(1197,104,151,43,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[bankCrop].Ref),size:17);  // ↳ Ruft LinkButton auf
@@ -316,7 +321,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Einträge dieser Linie oder des ganzen Zuchtbuchs zeigen. Handelssaat führt keine eigenen Einträge.");  // ↳ Übergibt "Einträge dieser Linie oder des ganzen…
         var notes=V.BreedingLog(all?0:line.Id).Reverse().ToList();  // ↳ Initialisiert notes mit eine Liste aus V.BreedingLog(all?0:line.Id).Reverse()
         var book=V.BreedingRecord();  // ↳ Initialisiert book mit V.BreedingRecord()
-        T(all?$"{book.Lines} Linien gezogen   ·   {book.Crosses} Kreuzungen   ·   {book.Named} Hofsorten   ·   {book.Stable} samenfest   ·   höchste Generation {book.TopGeneration}   ·   {book.Rare} selten   ·   {book.Mutations} Mutationen":  // ↳ Ruft T auf
+        T(all?BookSummary(book):  // ↳ Übersicht des ganzen Zuchtbuchs oder Stand der gewählten Linie.
             $"{V.StrainName(line)}   ·   {Tally(line)}",645,442,776,15,Ink);  // ↳ Ergänzt die Argumente von T
         int pages=Math.Max(1,(notes.Count+LogRows-1)/LogRows);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(notes.Count+LogRows-1)/LogRows)
         bankLogPage=Math.Clamp(bankLogPage,0,pages-1);  // ↳ Setzt bankLogPage auf den begrenzten Wert aus (bankLogPage,0,pages-1)

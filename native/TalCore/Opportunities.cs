@@ -118,7 +118,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Pickup(v);  // ↳ Gibt Pickup(v) als nächsten Wert aus
         yield return new("construction",projects,"Bauen mit Materialliste","Grundriss und Zugang",  // ↳ Gibt new("construction",projects,"Bauen mit… als nächsten Wert aus
             $"Ein Schuppen im Direktbau kostet ab {Euro.Show(Spec.All["shed"].Price)}. Im Eigenbau kannst du zuerst kostenlos abstecken und die Teile selbst anliefern.","","Bauplan öffnen",Destination.BuildList);  // ↳ Übergibt $"Ein Schuppen im Direktbau kostet ab…
-        yield return new("feed",garden,"Mit Kompost düngen","Kompost am Hof",$"Vorrat am Hof · {v.F.Items.GetValueOrDefault("compost")} Portionen.",  // ↳ Gibt new("feed",garden,"Mit Kompost düngen"… als nächsten Wert aus
+        yield return new("feed",garden,"Mit Kompost düngen","Kompost am Hof",$"Vorrat am Hof · {Measures.Count(v.F.Items.GetValueOrDefault("compost"),"Portion","Portionen")}.",  // ↳ Kompostvorrat, eine Portion in der Einzahl.
             v.F.Items.GetValueOrDefault("compost")==0?"Besorge Kompost oder nutze eine Sammelbox.":v.F.Tiles.Count==0?"Lege zuerst ein Beet an.":"","Düngen auswählen",Destination.Compost);  // ↳ Übergibt v.F.Items.GetValueOrDefault("compost")=…
         yield return new("weed",garden,"Jäten","Bewachsene Beete","Pflege markierte Beete mit Handarbeit.",v.F.Tiles.Any(t=>t.Crop!="")?"":"Es wächst noch keine Kultur.","Werkzeug wählen",Destination.Weed);  // ↳ Gibt new("weed",garden,"Jäten","Bewachsene… als nächsten Wert aus
         yield return new("book",garden,"Pflanzenbuch","Arten und Anbau","Suche Pflanzen und vergleiche ihre Ansprüche.","","Pflanzenbuch öffnen",Destination.Library);  // ↳ Gibt new("book",garden,"Pflanzenbuch","Arten… als nächsten Wert aus
@@ -208,7 +208,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         // Fenster seit 1.6 mit eigenem Hilfethema. F1 und Hilfeband erklären dort das Fenster statt der allgemeinen Hilfe (BP-136.01).
         // Die Titel weichen von den Treffern der Hofsuche ab, damit dort Fenster und Möglichkeit unterscheidbar bleiben.
         yield return new("story",business,"Talgeschichte und Meisterbrief","Briefe und Anliegen aus dem Dorf",  // ↳ Eintrag zur Talgeschichte (BP-094.14) mit dem Meisterbrief (BP-094.15).
-            "Zwanzig Kapitel erzählen die ersten fünf Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht, seit BP-094.18 mit dem fünften Jahr.
+            "Vierundzwanzig Kapitel erzählen die ersten sechs Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht, seit BP-094.22 mit dem sechsten Jahr.
             v.StoryOpened==0?v.StoryWaiting():"","Talgeschichte öffnen",Destination.ShowStory);  // ↳ Vor dem ersten Kapitel nennt der Kern, wann es beginnt oder dass die Geschichte aus ist.
         yield return new("events",trade,"Feste und Markttage","Dorfkalender mit Gästen von auswärts",  // ↳ Eintrag zum Dorfkalender (BP-088.01).
             "An Festen, Markttagen und beim Wanderhändler verdienen die Haushalte mehr. Unter „Gefragt“ stehen die Waren, die dann stärker gefragt sind.",  // ↳ Nutzen eines Termins für den Verkauf.
@@ -321,7 +321,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         int lots=v.SeedLines().Count(l=>l.Seeds>0);  // ↳ Initialisiert lots mit v.SeedLines().Count(l=>l.Seeds>0)
         return new("breeding",garden,"Züchten und Saatgutbank","Eigene Saat von Erbse oder Buschbohne",  // ↳ Liefert eine neue Instanz mit ("breeding",garden,"Züchten und…
             book.Lines==0?"Handelssaat ist Hybridsaat: Ihre Nachkommen fallen verschieden aus. Lies die besten Linien aus, bis eine Sorte stabil ist und einen Namen tragen darf.":  // ↳ Übergibt book.Lines==0?"Handelssaat ist Hybridsaat:…
-            $"{book.Lines} Linien im Zuchtbuch, {lots} Saatposten mit Vorrat, {book.Named} Hofsorten."+  // ↳ Verknüpft die Teilausdrücke mit +
+            $"{Measures.Count(book.Lines,"Linie","Linien")} im Zuchtbuch, {lots} Saatposten mit Vorrat, {Measures.Count(book.Named,"Hofsorte","Hofsorten")}."+  // ↳ Zuchtbuch in Zahlen, eine Linie und eine Hofsorte in der Einzahl.
             (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":  // ↳ Vervollständigt den Rückgabewert von Breeding
             v.VarietyPair() is {} pair?$" Beet {pair.A.Id} und Beet {pair.B.Id} tragen verschiedene Saat. Der Beetvergleich mit der Frage Sorte misst den Unterschied.":  // ↳ Ruft v.VarietyPair auf
             " Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),  // ↳ Vervollständigt den Rückgabewert von Breeding

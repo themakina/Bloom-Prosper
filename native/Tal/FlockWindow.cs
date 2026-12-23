@@ -9,6 +9,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int rehomeId;  // ↳ Legt rehomeId vom Typ int an
     internal void ResetPoultry(){rehomeId=0;coopGear=false;coopBreeds=false;coopHen=0;}  // ↳ Jeder Besuch beginnt auf der Seite „Hühner“ ohne gewählte Glucke, die gewählte Rasse bleibt
 
+    // Sperrgrund beim Füttern ohne genug Futter im Lager. Verb und Portion folgen der fehlenden Menge (BP-105.06).
+    internal static string FeedShortage(int missing)=>(missing==1?"Es fehlt 1 Portion":$"Es fehlen {missing} Portionen")+" Futter. Kaufe sie im Fachmarkt.";  // ↳ Etwa „Es fehlt 1 Portion Futter.“
     void PoultryWindow(Site coop)  // ↳ Definiert die Aktion PoultryWindow
     {  // ↳ Beginn von PoultryWindow
         int index=S.Flocks.FindIndex(f=>f.Id==coop.Id);  // ↳ Initialisiert index mit S.Flocks.FindIndex(f=>f.Id==coop.Id)
@@ -152,7 +154,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Supply(876,"wheat","Futter",$"{f.Feed} / {f.Need} "+(f.Need==1?"Portion":"Portionen"),feedDue==0);  // ↳ Ruft Supply auf
         Supply(1150,"water","Wasser",$"{f.Water} / {f.Need} l in der Tränke",waterDue==0);  // ↳ Ruft Supply auf
         Button(876,322,257,45,n>0&&feedDue==0?"Gefüttert":Doing("hen_feed","Füttern","füttert"),()=>Work("feed"),  // ↳ Bietet „Füttern“ als Aktion an
-            blocked:(free&&feedDue>0&&wheat>=feedDue&&feedHeld==null)?null:!free?"Warte bis zum Arbeitsende.":feedDue>0&&feedHeld!=null?feedHeld:feedDue==0?"Der Futtervorrat reicht aus.":$"Es fehlen {feedDue-wheat} Portionen Futter. Kaufe sie im Fachmarkt.",primary:lead=="Füttern",dark:true,control:"Füttern");  // ↳ Übergibt (free&&feedDue>0&&wheat>=feedDue&&feedHeld…
+            blocked:(free&&feedDue>0&&wheat>=feedDue&&feedHeld==null)?null:!free?"Warte bis zum Arbeitsende.":feedDue>0&&feedHeld!=null?feedHeld:feedDue==0?"Der Futtervorrat reicht aus.":FeedShortage(feedDue-wheat),primary:lead=="Füttern",dark:true,control:"Füttern");  // ↳ Sperrgrund mit der fehlenden Menge Futter.
         Button(1150,322,257,45,n>0&&waterDue==0?"Versorgt":Doing("hen_water","Tränke füllen","füllt die Tränke"),()=>Work("water"),  // ↳ Bietet „Tränke füllen“ als Aktion an
             blocked:(free&&waterDue>0&&!thirsty&&waterHeld==null&&!shut)?null:!free?"Warte bis zum Arbeitsende.":waterDue>0&&waterHeld!=null?waterHeld:waterDue==0?"Die Tränke ist ausreichend gefüllt.":  // ↳ Übergibt den Sperrgrund der Tränke
                 shut?"Der Zulauf ist zur Reinigung gesperrt. Öffne ihn unter Ausstattung.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:lead=="Tränke füllen",dark:true,control:"Tränke füllen");  // ↳ Nach der Reinigung zuerst den Zulauf öffnen

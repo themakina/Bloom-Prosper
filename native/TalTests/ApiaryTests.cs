@@ -19,7 +19,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         throw new InvalidOperationException("Imkereiprobe · ungültiger Stand gespeichert · "+what);  // ↳ Sonst hätte die Prüfung eine Lücke.
     }  // ↳ Ende von Reject
     // Sucht über den regulären Baubefehl den ersten freien Platz nahe am Hof, wie die Preisschutzprobe.
-    static int Stand(Valley v){  // ↳ Liefert die Nummer des neuen Bienenstands.
+    internal static int Stand(Valley v){  // ↳ Liefert die Nummer des neuen Bienenstands, auch für die Zähltexte der Betriebsprobe.
         foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Feste Suchordnung.
             if(v.Build("hive",c).Ok)return v.At(c)!.Id;  // ↳ Der erste Platz, den der Bau annimmt.
         throw new InvalidOperationException("Imkereiprobe · kein Platz für den Bienenstand");  // ↳ Ohne Platz keine Probe.

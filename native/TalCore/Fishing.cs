@@ -279,7 +279,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     g.Given+=g.Total;g.Adults=0;g.Clock=0;g.Young.Clear();  // ↳ Ergänzt g.Given um g.Total
                 }  // ↳ Ende von Schleife über new[]{p.Carp,p.Tench}
                 p.Fed=false;p.Dose=p.Rest=p.FeedLoad=0;  // ↳ Ohne Fische bleibt auch keine Futtergabe offen.
-                return Yes($"{n} Fische unentgeltlich an die Teichwirtschaft abgegeben.");  // ↳ Ruft Yes auf
+                return Yes($"{Measures.Count(n,"Fisch","Fische")} unentgeltlich an die Teichwirtschaft abgegeben.");  // ↳ Meldet die Abgabe, ein einzelner Fisch in der Einzahl.
             case "fish_catch":  // ↳ Behandelt den Wert "fish_catch"
                 Pay("Angeln",quote.Cost);  // ↳ Ruft Pay auf
                 if(b.Kind=="lake")p.Taken+=n;  // ↳ Ergänzt p.Taken um n, falls b.Kind=="lake"

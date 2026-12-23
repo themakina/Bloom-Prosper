@@ -1,8 +1,8 @@
 # Sonderpreise der Dorfschau (BP-094.21). Je Schau stiftet ein Betrieb oder Verein einen Sonderpreis in einer Klasse.
 # Stifter|Klasse|Jahreszeiten|ab Jahr|Wertung|Anlass
 # Stifter: Wesfall hinter „Sonderpreis“, etwa „der Mühle“ oder „des Gasthofs“. Klasse: Schlüssel aus ShowBook.
-# Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt. ab Jahr: 1 bis 5.
-# Bis zum fünften Jahr wählt jede Schau nur unter den Preisen ihres Jahres, danach unter allen Preisen ihrer Jahreszeit.
+# Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt. ab Jahr: 1 bis 6.
+# Bis zum sechsten Jahr wählt jede Schau nur unter den Preisen ihres Jahres, danach unter allen Preisen ihrer Jahreszeit.
 # Wertung: frisch (höchste Frische), guete (höchste Gütestufe), punkte (meiste Punkte), saison (meiste Punkte mit
 # Saisonware) oder sorte (meiste Punkte mit benannter Sorte oder Hofsorte). Es zählen nur Stücke mit Medaille, bei
 # Gleichstand gewinnt das Stück des Hofs. saison braucht Saisonware der Klasse in jeder ihrer Jahreszeiten, sorte eine Klasse mit
@@ -18,6 +18,8 @@ des Talboten|blatt|0|4|saison|Der Talbote zeigt im Frühling das schönste Blatt
 des Gartenbauvereins|obst|0|4|frisch|Der Gartenbauverein freut sich auf die ersten Beeren des Jahres.
 der Kirchengemeinde|frucht|0|5|sorte|Die Kirchengemeinde tauscht im Frühling Saatgut alter Erbsensorten.
 des Wochenmarkts|kraut|0|5|guete|Der Wochenmarkt verkauft im Frühling Bärlauch, Löwenzahn und Schnittlauch.
+der Mühle|frucht|0|6|sorte|Die Mühle sucht im Frühling eigene Erbsen und Bohnen für ihre Tauschkiste.
+des Gartenbauvereins|blatt|0|6|frisch|Der Gartenbauverein sucht im Frühling das frischeste Grün aus dem ganzen Tal.
 des Gasthofs|frucht|1|1|saison|Der Gasthof plant für den Sommer einen Gemüseteller aus dem Tal.
 des Wochenmarkts|obst|1|1|frisch|Am Wochenmarkt gehen im Sommer die frischesten Früchte zuerst weg.
 des Wiesencafés|obst|1|2|guete|Das Wiesencafé backt im Sommer Obstkuchen und braucht dafür die beste Ware.
@@ -28,6 +30,8 @@ des Dorfrats|blatt|1|4|frisch|Der Dorfrat lobt Blattgemüse, das auch in der Som
 der Landfrauen|glas|1|4|guete|Die Landfrauen kochen im Sommer ein und laden zum Vergleich der Gläser.
 des Gartenbauvereins|frucht|1|5|sorte|Der Gartenbauverein sucht Fruchtgemüse aus eigener Zucht für seine Samenbörse.
 der Schule|obst|1|5|punkte|Die Schule feiert das Ende des Schuljahrs mit einem Obstkorb aus dem Tal.
+des Talboten|obst|1|6|punkte|Der Talbote vergleicht im Sommer das beste Obst aus dem ganzen Tal.
+des Gasthofs|tier|1|6|punkte|Der Gasthof sucht im Sommer das beste Stück aus Stall und Teich für seine Gäste.
 des Wiesencafés|obst|2|1|saison|Das Wiesencafé backt im Herbst Kuchen mit Äpfeln, Birnen und Zwetschgen.
 der Mühle|wurzel|2|1|guete|Die Mühle legt für den Winter Vorräte an und sucht die besten Knollen.
 des Gasthofs|tier|2|2|punkte|Der Gasthof sucht für seine Herbstkarte das Beste aus Stall und Teich.
@@ -38,6 +42,8 @@ des Talboten|frucht|2|4|sorte|Der Talbote berichtet im Herbst über Kürbisse un
 des Imkervereins|tier|2|4|guete|Die Imker loben im Herbst die beste Güte aus Stall, Teich und Bienenstand.
 der Landfrauen|obst|2|5|sorte|Die Landfrauen sammeln alte Obstsorten und die Geschichten dazu.
 des Gartenbauvereins|kraut|2|5|frisch|Der Gartenbauverein freut sich im Herbst über die letzten frischen Blüten.
+des Wochenmarkts|wurzel|2|6|guete|Der Wochenmarkt lobt im Herbst Knollen, auf die sich seine Kunden verlassen.
+der Landfrauen|glas|2|6|punkte|Die Landfrauen kochen im Herbst für das ganze Tal ein und suchen das beste Glas.
 des Gasthofs|blatt|3|1|frisch|Der Gasthof serviert im Winter Grünkohl und Feldsalat aus dem Tal.
 des Wochenmarkts|glas|3|1|punkte|Im Winter verkauft der Wochenmarkt vor allem Eingemachtes.
 des Wiesencafés|tier|3|2|guete|Das Wiesencafé braucht im Winter Honig und Eier für sein Gebäck.
@@ -48,3 +54,5 @@ des Dorfrats|tier|3|4|punkte|Der Dorfrat lobt im Winter das Beste aus Stall, Tei
 der Schule|obst|3|4|saison|Die Schulkinder sammeln im Winter Hagebutten und Schlehen für einen Tee.
 der Kirchengemeinde|glas|3|5|sorte|Die Kirchengemeinde verschenkt im Winter Gläser aus alten Sorten.
 des Gartenbauvereins|wurzel|3|5|guete|Der Gartenbauverein prüft, wessen Wurzeln dem Frost am besten trotzen.
+des Dorfrats|blatt|3|6|frisch|Der Dorfrat lobt im Winter frisches Grün, auf das sich das Tal verlassen kann.
+der Kirchengemeinde|obst|3|6|guete|Die Kirchengemeinde verschenkt im Winter das beste Obst an alte Freunde.

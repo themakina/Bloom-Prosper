@@ -3155,44 +3155,96 @@
           "results": "c0728332825a54934f3ffecbada455d8d96e5b2431e0780d781ec934858bac19"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d74d347bd1e95dceee3d728b9b296f1f97b740e0f0b6858555942410add5e114",
+      "results": "33a5a311588032000f707793d3db38c71dbd138978cebe8b18ca70f43c252102",
+      "supplement": [
+        "Bedienung-Hofbuchhilfe-Linux.txt",
+        "Dorfgedaechtnis-Fuhrmann-Linux.txt",
+        "Fensteroptik18-Linux.txt",
+        "Plaudersaetze-Linux.txt",
+        "Tagessaetze-Linux.txt",
+        "Sammlung36-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Hofbuchhilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993",
+          "results": "46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e"
+        },
+        "Dorfgedaechtnis-Fuhrmann-Linux.txt": {
+          "platform": "Linux",
+          "code": "036b1bb87c550d8fa5b31d0b517d3bcf1360137fac2978f097685fdb1d4fbefa",
+          "results": "07b2cc5c1c04caff4501e26d99615fbb0bf428eeda1089f354740a97e76dabb3"
+        },
+        "Fensteroptik18-Linux.txt": {
+          "platform": "Linux",
+          "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
+          "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c"
+        },
+        "Plaudersaetze-Linux.txt": {
+          "platform": "Linux",
+          "code": "8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a",
+          "results": "1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966"
+        },
+        "Tagessaetze-Linux.txt": {
+          "platform": "Linux",
+          "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
+          "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "d74d347bd1e95dceee3d728b9b296f1f97b740e0f0b6858555942410add5e114",
-  "results": "33a5a311588032000f707793d3db38c71dbd138978cebe8b18ca70f43c252102",
+  "code": "302fa9299da5c2e8ffc1828dbd4490313c0e85738c633b008936c66c64df7dd0",
+  "results": "d0a9bc995877d9762eff5ef50c99d30c782866a9a44e6997e7b7ef7529895894",
   "supplement": [
-    "Bedienung-Hofbuchhilfe-Linux.txt",
-    "Dorfgedaechtnis-Fuhrmann-Linux.txt",
-    "Fensteroptik18-Linux.txt",
-    "Plaudersaetze-Linux.txt",
-    "Tagessaetze-Linux.txt",
-    "Sammlung36-Linux.txt"
+    "Hinweise-Linux.txt",
+    "Klareluft-Linux.txt",
+    "Kundenstimmen-Linux.txt",
+    "Kundenstimmen-Sammlung35-Linux.txt",
+    "Sechstesjahr-Inhalte-Linux.txt",
+    "Sechstesjahr-Linux.txt",
+    "Spiellogik21-Linux.txt",
+    "Sammlung37-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Hofbuchhilfe-Linux.txt": {
+    "Hinweise-Linux.txt": {
       "platform": "Linux",
-      "code": "d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993",
-      "results": "46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e"
+      "code": "108180c3106fdd07d3267deec7f0a280d722ac0bbe6ff75aa87db5807b8dd8e0",
+      "results": "7630d2cc283143e57b6dd0463b01425910e58883486c8ab5fb63b0a621e0c8aa"
     },
-    "Dorfgedaechtnis-Fuhrmann-Linux.txt": {
+    "Klareluft-Linux.txt": {
       "platform": "Linux",
-      "code": "036b1bb87c550d8fa5b31d0b517d3bcf1360137fac2978f097685fdb1d4fbefa",
-      "results": "07b2cc5c1c04caff4501e26d99615fbb0bf428eeda1089f354740a97e76dabb3"
+      "code": "6bc32101eab035d6875683195caf3318908e33082b650424cf3be5dd6588feba",
+      "results": "613dc979f1d106a0ee1ccff4f5320b91d0fec460a602fac169e2467a67b820a5"
     },
-    "Fensteroptik18-Linux.txt": {
+    "Kundenstimmen-Linux.txt": {
       "platform": "Linux",
-      "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
-      "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c"
+      "code": "f965edda51526e1397985e885e9345c0e17ba7a05e8b78500dcafb9ec0352ca9",
+      "results": "c8e1e3fbee6ec6e1fca62b76a4e9441cef4ec44815184c77dd5f4aaf5b92dbe1"
     },
-    "Plaudersaetze-Linux.txt": {
+    "Kundenstimmen-Sammlung35-Linux.txt": {
       "platform": "Linux",
-      "code": "8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a",
-      "results": "1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966"
+      "code": "8251fd9e3b200c81527fd5ea77b970ad83384e60f0e1d332647b7df822cb0857",
+      "results": "523bf6d3f962c4c459b4c122f884eaaec8f71c1a14bf0ba326706cb685cd99f9"
     },
-    "Tagessaetze-Linux.txt": {
+    "Sechstesjahr-Inhalte-Linux.txt": {
       "platform": "Linux",
-      "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
-      "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5"
+      "code": "8b9971f02a3daeea7d84ed3abeb89652dac3cc2ea7e76b5321a6714b1c68614f",
+      "results": "cc429693ddc85f8860c422c83f633feb3d7d80b6c152478626eead2ccc017b0c"
+    },
+    "Sechstesjahr-Linux.txt": {
+      "platform": "Linux",
+      "code": "10a4e3dd8129b0243ee732554f7e8b605e12860bc3fb2cc82fbd212a595812a0",
+      "results": "00cfd0b06560e801746f68642f02e4f2421286dda31b0ad778c75d10558bca53"
+    },
+    "Spiellogik21-Linux.txt": {
+      "platform": "Linux",
+      "code": "b6c020cfbaa5bc88d2903f7400118efb1965d48ef4760b673cb24896a3991dc3",
+      "results": "c63bfe2cf2622e9188fd031fb1e3d77c339d84c3f6bb8fffc3d38c954f10b5d5"
     }
   }
 }

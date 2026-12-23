@@ -199,7 +199,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 int full=(a?.Alone??4)+(Pair(tree)?a?.Bonus??2:0),loss=Math.Min(full-1,BlossomLoss(t));  // ↳ Legt full, loss vom Typ int an
                 t.Fruit=full-loss;t.RipeDay=F.Day+1;  // ↳ Setzt t.Fruit auf full-loss
                 if(loss>0&&S.Frost is {} frost)frost.Apples=Math.Min(DryLedger.Counter,frost.Apples+loss);  // ↳ Setzt frost.Apples auf den kleineren Wert aus (DryLedger.Counter,frost.Apples+loss), falls loss>0&&S.Frost is {} frost
-                F.Log.Events.Add($"{FruitOf(tree.Cultivar).Harvest} bereit   ·   {t.Fruit} Früchte"+(loss>0?$"   ·   {loss} weniger nach Blütenfrost":""));  // ↳ Ergänzt $"{FruitOf(tree.Cultivar)… in F.Log.Events
+                F.Log.Events.Add($"{FruitOf(tree.Cultivar).Harvest} bereit   ·   {Measures.Count(t.Fruit,"Frucht","Früchte")}"+(loss>0?$"   ·   {loss} weniger nach Blütenfrost":""));  // ↳ Meldet die reife Ernte im Tagesbericht, eine einzelne Frucht in der Einzahl.
             }  // ↳ Ende von Bedingung F.Season is 1 or 2
         }  // ↳ Ende von Schleife über S.Trees
     }  // ↳ Ende von FruitNight

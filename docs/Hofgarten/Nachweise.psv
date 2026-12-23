@@ -458,6 +458,7 @@ goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|Golden
 abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
 pfuetzenhimmel31|Tal/TerrainSkin.cs|Tal/ArtChecks.cs|Lichtspiel|OK PFÜTZENHIMMEL ·|PuddleSkyChecks
 klarglas31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Klarglas|OK KLARGLAS ·|GlassClarityChecks
+klareluft31|Tal/Daylight.cs|Tal/ArtChecks.cs|Klareluft|OK KLARE LUFT ·|ClearAirChecks
 laubgruen31|Tal/LensPass.cs|Tal/ArtChecks.cs|Laubgruen|OK LAUBGRÜN ·|LeafGreenChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 schieferflechten31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Schieferflechten|OK SCHIEFERFLECHTEN ·|SlateLichenChecks
@@ -1439,6 +1440,7 @@ kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK
 froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
 zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEUTSCH ·|GermanNumbers
 zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks
+zaehlspiel|Tal/FarmHud.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK ZÄHLTEXTE IM SPIEL ·|LegibilityChecks
 fertigkeitskatalog|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITSKATALOG ·|Catalogue
 fertigkeitsstufen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN ·|Growth
 fertigkeitsstand|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN IM SPIELSTAND ·|Tampering
@@ -1498,6 +1500,7 @@ wohnenschutz|TalCore/HomeLife.cs|TalTests/PriceGuard.cs|Wohnkern|OK WOHNEN IM PR
 wohnenspiel31|Tal/LivingTool.cs|Tal/LivingChecks.cs|Wohnspiel|OK WOHNEN IM SPIEL ·|LivingChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
+zaehlhof|Core/Measures.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE AM HOF ·|FarmCounts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
 meisterregeln31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF REGELN ·|MasterRules
 meisterbrief31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF ABLAUF ·|MasterFlow
@@ -1535,6 +1538,8 @@ viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGE
 viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks
 fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TALGESCHICHTE FÜNFTES JAHR ·|FifthYear
 fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
+sechstesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Sechstesjahrkern|OK TALGESCHICHTE SECHSTES JAHR ·|SixthYear
+sechstesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Sechstesjahrspiel|OK SECHSTES JAHR IM FENSTER ·|StoryChecks
 anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
 gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
@@ -1557,6 +1562,9 @@ dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK D
 mitmachen|TalCore/FestivalTasks.cs|TalTests/FestivalTaskTests.cs|Mitmachenkern|OK MITMACHEN BEIM FEST ·|Run
 mitmachenschutz|TalCore/FestivalTasks.cs|TalTests/PriceGuard.cs|Mitmachenkern|OK MITMACHEN IM PREISSCHUTZ ·|Feasted
 mitmachenspiel|Tal/FestWindow.cs|Tal/FestChecks.cs|Mitmachenspiel|OK MITMACHEN IM FENSTER ·|FestChecks
+kundenstimmen|TalCore/CustomerVoices.cs|TalTests/CustomerVoiceTests.cs|Kundenstimmenkern|OK KUNDENSTIMMEN ·|Run
+kundenstimmenschutz|TalCore/CustomerVoices.cs|TalTests/PriceGuard.cs|Kundenstimmenkern|OK KUNDENSTIMMEN IM PREISSCHUTZ ·|Voiced
+kundenstimmenspiel|Tal/VoiceViews.cs|Tal/VoiceChecks.cs|Kundenstimmenspiel|OK KUNDENSTIMMEN IM CLIENT ·|VoiceChecks
 fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
 fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks
 dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run
@@ -1565,3 +1573,5 @@ schaumitbewerber|TalCore/ShowEntrants.cs|TalTests/EntrantTests.cs|Mitbewerberker
 schaumitbewerberspiel|Tal/ChronicleWindow.cs|Tal/EntrantChecks.cs|Mitbewerberspiel|OK MITBEWERBER 3D ·|EntrantChecks
 warnungen|TalCore/WarningTexts.cs|TalTests/WarningTests.cs|Warnungenkern|OK WARNUNGEN ·|Run
 warnungenspiel|Tal/BulletinCard.cs|Tal/WarningChecks.cs|Warnungenspiel|OK WARNUNGEN 3D ·|WarningChecks
+hinweise|TalCore/WarningTexts.cs|TalTests/HintTests.cs|Hinweisekern|OK HINWEISE ·|Run
+hinweisespiel|Tal/BulletinCard.cs|Tal/HintChecks.cs|Hinweisespiel|OK HINWEISE 3D ·|HintChecks

@@ -2,8 +2,9 @@
 # Name|Herkunft|Klassen|Stärke|ab Jahr|eigene Sorte|Waren
 # Name: Vor- und Nachname, beide nur einmal in der Tabelle. Kein Vor- oder Nachname darf schon im Spiel vorkommen, etwa bei
 # Haushalten, Betrieben, Personal, Nachbarn, Tieren, Fundstücken oder in den Nachbardörfern.
-# Herkunft: kurze Ortsangabe im Dorf, ohne Ziffern. Klassen: Schlüssel aus ShowBook, eine oder zwei, mit Leerzeichen getrennt.
-# Stärke: 1 bis 3, mehr Stärke bringt öfter Güte Premium und frischere Ware. ab Jahr: 1 bis 5, ab dann meldet die Person an.
+# Herkunft: kurze Ortsangabe im Dorf, ab dem sechsten Jahr auch im Tal wie in der Talgeschichte, ohne Ziffern.
+# Klassen: Schlüssel aus ShowBook, eine oder zwei, mit Leerzeichen getrennt.
+# Stärke: 1 bis 3, mehr Stärke bringt öfter Güte Premium und frischere Ware. ab Jahr: 1 bis 6, ab dann meldet die Person an.
 # eigene Sorte: j, wenn die Person eigene Sorten zieht. Ihr Stück zählt dann als benannte Sorte, aber nur bei Waren, die auch beim Hof
 # eine Sorte tragen können: Erbse, Buschbohne und Kürbis aus eigener Zucht, Baumobst und was daraus eingekocht wird.
 # Waren: Warenschlüssel aus den Klassen der Person, je Klasse mindestens zwei. Zur Schau nimmt sie bevorzugt Saisonware.
@@ -35,3 +36,6 @@ Ilka Brinkmann|vom Kirchplatz|tier|3|4|n|egg honig kaese milch garn
 Ole Thiel|vom Mühlweg|wurzel blatt|3|4|n|onion garlic scorzonera parsnip leek kale
 Henriette Busch|aus der Gartenstraße|kraut obst|3|5|j|lavender rose lily apple pear berry
 Gustav Scholz|von der Bachgasse|frucht glas|3|5|j|pumpkin tomato bean pflaumenmus apfelmus quittenbrot
+Rosemarie Haverkamp|vom oberen Talbach|blatt kraut|3|6|n|lettuce spinach chard kale lavender rose chive
+Kaspar Terhorst|aus dem hinteren Tal|frucht obst|3|6|j|pumpkin pea bean tomato apple pear plum
+Almut Ostendorf|von der Talwiese|tier glas|2|6|n|honig wachs egg kaese jam apfelmus

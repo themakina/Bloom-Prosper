@@ -272,6 +272,11 @@ LOG.update(Klarglas="Sammlung32-Linux")  # ↳ Die Glasprobe steht auf dem Samme
 PROBE_TYPES.update(Klarglas="Spiel")  # ↳ Sie läuft im Client in der Grafikprobe nach dem Pfützenhimmel.
 EVIDENCE.update(Klarglas="Perlenregel und Deckkraft im Shader von Klarglas und Fensterglas, Nachrechnung der Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses in Start- und Nahansicht, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Glasprobe.
 
+# Klare Morgenluft wie im Zielbild (BP-103.03): Luftprobe aus der Grafikprobe im Sammellauf 37, das Paket lief als Klareluft-Linux.
+LOG.update(Klareluft="Sammlung37-Linux")  # ↳ Die Luftprobe steht auf dem Sammellauf 37 mit angehängter Grafikprobe.
+PROBE_TYPES.update(Klareluft="Spiel")  # ↳ Sie läuft im Client in der Grafikprobe nach dem Klarglas.
+EVIDENCE.update(Klareluft="Tiefennebel mit klarer Nahzone, Nachrechnung des Nebelanteils wie im Godot-Shader mit der echten Kamera für jedes bepflanzte Beet der Startansicht, Vergleich mit dem früheren exponentiellen Nebel am Talrand, bei Nebel, Regen und Abenddunst, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Luftprobe.
+
 LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben an den geprüften Spielcode.
 PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
 EVIDENCE.update(Pinselspiel='Gartenpinsel und Anleitung im Linux-Client ohne Bildausgabe')  # ↳ Trennt die Eingabeprobe von der Sichtprüfung.
@@ -2092,7 +2097,7 @@ PROBE_TYPES.update(Bewerbungskern="Kern", Bewerbungsspiel="Spiel")  # ↳ Trennt
 EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Jahreszeiten, Hofpost je Ankunft einmal, Anlass im Urlaubswunsch, Laden und älterer Spielstand", Bewerbungsspiel="Fenster Personal in drei Jahreszeiten mit allen Seiten in normaler und großer Schrift, 26 Lebensläufe mit Aufenthalt und eine Einstellung")  # ↳ Beschreibt die belegten Fälle.
 
 # Pfützen spiegeln den Himmel: Wiesenwasser blau mit der Sonne im Rücken, Gold nur zur tiefen Sonne (BP-103.03).
-LOG.update(Lichtspiel="Sammlung32-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 32 mit dem klaren Glas als Zusatzlauf anhängt.
+LOG.update(Lichtspiel="Sammlung37-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 37 mit der klaren Morgenluft als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht, Pfützenhimmel nach Sonnenrichtung und Spiegelungsstufe sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
 # Schiefer mit Flechten wie im Zielbild (BP-021.03): Schieferprobe aus jeder Klickfolge im Sammellauf 31.
@@ -2679,6 +2684,86 @@ EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit ei
                 Regelspiel="Kurzhilfe, F1 und Esc auf der leeren Regelseite und Kurzhilfe unter Vorschläge, Anlegen, Meldung, Vorschläge, Kostenlimit und Laden im Linux-Client ohne Bildausgabe",  # ↳ Die Regelprobe prüft jetzt auch die Hilfe.
                 Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
                 Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
+
+# BP-094.22: Das sechste Jahr der Talgeschichte. Nach Kapitel 20 vier Kapitel mit zwölf verschiedenen Maßen, darunter die
+# Gartenterrasse, zwei Medaillen an einem Schautag und die Herzensfreundschaft. Katalog, Ablauf, Fenster, Kapitelfolge und das
+# Ende des fünften Jahres ändern sich mit, darum ziehen ihre Arten auf denselben Lauf.
+LOG.update(Sechstesjahrkern="Sammlung37-Linux", Sechstesjahrspiel="Sammlung37-Linux",  # ↳ Neue Arten des sechsten Jahres.
+           Fuenftesjahrkern="Sammlung37-Linux", Fuenftesjahrspiel="Sammlung37-Linux", Viertesjahrspiel="Sammlung37-Linux",  # ↳ Das fünfte Jahr endet mit der Meldung zu Kapitel 21, die Übersicht hat vier Abschnitte.
+           Geschichtekern="Sammlung37-Linux", Geschichtespiel="Sammlung37-Linux", Geschichtefolgespiel="Sammlung37-Linux")  # ↳ Katalog, Ablauf, Fenster und Kapitelfolge mit 24 Kapiteln.
+PROBE_TYPES.update(Sechstesjahrkern="Kern", Sechstesjahrspiel="Spiel")  # ↳ Trennt Kapitel und Maße im Kern von Übersicht, Texten und Bauweg im Fenster.
+EVIDENCE.update(Sechstesjahrkern="Meldung nach Kapitel 20 mit acht von zwölf Anliegen des fünften Jahres und dem Beginn von Kapitel 21, 45 verkaufte Stück, Gartenterrasse über den regulären Bau, "
+                "zwei Medaillen an einem Schautag, Honig, Wolle und Milch über die Tiere des vierten Jahres, Herzensfreundschaft mit Hanna über ein echtes Gespräch, vier Streifzüge, "
+                "acht Anliegen im sechsten Jahr und Schluss nach Kapitel 24 im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Sechstesjahrspiel="Übersicht in vier Abschnitten mit Sperre am Rand, Briefe, Titel und Aufgaben des sechsten Jahres und Wartetext vor Kapitel 21 ungekürzt, "
+                "Zeigen bei der Gartenterrasse zur Bauplanung ohne Kauf im Linux-Client ohne Bildausgabe",  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+                Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf Anliegen des vierten Jahres und dem Beginn von Kapitel 17, alte Mühlenstelle, Weinbergmauern und Fischerhütte über reguläre Streifzüge, "
+                "Köhlerplatz aus dem vierten Jahr mit dem Brief erfüllt, vier Freundschaften über echte Gespräche mit der Stufe im Stand, acht Anliegen im fünften Jahr "
+                "und Meldung nach Kapitel 20 mit dem Beginn von Kapitel 21 im Linux-Kern",  # ↳ Das fünfte Jahr endet nicht mehr mit dem Schluss der Geschichte.
+                Fuenftesjahrspiel="Dritter von vier Abschnitten der Übersicht mit Pfeilen zu beiden Nachbarn, Briefe, Titel und Aufgaben des fünften Jahres und Wartetext vor Kapitel 17 ungekürzt, "
+                "Zeigen bei einem Ort ins Umland und bei einer Freundschaft zu den Freunden im Dorf im Linux-Client ohne Bildausgabe",  # ↳ Die Übersicht hat seit BP-094.22 vier Abschnitte.
+                Viertesjahrspiel="Übersicht in vier Abschnitten mit Pfeilen und Sperrgrund am Rand, Überschriften und Texte des vierten Jahres ungekürzt, Zeigen beim Streifzug ins Umland im Linux-Client ohne Bildausgabe",  # ↳ Die Übersicht hat seit BP-094.22 vier Abschnitte.
+                Geschichtekern="Katalog mit vierundzwanzig Kapiteln und 72 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem sechsten Jahr, Jahreszeitlänge, älterer Hof, "
+                "21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
+
+# BP-137.03: Wechselnde Sätze der täglichen Hinweise. 72 Zeilen aus TalCore/Warnungen.psv für die sechs häufigsten Hinweise der
+# Hofpost. Die Proben der Warnungen lesen nur noch die fünf Warnungen, der Einstieg, das Personal mit Ernte und Schichtende
+# und die Schichtzeit erwarten den Satz des Tages, darum ziehen ihre Arten mit auf den Lauf.
+LOG.update(Hinweisekern="Sammlung37-Linux", Hinweisespiel="Sammlung37-Linux", Warnungenkern="Sammlung37-Linux", Warnungenspiel="Sammlung37-Linux",
+           Einstiegkern="Sammlung37-Linux", Personalkern="Sammlung37-Linux", Dorfkartekern="Sammlung37-Linux", Gartentischkern="Sammlung37-Linux")  # ↳ Neue Arten und die geänderten Proben aus einem Lauf.
+PROBE_TYPES.update(Hinweisekern="Kern", Hinweisespiel="Spiel")  # ↳ Trennt Tabelle, Folge und Hofpost im Kern von Karte und Posteingang im Fenster.
+EVIDENCE.update(Hinweisekern="72 Zeilen für sechs Hinweise mit Wortregeln je Hinweis, Einzahl neben Mehrzahl, erster Satz wie bisher, jede Zeile an erster Stelle erreichbar, "
+                "200 verschiedene Folgen auf 200 Höfen, Wasser an drei Morgen erst zu einem, dann zu zwei Beeten, Erntereife, letzter Tag und Verderb, zwei Schichten am selben Morgen "
+                "mit verschiedenen Sätzen und Schichtende, derselbe Text über den Tag, gleich nach dem Laden, ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Hinweisespiel="Alle 72 Zeilen in Mehrzahl und Einzahl und die Schichtsätze mit jedem Namen aus Personal.psv in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit "
+                "doppeltem Hinweis, Erntereife mit Karte und Posteingang, Schichtbeginn im Posteingang im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+# Neues im sechsten Jahr (BP-065.30, BP-087.01, BP-087.03, BP-088.08, BP-094.21): eigene Anlässe, Echos, Nachrichten, Sätze
+# des Dorfkalenders, Sonderpreise und Leute der Dorfschau für das sechste Jahr der Talgeschichte. Tabellen, Wahl und Anzeige
+# ändern sich mit, Wetterlage und Dorfleben liegen in denselben Dateien, die Dorfschau im Kern liest dieselben Felder.
+LOG.update(Anlasskern="Sammlung37-Linux", Anlassspiel="Sammlung37-Linux", Echokern="Sammlung37-Linux", Echospiel="Sammlung37-Linux",  # ↳ Anlässe und Echos aus einem Lauf.
+           Dorfnachrichtenkern="Sammlung37-Linux", Dorfnachrichtenspiel="Sammlung37-Linux", Wetterlagekern="Sammlung37-Linux", Wetterlagespiel="Sammlung37-Linux",  # ↳ Jüngster Lauf, der VillageNews.cs ändert.
+           Dorfkalenderkern="Sammlung37-Linux", Dorflebenkern="Sammlung37-Linux", Dorflebenspiel="Sammlung37-Linux",  # ↳ Dorfkalender mit der Spielprobe des Dorflebens.
+           Mitbewerberkern="Sammlung37-Linux", Mitbewerberspiel="Sammlung37-Linux", Chronikkern="Sammlung37-Linux",  # ↳ Mitbewerber, Sonderpreise und die Dorfschau im Kern.
+           Warnungenspiel="Sammlung37-Linux", Hinweisespiel="Sammlung37-Linux")  # ↳ Beide Clientproben ohne Nullwarnungen, zuerst im Lauf Sechstesjahr-Inhalte-Linux, jetzt im Sammellauf 37.
+
+
+def neuer_beleg(kind, old, new):  # ↳ Ersetzt einen Teil eines Belegtexts und bricht ab, wenn er fehlt.
+    require(EVIDENCE[kind].count(old) == 1, 'Belegtext ' + kind)  # ↳ Ein veralteter Text fällt sofort auf.
+    EVIDENCE[kind] = EVIDENCE[kind].replace(old, new)  # ↳ Nur die genannten Zahlen und Jahre ändern sich.
+
+
+neuer_beleg("Anlasskern", "384 Anlässe für vier Betriebe, neue bis ins fünfte Jahr", "416 Anlässe für vier Betriebe, neue bis ins sechste Jahr")  # ↳ 32 Anlässe des sechsten Jahres.
+neuer_beleg("Echokern", "251 Sätze für vier Betriebe, neue bis ins fünfte Jahr", "264 Sätze für vier Betriebe, neue bis ins sechste Jahr")  # ↳ 13 Echos des sechsten Jahres.
+neuer_beleg("Echospiel", "alle 251 Sätze mit Ort", "alle 264 Sätze mit Ort")  # ↳ Jedes Echo in zwei Zeilen der Spalte.
+neuer_beleg("Dorfnachrichtenkern", "360 Sätze an acht Orten, an jedem Ort neue bis ins fünfte Jahr", "409 Sätze an acht Orten, an jedem Ort neue bis ins sechste Jahr")  # ↳ 49 Nachrichten des sechsten Jahres.
+neuer_beleg("Dorfnachrichtenspiel", "alle 360 Sätze", "alle 409 Sätze")  # ↳ Jede Nachricht in zwei Zeilen der Spalte.
+neuer_beleg("Dorfkalenderkern", "88 Sätze, 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften",
+            "105 Sätze, 57 Anlässe für Markttag und Wanderhändler und 48 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum sechsten")  # ↳ 17 Sätze des sechsten Jahres.
+neuer_beleg("Dorflebenspiel", "alle 88 Sätze", "alle 105 Sätze")  # ↳ Jeder Satz auch in der längsten Meldung.
+neuer_beleg("Mitbewerberkern", "27 Leute und 40 Sonderpreise", "30 Leute und 48 Sonderpreise")  # ↳ Drei Leute und acht Preise des sechsten Jahres.
+neuer_beleg("Mitbewerberkern", "ab dem fünften 79,8 Punkte mit 31 % Gold,", "ab dem fünften 79,9 Punkte mit 32 % Gold, im siebten Jahr dieselben Stücke wie im fünften,")  # ↳ Die Stärke wächst nur bis zum fünften Jahr.
+neuer_beleg("Mitbewerberspiel", "alle 40 Karten", "alle 48 Karten")  # ↳ Jede Karte am Vorabend im Fenster „Meldung“.
+
+# Spiellogik beim Durchspielen, Paket 21: Zähltexte bei einem Stück in Imkerei, Teich, Hofrat, Zuchtbuch, Obstbau,
+# Kompostecke, Tierställen, Morgenrunde, Saatbedarf, Routenplanung, Betriebsübersicht und Hofküche (BP-105.06).
+LOG.update(Zaehlbetriebkern="Sammlung37-Linux", Lesbarspiel="Sammlung37-Linux", Abfuellkern="Sammlung37-Linux", Stallkern="Sammlung37-Linux", Lagekern="Sammlung37-Linux", Baumobstkern="Sammlung37-Linux")  # ↳ Zähltexte am Hof, Lesbarkeit, Abfüllen, Stall, Betriebsübersicht und Baumobst aus einem Lauf.
+EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt „Für 4 m² brauchst du 1 Portion, 0 frei.“, mit genau einer Portion gelingt sie. Gegenprobe ohne Korrektur: „1 Portionen“. Am Hof stehen ein Beet, ein Lagerplatz, eine Ladung, ein Glas, eine Wachsplatte, eine Kerze, ein Fisch, eine Linie, eine Hofsorte, eine Saatportion, eine Frucht, ein gefallener Apfel und eine Portion Kompost in der Einzahl.")  # ↳ Ergänzt den Nachweis aus Spiellogik21-Linux.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, Zeilen in Fenstern ohne Kleinstschrift, Einheiten in Versalzeilen, Trenner „·“ und „/“ nie am Rand einer umbrochenen Zeile, Zähltexte von Kompostecke, Hühnerstall, Offenstall, Teich, Zuchtbuch, Hofrat, Morgenrunde, Saatbedarf, Katalog und Routenplanung bei einem Stück in der Einzahl, im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik21-Linux.
+
+# BP-066.13: Stimmen der Kundschaft. Am Hofstand und an der Haustür sagt jeder Haushalt in einem Satz aus TalCore/Kundenstimmen.psv,
+# wie er den Preis findet. Stimmung und Grund folgen aus derselben Rechnung wie Gebot und Haustürpreis, das Stimmenbuch hält zwei Wochen.
+# Die Hilfe zum Dorfhandel nennt den neuen Reiter, darum stehen auch die Hilfeziele auf demselben Lauf. Fensteroptikspiel liest dieselbe
+# Zeile „OK HILFEZIELE“ und bleibt deshalb auf seinem Lauf.
+LOG.update(Kundenstimmenkern="Sammlung37-Linux", Kundenstimmenspiel="Sammlung37-Linux", Hilfezielspiel="Sammlung37-Linux")  # ↳ Kern, Preisschutz, Client und Hilfe aus einem Lauf.
+PROBE_TYPES.update(Kundenstimmenkern="Kern", Kundenstimmenspiel="Spiel")  # ↳ Trennt Tabelle, Regeln, Stimmenbuch und Preisschutz im Kern von Karten, Haustür und Dorfhandel im Client.
+EVIDENCE.update(Kundenstimmenkern="Tabelle mit 141 Sätzen nach Ort, Stimmung, Grund und Haus, 13 Lagen und 13 Gründe ohne Zufall, Haustür nach Aufschlag, "
+                "480 Preise über, an und unter dem Gebot ohne zufriedenen Satz über der Zahlungsbereitschaft, Schwellen wie im Gedächtnis, Spielstand unverändert, "
+                "Zusage und Übergabe an der Haustür mit Satz in Meldung und Stimmenbuch, Wochenblick über zwei Wochen, elf abgewiesene Stimmenbücher "
+                "und der Preisschutz mit vier Vorschauen ohne Wirkung, Zusage nach Laden und Geboten, Nachfrage, Haustürpreis und Kasse mit und ohne Stimmenbuch im Linux-Kern",  # ↳ Umfang von Kernprobe und Preisschutz.
+                Kundenstimmenspiel="Alle Sätze an Karte, Haustür und Dorfhandel ohne Kürzung, Karten ohne Vorgabe und über der Zahlungsbereitschaft wie im Kern, "
+                "Satz an der Haustür im Haushaltsbuch, Zusage mit dem Satz der Karte in Meldung und Stimmenbuch, Hofsuche, Reiter „Stimmen zum Preis“ und Wochenblick vor "
+                "und nach dem Laden, große Schrift und Ansehen ohne Wirkung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

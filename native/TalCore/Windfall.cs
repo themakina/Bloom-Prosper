@@ -34,7 +34,7 @@ public sealed partial class Valley  // ↳ Ergänzt den Hof um Fallobst.
     // Fällt reifes Obst, liegt es gesund unter dem Baum. Der Zähler S.Fallen bleibt die Summe aller gefallenen Früchte.
     void Drop(FruitTree t)  // ↳ Aus FruitNight, wenn die Ernte zu lange hängt oder der Winter kommt.
     {  // ↳ Beginn von Drop
-        F.Log.Events.Add($"{t.Fruit} {FruitOn(t).Plural} sind vom Baum gefallen und liegen darunter.");  // ↳ Meldung im Tagesabschluss.
+        F.Log.Events.Add(t.Fruit==1?$"1 {FruitOn(t).Name} ist vom Baum gefallen und liegt darunter.":$"{t.Fruit} {FruitOn(t).Plural} sind vom Baum gefallen und liegen darunter.");  // ↳ Meldung im Tagesabschluss, eine einzelne Frucht in der Einzahl.
         S.Fallen+=t.Fruit;t.Ground+=t.Fruit;  // ↳ Gefallen und am Boden.
         t.Fruit=0;t.LastPick=t.Days;t.RipeDay=0;  // ↳ Der nächste Ansatz folgt wie nach dem Pflücken.
     }  // ↳ Ende von Drop

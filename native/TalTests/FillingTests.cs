@@ -260,7 +260,7 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         crate=Reload(crate);Bottled(crate,4);Sell(crate,4);Nights(crate,1);crate=Reload(crate);  // ↳ Zwei Flaschen kommen, eine passt.
         Check(crate.EmptiesOf(Bottle) is {Handed:26,Back:12,Refused:1,Crate:Valley.CrateSize}&&crate.F.Reports[^1].Log.Events.Any(x=>x.Contains("Die Kiste ist voll")),"volle Kiste");  // ↳ Zwölf Plätze.
         var rack=Reload(crate);Do(rack.BuyPacks("pack.weit",Valley.Rack-rack.Packs.Stored));  // ↳ Volles Gebinderegal.
-        Check(rack.BottleBlock(a,Bottle,1).StartsWith("Im Gebinderegal fehlen")&&!rack.PrepareBottles(a,Bottle,1).Ok,"volles Regal");  // ↳ Saubere Flaschen brauchen Platz.
+        Check(rack.BottleBlock(a,Bottle,1)=="Im Gebinderegal fehlt 1 Platz für saubere Flaschen."&&!rack.PrepareBottles(a,Bottle,1).Ok,"volles Regal · "+rack.BottleBlock(a,Bottle,1));  // ↳ Saubere Flaschen brauchen Platz, ein fehlender Platz steht in der Einzahl (BP-105.06).
         Bad(crate,x=>x.Packs.Bottles![Bottle].Handed+=2,"Rücklauf ohne Verkauf");  // ↳ Je zwei verkaufte eine zurück.
         Bad(crate,x=>{var b=x.Packs.Bottles![Bottle];b.Crate-=1;b.Discarded+=1;},"Aussonderung außer der Reihe");  // ↳ Jede dritte gebürstete.
         Bad(crate,x=>{var b=x.Packs.Bottles![Bottle];b.Crate+=2;b.Back+=2;b.Handed+=4;},"Kiste über zwölf");  // ↳ Zwölf Plätze.

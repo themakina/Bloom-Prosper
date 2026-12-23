@@ -368,6 +368,7 @@
 136.10|knowledge|Kein Modellauftrag|–
 137.01|knowledge|Kein Modellauftrag|–
 137.02|knowledge|Kein Modellauftrag|–
+137.03|knowledge|Kein Modellauftrag|–
 138.01|interaction|Kein Modellauftrag|–
 138.02|interaction|Kein Modellauftrag|–
 139.01|interaction|Kein Modellauftrag|–
@@ -467,7 +468,7 @@
 066.10|market|Kein Modellauftrag|–
 066.11|economy|Aktion mit Modellwahl|economy.course
 066.12|economy|Kein Modellauftrag|–
-066.13|households|Geplant|–
+066.13|households|Kein Modellauftrag|–
 065.24|market|Kein Modellauftrag|–
 079.02|automation|Geplant|–
 024.08|priority|Geplant|–
@@ -943,6 +944,7 @@
 094.19|relations|Kein Modellauftrag|–
 094.20|relations|Kein Modellauftrag|–
 094.21|relations|Kein Modellauftrag|–
+094.22|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–

@@ -2,7 +2,7 @@ using Bloom;  // ↳ Euro, Ergebnisse und Hofdaten des Kerns.
 using Tal;  // ↳ Tal mit Talgeschichte, Chronik und Hofpost.
 
 // Talgeschichte (BP-094.14): zwölf Kapitel mit je drei Anliegen der Dorfbewohner für die ersten drei Hofjahre, dazu
-// je vier Kapitel für das vierte und fünfte Jahr (BP-094.17, BP-094.18).
+// je vier Kapitel für das vierte, fünfte und sechste Jahr (BP-094.17, BP-094.18, BP-094.22).
 // Jeder Ablauf nutzt die öffentlichen Befehle des Hofs. Nur Ware für Verkäufe liegt wie in den Chronikproben direkt im Lager.
 static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte, der Meisterbrief steht in MasterTests.cs.
 {  // ↳ Beginn von StoryTests
@@ -45,17 +45,22 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
     static Bulletin[] Story(Valley v)=>v.Notices.Where(n=>n.Path=="story").ToArray();  // ↳ Meldungen der Talgeschichte in der Hofpost.
     static void Night(Valley v){Yes(v.Finish());v.Observe();}  // ↳ Ein Tageswechsel mit Blick in die Hofpost.
 
-    // Katalog: zwanzig Kapitel, 60 Anliegen, jede Person und jedes Maß auf einem neuen Hof lesbar, Wertung bis zum letzten
-    // Anliegen der ersten drei Jahre. Jedes Kapitel des fünften Jahres fragt nach einem Ort und einer Freundschaft.
+    // Katalog: vierundzwanzig Kapitel, 72 Anliegen, jede Person und jedes Maß auf einem neuen Hof lesbar, Wertung bis zum
+    // letzten Anliegen der ersten drei Jahre. Jedes Kapitel des fünften Jahres fragt nach einem Ort und einer Freundschaft,
+    // die zwölf Anliegen des sechsten Jahres nach zwölf verschiedenen Maßen.
     static void Catalogue(){  // ↳ Prüft Katalog und Wertung.
         var chapters=StoryCatalogue.Chapters;  // ↳ Alle Kapitel.
-        Check(chapters.Count==20&&StoryCatalogue.Pleas==60&&chapters.Select((c,i)=>c.Number==i+1&&c.Pleas.Length==3).All(x=>x),"Umfang");  // ↳ Zwanzig Kapitel zu je drei Anliegen.
-        Check(StoryCatalogue.FirstArc==12&&StoryCatalogue.ArcChapters(0)==(1,12)&&StoryCatalogue.ArcChapters(1)==(13,16)&&StoryCatalogue.ArcChapters(2)==(17,20)&&  // ↳ Drei Abschnitte, der letzte bis zum letzten Kapitel.
-            StoryCatalogue.Arcs.Length==3&&chapters.Count==StoryCatalogue.FirstArc+(StoryCatalogue.Arcs.Length-1)*StoryCatalogue.ArcYear&&  // ↳ Jedes spätere Jahr hat vier Kapitel.
-            chapters.All(c=>StoryCatalogue.ArcOf(c.Number)==(c.Number<=12?0:c.Number<=16?1:2))&&MasterBook.ExamYear==3,"Abschnitte");  // ↳ Der Meisterbrief prüft weiter nach drei Jahren.
-        Check(chapters.Skip(16).All(c=>c.Pleas.Count(p=>p.Measure=="ort"&&RegionHistory.Find(p.Param) is {Seasons.Length:4})==1&&  // ↳ Ein Ort je Kapitel, in jeder Jahreszeit zu finden.
+        Check(chapters.Count==24&&StoryCatalogue.Pleas==72&&chapters.Select((c,i)=>c.Number==i+1&&c.Pleas.Length==3).All(x=>x),"Umfang");  // ↳ Vierundzwanzig Kapitel zu je drei Anliegen.
+        Check(StoryCatalogue.FirstArc==12&&StoryCatalogue.ArcChapters(0)==(1,12)&&StoryCatalogue.ArcChapters(1)==(13,16)&&StoryCatalogue.ArcChapters(2)==(17,20)&&  // ↳ Vier Abschnitte, der letzte bis zum letzten Kapitel.
+            StoryCatalogue.ArcChapters(3)==(21,24)&&StoryCatalogue.Arcs.Length==4&&chapters.Count==StoryCatalogue.FirstArc+(StoryCatalogue.Arcs.Length-1)*StoryCatalogue.ArcYear&&  // ↳ Jedes spätere Jahr hat vier Kapitel.
+            chapters.All(c=>StoryCatalogue.ArcOf(c.Number)==(c.Number<=12?0:c.Number<=16?1:c.Number<=20?2:3))&&MasterBook.ExamYear==3,"Abschnitte");  // ↳ Der Meisterbrief prüft weiter nach drei Jahren.
+        Check(chapters.Skip(16).Take(StoryCatalogue.ArcYear).All(c=>c.Pleas.Count(p=>p.Measure=="ort"&&RegionHistory.Find(p.Param) is {Seasons.Length:4})==1&&  // ↳ Im fünften Jahr ein Ort je Kapitel, in jeder Jahreszeit zu finden.
             c.Pleas.Count(p=>p.Measure=="freund"&&p.Need is >=2 and <=4&&StoryCatalogue.Households.ContainsKey(p.Person)&&p.Task.Contains("{name}")&&!p.Task.Contains("{n}")&&  // ↳ Eine Freundschaft mit einem Haushalt, Name im Auftrag.
                 p.Task.Contains(p.Need switch{2=>"gute Nachbarn",3=>" Freundschaft",_=>"enge Freundschaft"})&&p.Task.Contains("enge ")==(p.Need==4))==1),"Orte und Freundschaften");  // ↳ Die Stufe steht in Worten.
+        var sixth=chapters.Skip(StoryCatalogue.FirstArc+2*StoryCatalogue.ArcYear).SelectMany(c=>c.Pleas).ToArray();  // ↳ Die zwölf Anliegen des sechsten Jahres (BP-094.22).
+        Check(sixth.Length==12&&sixth.Select(p=>p.Measure).Distinct().Count()==12&&sixth.All(p=>p.Measure!="ort")&&  // ↳ Zwölf verschiedene Maße, kein Ort mehr.
+            sixth.Single(p=>p.Measure=="freund") is {Need:5,Person:"hanna"} heart&&heart.Task.Contains("Herzensfreundschaft")&&heart.Task.Contains("{name}")&&  // ↳ Die oberste Stufe mit Hanna, in Worten.
+            sixth.Single(p=>p.Measure=="anlage") is {Param:"terrace"} terrace&&StoryCatalogue.Way(terrace)=="stuhl","Das sechste Jahr");  // ↳ Die Gartenterrasse führt zum Eintrag, der sie plant.
         Check(chapters.SelectMany(c=>c.Pleas).Select((p,i)=>p.Row==i&&p.Slot==i%3&&p.Chapter==i/3+1).All(x=>x),"Reihenfolge");  // ↳ Zeile, Platz und Kapitel passen zur Datei.
         var track=HonourBook.ByTrack["anliegen"];  // ↳ Wertung Nachbarschaft.
         Check(track.Length==5&&track[^1].Need==StoryCatalogue.FirstArc*StoryCatalogue.PerChapter&&track.Sum(t=>t.Points)==20&&HonourBook.Tracks.Single(t=>t.Key=="anliegen").Name=="Nachbarschaft","Wertung Nachbarschaft");  // ↳ Höchste Stufe mit allen 36 Anliegen der ersten drei Jahre.
@@ -135,8 +140,8 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
         return v;  // ↳ Hof mit offenem Kapitel 2 für die Schutzprobe.
     }  // ↳ Ende von Flow
 
-    // Alle Kapitel bis zum Schluss. In den ersten drei Jahren wird jedes offene Anliegen übersprungen, das vierte und fünfte
-    // Jahr spielen FourthYear und FifthYear mit echten Arbeiten. Das Vorhaben verschwindet nach dem letzten Kapitel.
+    // Alle Kapitel bis zum Schluss. In den ersten drei Jahren wird jedes offene Anliegen übersprungen, das vierte, fünfte und
+    // sechste Jahr spielen FourthYear, FifthYear und SixthYear mit echten Arbeiten. Das Vorhaben verschwindet nach dem letzten Kapitel.
     static void Finale(Valley v){  // ↳ Spielt die übrigen Kapitel durch.
         for(int k=2;k<=StoryCatalogue.FirstArc;k++){  // ↳ Kapitel 2 bis 12.
             var chapter=v.StoryChapter(k)!;  // ↳ Das offene Kapitel.
@@ -162,8 +167,9 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
         }  // ↳ Ende der Kapitel.
         v=FourthYear(v);  // ↳ Kapitel 13 bis 16 mit echten Arbeiten (BP-094.17).
         v=FifthYear(v);  // ↳ Kapitel 17 bis 20 mit Streifzügen und Gesprächen (BP-094.18).
+        v=SixthYear(v);  // ↳ Kapitel 21 bis 24 mit Verkauf, Bau, Dorfschau, Tieren, Gespräch und Streifzügen (BP-094.22).
         Check(v.StoryFinished&&v.HelpState.Goal==null&&v.StoryLine()=="Alle Kapitel erzählt"&&v.StoryWaiting().StartsWith($"Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt."),"Ende der Geschichte");  // ↳ Kein Vorhaben mehr angeheftet.
-        Check(Story(v).Count(n=>n.Text.StartsWith($"Talgeschichte · Das fünfte Jahr · Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt."))==1&&  // ↳ Eine Schlussmeldung.
+        Check(Story(v).Count(n=>n.Text.StartsWith($"Talgeschichte · {StoryCatalogue.Arcs[^1]} · Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt."))==1&&  // ↳ Eine Schlussmeldung im letzten Abschnitt.
             v.ChronicleLines().Count(l=>l.Kind=="Talgeschichte")==StoryCatalogue.Chapters.Count,"Schluss und Chronik");  // ↳ Eine Chronikzeile je Kapitel.
         int day=v.F.Day,opened=v.StoryOpened;Night(v);v=Reload(v);  // ↳ Danach geschieht nichts mehr.
         Check(v.StoryOpened==opened&&v.StoryFinished&&v.F.Day==day+1,"Nach dem Schluss");  // ↳ Kein weiteres Kapitel.
@@ -245,11 +251,12 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
     // Die Orte kommen über reguläre Streifzüge, je Ziel einer am Tag, bis der Ort im Buch des Umlands steht. Der Köhlerplatz
     // ist seit dem vierten Jahr entdeckt und erfüllt sein Anliegen mit dem Brief. Eine Freundschaft steht wie nach Wochen im
     // Dorf eine Plauderei vor der verlangten Stufe, ein echtes Gespräch über den regulären Weg hebt sie. Eier, Kreuzungen,
-    // Ernte und Stammkundschaft werden übersprungen. Danach ist die Geschichte erzählt.
+    // Ernte und Stammkundschaft werden übersprungen. Am Ende des Jahres nennt die Hofpost den Stand des Jahres und den Beginn
+    // von Kapitel 21 (BP-094.22).
     static Valley FifthYear(Valley v){  // ↳ Spielt Kapitel 17 bis 20 und liefert den Hof nach dem letzten Kapitel.
         var (first,last)=StoryCatalogue.ArcChapters(2);int before=StoryCatalogue.Fulfilled(v.Annals);  // ↳ Kapitel 17 und 20, erfüllte Anliegen bis hier.
         Check(v.StoryChapter(first) is {Open:true,Def.Title:"Die erste Mühle"} c17&&c17.Season==StoryCatalogue.FirstArc+StoryCatalogue.ArcYear&&c17.Sender==v.StoryPerson("jonas")&&  // ↳ Am ersten Morgen des fünften Jahres.
-            Story(v).Count(n=>n.Text.StartsWith($"Talgeschichte · Die erste Mühle · Kapitel {first} von {last}. {c17.Sender} schreibt: Hallo {v.S.Name}, vier Jahre bist du nun im Tal"))==1,"Kapitel 17 im fünften Jahr");  // ↳ Ein Brief mit Name.
+            Story(v).Count(n=>n.Text.StartsWith($"Talgeschichte · Die erste Mühle · Kapitel {first} von {StoryCatalogue.Chapters.Count}. {c17.Sender} schreibt: Hallo {v.S.Name}, vier Jahre bist du nun im Tal"))==1,"Kapitel 17 im fünften Jahr");  // ↳ Ein Brief mit Name und der Zahl aller Kapitel.
         if(!v.Waters.Rod)Yes(v.BuyRod());  // ↳ Die Angel für den Talbach, gekauft wie am Teich.
         void Seek(string key){  // ↳ Streifzüge zum Ziel des Orts, je Tag einer, bis der Ort im Buch des Umlands steht.
             var find=RegionHistory.Find(key)!;  // ↳ Ziel und Schwelle.
@@ -288,14 +295,89 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
         Seek("fischerhuette");Check(v.S.Outskirts!.Lore!.ContainsKey("furt")==false&&v.S.Outskirts!.Trips>=12,"Fischerhütte nach vielen Streifzügen");  // ↳ Schwelle und Jahreszeit.
         Befriend("leon",4);  // ↳ Enge Freundschaft.
         Check(Done(last).SequenceEqual(["die_fischerhuette","enge_freundschaft"]),"Kapitel 20 erfüllt");  // ↳ Ort und Freundschaft.
-        Yes(v.SetPleaAside("treue_kundschaft",true));Night(v);  // ↳ Die Nacht schließt das letzte Kapitel.
+        Yes(v.SetPleaAside("treue_kundschaft",true));Night(v);  // ↳ Die Nacht schließt das letzte Kapitel des Jahres.
         int done=StoryCatalogue.Fulfilled(v.Annals);  // ↳ Erfüllte Anliegen insgesamt.
-        Check(done==before+8&&v.StoryFinished&&Story(v).Count(n=>n.Text==$"Talgeschichte · Das fünfte Jahr · Alle {last} Kapitel sind erzählt. {done} von {StoryCatalogue.Pleas} Anliegen hast du erfüllt. Jedes Kapitel steht in der Hofchronik.")==1,"Schluss des fünften Jahres");  // ↳ Acht Anliegen im fünften Jahr.
+        Check(done==before+8&&!v.StoryFinished&&v.HelpState.Goal=="story"&&v.StoryLine()=="Kapitel 21 im Frühling"&&v.StoryWaiting()=="Kapitel 21 beginnt im Frühling von Jahr 6."&&  // ↳ Das Vorhaben bleibt angeheftet (BP-094.22).
+            Story(v).Count(n=>n.Text==$"Talgeschichte · Das fünfte Jahr · Kapitel {first} bis {last} sind erzählt. 8 von 12 Anliegen dieses Jahres hast du erfüllt. Kapitel 21 beginnt im Frühling von Jahr 6.")==1,"Ende des fünften Jahres");  // ↳ Acht Anliegen im fünften Jahr.
         v=Reload(v);v.BeginObserving();  // ↳ Der Stand bleibt gültig.
         Console.WriteLine($"OK TALGESCHICHTE FÜNFTES JAHR · Kapitel 17 bis 20 je eine Jahreszeit · Mühlenstelle, Weinbergmauern und Fischerhütte über reguläre Streifzüge, Köhlerplatz aus dem vierten Jahr gilt mit dem Brief · "+  // ↳ Ergebnis.
-            $"Freundschaften mit Ida, Hanna, Jonas und Leon über echte Gespräche · {done-before} von 12 Anliegen im fünften Jahr · Schlussmeldung nach Kapitel {last}");  // ↳ Was geprüft wurde.
+            $"Freundschaften mit Ida, Hanna, Jonas und Leon über echte Gespräche · {done-before} von 12 Anliegen im fünften Jahr · Meldung am Ende des Jahres mit dem Beginn von Kapitel 21");  // ↳ Was geprüft wurde.
         return v;  // ↳ Hof nach dem letzten Kapitel.
     }  // ↳ Ende von FifthYear
+
+    // Das sechste Jahr (BP-094.22): Kapitel 21 bis 24 fragen nach zwölf verschiedenen Maßen. Gespielt werden 45 Verkäufe,
+    // der Bau einer Gartenterrasse, zwei Medaillen an einem Schautag mit je einem Stück der Güte Premium, Honig, Wolle und
+    // Milch über Bienenstand und Offenstall des vierten Jahres, ein echtes Gespräch bis zur Herzensfreundschaft mit Hanna
+    // und vier Streifzüge. Fehlt ein Volk oder ein Tier, kommt es wie im vierten Jahr aus dem Handel. Saatgut, Fisch,
+    // Dorfanfragen und treue Stammkunden werden übersprungen. Danach ist die Geschichte erzählt.
+    static Valley SixthYear(Valley v){  // ↳ Spielt Kapitel 21 bis 24 und liefert den Hof nach dem letzten Kapitel.
+        var (first,last)=StoryCatalogue.ArcChapters(3);int before=StoryCatalogue.Fulfilled(v.Annals),all=StoryCatalogue.Chapters.Count;  // ↳ Kapitel 21 und 24, erfüllte Anliegen bis hier, alle Kapitel.
+        while(v.StoryOpened<first)Night(v);  // ↳ Kapitel 21 beginnt am ersten Morgen des sechsten Jahres.
+        Check(v.StoryChapter(first) is {Open:true,Def.Title:"Saat für das Tal"} c21&&c21.Season==StoryCatalogue.FirstArc+2*StoryCatalogue.ArcYear&&c21.Sender==v.StoryPerson("jonas")&&  // ↳ Im Frühling von Jahr 6.
+            Story(v).Count(n=>n.Text.StartsWith($"Talgeschichte · Saat für das Tal · Kapitel {first} von {all}. {c21.Sender} schreibt: Hallo {v.S.Name}, fünf Jahre sind vorbei"))==1,"Kapitel 21 im sechsten Jahr");  // ↳ Ein Brief mit Name.
+        v.F.Money+=1500;  // ↳ Geld für Terrasse, Volk und Tiere, eingelegt ohne Buchung wie im vierten Jahr.
+        int Place(string kind){  // ↳ Baut über den regulären Befehl am ersten freien Platz, von innen nach außen.
+            foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Dieselbe Suchordnung wie im vierten Jahr.
+                if(v.Build(kind,c).Ok)return v.S.Sites.Last(b=>b.Kind==kind).Id;  // ↳ Die neue Anlage.
+            Check(false,"Platz für "+kind);return 0;  // ↳ Ohne Platz keine Probe.
+        }  // ↳ Ende von Place
+        void Forays(params string[] places){foreach(var place in places){var quote=v.PreviewForay(place);Check(quote.Ok,"Streifzug · "+quote.Problem);Work(v,v.Foray(quote));}v.Observe();}  // ↳ Gänge ins Umland mit Rückkehr.
+        string[] Done(int k)=>[..v.StoryChapter(k)!.Pleas.Where(p=>p.Done>0).Select(p=>p.Def.Id)];  // ↳ Erfüllte Anliegen eines Kapitels.
+        void Close(int k,params string[] aside){foreach(var id in aside)Yes(v.SetPleaAside(id,true));Night(v);v=Reload(v);v.BeginObserving();while(v.StoryOpened==k)Night(v);}  // ↳ Überspringt den Rest, speichert und wartet auf das nächste Kapitel.
+        // Kapitel 21: Verkäufe auf dem Markt, dann die Gartenterrasse über den regulären Bau. Das Saatgut wird übersprungen.
+        Sell(v,45);v.Observe();  // ↳ Fünfundvierzig Stück in kleinen Übergaben.
+        Check(Done(first).SequenceEqual(["kisten_fuer_den_markt"])&&!v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="terrace"),"Kisten für den Markt, noch ohne Terrasse");  // ↳ Der Verkauf zählt, die Terrasse fehlt.
+        Place("terrace");v.Advance(0);v.Observe();  // ↳ Bau über den regulären Befehl, eingetragen mit dem nächsten Takt.
+        Check(Done(first).SequenceEqual(["kisten_fuer_den_markt","platz_zum_ausruhen"])&&  // ↳ Zwei von drei Anliegen.
+            Story(v).Count(n=>n.Text.StartsWith($"Anliegen erfüllt · Ein Platz zum Ausruhen · {v.StoryPerson("mira")}: Endlich ein Platz im Grünen!"))==1,"Kapitel 21 erfüllt");  // ↳ Dank von Mira in der Hofpost.
+        Close(first,"saat_zum_tauschen");  // ↳ Das Saatgut wird übersprungen.
+        // Kapitel 22: Honig aus vollem Honigraum, am Schautag zwei Stücke der Güte Premium in zwei Klassen. Der Fisch wird übersprungen.
+        Check(v.StoryChapter(first+1) is {Open:true,Def.Title:"Höfe aus dem ganzen Tal"} c22&&c22.Sender==v.StoryPerson("leon"),"Kapitel 22 im Sommer");  // ↳ Eine Jahreszeit später.
+        int hive=v.S.Sites.First(b=>b.Owner==0&&b.Kind=="hive").Id;  // ↳ Der Bienenstand des vierten Jahres.
+        if(v.Colony(hive)!.Empty)Work(v,v.Beekeeping(hive,"bee_buy"));  // ↳ Ohne Volk ein Ableger aus dem Handel.
+        var colony=v.Colony(hive)!;colony.Bees=30000;colony.Stores=Apiary.StoreTarget;colony.Honey=Apiary.SuperLimit;  // ↳ Ein starkes Volk mit vollem Honigraum, ein gültiger Spielstand.
+        Work(v,v.Beekeeping(hive,"bee_harvest"));v.Observe();  // ↳ Ernte mit Heimweg.
+        Check(Done(first+1).SequenceEqual(["honig_fuer_die_torten"]),"Honig für die Torten");  // ↳ Derselbe Zähler wie die Wertung Imkerei.
+        decimal medals=Chronicle.Measure(v.S,"schau");  // ↳ Medaillen vor dieser Schau.
+        while(!v.ShowToday){Check(v.StoryChapter(first+1)!.Open,"Kapitel 22 bis zum Schautag");Night(v);}  // ↳ Die Dorfschau am letzten Tag der Jahreszeit.
+        int season=ShowBook.Season(v.F.Day,v.F.Options.Length);  // ↳ Jahreszeit der Schau.
+        bool Fresh(string k)=>ShowBook.InSeason(k,season)&&!EntrantBook.Nameable(k);  // ↳ Saisonware ohne Sortennamen.
+        foreach(var c in ShowBook.Classes.Where(c=>c.Items.Any(Fresh)).Take(2))Yes(v.EnterShow(c.Key,ShowTests.Supply(v,c.Items.First(Fresh),2)));  // ↳ Je ein frisches Stück der Güte Premium in zwei Klassen.
+        v.Advance(0);v.Observe();  // ↳ Einreichen ist ein Direktbefehl, das Anliegen trägt der nächste Takt ein, danach Wertung und Dank in der Hofpost.
+        Check(Chronicle.Measure(v.S,"schau")==medals+2&&Done(first+1).SequenceEqual(["zwei_medaillen","honig_fuer_die_torten"])&&  // ↳ Zwei Medaillen an einem Schautag.
+            Story(v).Count(n=>n.Text.StartsWith($"Anliegen erfüllt · Zwei Medaillen · {v.StoryPerson("leon")}: Zwei Medaillen!"))==1,"Kapitel 22 erfüllt · "+string.Join(", ",Done(first+1))+" · "+(Chronicle.Measure(v.S,"schau")-medals)+" Medaillen");  // ↳ Dank in der Hofpost.
+        Close(first+1,"fisch_fuer_den_gasthof");  // ↳ Der Fisch wird übersprungen.
+        // Kapitel 23: ein Schaf mit vollem Vlies und Ziegen mit vollen Eutern wie nach Wochen auf der Weide. Die Dorfanfragen werden übersprungen.
+        Check(v.StoryChapter(first+2) is {Open:true,Def.Title:"Auf uns ist Verlass"} c23&&c23.Sender==v.StoryPerson("mira"),"Kapitel 23 im Herbst");  // ↳ Brief von Mira.
+        int fold=v.S.Sites.First(b=>b.Owner==0&&b.Kind==Pasture.Kind).Id;  // ↳ Der Offenstall des vierten Jahres.
+        if(!v.HerdAt(fold)!.Animals.Any(a=>a.Kind=="schaf"))Work(v,v.Herding(fold,"pas_buy","schaf"));  // ↳ Ohne Schaf ein neues aus dem Handel.
+        v.HerdAt(fold)!.Animals.First(a=>a.Kind=="schaf").Wool=Pasture.FleeceMax;Work(v,v.Herding(fold,"pas_shear"));v.Observe();  // ↳ Volles Vlies, Schur mit Heimweg.
+        Check(Done(first+2).SequenceEqual(["warme_decken"]),"Wolle für warme Decken");  // ↳ Derselbe Zähler wie die Wertung Schäferei.
+        while(v.HerdAt(fold)!.Animals.Count(a=>a.Kind=="ziege")<3)Work(v,v.Herding(fold,"pas_buy","ziege"));  // ↳ Drei Ziegen wie im vierten Jahr.
+        for(int i=0;i<6&&!Done(first+2).Contains("milch_fuer_die_suppe");i++){  // ↳ Melken, bis die Milch reicht.
+            foreach(var goat in v.HerdAt(fold)!.Animals.Where(a=>a.Kind=="ziege"))goat.Udder=2*goat.Profile.Daily;  // ↳ Volle Euter nach zwei Tagen.
+            Work(v,v.Herding(fold,"pas_milk"));v.Observe();  // ↳ Ein Gang mit Heimweg.
+        }  // ↳ Ende des Melkens.
+        Check(Done(first+2).SequenceEqual(["warme_decken","milch_fuer_die_suppe"])&&  // ↳ Wolle und Milch.
+            Story(v).Count(n=>n.Text.StartsWith($"Anliegen erfüllt · Milch für die Käsesuppe · {v.StoryPerson("emil")}: Die Käsesuppe ist der Renner!"))==1,"Kapitel 23 erfüllt");  // ↳ Dank der Küche.
+        Close(first+2,"puenktlich_fuer_das_dorf");  // ↳ Die Dorfanfragen werden übersprungen.
+        // Kapitel 24: die oberste Freundschaftsstufe mit Hanna über ein echtes Gespräch, dazu vier Streifzüge an zwei Tagen.
+        Check(v.StoryChapter(last) is {Open:true,Def.Title:"Sechs Jahre im Tal"} c24&&c24.Sender==v.StoryPerson("hanna")&&!v.StoryFinished,"Kapitel 24 im Winter");  // ↳ Das letzte Kapitel läuft.
+        int id=StoryCatalogue.Households["hanna"];  // ↳ Haushalt von Hanna.
+        FriendTests.Prime(v,id,Valley.FriendSteps[5]-Valley.FriendTalk);  // ↳ Eine Plauderei vor der obersten Stufe, wie nach langen Wochen im Dorf.
+        Check(v.FriendLevel(id)==4&&v.StoryChapter(last)!.Pleas.Single(p=>p.Def.Measure=="freund").Amount=="Stufe 4 von 5","Vor dem Gespräch mit Hanna");  // ↳ Die Stufe fehlt noch.
+        FriendTests.Meet(v,id);Yes(v.Chat(id));v.Advance(0);v.Observe();  // ↳ Begegnung und Gespräch über den regulären Weg, eingetragen mit dem nächsten Takt.
+        Check(v.FriendLevel(id)==5&&Done(last).SequenceEqual(["herzensfreundschaft"]),"Herzensfreundschaft mit Hanna");  // ↳ Die oberste Stufe ist erreicht.
+        Forays(Outskirts.Forest,Outskirts.Hill);Night(v);Forays(Outskirts.Forest,Outskirts.Hill);  // ↳ Je zwei Gänge an zwei Tagen.
+        Check(Done(last).SequenceEqual(["herzensfreundschaft","schmuck_fuer_das_cafe"]),"Kapitel 24 erfüllt");  // ↳ Freundschaft und Streifzüge.
+        Yes(v.SetPleaAside("drei_treue_haushalte",true));Night(v);  // ↳ Die Nacht schließt das letzte Kapitel.
+        int done=StoryCatalogue.Fulfilled(v.Annals);  // ↳ Erfüllte Anliegen insgesamt.
+        Check(done==before+8&&v.StoryFinished&&Story(v).Count(n=>n.Text==$"Talgeschichte · Das sechste Jahr · Alle {last} Kapitel sind erzählt. {done} von {StoryCatalogue.Pleas} Anliegen hast du erfüllt. Jedes Kapitel steht in der Hofchronik.")==1,"Schluss des sechsten Jahres");  // ↳ Acht Anliegen im sechsten Jahr, Schluss nach Kapitel 24.
+        v=Reload(v);v.BeginObserving();  // ↳ Der Stand bleibt gültig.
+        Console.WriteLine($"OK TALGESCHICHTE SECHSTES JAHR · Kapitel 21 bis 24 je eine Jahreszeit mit zwölf verschiedenen Maßen · Verkauf, Gartenterrasse über den regulären Bau, "+  // ↳ Ergebnis.
+            $"zwei Medaillen an einem Schautag, Honig, Wolle und Milch über die Tiere des vierten Jahres, Herzensfreundschaft mit Hanna über ein echtes Gespräch, vier Streifzüge · {done-before} von 12 Anliegen im sechsten Jahr · Schlussmeldung nach Kapitel {last}");  // ↳ Was geprüft wurde.
+        return v;  // ↳ Hof nach dem letzten Kapitel.
+    }  // ↳ Ende von SixthYear
 
     // Veränderte Spielstände: jede Regel der Prüfung mit einem Beispiel.
     static void Tampering(Valley v){  // ↳ Hof mit einer Seite und offenem Kapitel 2.
@@ -321,7 +403,7 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
         No("Kapitel vor dem Abschluss des vorigen",b=>b.Opened=b.Pages[0].Closed-1);  // ↳ Reihenfolge der Tage.
         No("Seite vor Beginn der Chronik",b=>b.Pages[0]=b.Pages[0] with{Opened=0});  // ↳ Beginn ab dem ersten Chroniktag.
         No("Offenes Kapitel ohne Tag",b=>b.Opened=0);  // ↳ Anliegen ohne Kapitel.
-        No("Mehr Kapitel als im Katalog",b=>{for(int i=0;i<StoryCatalogue.Chapters.Count;i++)b.Pages.Add(b.Pages[0]);});  // ↳ Höchstens so viele Kapitel wie im Katalog, seit BP-094.17 sechzehn.
+        No("Mehr Kapitel als im Katalog",b=>{for(int i=0;i<StoryCatalogue.Chapters.Count;i++)b.Pages.Add(b.Pages[0]);});  // ↳ Höchstens so viele Kapitel wie im Katalog, seit BP-094.22 vierundzwanzig.
         No("Leere Liste",b=>b.Pleas=null!);  // ↳ Unvollständiges Feld.
         Console.WriteLine($"OK TALGESCHICHTE SCHUTZ · {n} veränderte Spielstände abgewiesen · Bedarf, Belege, Tage, Jahreszeiten und Katalogfolge gegen Hofbuch und Katalog");  // ↳ Ergebnis.
     }  // ↳ Ende von Tampering

@@ -189,6 +189,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void BrowseMarket(){
         coldCheck=coldHelper=false;coldChoice=0;coldLots=[];coldLabels=[];PickupReview=null;  // ↳ Keine Übernahme einer Ladung auf den nächsten Hof.
         staffDay=returnDay=0;ShownShifts=[];  // ↳ Jeder unabhängige Einstieg beginnt im regulären Dorfhandel.  // ↳ Definiert die Aktion BrowseMarket
+        voiceView=false;  // ↳ Auch unter dem Preisverlauf beginnt jeder Besuch mit den Meldungen aus dem Dorf.
         exitOffer=null;focusDeadline=0;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
         selectedDeal=null;addingDeal=false;draftBuyer=null;  // ↳ Jeder Besuch beginnt bei der nächsten im Hof gespeicherten Zusage.
         draftGrade=1;draftQuantity=null;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
@@ -248,7 +249,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(exitOffer is {} preview){ExitCard(preview);return;}  // ↳ Auf der linken Seite bleibt der bisherige Plan zum Vergleich stehen.
         PriceHistory(ChartProduct);  // ↳ Ruft PriceHistory mit products[chartIndex] auf
         if(dealView&&DealRows.Count>0){DealConditions();return;}  // ↳ Die Vertragsbedingungen stehen unmittelbar neben dem Angebot und bleiben nach der Unterschrift sichtbar.
-        T("Aus dem Dorf",841,590,440,23,Ink,false,true);  // ↳ Zeichnet den Text „Aus dem Dorf“
+        VillageTabs();  // ↳ Reiter „Aus dem Dorf“ und „Stimmen zum Preis“ unter dem Preisverlauf (BP-066.13).
+        if(voiceView){VillageVoices(ChartProduct);return;}  // ↳ Stimmen der Kundschaft zur Ware des Preisverlaufs.
         if(region.Memory.Count==0)  // ↳ Ruft Hint auf, falls region.Memory.Count==0
             Hint("Hier siehst du die letzten Anfragen und Übergaben. Die erste Ernte kommt mit dem Korb ins Haus.",841,638,510,Fade,18,25);  // ↳ Ruft Hint auf
         int y=632;  // ↳ Initialisiert y mit 632

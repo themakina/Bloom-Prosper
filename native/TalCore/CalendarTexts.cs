@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet Anlass und Festprogramm dem Tal zu
 // BP-088.08 · Anlass und Festprogramm im Dorfkalender. Die Hofpost nennt am Vortag und am ersten Tag eines Markttags oder
 // Wanderhändlers einen Anlass, der zu Jahreszeit und Spieljahr passt, statt immer desselben Satzes aus dem Katalog. Die
 // Ankündigung der Dorfschau nennt hinter Schmuck und Grund des Jahreszeitenfests einen Programmpunkt, am Vorabend den
-// einen und am Schautag den anderen der beiden Punkte seines Jahres. Bis zum fünften Jahr hat jedes Fest in jedem Jahr
+// einen und am Schautag den anderen der beiden Punkte seines Jahres. Bis zum sechsten Jahr hat jedes Fest in jedem Jahr
 // sein eigenes Programm, danach mischt es alle Programmpunkte jedes Jahr neu. Die Sätze stehen in Dorfkalender.psv.
 // Die Wahl folgt nur aus Weltzahl, Art, Jahr, Jahreszeit und erstem Tag des Termins, verbraucht keinen Zufallszug, bucht
 // nichts und ändert weder Gäste noch Nachfrage. Die Spielleitung (BP-088.02) bekommt weiter den Anlass des Katalogs.
@@ -13,13 +13,13 @@ public sealed record CalendarRow(string Kind,int[] Seasons,int From,string Text)
 
 public static class CalendarBook  // ↳ Liest und prüft Anlässe und Festprogramme
 {  // ↳ Beginn von CalendarBook
-    public const int Shortest=24,Longest=66,LastYear=5,Current=2,Programme=2;  // ↳ Satzlänge, letztes Jahr mit neuen Sätzen, Gewicht des laufenden Jahres, Programmpunkte je Fest und Jahr
+    public const int Shortest=24,Longest=66,LastYear=6,Current=2,Programme=2;  // ↳ Satzlänge, letztes Jahr mit neuen Sätzen wie in der Talgeschichte, Gewicht des laufenden Jahres, Programmpunkte je Fest und Jahr
     public static readonly IReadOnlyList<CalendarRow> All=Read();  // ↳ Wird einmal beim ersten Zugriff gelesen und geprüft
 
     // Anlässe einer wählbaren Art für Jahreszeit und Jahr in der Reihenfolge der Tabelle, frühere Jahre bleiben dabei.
     public static List<CalendarRow> Causes(string kind,int season,int year)=>All.Where(r=>r.Kind==kind&&r.From<=year&&r.Seasons.Contains(season)).ToList();  // ↳ Ab dem sechsten Jahr alle Sätze der Jahreszeit
-    // Programm eines Fests in einem Jahr: bis zum fünften Jahr die Sätze dieses Jahres, danach alle Sätze des Fests.
-    public static List<CalendarRow> Programmes(string kind,int year)=>All.Where(r=>r.Kind==kind&&(year>LastYear||r.From==year)).ToList();  // ↳ Zwei Punkte je Jahr, später zehn zur Auswahl
+    // Programm eines Fests in einem Jahr: bis zum sechsten Jahr die Sätze dieses Jahres, danach alle Sätze des Fests.
+    public static List<CalendarRow> Programmes(string kind,int year)=>All.Where(r=>r.Kind==kind&&(year>LastYear||r.From==year)).ToList();  // ↳ Zwei Punkte je Jahr, ab dem siebten zwölf zur Auswahl
 
     static IReadOnlyList<CalendarRow> Read(){  // ↳ Liest Dorfkalender.psv aus der Programmdatei
         using var stream=typeof(CalendarBook).Assembly.GetManifestResourceStream("Dorfkalender.psv")!;  // ↳ Die Tabelle ist als Ressource eingebettet
@@ -35,7 +35,7 @@ public static class CalendarBook  // ↳ Liest und prüft Anlässe und Festprogr
             if(Valley.EventSpec(a[0]) is not {} spec)throw Bad("unbekannte Art",line);  // ↳ Nur Arten aus dem Katalog des Dorfkalenders
             int[] seasons=a[1]=="*"?spec.Seasons:a[1].Split(' ',StringSplitOptions.RemoveEmptyEntries).Select(s=>s switch{"0"=>0,"1"=>1,"2"=>2,"3"=>3,_=>throw Bad("Jahreszeit",line)}).ToArray();  // ↳ Jahreszeiten 0 bis 3 oder alle der Art
             if(seasons.Length==0||seasons.Distinct().Count()!=seasons.Length||seasons.Any(s=>!spec.Seasons.Contains(s)))throw Bad("Jahreszeiten leer, doppelt oder ohne diese Art",line);  // ↳ Etwa kein Markttag im Winter
-            int from=a[2] switch{"1"=>1,"2"=>2,"3"=>3,"4"=>4,"5"=>5,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr des Satzes
+            int from=a[2] switch{"1"=>1,"2"=>2,"3"=>3,"4"=>4,"5"=>5,"6"=>6,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr des Satzes, ein siebtes bricht das Lesen ab
             string text=a[3];  // ↳ Satz ohne Art und Jahr
             if(text.Length is <Shortest or >Longest||!char.IsUpper(text[0])||text[^1]!='.'||text.Contains("  ")||text.Contains('·')||text.Any(char.IsControl)||text.Contains('€')||text.Any(char.IsDigit))  // ↳ Ein ganzer Satz ohne Preis, Zahl und Uhrzeit
                 throw Bad("Satz zu lang, zu kurz oder unvollständig",line);  // ↳ Ein fehlerhafter Satz bricht den Start ab
@@ -58,7 +58,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Anlass und Festpr
     static uint CalendarRoll(uint seed,string kind,int year,int part)=>Mix(Mix(Mix(Mix(seed,CalendarChannel),Array.FindIndex(EventCatalog,s=>s.Key==kind)),year),part);  // ↳ Platz der Art im Katalog statt ihres Namens
 
     // Feste Folge der Anlässe einer wählbaren Art für Jahr und Jahreszeit. Die Sätze des laufenden Jahres zählen doppelt
-    // und kommen deshalb meist früher, ab dem sechsten Jahr die des fünften. Jedes Jahr mischt neu.
+    // und kommen deshalb meist früher, ab dem siebten Jahr die des sechsten. Jedes Jahr mischt neu.
     public static CalendarRow[] CauseBag(uint seed,string kind,int year,int season){  // ↳ Liest nur, verbraucht keinen Zufallszug
         var rows=CalendarBook.Causes(kind,season,year);  // ↳ Alle Anlässe der Jahreszeit bis zu diesem Jahr
         int story=Math.Clamp(year,1,CalendarBook.LastYear);  // ↳ Jahr, dessen Sätze früher kommen
@@ -66,7 +66,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Anlass und Festpr
     }  // ↳ Ende von CauseBag
     // Feste Folge der Programmpunkte eines Fests in einem Jahr, alle mit gleichem Gewicht.
     public static CalendarRow[] ProgrammeBag(uint seed,string kind,int year){  // ↳ Liest nur, verbraucht keinen Zufallszug
-        var rows=CalendarBook.Programmes(kind,year);  // ↳ Bis zum fünften Jahr zwei Punkte, danach zehn
+        var rows=CalendarBook.Programmes(kind,year);  // ↳ Bis zum sechsten Jahr zwei Punkte, danach zwölf
         return Shuffle(rows,rows.Select(_=>1).ToList(),CalendarRoll(seed,kind,year,4));  // ↳ Gleiches Gewicht, eigene Folge je Jahr
     }  // ↳ Ende von ProgrammeBag
 

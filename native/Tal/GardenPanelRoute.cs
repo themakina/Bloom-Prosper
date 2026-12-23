@@ -108,6 +108,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von DrawStops
 
+    // Last und Lagerfolge der Routenplanung. Eine Portion, ein Auftrag und ein Stück stehen in der Einzahl (BP-105.06).
+    internal static string RouteLoad(int seeds,int jobs)=>seeds>0?$"{Many(seeds,"Portion","Portionen")} Saatgut":Many(jobs,"Gartenauftrag","Gartenaufträge");  // ↳ Etwa „1 Portion Saatgut“ oder „1 Gartenauftrag“.
+    internal static string NoRoom(int n)=>n==1?"1 Stück passt nicht ins Lager":$"{n} Stück passen nicht ins Lager";  // ↳ Was die Fahrt nicht einlagern kann.
     void GardenRoute(){  // ↳ Definiert die Aktion GardenRoute
         Side("Planung   /   Pause","Gartenroute",588);  // ↳ Ruft Side auf
         if(garden is not {} run||!run.Current(V)){  // ↳ Führt den Zweig aus, wenn garden is not {} run||!run.Current(V)
@@ -126,12 +129,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{Meters(estimate?.Metres??run.Metres)}   ·   ca. "+(time<59.5?$"{Math.Round(time)} min":Period(time)),Left+14,244,Span-28,21,Milk);  // ↳ Ruft T auf
         int draws=rows.Count(x=>x.Draw>0);decimal litres=rows.Sum(x=>x.Applied);  // ↳ Initialisiert draws mit rows.Count(x=>x.Draw>0)
         string info=litres>0||draws>0||run.Missing>0?$"{litres} l gießen   ·   {draws} × Wasser holen":  // ↳ Initialisiert info mit je nach litres>0||draws>0||run… entweder $"{litres} l… oder rows.Sum(x=>x.Job…
-            rows.Sum(x=>x.Job.SeedCost) is int seeds&&seeds>0?$"{seeds} Portionen Saatgut":$"{n} Gartenaufträge";  // ↳ Verknüpft die Teilausdrücke mit &&
+            RouteLoad(rows.Sum(x=>x.Job.SeedCost),n);  // ↳ Sonst Saatgut oder Aufträge der Runde, eine Portion und ein Auftrag in der Einzahl.
         if(estimate!=null)  // ↳ Setzt info auf $"{estimate.Quantity} Stück · "+(estimate…, falls estimate!=null
             info=$"{estimate.Quantity} Stück   ·   "+(estimate.Trips==1?"1 Tour":$"{estimate.Trips} Touren")+  // ↳ Setzt info auf $"{estimate.Quantity} Stück · "+(estimate…
                 (litres>0?$"   ·   {litres} l":"   ·   inkl. Einlagern");  // ↳ Vervollständigt die Zuweisung an info
         T(info,Left+14,272,Span-28,16,Sub);  // ↳ Ruft T auf
-        string impact=run.WaterBlock!=null?run.WaterBlock:estimate is {Standing:>0}?$"{estimate.Standing} Stück passen nicht ins Lager":  // ↳ Einen absehbaren Abbruch der Regel vor der Übernahme nennen.
+        string impact=run.WaterBlock!=null?run.WaterBlock:estimate is {Standing:>0}?NoRoom(estimate.Standing):  // ↳ Einen absehbaren Abbruch der Regel vor der Übernahme nennen, ein Stück in der Einzahl.
             F.Minutes+time>=1440?"Über Mitternacht · neuer Bedarf möglich":  // ↳ Verknüpft die Teilausdrücke mit >=
             readOnly?"Nur Vorschau   ·   kein Kauf":run.Missing>0?$"{run.Missing} l fehlen bis zum Gießziel":  // ↳ Ergänzt den Wert für impact
             !run.Changed?"Arbeitstempo und Wege eingerechnet":Math.Abs(gain)<.5?"Änderung unter einer Minute":  // ↳ Ergänzt den Wert für impact

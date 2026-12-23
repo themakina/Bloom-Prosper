@@ -91,7 +91,7 @@ public static class FlockTests  // ↳ Definiert die Klasse FlockTests
         v.Advance(.25);  // ↳ Rückt die Simulation um .25 vor
         v = Reload(v);  // ↳ Setzt v auf Reload(v)
         RunOrders(v);  // ↳ Ruft RunOrders mit v auf
-        Check(v.S.Flocks[0].Birds.Count == 1 && !v.Dismantle(id).Ok && !v.Poultry(id, "feed").Ok,  // ↳ Prüft „Einzug, Auflösung oder fehlendes Futter“
+        Check(v.S.Flocks[0].Birds.Count == 1 && !v.Dismantle(id).Ok && v.Poultry(id, "feed") is { Ok: false, Message: "Es fehlt 1 Portion Hühnerfutter." },  // ↳ Ein Huhn ohne Futter im Lager, die Ablehnung nennt eine Portion in der Einzahl (BP-105.06).
             "Einzug, Auflösung oder fehlendes Futter");  // ↳ Übergibt "Einzug, Auflösung oder fehlendes Futter"
         Ok(v.Game.Buy("wheat"));  // ↳ Ruft Ok mit v.Game.Buy("wheat") auf
         Work(v, id, "feed");  // ↳ Ruft Work auf

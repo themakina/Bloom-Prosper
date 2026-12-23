@@ -84,6 +84,7 @@ if(args is ["--lieferechos"]){EchoTests.Run();return;}  // ↳ Kurzlauf der Echo
 if(args is ["--dorfkalender"]){CalendarTests.Run();return;}  // ↳ Kurzlauf von Anlass und Festprogramm im Dorfkalender (BP-088.08)
 if(args is ["--mitbewerber"]){EntrantTests.Run();return;}  // ↳ Kurzlauf der Mitbewerber und Sonderpreise der Dorfschau (BP-094.21)
 if(args is ["--warnungen"]){WarningTests.Run();return;}  // ↳ Kurzlauf der wechselnden Einleitungen der Warnungen (BP-137.02)
+if(args is ["--hinweise"]){HintTests.Run();return;}  // ↳ Kurzlauf der wechselnden Sätze der täglichen Hinweise (BP-137.03)
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args is ["--meisterbrief"]){StoryTests.MasterRun();return;}  // ↳ Kurzlauf des Meisterbriefs mit Regeln, drei Jahren nach Frist und Schutz (BP-094.15).
 if(args is ["--meisterbrief-messung",var masterWorlds,var masterDays]){StoryTests.MeasureMaster(int.Parse(masterWorlds),int.Parse(masterDays));return;}  // ↳ Misst den Meisterbrief auf durchgehend gespielten Höfen (BP-094.15).
@@ -132,6 +133,7 @@ if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nu
 if(args.Contains("--dorfprojekte-wert")){ProjectTests.Value();return;}  // ↳ Misst für die Balance den Lohn von auswärts mit und ohne Dorfprojekte (BP-088.05), nicht im Kernlauf.
 if(args.Contains("--dorfprojekte")){ProjectTests.Run();return;}  // ↳ Prüft nur die Dorfprojekte mit Gaben, Bau, Einweihung und Wirkungen (BP-088.05).
 if(args.Contains("--mitmachen")){FestivalTaskTests.Run();return;}  // ↳ Prüft nur das Mitmachen beim Jahreszeitenfest mit Aufgabe, Ware, Freundschaft und Festbuch (BP-088.06).
+if(args.Contains("--kundenstimmen")){CustomerVoiceTests.Run();return;}  // ↳ Prüft nur die Stimmen der Kundschaft zum Preis am Hofstand, an der Haustür und im Wochenblick (BP-066.13).
 if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--spielleitung")){DirectorTests.Run();return;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
@@ -218,6 +220,7 @@ OccasionTests.Run();  // ↳ Anlässe der Anfragen nach den Anfragen selbst (BP-
 ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
 WetTests.Run();  // ↳ Ruft WetTests.Run auf
 WarningTests.Run();  // ↳ Wechselnde Einleitungen nach den Wetterketten, deren Hofpost sie mitprägen (BP-137.02)
+HintTests.Run();  // ↳ Wechselnde Sätze der täglichen Hinweise aus derselben Tabelle (BP-137.03)
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
 TreeRestTests.Run();  // ↳ Winterruhe und Austrieb der Obstbäume (BP-103.04).
 WindfallTests.Run();  // ↳ Fallobst auflesen und sichten (BP-034.13).
@@ -300,6 +303,7 @@ NewsTests.Run();  // ↳ Nachrichten aus dem Dorf nach dem Dorfkalender, weil Te
 EchoTests.Run();  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie am Morgen nach einer Lieferung einnehmen (BP-087.03).
 ProjectTests.Run();  // ↳ Prüft die Dorfprojekte nach dem Dorfkalender, weil ihre Wirkungen Markttag, Feste und Gäste anheben (BP-088.05).
 FestivalTaskTests.Run();  // ↳ Prüft das Mitmachen beim Jahreszeitenfest nach den Dorfprojekten, beide gehören zum Dorfleben (BP-088.06).
+CustomerVoiceTests.Run();  // ↳ Prüft die Stimmen der Kundschaft zum Preis nach dem Fest, sie hören auf das Gedächtnis der Haushalte (BP-066.13).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den Weidetieren (BP-051.03).

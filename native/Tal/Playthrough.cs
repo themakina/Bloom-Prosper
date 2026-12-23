@@ -225,6 +225,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfgeschichten")){foreach(var frame in TaleChecks())yield return frame;yield break;}  // ↳ Prüft die Geschichten der Dorfbewohner im Fenster einzeln (BP-058.19).
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfprojekt")){foreach(var frame in ProjectChecks())yield return frame;yield break;}  // ↳ Prüft Fenster, Gaben und Bauten der Dorfprojekte einzeln (BP-088.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-mitmachen")){foreach(var frame in FestChecks())yield return frame;yield break;}  // ↳ Prüft Fenster, Einstiege und Gang zum Festplatz beim Mitmachen einzeln (BP-088.06).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-kundenstimmen")){foreach(var frame in VoiceChecks())yield return frame;yield break;}  // ↳ Prüft die Stimmen der Kundschaft an Karten, Haustür und im Dorfhandel einzeln (BP-066.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regeln")){foreach(var frame in RulesChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -265,6 +266,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-jury")){foreach(var frame in JuryChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Urteile der Jury bei der Dorfschau (BP-094.20)
         if(OS.GetCmdlineUserArgs().Contains("--tal-mitbewerber")){foreach(var frame in EntrantChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Mitbewerber und Sonderpreise der Dorfschau (BP-094.21)
         if(OS.GetCmdlineUserArgs().Contains("--tal-warnungen")){foreach(var frame in WarningChecks())yield return frame;yield break;}  // ↳ Kurzlauf der wechselnden Einleitungen der Warnungen (BP-137.02)
+        if(OS.GetCmdlineUserArgs().Contains("--tal-hinweise")){foreach(var frame in HintChecks())yield return frame;yield break;}  // ↳ Kurzlauf der wechselnden Sätze der täglichen Hinweise (BP-137.03)
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfnachrichten")){foreach(var frame in NewsChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Nachrichten aus dem Dorf im Talboten und zur Wetterlage (BP-087.01, BP-087.02)
         if(OS.GetCmdlineUserArgs().Contains("--tal-lieferechos")){foreach(var frame in EchoChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Echos der Lieferungen im Talboten (BP-087.03)
         if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks().Concat(StoryOrderChecks()))yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14) und ihre Folge nach dem Hof (BP-094.19).
@@ -451,6 +453,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ChainChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChainChecks()
         foreach(var frame in WetChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WetChecks()
         foreach(var frame in WarningChecks())yield return frame;  // ↳ Wechselnde Einleitungen der Warnungen nach den Wetterketten (BP-137.02)
+        foreach(var frame in HintChecks())yield return frame;  // ↳ Wechselnde Sätze der täglichen Hinweise aus derselben Tabelle (BP-137.03)
         foreach(var frame in FrostChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FrostChecks()
         foreach(var frame in LeafoutChecks())yield return frame;  // ↳ Austrieb der Obstbäume nach der Winterruhe im vollständigen Ablauf.
         foreach(var frame in WindfallChecks())yield return frame;  // ↳ Fallobst unter dem Baum, Auflesen und Sichten im vollständigen Ablauf.
@@ -498,6 +501,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in EchoChecks())yield return frame;  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie einnehmen (BP-087.03).
         foreach(var frame in ProjectChecks())yield return frame;  // ↳ Dorfprojekte nach dem Dorfkalender (BP-088.05).
         foreach(var frame in FestChecks())yield return frame;  // ↳ Mitmachen beim Jahreszeitenfest nach den Dorfprojekten (BP-088.06).
+        foreach(var frame in VoiceChecks())yield return frame;  // ↳ Stimmen der Kundschaft nach dem Fest, mit eigenem Hof (BP-066.13).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
         foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.

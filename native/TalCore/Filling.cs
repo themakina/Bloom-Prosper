@@ -142,7 +142,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Abkühlfläche, T
         int crate=EmptiesOf(pack)?.Crate??0;  // ↳ Ungebürstete Flaschen in der Kiste.
         if(crate==0)return "In der Leergutkiste liegen keine Flaschen.";  // ↳ Nichts zu tun.
         if(n<1||n>Math.Min(BrushBatch,crate))return $"Bürste 1 bis {Math.Min(BrushBatch,crate)} Flaschen auf einmal.";  // ↳ Höchstens sechs je Gang.
-        if(Packs.Stored+n>Rack)return $"Im Gebinderegal fehlen {Packs.Stored+n-Rack} Plätze für saubere Flaschen.";  // ↳ Saubere Flaschen kommen ins Regal.
+        if(Packs.Stored+n>Rack)return $"Im Gebinderegal {(Packs.Stored+n-Rack==1?"fehlt":"fehlen")} {Measures.Count(Packs.Stored+n-Rack,"Platz","Plätze")} für saubere Flaschen.";  // ↳ Saubere Flaschen kommen ins Regal, ein fehlender Platz in der Einzahl.
         if(Player.Jobs.Count>0||Player.Next!=null)return "Schließe zuerst deine Arbeit ab.";  // ↳ Wie beim Ansatz am Herd.
         decimal water=S.Water.Can+S.Water.Well,need=BottleWater*n;  // ↳ Wasser je Flasche.
         if(water<need)return $"Zum Bürsten fehlen {Measures.Show(need-water,Unit.Litre)} Wasser.";  // ↳ Kanne und Brunnen reichen nicht.

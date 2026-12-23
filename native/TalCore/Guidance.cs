@@ -131,10 +131,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Note($"Neu · {x.Title} · {x.Reason}",BulletinKind.Discovery,x.Key,x.Site);  // ↳ Ruft Note auf
             }  // ↳ Ende von Schleife über Possibilities().Where(x=>now…
         }  // ↳ Ende von Bedingung !before.Access.SetEquals(now…
-        if(now.Ripe>before.Ripe)Note((now.Ripe==1?"1 Beet ist":$"{now.Ripe} Beete sind")+" erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready&&!CrossProtected(t)).Id);  // ↳ Das Ziel muss zur Zahl der frei erntbaren Beete passen.
-        if(now.Dry>0&&(before.Dry==0||tomorrow))Note((now.Dry==1?"1 Beet braucht":$"{now.Dry} Beete brauchen")+" Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);  // ↳ Ruft Note auf, falls now.Dry>0&&(before.Dry==0||tomorrow)
-        if(now.Due>0&&(before.Due==0||tomorrow))Note($"Heute verbrauchen oder verkaufen · {now.Due} Stück.",BulletinKind.Market,"stock");  // ↳ Ruft Note auf, falls now.Due>0&&(before.Due==0||tomorrow)
-        if(now.Spoiled>before.Spoiled)Note($"{now.Spoiled-before.Spoiled} Stück verdorben. Prüfe Lagerung und Kühlung.",BulletinKind.Supply,"cool");  // ↳ Ruft Note auf, falls now.Spoiled>before.Spoiled
+        // Die vier häufigsten Hinweise wechseln ihren Satz von Tag zu Tag, Anlass, Zahl, Ziel und Handlungsanweisung bleiben (BP-137.03).
+        if(now.Ripe>before.Ripe)Note(CountText("reif",now.Ripe),BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready&&!CrossProtected(t)).Id);  // ↳ Das Ziel muss zur Zahl der frei erntbaren Beete passen, danach „Prüfe den freien Lagerplatz.“
+        if(now.Dry>0&&(before.Dry==0||tomorrow))Note(CountText("durst",now.Dry),BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);  // ↳ Beim ersten durstigen Beet und an jedem Morgen, danach „Prüfe die Gießmenge.“
+        if(now.Due>0&&(before.Due==0||tomorrow))Note(CountText("frist",now.Due),BulletinKind.Market,"stock");  // ↳ „Heute verbrauchen oder verkaufen · “ mit dem Satz des Tages zur Ware am letzten Tag
+        if(now.Spoiled>before.Spoiled)Note(CountText("verdorben",now.Spoiled-before.Spoiled),BulletinKind.Supply,"cool");  // ↳ Nur die seit der letzten Meldung verdorbene Ware, danach „Prüfe Lagerung und Kühlung.“
         if(tomorrow&&F.Weather=="rain"&&S.Water.OpenGround>=50){  // ↳ Führt den Zweig aus, wenn tomorrow&&F.Weather=="rain"&&S.Water…
             var covered=S.Sites.FirstOrDefault(b=>b.Owner==0&&b.Kind=="glass"&&  // ↳ Initialisiert covered mit den ersten Treffer oder den Standardwert aus S.Sites
                 F.Find(b.Id) is {Crop.Length:>0} plant&&S.Water.Need(plant)>0);  // ↳ Ruft F.Find mit b.Id auf
