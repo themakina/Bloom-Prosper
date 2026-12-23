@@ -210,7 +210,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var name=Valley.Content.Goods[plan.Crop].Name;  // ↳ Nutzt den Anzeigenamen aus dem gemeinsamen Katalog.
         // Kohl in laufender Kohlpause: Die Warnung steht vor der Freigabe über den Bodenzeilen (BP-040.04).
         SeedPauseWarning=V.SowingPause(plan);  // ↳ Leer ohne Kohl in der Pause oder nach einer Änderung der Fläche.
-        string[] pause=SeedPauseWarning==""?[]:[..Rows(SeedPauseWarning+".",Span,15)];  // ↳ Eigene Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
+        string[] pause=[];int pauseSize=15;  // ↳ Zeilen und Grad der Warnung.
+        if(SeedPauseWarning!=""){var flow=Flow(SeedPauseWarning+".",Span,15);pause=[..flow.Lines];pauseSize=flow.Shown;}  // ↳ Eigene Kopie in einem Grad, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
         int dy=pause.Length==0?0:pause.Length*20+6;  // ↳ Platz für die Warnung. Ohne sie bleibt das Fenster wie bisher.
         Side("Saatplan",$"Bereich {plan.Site}",608+dy);  // ↳ Unterscheidet auch gleich große Teile eines Beets und wächst mit der Warnung.
         T(name,Left,235,Span,20,Green,false,true);  // ↳ Hält die Kultur auch nach einer zwischenzeitlichen Belegung sichtbar.
@@ -242,7 +243,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(ordered>0)Pickup();  // ↳ Keine fremde Restlieferung als offene Saat anzeigen.
         }  // ↳ Ende der Bedarfsvorschau.
         var soil=review.Block==""?V.SowingSoil(plan):null;  // ↳ Bodenwärme in Saattiefe nur für eine freie, gültige Fläche (BP-103.15).
-        for(int i=0;i<pause.Length;i++)T(pause[i],Left,434+20*i,Span,15,Rust);  // ↳ Kohlpause in Rostrot über den Bodenzeilen.
+        for(int i=0;i<pause.Length;i++)T(pause[i],Left,434+20*i,Span,pauseSize,Rust,exact:true);  // ↳ Kohlpause in Rostrot über den Bodenzeilen, alle Zeilen in einem Grad.
         if(soil!=null)SoilLines(plan,soil,dy);  // ↳ Messung, Tagesmittel und Warnung ersetzen den allgemeinen Hinweis, unter der Kohlpause.
         else Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434+dy,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
         string release=soil?.Cold==true?"Der Boden ist zu kalt, die Saat bekäme Kälte. Die Freigabe bleibt möglich.":"Erst die Freigabe beauftragt die Aussaat.";  // ↳ Hinweis zur Bodenwärme wie bisher.

@@ -397,7 +397,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var beds=App.GroupIds.Select(id=>F.Find(id)).OfType<Tile>().ToArray();  // ↳ Initialisiert beds mit ein Array aus App.GroupIds.Select(id=>F.Find(id))…
         // Kohl auf Beeten in laufender Kohlpause: Die Warnung steht schon vor dem Auftrag unter der Saatwahl (BP-040.04).
         ZoneWarning=Valley.PauseWarning(V.PausedBeds(App.GroupIds,App.GroupCrop));  // ↳ Leer, solange keine Saat dieser Auswahl in eine Kohlpause fiele.
-        string[] warn=ZoneWarning==""?[]:[..Rows(ZoneWarning+".",Span,15)];  // ↳ Gemeinsamer Umbruch, lange Beetlisten laufen in weitere Zeilen. Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
+        string[] warn=[];int warnSize=15;  // ↳ Zeilen und Grad der Warnung.
+        if(ZoneWarning!=""){var flow=Flow(ZoneWarning+".",Span,15);warn=[..flow.Lines];warnSize=flow.Shown;}  // ↳ Gemeinsamer Umbruch in einem Grad, lange Beetlisten laufen in weitere Zeilen. Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
         int dy=warn.Length==0?0:warn.Length*20+4;  // ↳ Ohne Warnung bleibt das Fenster wie bisher, mit Warnung rücken Speichern und Aufträge je Zeile 20 Punkte tiefer.
         bool idle=beds.Length==0&&group==null;  // ↳ Neue Zone ohne markierte Beete: Aufträge, Anzeigen, Morgenrunde und Auflösen hätten noch kein Ziel (BP-105.05).
         Side("Mehrfachauswahl    /    "+Bound("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",(idle?540:587)+dy);  // ↳ Das Fenster wächst um die Warnung, ohne Auswahl endet es unter „Alle reifen“. Der Kopf nennt die belegte Taste (BP-105.07).
@@ -413,15 +414,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+52,339,Span-52,42,Valley.Content.Goods[App.GroupCrop].Name+" × "+V.FreeSeed(App.GroupCrop)+"  ·  "+Planting.For(Valley.Content.Goods[App.GroupCrop],App.Density).PitchCm+" cm"+"   ›",()=>{  // ↳ Ruft Button auf
             var crops=Main.CropsList;App.GroupCrop=crops[(Array.IndexOf(crops,App.GroupCrop)+1)%crops.Length];  // ↳ Initialisiert crops mit Main.CropsList
         });  // ↳ Ende von anonyme Funktion
-        for(int i=0;i<warn.Length;i++)T(warn[i],Left,398+20*i,Span,15,Rust);  // ↳ Zeichnet die Warnung direkt unter der gewählten Saat.
+        for(int i=0;i<warn.Length;i++)T(warn[i],Left,398+20*i,Span,warnSize,Rust,exact:true);  // ↳ Zeichnet die Warnung direkt unter der gewählten Saat, alle Zeilen in einem Grad.
         Button(Left,397+dy,Span,45,saved?"Auswahl gespeichert":"Zone speichern",()=>{  // ↳ Speichert Auswahl und Saat, unter einer Warnung entsprechend tiefer.
             if(App.Act(V.Group(App.GroupIds,App.GroupId,App.GroupCrop)))App.SelectGroup(group??groups.Last());  // ↳ Ruft App.SelectGroup mit group??groups.Last() auf, falls App.Act(V.Group(App.GroupIds,App.GroupId…
         },  // ↳ Ende von anonyme Funktion
             blocked:(!saved&&beds.Length>0)?null:saved?"Die Auswahl ist bereits gespeichert.":"Markiere Beete für die Zone.",primary:true);  // ↳ Übergibt (!saved&&beds.Length>0)?null:saved?"Die…
         if(idle){  // ↳ Ohne markierte Beete erklärt ein kurzer Absatz den nächsten Schritt statt acht gesperrter Platten (BP-105.05).
-            var lead=Rows(ZoneLead,Span-28,16);  // ↳ Gemeinsamer Umbruch; T greift nicht auf den Zeilenpuffer zu.
+            var (lead,leadSize)=Flow(ZoneLead,Span-28,16);  // ↳ Gemeinsamer Umbruch in einem Grad; T greift nicht auf den Zeilenpuffer zu.
             Box(Left,454,Span,lead.Count*22+26,Pine,12);  // ↳ Dunkle Karte wie die Zusammenfassung der Morgenrunde, so hoch wie der Absatz.
-            for(int i=0;i<lead.Count;i++)T(lead[i],Left+14,478+22*i,Span-28,16,Milk);  // ↳ Eine Zeile je 22 Punkte.
+            for(int i=0;i<lead.Count;i++)T(lead[i],Left+14,478+22*i,Span-28,leadSize,Milk,exact:true);  // ↳ Eine Zeile je 22 Punkte, alle im Grad des Absatzes.
         }else{  // ↳ Mit Auswahl oder gespeicherter Zone stehen alle Aufträge bereit.
             string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
             for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length

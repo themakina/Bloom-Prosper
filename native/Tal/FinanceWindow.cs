@@ -307,9 +307,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(b.Spec.Name+"  № "+b.Id,546,y+22,243,18,Ink);  // ↳ Ruft T auf
             LinkButton(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);  // ↳ Verweis zum Aufbau wie „Ansehen“ in Hofübersicht und Tierhaltung, die Platte daneben bleibt der Verkauf (BP-105.05).
             if(!offer.Ok){  // ↳ Ohne Angebot steht der Grund, warum der Aufbau nicht verkauft werden kann.
-                var lines=Rows(offer.Reason,455,16,true);  // ↳ Gemeinsamer Umbruch wie bei Hint.
+                var (lines,shown)=Flow(offer.Reason,455,16,true);  // ↳ Gemeinsamer Umbruch wie bei Hint, ein Grad für alle Zeilen.
                 float top=y+22-(lines.Count-1)*19/2f;  // ↳ Mitte des Grunds auf der Mitte der Zeile, eine Zeile steht so auf Höhe des Namens statt zwölf Pixel darüber (BP-105.06).
-                for(int i=0;i<lines.Count;i++)T(lines[i],950,top+i*19,455,16,Rust);  // ↳ Zeichnet jede Zeile mit 19 Pixeln Abstand.
+                for(int i=0;i<lines.Count;i++)T(lines[i],950,top+i*19,455,shown,Rust,exact:true);  // ↳ Zeichnet jede Zeile mit 19 Pixeln Abstand im Grad des Grunds.
             }  // ↳ Ende des Grunds.
             else ChoiceButton(949,y,461,41,$"{V.Owner(offer.Buyer)} bietet {Euro.Show(offer.Price)}",()=>chosenOffer=offer,  // ↳ Führt den Alternativzweig aus
                 chosenOffer==offer,size:17,control:"Restwert "+b.Id);  // ↳ Übergibt chosenOffer==offer
