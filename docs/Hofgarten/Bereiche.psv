@@ -166,7 +166,7 @@
 014|Kern|native/TalCore|Doorway Placement
 014 094 045 068|Kern|native/TalCore|BuildFees
 087 091|Kern|native/TalCore|Edition
-087 058 065 093|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
+087 058 065 093 103|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
 087|Kerntest|native/TalTests|NewsTests
 087|Clienttest|native/Tal|NewsChecks
 071 005 068 066|Kern|native/TalCore|FarmReview

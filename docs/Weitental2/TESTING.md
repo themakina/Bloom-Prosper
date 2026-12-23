@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Nachrichten zur Wetterlage im Talboten
+
+[Spielcode 2eeeffbc2f4f](https://github.com/themakina/Bloom-Prosper/commit/2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704) · [Prüfstand 910a3a70c416](https://github.com/themakina/Bloom-Prosper/commit/910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000) · [Vollständiger Prüflauf unter Linux](Tests31/Wetterlage-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Wetterlage-Linux.txt 'Nachrichten zur Wetterlage im Talboten (BP-087.02): 56 Sätze zu Trockenheit, Dauerregen, Frost, Hitze und Gewitter, Nachricht an Stelle der Erntezeile, Erntezeile in der Einzahl, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-087.02 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Nachrichten aus dem Dorf im Talboten](#nachrichten-aus-dem-dorf-im-talboten). Er hat 1389 OK-Zeilen, zwei mehr als der Lauf davor mit 1387. Neu sind `OK DORFNACHRICHTEN ZUR WETTERLAGE` und `OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN`. `OK DORFNACHRICHTEN` und `OK DORFNACHRICHTEN IM TALBOTEN` zählen jetzt 214 Sätze. Die übrigen Proben bleiben grün.
+
+- **Sätze und Auswahl.** `OK DORFNACHRICHTEN ZUR WETTERLAGE` liest 56 Sätze zu sechs Wetterlagen: Gewitterguss, Gewitter angesagt, Frost in der Nacht, Dauerregen, Hitzewelle und Trockenperiode. Jede Lage hat in jeder Jahreszeit, in der sie vorkommt, mindestens fünf Sätze, Frost nur im Frühling, Hitze und Gewitter nicht im Winter. An 67 % der Tage einer Lage steht ein Satz dazu, zwei Tage nacheinander nie derselbe. An den übrigen Tagen und ohne Lage bleibt die Nachricht wie bisher.
+- **Talbote.** Ein neuer Hof erlebt in 80 Morgen 30 mit Lage, an 7 davon steht ein Satz zur Lage im Talboten, nie einer zu einer anderen Lage. Die Probe setzt an jedem Morgen zusätzlich Preis, Hofküche, Ernte und Wetter als Meldungen des Kerns. An 31 Morgen nimmt die Nachricht den Platz der Erntezeile ein, Preis, Hofküche und Wetter weichen nie. Nach einer echten Ernte erkennt sie die Erntezeile des Kerns, bei einem Stück jetzt „Auf dem Hof wurde gestern 1 Produkt eingesammelt.“
+- **Bedienung.** `OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN` öffnet den Talboten an einem Morgen mit Frost in der Nacht. „Talbach · Am Bach wird es nach Sonnenuntergang empfindlich kalt.“ steht in zwei Zeilen, mit Preis, Hofküche, Ernte und Wetter bleiben vier Meldungen ohne Erntezeile und ohne Überlagerung, der Spielstand bleibt unverändert.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Figur tritt hinter das kleine Beet
 
 [Spielcode ce5c687692e9](https://github.com/themakina/Bloom-Prosper/commit/ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286) · [Prüfstand c0bf1829975c](https://github.com/themakina/Bloom-Prosper/commit/c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Figur-Beet-Linux.txt)

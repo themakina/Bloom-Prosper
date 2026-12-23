@@ -1492,3 +1492,5 @@ rassen|TalCore/Flock.cs|TalTests/BreedTests.cs|Rassenkern|OK RASSEN ·|Run
 testnachweisrassen|TalCore/ContentProof.cs|TalTests/BreedTests.cs|Rassenkern|OK TESTNACHWEIS RASSEN ·|Run
 rassenschutz|TalCore/Flock.cs|TalTests/PriceGuard.cs|Rassenkern|OK HÜHNERRASSEN IM PREISSCHUTZ ·|Hens
 rassenspiel|Tal/BreedPage.cs|Tal/BreedChecks.cs|Rassenspiel|OK RASSEN IM SPIEL ·|BreedChecks
+wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
+wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
