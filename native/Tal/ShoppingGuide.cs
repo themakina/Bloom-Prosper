@@ -92,6 +92,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },size:15);  // ↳ Ende von anonyme Funktion
         Button(Left,592,Span,40,"Zurück zur Route",()=>gapPage=-1,size:16,control:"Rest schließen");  // ↳ Bietet „Zurück zur Route“ als Aktion an
     }  // ↳ Ende von RemainingPanel
+    // Rest einer Einkaufsrunde, der nicht auf den Wagen passt, „1 Stück bleibt offen.“ in der Einzahl (BP-105.06).
+    internal static string LeftOpen(int n)=>$"{n} Stück {Measures.Verb(n,"bleibt","bleiben")} offen. ";  // ↳ Der Engpass folgt direkt dahinter.
     void TourPanel(){  // ↳ Definiert die Aktion TourPanel
         var jobs=V.Player.Jobs;  // ↳ Initialisiert jobs mit V.Player.Jobs
         if(ShoppingNow){  // ↳ Führt den Zweig aus, wenn ShoppingNow
@@ -149,7 +151,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(route.Picks.Length==0)Hint(route.Left==0?"Alles eingepackt. Weiter zur Kasse.":"Prüfe Vorrat, Kapazität und Wagenlimit.",Left,358,Span,Ink,17,22);  // ↳ Ruft Hint auf, falls route.Picks.Length==0
         T($"Gesamt   {Euro.Show(bill.Cost)}   ·   {Metric(bill.Grams/1000d)} kg   ·   {Metric(bill.Millilitres/1000d)} l",Left,458,Span,17,Ink);  // ↳ Ruft T auf
         bool shortLoad=route.Left!=0,ready=route.Block=="";  // ↳ Legt shortLoad, ready vom Typ bool an
-        string info=!ready?route.Block:shortLoad?$"{route.Left} Stück bleiben offen. "+route.Shortage:  // ↳ Initialisiert info mit je nach !ready entweder route.Block oder shortLoad?$"{rout…
+        string info=!ready?route.Block:shortLoad?LeftOpen(route.Left)+route.Shortage:  // ↳ Sperrgrund, sonst der offene Rest mit passendem Verb und der Engpass, sonst die Kasse nach Zahlung.
             $"Nach Zahlung {Euro.Show(F.Money-bill.Cost)}. Du bestätigst den Kauf selbst an der Kasse.";  // ↳ Ergänzt den Wert für info
         Hint(info,Left,488,Span,ready&&!shortLoad?Fade:Rust,15,17);  // ↳ Ruft Hint auf
         if(shortLoad)SwitchButton(Left,539,169,38,splitTour?"Teilkauf erlaubt":"Teilkauf prüfen",()=>{  // ↳ Ruft SwitchButton auf, falls shortLoad

@@ -12,6 +12,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void PickEstimate(int index){  // ↳ Definiert die Aktion PickEstimate
         comparing=index;singleTour=false;advice="";  // ↳ Setzt comparing auf index
     }  // ↳ Ende von PickEstimate
+    // Ernte, die auf dem Beet bleibt, „1 Stück bleibt stehen“ in der Einzahl (BP-105.06).
+    internal static string StillStanding(int n)=>$"{n} Stück {Measures.Verb(n,"bleibt","bleiben")} stehen";  // ↳ „Stück“ bleibt gleich, das Verb folgt der Zahl.
     void ShowLoad(GardenRun run){  // ↳ Definiert die Aktion ShowLoad
         if(folded||run.Options.Count==0)return;  // ↳ Beendet den Aufruf, falls folded||run.Options.Count==0
         if(comparing>=run.Options.Count)PickEstimate(0);  // ↳ Ruft PickEstimate mit 0 auf, falls comparing>=run.Options.Count
@@ -50,7 +52,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         double saved=actual.Minutes-selected.Minutes;  // ↳ Initialisiert saved mit actual.Minutes-selected.Minutes
         string benefit=selected.Quantity!=actual.Quantity?$"+{selected.Quantity-actual.Quantity} Stück":  // ↳ Initialisiert benefit mit je nach selected.Quantity!=actual… entweder $"+{selected… oder Math.Abs(saved)<…
             Math.Abs(saved)<.5?"Gleiche Dauer":$"{Math.Abs(Math.Round(saved))} min "+(saved>0?"schneller":"länger");  // ↳ Verknüpft die Teilausdrücke mit <
-        string result=selected.Standing>0?$"{selected.Standing} Stück bleiben stehen":  // ↳ Initialisiert result mit je nach selected.Standing>0 entweder $"{selected… oder comparing>0?benef…
+        string result=selected.Standing>0?StillStanding(selected.Standing):  // ↳ Was auf dem Beet bleibt, „1 Stück bleibt stehen“ in der Einzahl, sonst der Vergleich oder „Nach der Ernte“.
             comparing>0?benefit:"Nach der Ernte";  // ↳ Verknüpft die Teilausdrücke mit >
         T(result,x+17,foot+3,218,16,selected.Standing>0?Coral:Milk);  // ↳ Ruft T auf
         T($"Lager   ·   {free} frei",x+225,foot+3,150,16,Sub,false,false,true);  // ↳ Ruft T auf

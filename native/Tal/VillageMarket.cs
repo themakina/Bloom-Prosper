@@ -347,6 +347,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             App.Tell($"Folge ab Tag {next} mit neuer Preisprüfung. Erst die Zusage bindet dich.");  // ↳ Die normale Wettbewerbsprüfung bleibt für diesen Abschluss vollständig aktiv.
         },blocked:block,advice:"Öffnet ein neues Angebot mit aktueller Preisgrundlage. Die laufende Vereinbarung bleibt unverändert.");  // ↳ Die Vorschau selbst bucht nichts.
     }  // ↳ Ende der Vorbelegung.
+    // Fehlmengen im Vertragsfenster und im Marktauftrag. Das Verb folgt der Zahl: „danach fehlt 1“, „Tag 5 fehlt 1 mehr“,
+    // „Es fehlt 1 Stück dieser Güte im Lager.“ (BP-105.06).
+    internal static string TripGap(int needed,int missing,string rest)=>$"Teilernte +{needed} · danach {Measures.Verb(missing,"fehlt","fehlen")} {missing} · noch {rest} Min.";  // ↳ Rest nach einer möglichen Teilernte am Abholabend.
+    internal static string Displaced(int day,int units)=>$"Tag {day} {Measures.Verb(units,"fehlt","fehlen")} {units} mehr";  // ↳ Was ein früherer Abend einer anderen Zusage wegnimmt.
+    internal static string GradeGap(int n)=>$"Es {Measures.Verb(n,"fehlt","fehlen")} {n} Stück dieser Güte im Lager.";  // ↳ Marktauftrag mit zu wenig Ware der verlangten Güte.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
         DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
@@ -382,7 +387,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
                 DealTripLine=trip.MissingAfter==0?$"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.":  // ↳ Eine volle Runde kann den Abend noch decken.
                     trip.Minutes==null?$"Teilernte offen · bis Mitternacht {rest} Min.":  // ↳ Bei ungeklärtem Weg keine präzise Teilabholung versprechen.
-                    $"Teilernte +{trip.Needed} · danach fehlen {trip.MissingAfter} · noch {rest} Min.";  // ↳ Der zusätzliche Erlös hebt die Fehlmenge nicht auf.
+                    TripGap(trip.Needed,trip.MissingAfter,rest);  // ↳ Der zusätzliche Erlös hebt die Fehlmenge nicht auf, „danach fehlt 1“ in der Einzahl.
                 T(DealTripLine,263,642,475,16,trip.MissingAfter>0?Ochre:Milk);  // ↳ Restlücke und Zeit stehen getrennt vom vorhandenen Hausbestand.
                 DealTimeLine=trip.Minutes is {} minutes  // ↳ Ein unklarer Weg bekommt keinen Zeitwert.
                     ?$"{(trip.Tight?"Zeit knapp":"Eigene Runde")}   ·   Ernte und Rückweg ca. {minutes:0.#} Min."  // ↳ Die Dauer der möglichen Runde ist keine harte Sperre.
@@ -429,7 +434,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(DealSummary,263,381,475,17,Milk);  // ↳ Vor der Unterschrift stehen Erlös und Bonus zusammen im Angebot.
         T($"Strafe bei Fehlmenge je Termin {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Die Buchungsgrenze führt nicht zu einer Vertragsstrafe.
         DealTable(q.Schedule,q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
-        if(q.DisplacedDay>0)DealConflict=$"Tag {q.DisplacedDay} fehlen {q.DisplacedUnits} mehr";  // ↳ Die Auswahl eines früheren Abends kann eine andere Zusage verschlechtern.
+        if(q.DisplacedDay>0)DealConflict=Displaced(q.DisplacedDay,q.DisplacedUnits);  // ↳ Die Auswahl eines früheren Abends kann eine andere Zusage verschlechtern, „fehlt 1 mehr“ in der Einzahl.
         Button(235,622,533,51,q.DisplacedDay>0?$"Zusagen? {DealConflict}":q.Schedule.Spot?"Vertrag schließen · Tagespreis":q.AllowPartial?$"Vertrag schließen · {Euro.Show(q.Price/q.Units)} je Stück":  // ↳ Ein eigenes Risikoversprechen ersetzt die unbedingte Zusage.
             $"Vertrag schließen   ·   {Euro.Show(q.Price)}"+(once?"":" je Abholung"),()=>{  // ↳ Bestätigt nur das tatsächlich angezeigte Angebot.
                 if(App.Panel!="village"||!dealView||DisplayDeal!=null||draftBuyer!=q.Buyer||dealStamp!=key||OfferKey()!=key){  // ↳ Sperrt auch einen geänderten Entwurf vor dem nächsten Bildaufbau.
@@ -529,7 +534,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else T("Selbst liefern oder Mira im Handel buchen (18 € je Schicht).",237,527,530,17,Fade);  // ↳ Ende von Bedingung V.Shift
         string info=deal!=null?$"{V.Courier(o).Name} holt am Dorfmarkt ab   ·   {Measures.Show(Decimals.From(deal.Metres),Unit.Metre)}   ·   ca. {deal.Minutes:0} min":  // ↳ Initialisiert info mit je nach deal!=null entweder $"{V.Courier(o)… oder V.Selling?"Ein…
             V.Selling?"Ein Verkauf ist bereits unterwegs.":V.IngredientHeld(o.K,o.Grade)?"Die Küche benötigt diese Charge.":  // ↳ Ergänzt den Wert für info
-            free<o.N?$"Es fehlen {o.N-free} Stück dieser Güte im Lager.":  // ↳ Verknüpft die Teilausdrücke mit <
+            free<o.N?GradeGap(o.N-free):  // ↳ Zu wenig Ware dieser Güte, „Es fehlt 1 Stück“ in der Einzahl.
             seller.Jobs.Count>0||seller.Next!=null||S.Earth!=null?"Erst laufende Arbeiten abschließen.":"Prüfe Schicht und Wege zum Markt.";  // ↳ Verknüpft die Teilausdrücke mit ||
         T(info,237,575,530,18,deal!=null?Ink:Rust);  // ↳ Ruft T auf
         Button(235,603,533,51,deal!=null?$"Lieferung starten   ·   {Euro.Show(o.Reward)}":"Lieferung nicht verfügbar",()=>{  // ↳ Bietet „Lieferung starten“ als Aktion an

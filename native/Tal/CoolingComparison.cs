@@ -11,6 +11,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void StartComparison(ColdRoom current){  // ↳ Definiert die Aktion StartComparison
         trialMode=current.Mode;trialLimit=current.Ceiling;trialKey=null;FreightTab(9);  // ↳ Setzt trialMode auf current.Mode
     }  // ↳ Ende von StartComparison
+    // Ware, die von der Kühlung im Schuppen profitiert, „1 Stück profitiert“ in der Einzahl (BP-105.06).
+    internal static string CoolGain(int n)=>$"{n} Stück {Measures.Verb(n,"profitiert","profitieren")}. Je drei Kühlpunkte verlängern die Haltbarkeit um einen Tag.";  // ↳ Zahl, Verb und die Regel der Kühlpunkte.
     void CoolingComparison(){  // ↳ Definiert die Aktion CoolingComparison
         if(V.Cold(fridge) is not {} current){FreightTab(1);return;}  // ↳ Führt den Zweig aus, wenn V.Cold(fridge) is not {} current
         var key=(V,V.Revision,fridge,trialLimit);  // ↳ Initialisiert key mit (V,V.Revision,fridge,trialLimit)
@@ -48,7 +50,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             need>trialLimit?$"Zum Limit fehlen {Euro.Show((need-trialLimit)/100m)}. Ohne Deckung bleibt die Zelle aus.":  // ↳ Verknüpft die Teilausdrücke mit >
             q.Cost>q.Available?$"In der Hofkasse fehlen {Euro.Show(q.Cost-q.Available)} für diesen Schuppen.":  // ↳ Verknüpft die Teilausdrücke mit >
             !q.Enabled?"Die Buchungsgrenze verhindert weitere Ausgaben.":  // ↳ Ergänzt den Wert für reason
-            $"{q.Eligible} Stück profitieren. Je drei Kühlpunkte verlängern die Haltbarkeit um einen Tag.";  // ↳ Ergänzt den Wert für reason
+            CoolGain(q.Eligible);  // ↳ Ware mit weiterem Kühlbedarf, „1 Stück profitiert“ in der Einzahl.
         Hint(reason,805,601,594,Sub,17,22);  // ↳ Ruft Hint auf
         T($"Weitere Schuppen mit Stromausfall   ·   {option.OtherStops}",805,668,598,17,option.OtherStops>0?Ochre:Ice,false,true);  // ↳ Ruft T auf
         T("Strom am Hof zählt nur laufende Anlagen. Abrechnung um Mitternacht.",171,748,622,16,Fade);  // ↳ Ruft T auf

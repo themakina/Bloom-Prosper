@@ -30,7 +30,7 @@ public sealed partial class Valley  // ↳ Ergänzt BuildReview um public sealed
         string advice=Player.Jobs.Any(j=>q.Id>0&&j.Id==q.Id&&AssemblyJob(j.Tool))?"Die Arbeit läuft. Prüfe den Bedarf erneut, wenn die Figur fertig ist.":  // ↳ Vermeidet eine zweite Aufforderung zum Montieren.
             site.Kind=="yard"&&PendingPurchase?.Yard==q.Id?"Schließe die Lieferung an diese Baustelle ab.":  // ↳ Bis zum Entladen sperrt die Lieferung die Montage.
             site.Kind=="yard"&&q.Block==""?"Der nächste Schritt ist bereit. Wähle Montieren auf der Baustelle.":  // ↳ Verweist bei vollständig bereitgelegten Teilen auf die ausführbare Aktion.
-            rows.FirstOrDefault(p=>p.Buy>p.Shelf) is {} scarce?$"Im Markt fehlen {scarce.Buy-scarce.Shelf} × {RangeGoods[scarce.Key].Name}. Prüfe den nächsten Schritt.":  // ↳ Zeigt welche Packung am Regal fehlt.
+            rows.FirstOrDefault(p=>p.Buy>p.Shelf) is {} scarce?$"Im Markt {Bloom.Measures.Lack(scarce.Buy-scarce.Shelf,RangeGoods[scarce.Key].Name)}. Prüfe den nächsten Schritt.":  // ↳ Zeigt welche Packung am Regal fehlt, eine mit „fehlt“.
             due>F.Money?$"Zum Einkauf fehlen {Bloom.Euro.Show(due-F.Money)}. Prüfe den nächsten Schritt oder verkaufe Ernte.":  // ↳ Nennt die Deckungslücke einschließlich einer noch offenen Baugebühr.
             site.Kind!="yard"?(q.Fee>0?"Wähle einen freien Platz. Eigenbau steckt ihn gegen die Baugebühr ab. Der Auftrag baut sofort.":  // ↳ Weitere Gewächshäuser und Schuppen kosten schon beim Abstecken.
                 "Wähle einen freien Platz. Eigenbau steckt ihn kostenlos ab. Der Auftrag baut sofort."):  // ↳ Erklärt den Unterschied zwischen Planung und Direktkauf.

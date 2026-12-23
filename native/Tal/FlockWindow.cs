@@ -11,6 +11,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // Sperrgrund beim Füttern ohne genug Futter im Lager. Verb und Portion folgen der fehlenden Menge (BP-105.06).
     internal static string FeedShortage(int missing)=>(missing==1?"Es fehlt 1 Portion":$"Es fehlen {missing} Portionen")+" Futter. Kaufe sie im Fachmarkt.";  // ↳ Etwa „Es fehlt 1 Portion Futter.“
+    // Hinweis im Hühnerstall, wenn die Eier nicht ins Lager passen. Verb und Platz folgen der Zahl (BP-105.06).
+    internal static string EggRoom(int n)=>$"Für alle Eier {Measures.Verb(n,"fehlt","fehlen")} {Many(n,"freier Platz","freie Plätze")} im Lager.";  // ↳ Etwa „Für alle Eier fehlt 1 freier Platz im Lager.“
     void PoultryWindow(Site coop)  // ↳ Definiert die Aktion PoultryWindow
     {  // ↳ Beginn von PoultryWindow
         int index=S.Flocks.FindIndex(f=>f.Id==coop.Id);  // ↳ Initialisiert index mit S.Flocks.FindIndex(f=>f.Id==coop.Id)
@@ -122,7 +124,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             thirsty?"Heute reicht das Wasser nicht mehr. Morgen füllt sich der Brunnen.":  // ↳ Ergänzt den Wert für tip
             feedDue>wheat?$"Kaufe noch {feedDue-wheat} × Weizen für die heutige Fütterung.":  // ↳ Verknüpft die Teilausdrücke mit >
             !supplied?"Erst mit Futter und Wasser wachsen Küken und legen Hennen Eier.":  // ↳ Ergänzt den Wert für tip
-            !space?$"Für alle Eier fehlen {V.Stock+eggs-V.Capacity} freie Plätze im Lager.":  // ↳ Ergänzt den Wert für tip
+            !space?EggRoom(V.Stock+eggs-V.Capacity):  // ↳ Zu wenig Lagerplatz für alle Eier, „fehlt 1 freier Platz“ in der Einzahl.
             n==0?"Je zwei Haushühner brauchen pro Nacht eine Portion Weizen und einen Liter Wasser. Rassen vergleichst du unter Rassen.":  // ↳ Leerer Stall: Bedarf der Hofform und Weg zu den Rassen (BP-051.03)
             eggs==Flock.NestCapacity?"Das Nest ist voll. Sammle Eier ein, damit die Hennen weiterlegen können.":  // ↳ Verknüpft die Teilausdrücke mit ==
             f.Joy<30?"Die Hennen legen erst ab 30 % Wohlbefinden. Versorgung und Pflege helfen.":  // ↳ Verknüpft die Teilausdrücke mit <

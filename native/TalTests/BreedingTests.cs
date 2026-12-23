@@ -762,7 +762,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Check(v.CanDiscardSeed(keep.Id) is {Ok:true} part&&part.Message.Contains("2 Saatportionen")&&part.Message.Contains($"{Portions(need)} {(need==1?"bleibt":"bleiben")} für geplante Aussaaten"),"Nur freie Portionen · "+v.CanDiscardSeed(keep.Id).Message);  // ↳ Prüft v.CanDiscardSeed(keep.Id) is…
         Ok(v.DiscardSeed(keep.Id));  // ↳ Ruft Ok mit v.DiscardSeed(keep.Id) auf
         Check(v.Line(keep.Id)!.Seeds==need&&v.FreeOf("pea",keep.Id)==0&&v.ChosenSeed("pea")==keep.Id&&v.ValidSeedOrders(),"Vorgemerkte Aussaat behält ihre Saat");  // ↳ Prüft „Vorgemerkte Aussaat behält ihre Saat“
-        No(v.DiscardSeed(keep.Id),"vorgemerkt","Alles vorgemerkt");  // ↳ Meldet die Ablehnung „vorgemerkt“
+        No(v.DiscardSeed(keep.Id),need==1?"Die einzige Portion ist für eine geplante Aussaat vorgemerkt.":$"Alle {Portions(need)} sind für geplante Aussaaten vorgemerkt.","Alles vorgemerkt");  // ↳ Eine Portion in der Einzahl, vorher „Alle 1 Saatportion sind … vorgemerkt“ (BP-105.06).
         v=Reload(v);EnterpriseTests.Audit(v,paid);  // ↳ Setzt v auf Reload(v)
         Done(v);  // ↳ Ruft Done mit v auf
         Check(v.StrainOf(Bed(v,a)).Id==keep.Id&&v.Line(keep.Id)!.Seeds==0&&v.ChosenSeed("pea")==0,"Aussaat nach dem Verwerfen");  // ↳ Prüft „Aussaat nach dem Verwerfen“

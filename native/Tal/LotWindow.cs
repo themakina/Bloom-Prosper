@@ -20,6 +20,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Erst der angenommene Arbeitsauftrag führt zurück auf den Hof.
         useView=null;App.Act(result);App.Open("");View.Track(V.Player);  // ↳ Folgt der beauftragten Figur ohne eine weitere Buchung.
     }  // ↳ Ende der ausdrücklichen Freigabe.
+    // Rest einer Charge nach der Lieferung ins Dorf, „1 Stück bleibt frei“ in der Einzahl (BP-105.06).
+    internal static string StaysFree(int n)=>$"{n} Stück {Measures.Verb(n,"bleibt","bleiben")} frei";  // ↳ „Stück“ bleibt gleich, das Verb folgt der Zahl.
     void UseWindow(UseView state){  // ↳ Stellt drei Wege für dieselbe Partie nebeneinander.
         var offer=state.Offer;  // ↳ Vergleicht nur beim Öffnen oder bei ausdrücklicher Aktualisierung.
         LinkButton(1195,186,232,42,"Zur Charge",()=>LeaveUses(state));  // ↳ Der Rückweg bleibt auch bei verschwundener Ware sichtbar.
@@ -45,7 +47,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             $"Erlös bei Übergabe · {Euro.Show(trip.Value)}",  // ↳ Vor der Übergabe fließt kein Geld.
             $"Weg · {Math.Ceiling(trip.Metres)} m",  // ↳ Die Strecke stammt aus der Tourplanung.
             $"Bis zur Übergabe · {Math.Ceiling(trip.Minutes)} Min.",  // ↳ Keine erfundene Rückfahrt.
-            $"{offer.Free-trip.Count} Stück bleiben frei"]:["Kein bestätigtes Angebot"],  // ↳ Ohne Abnahme bleibt der Erlös offen.
+            StaysFree(offer.Free-trip.Count)]:["Kein bestätigtes Angebot"],  // ↳ Ohne Abnahme bleibt der Erlös offen, der Rest der Charge steht mit passendem Verb.
             "Zeit bis zur letzten Übergabe. Die Ware wird erst am Ziel bezahlt.");  // ↳ Erklärt den Bezugszeitpunkt.
         var cold=offer.Cold;  // ↳ Die Kosten beziehen sich auf den Kühlraum, nicht nur auf die Charge.
         CardFor(597,"Kühlung","cold",offer.ColdBlock,cold==null?["Keine passende Einlagerung"]:[  // ↳ Nennt nur einen konkret erreichbaren Lagerort.

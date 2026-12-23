@@ -351,6 +351,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },true,ready.Block=="",size:18,control:"Vorbestellung bezahlen",  // ↳ Ende von anonyme Funktion
             advice:!any?"Noch liegt keine Vorbestellung an der Ausgabe. Das Postfach meldet die Ankunft.":ready.Block!=""?ready.Block:"Du bezahlst jetzt. Danach startest du hier die Abholung.");  // ↳ Übergibt !any?"Noch liegt keine Vorbestellung an…
     }  // ↳ Ende von PreorderPanel
+    // Abstand einer Vorbestellung zur Wunschmenge, „Zur Wunschmenge fehlt 1 Stück“ in der Einzahl (BP-105.06).
+    internal static string WishGap(int units,int wanted)=>units==wanted?"Deckt die Wunschmenge":units<wanted?$"Zur Wunschmenge {Measures.Verb(wanted-units,"fehlt","fehlen")} {wanted-units} Stück":$"{units-wanted} Stück mehr als gewünscht";  // ↳ Gleich, zu wenig oder mehr als gewünscht.
     internal (string State,string Detail) ShelfOption(ShelfPlan plan){  // ↳ Stellt die Ausgabe der regulären Regalprognose gegenüber, ohne Bestände zusammenzuzählen.
         string key=plan.Key;int wanted=plan.Wanted;  // ↳ Bezieht den Vergleich auf die ausgewählte Packung.
         if(deliverySite!=0)return ("Baustellenlieferung","Vorbestellungen sind nur für die Abholung am Fachmarkt möglich.");  // ↳ Bietet bei Direktlieferungen keine Abholung als Bauauftrag an.
@@ -360,7 +362,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende des Preisvergleichs.
         if(V.PreorderOf(key) is {} p){  // ↳ Bezahlte oder verfallene Vorbestellungen verschwinden aus dieser Abfrage.
             string when=p.Ready?$"abholbereit bis Tag {p.Until}":$"Lieferung für Tag {p.Due} geplant";  // ↳ Berücksichtigt den tatsächlichen Termin einschließlich Verschiebungen.
-            string rest=p.Units==wanted?"Deckt die Wunschmenge":p.Units<wanted?$"Zur Wunschmenge fehlen {wanted-p.Units} Stück":$"{p.Units-wanted} Stück mehr als gewünscht";  // ↳ Vergleicht nur mit der zugesagten Menge.
+            string rest=WishGap(p.Units,wanted);  // ↳ Vergleicht nur mit der zugesagten Menge, „fehlt 1 Stück“ in der Einzahl.
             return ($"Vorbestellt · {p.Units} Stück · {Euro.Show(p.Price)} bei Abholung · {when}",rest+Saving(p.Units,p.Price));  // ↳ Der bestätigte Betrag gilt auch nach Ende des Angebots.
         }  // ↳ Ende der Lieferzusage.
         if(V.PendingPurchase is {FromShop:true} order&&order.Lines.Find(l=>l.Key==key) is {} line){  // ↳ Ein bezahlter Posten wird nicht erneut als offene Vorbestellung angeboten.

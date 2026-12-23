@@ -89,9 +89,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 seed[crop]=seed.GetValueOrDefault(crop)+row.Units*(item.Kind==SupplyKind.Saatgut?1:6);  // ↳ Setzt seed[crop] auf seed.GetValueOrDefault(crop)+row.Units*…
             }else if(row.Units>Spare(row.Key)){  // ↳ Ende von Bedingung item.Kind is SupplyKind.Saatgut…
                 int spare=Math.Max(0,Spare(row.Key));  // ↳ Initialisiert spare mit den größeren Wert aus (0,Spare(row.Key))
-                return item.Kind==SupplyKind.Küche?$"{item.Name} · nur {spare} leere Gläser sind frei.":  // ↳ Liefert je nach item.Kind==SupplyKind… entweder $"{item.Name} ·… oder $"{item.Name} ·…
+                return item.Kind==SupplyKind.Küche?(spare==1?$"{item.Name} · nur 1 leeres Glas ist frei.":$"{item.Name} · nur {spare} leere Gläser sind frei."):  // ↳ Freie Gläser für die Rückgabe, ein Glas in der Einzahl.
                     IsTradeVariety(row.Key)?$"{item.Name} · nur {Portions(spare)} dieser Sorte {(spare==1?"ist":"sind")} frei. Vorgemerkte Aussaat bleibt am Hof.":  // ↳ Nennt bei Sorten die freie Saat der Linie.
-                    $"{item.Name} · nur {spare} Stück liegen unverbraucht und frei im Hauslager.";  // ↳ Vervollständigt den Rückgabewert von Shortfall
+                    $"{item.Name} · nur {spare} Stück {Measures.Verb(spare,"liegt","liegen")} unverbraucht und frei im Hauslager.";  // ↳ Sonst freie Ware im Hauslager, ein Stück mit „liegt“.
             }  // ↳ Ende von Bedingung row.Units>Spare(row.Key)
         }  // ↳ Ende von Schleife über rows
         foreach(var (crop,portions) in seed)  // ↳ Setzt Shortfall fort
@@ -118,7 +118,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!Returnable(row.Key))return Refuse($"{item.Name} · vom Umtausch ausgeschlossen.");  // ↳ Werkzeuge bleiben auf dem Hof. Wie „… · kein Beleg“ ohne Verb, das auch zu Saatgutsiebe passen müsste. Bis zum 23.12. „… ist vom Umtausch ausgeschlossen“.
             int open=OpenReturn(row.Key);  // ↳ Initialisiert open mit OpenReturn(row.Key)
             if(open==0)return Refuse($"{item.Name} · kein Beleg aus den letzten {ReturnDays} Tagen.");  // ↳ Liefert Refuse($"{item.Name} · kein Beleg aus den…, falls open==0
-            if(row.Units>open)return Refuse($"{item.Name} · nur {open} Stück stehen auf Belegen der letzten {ReturnDays} Tage.");  // ↳ Liefert Refuse($"{item.Name} · nur {open} Stück…, falls row.Units>open
+            if(row.Units>open)return Refuse($"{item.Name} · nur {open} Stück {Measures.Verb(open,"steht","stehen")} auf Belegen der letzten {ReturnDays} Tage.");  // ↳ Mehr als auf Belegen der Frist steht, ein Stück mit „steht“.
             refund+=Unwind(row.Key,row.Units,false,receipts);  // ↳ Ergänzt refund um Unwind(row.Key,row.Units,false…
         }  // ↳ Ende von Schleife über rows
         if(Shortfall(rows) is {Length:>0} missing)return Refuse(missing);  // ↳ Liefert Refuse(missing), falls Shortfall(rows) is {Length:>0} missing
@@ -138,7 +138,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Retail!.Order=order;  // ↳ Setzt S.Retail!.Order auf order
         StartLoad(staff?Helper:Player,order);  // ↳ Ruft StartLoad auf
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"Rückgabe begonnen · {order.Total()} Stück gehen zum Fachmarkt, {Euro.Show(preview.Cost)} kommen bei der Abgabe zurück.");  // ↳ Ruft Yes auf
+        return Yes($"Rückgabe begonnen · {order.Total()} Stück {Measures.Verb(order.Total(),"geht","gehen")} zum Fachmarkt, {Euro.Show(preview.Cost)} kommen bei der Abgabe zurück.");  // ↳ Rückgabe unterwegs, ein Stück mit „geht“.
     }  // ↳ Ende von StartReturn
     // Nur rückgabefähige Waren aus dem Hauslager einplanen. Weil die Frist auf dem Weg verstreichen kann,
     // werden die Belege beim Laden erneut geprüft.

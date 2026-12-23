@@ -432,7 +432,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var now=DealQuote(terms.K,terms.Schedule,terms.AllowPartial,terms.Grade,terms.Units,terms.Buyer);  // ↳ Auch der gewählte Abnehmer muss weiterhin genau diese Konditionen anbieten.
         if(!now.Ok)return No(now.Block);  // ↳ Ruft No mit now.Block auf, falls !now.Ok
         if(now.Existing!=terms.Existing||now.DisplacedDay!=terms.DisplacedDay||now.DisplacedUnits!=terms.DisplacedUnits)return No("Die anderen Zusagen haben sich geändert. Prüfe die Termine erneut.");  // ↳ Nach einem neuen Vertrag oder einer Lageränderung erneut vergleichen.
-        if(now.DisplacedDay>0&&!acceptRisk)return No($"An Tag {now.DisplacedDay} fehlen dann zusätzlich {now.DisplacedUnits} Stück. Risiko ausdrücklich bestätigen.");  // ↳ Die Bestätigung gilt nur für den eben geprüften Nachteil.
+        if(now.DisplacedDay>0&&!acceptRisk)return No($"An Tag {now.DisplacedDay} {Measures.Verb(now.DisplacedUnits,"fehlt","fehlen")} dann zusätzlich {now.DisplacedUnits} Stück. Risiko ausdrücklich bestätigen.");  // ↳ Die Bestätigung gilt nur für den eben geprüften Nachteil, ein Stück mit „fehlt“.
         if(now.Rate!=terms.Rate||(now.Buyer,now.Units,now.Grade,now.Price,now.Penalty,now.Bonus,now.First)!=(terms.Buyer,terms.Units,terms.Grade,terms.Price,terms.Penalty,terms.Bonus,terms.First))  // ↳ Gleicht den Beleg und alle Geldbeträge vor der Unterschrift erneut ab.
             return No("Die Bedingungen haben sich geändert. Vertrag erneut prüfen.");  // ↳ Ruft No auf
         if(terms.Need!=now.Need||terms.Weeks==null||!now.Weeks.SequenceEqual(terms.Weeks))  // ↳ Auch bei gleichem Preis kann sich die Deckung eines einzelnen Termins ändern.
@@ -515,11 +515,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(fee>0)Pay("Vertragsstrafe",fee,d.K);  // ↳ Genau eine Strafe, ohne Zugriff auf den gerade gezahlten Erlös.
                 d.Missed++;  // ↳ Die fehlenden Stücke werden nicht nachgefordert.
                 string note=taken>0?$"{name} holt {taken} von {d.Units} × {good} für {Euro.Show(amount)} ab. Strafe {Euro.Show(fee)}.":  // ↳ Die Strafe gilt auch bei einer bezahlten Teilmenge.
-                    ids.Count>0&&d.Schedule.PartialFrom is int min?$"{name} braucht mindestens {min} Stück. {ids.Count} bleiben im Haus. Strafe {Euro.Show(fee)}.":  // ↳ Erklärt die ausgebliebene Teilabholung trotz vorhandener Ware.
+                    ids.Count>0&&d.Schedule.PartialFrom is int min?$"{name} braucht mindestens {min} Stück. {ids.Count} {Measures.Verb(ids.Count,"bleibt","bleiben")} im Haus. Strafe {Euro.Show(fee)}.":  // ↳ Erklärt die ausgebliebene Teilabholung trotz vorhandener Ware, ein Stück mit „bleibt“.
                     $"Lieferung an {name} fehlt, Vertragsstrafe {Euro.Show(fee)}.";  // ↳ Ohne Übergabe bleibt die bisherige Meldung bestehen.
                 ValleyDirector.Note(w,$"Tag {F.Day}: {note}");  // ↳ Im Dorf bleiben tatsächliche Abholmenge und Zahlung nachvollziehbar.
                 F.Log.Events.Add(taken>0?"Liefervertrag · "+note:  // ↳ Auch im Tagesbericht keine Teilmenge als Vollerfolg ausweisen.
-                    $"Liefervertrag · Es fehlen {d.Units-ids.Count} × {good} für {name}   ·   Strafe −{Euro.Show(fee)}");  // ↳ Bei null Übergabe den tatsächlichen Fehlbestand nennen.
+                    $"Liefervertrag · Es {Measures.Lack(d.Units-ids.Count,good)} für {name}   ·   Strafe −{Euro.Show(fee)}");  // ↳ Bei null Übergabe den tatsächlichen Fehlbestand nennen, ein Stück mit „fehlt“.
             }  // ↳ Ende der Unterscheidung nach Erfüllung.
         }  // ↳ Ende der Abrechnung für diesen Abend.
         if(spot!=null)F.Log.Events.Add($"Abholkurs · {good} · Markt {Euro.Show(spot.MarketUnit(d.Grade))} · {pickup.Units} × {Euro.Show(spot.Unit)} = {Euro.Show(pickup.Paid)}");  // ↳ Der letzte Tagesbericht bleibt auch nach Ende des Vertrags verständlich.

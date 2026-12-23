@@ -9,7 +9,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
     // Eintrag mit einem eigenen Satz statt des allgemeinen Hinweises zur Auswahl. Der Kompass nennt Blickrichtung und
     // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet und in den Fenstern der Tiere,
     // des Komposts, des Teichs, des Zuchtbuchs, des Hofrats, der Morgenrunde, des Saatbedarfs und der Routenplanung bei einem
-    // Stück in der Einzahl.
+    // Stück in der Einzahl. Das Verb danach folgt derselben Zahl, auch in Vertrag, Markt, Küche, Kühlung, Ernte und Einkauf.
     IEnumerable<int> LegibilityChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Lesbarkeit";  // ↳ Benennt Fehlermeldungen dieser Probe.
         int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
@@ -246,6 +246,27 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
             "und Es fehlt 1 Portion Futter · Scheren · 1 Portion · Teich mit 1 Portion am Regler, dem einzigen Tier und −1 Punkt · Zuchtbuch mit 1 Linie, 1 Kreuzung, 1 Hofsorte und 1 Mutation · "+  // ↳ Zweiter Teil der Zusammenfassung.
             "Hofrat mit 1 Lagerplatz frei und Transportprognose · 1 Ladung · Morgenrunde mit 1 Lagerplatz · Saatbedarf mit 1 Bereich, 1 Portion benötigt, 1 fehlt, 1 Portion bleibt offen und 1 freies Beet · "+  // ↳ Dritter Teil der Zusammenfassung.
             "Wegweiser zur Aussaat mit Es fehlt 1 · Katalog und Offenstall mit 1 Portion frei · Vorrat 1 Portion Kompost · Routenplanung mit 1 Portion Saatgut, 1 Gartenauftrag und 1 Stück passt nicht ins Lager");  // ↳ Vierter Teil der Zusammenfassung.
+
+        // 8 · Verb nach der Zahl in Fenstern (BP-105.06): Vertragsfenster, Marktauftrag, Hofküche, Vorbestellung, Hühnerstall,
+        // Partie, Freigabe von Vertragsware, kleinere Marktabnahme, Kühlung, Ernte und Einkaufsrunde. „Stück“ bleibt gleich,
+        // das Verb folgt der Zahl. Die Fenster zeichnen genau diese Sätze.
+        Must(Hud.TripGap(2,1,"12")=="Teilernte +2 · danach fehlt 1 · noch 12 Min."&&Hud.TripGap(2,3,"12")=="Teilernte +2 · danach fehlen 3 · noch 12 Min.","Teilernte · "+Hud.TripGap(2,1,"12"));  // ↳ Vorher „danach fehlen 1“.
+        Must(Hud.Displaced(5,1)=="Tag 5 fehlt 1 mehr"&&Hud.Displaced(5,2)=="Tag 5 fehlen 2 mehr","Andere Zusage · "+Hud.Displaced(5,1));  // ↳ Vorher „Tag 5 fehlen 1 mehr“.
+        Must(Hud.GradeGap(1)=="Es fehlt 1 Stück dieser Güte im Lager."&&Hud.GradeGap(4)=="Es fehlen 4 Stück dieser Güte im Lager.","Marktauftrag · "+Hud.GradeGap(1));  // ↳ Vorher „Es fehlen 1 Stück“.
+        Must(Hud.HouseGap(1,"Pflaumen")=="Am Haus fehlt 1 × Pflaumen."&&Hud.HouseGap(3,"Pflaumen")=="Am Haus fehlen 3 × Pflaumen.","Hofküche · "+Hud.HouseGap(1,"Pflaumen"));  // ↳ Vorher „Am Haus fehlen 1 ×“.
+        Must(Hud.WishGap(4,5)=="Zur Wunschmenge fehlt 1 Stück"&&Hud.WishGap(2,5)=="Zur Wunschmenge fehlen 3 Stück"&&Hud.WishGap(5,5)=="Deckt die Wunschmenge"&&  // ↳ Zu wenig und gleich viel.
+            Hud.WishGap(6,5)=="1 Stück mehr als gewünscht","Vorbestellung · "+Hud.WishGap(4,5));  // ↳ Vorher „Zur Wunschmenge fehlen 1 Stück“.
+        Must(Hud.EggRoom(1)=="Für alle Eier fehlt 1 freier Platz im Lager."&&Hud.EggRoom(3)=="Für alle Eier fehlen 3 freie Plätze im Lager.","Hühnerstall · "+Hud.EggRoom(1));  // ↳ Vorher „fehlen 1 freie Plätze“.
+        Must(Hud.StaysFree(1)=="1 Stück bleibt frei"&&Hud.StaysFree(0)=="0 Stück bleiben frei","Partie · "+Hud.StaysFree(1));  // ↳ Vorher „1 Stück bleiben frei“.
+        Must(Hud.MoreMissing(1)=="1 zusätzlich fehlt"&&Hud.AllMissing(1)=="insgesamt fehlt 1"&&Hud.MoreMissing(2)=="2 zusätzlich fehlen"&&Hud.AllMissing(3)=="insgesamt fehlen 3",  // ↳ Freigabe von Vertragsware.
+            "Freigabe von Vertragsware · "+Hud.MoreMissing(1)+" · "+Hud.AllMissing(1));  // ↳ Vorher „1 zusätzlich fehlen“ und „insgesamt fehlen 1“.
+        Must(Hud.BudgetRest(3,1)=="Etat reicht für 3 Stück · 1 bleibt frei"&&Hud.BudgetRest(3,2)=="Etat reicht für 3 Stück · 2 bleiben frei","Kleinere Abnahme · "+Hud.BudgetRest(3,1));  // ↳ Vorher „1 bleiben frei“.
+        Must(Hud.CoolGain(1).StartsWith("1 Stück profitiert. ",StringComparison.Ordinal)&&Hud.CoolGain(2).StartsWith("2 Stück profitieren. ",StringComparison.Ordinal),"Kühlung · "+Hud.CoolGain(1));  // ↳ Vorher „1 Stück profitieren“.
+        Must(Hud.StillStanding(1)=="1 Stück bleibt stehen"&&Hud.StillStanding(2)=="2 Stück bleiben stehen","Ernte · "+Hud.StillStanding(1));  // ↳ Vorher „1 Stück bleiben stehen“.
+        Must(Hud.LeftOpen(1)=="1 Stück bleibt offen. "&&Hud.LeftOpen(2)=="2 Stück bleiben offen. ","Einkaufsrunde · "+Hud.LeftOpen(1));  // ↳ Vorher „1 Stück bleiben offen“.
+        GD.Print("OK VERB IM SPIEL · Vertragsfenster mit danach fehlt 1 und Tag 5 fehlt 1 mehr · Marktauftrag mit Es fehlt 1 Stück dieser Güte · Hofküche mit Am Haus fehlt 1 × · "+  // ↳ Eigene Zeile für das Register.
+            "Vorbestellung mit Zur Wunschmenge fehlt 1 Stück · Hühnerstall mit fehlt 1 freier Platz · Partie mit 1 Stück bleibt frei · Freigabe mit 1 zusätzlich fehlt und insgesamt fehlt 1 · "+  // ↳ Fortsetzung der Zeile.
+            "Kleinere Abnahme mit 1 bleibt frei · Kühlung mit 1 Stück profitiert · Ernte mit 1 Stück bleibt stehen · Einkaufsrunde mit 1 Stück bleibt offen");  // ↳ Schluss der Zeile.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 

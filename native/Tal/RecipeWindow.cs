@@ -23,6 +23,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else OpenFreight(2);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ShowIngredient
     internal (string Pot,string Loss)? FunnelPreview {get;private set;}  // ↳ Beide sichtbaren Zeilen des aktuellen Ansatzes für die Bedienprobe.
+    // Fehlende Zutat am Haus, „Am Haus fehlt 1 × Pflaumen.“ in der Einzahl (BP-105.06).
+    internal static string HouseGap(int n,string what)=>$"Am Haus {Measures.Lack(n,what)}.";  // ↳ Die Zutat bleibt gleich, das Verb folgt der Zahl wie am Bau und im Hauslager.
     void RecipeWindow(Site kitchen){  // ↳ Definiert die Aktion RecipeWindow
         string key=checkedRecipe;  // ↳ Initialisiert key mit checkedRecipe
         int grade=checkedGrade;  // ↳ Initialisiert grade mit checkedGrade
@@ -47,7 +49,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ChoiceButton(190+212*i,305,201,48,$"{Valley.Content.Quality[q]}   ·   {n} / {g.Count}",()=>checkedGrade=q,  // ↳ Ruft ChoiceButton auf
                 grade==q,size:17,control:"Rezeptgüte "+q,advice:"Freie Menge am Haus im Verhältnis zum Bedarf je Ansatz.");  // ↳ Übergibt grade==q
         }  // ↳ Ende von Zählschleife
-        T(missing>0?$"Am Haus fehlen {missing} × {g.Ingredient}.":"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);  // ↳ Ruft T auf
+        T(missing>0?HouseGap(missing,g.Ingredient):"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);  // ↳ Fehlende Zutat in Rost, sonst „Genug freie Ware am Haus“ in Grün.
         T($"Frei   {state.Free}     ·     Gebunden am Haus   {state.Bound}     ·     Ausgelagert   {state.Away}",192,433,620,17,Ink);  // ↳ Ruft T auf
         string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":Outskirts.IsGood(g.Input)?"Im Umland sammeln":Valley.TreeFruitKey(g.Input)?"Obstsorte ansehen":"Anbau nachschlagen";  // ↳ Initialisiert source mit je nach hasLots entweder "Passende Charge… oder g.Input is "carp"…
         Button(192,463,306,44,source,()=>FromRecipe(()=>ShowIngredient(g.Input,grade)),control:"Zutat prüfen");  // ↳ Bietet „Zutat prüfen“ als Aktion an

@@ -18,13 +18,13 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         // Lager: Belegung und, aus der Kassenprognose, was heute Nacht verdirbt. Verderb macht die Zeile mindestens beachtenswert.
         int spoil=v.Forecast().Days[0].Expiring,share=v.Capacity>0?v.Stock*100/v.Capacity:100;  // ↳ Legt spoil, share vom Typ int an
         Check(by["store"].Value==$"{v.Stock} von {v.Capacity} Plätzen belegt"&&by["store"].Level==Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0)&&  // ↳ Prüft by["store"].Value==$"{v.Stock}…
-            (spoil>0)==by["store"].Cause.StartsWith($"{spoil} Stück verderben heute Nacht.",StringComparison.Ordinal),$"Lager {when}: {by["store"].Level} · {by["store"].Cause}");  // ↳ Verknüpft die Teilausdrücke mit ==
+            (spoil>0)==by["store"].Cause.StartsWith($"{spoil} Stück {Measures.Verb(spoil,"verdirbt","verderben")} heute Nacht.",StringComparison.Ordinal),$"Lager {when}: {by["store"].Level} · {by["store"].Cause}");  // ↳ Verderb nur mit Ursache, ein Stück mit „verdirbt“.
         // Aufträge getrennt nach in Arbeit, wartend und blockiert, aus derselben Liste wie im Fenster Personal.
         var open=v.OpenStaffTasks();  // ↳ Initialisiert open mit v.OpenStaffTasks()
         int running=open.Count(t=>t.Holder!=""),blocked=open.Count(t=>t.Holder==""&&!t.Wanted),waiting=open.Count(t=>t.Holder==""&&t.Wanted);  // ↳ Legt running, blocked, waiting vom Typ int an
         var tasks=by["tasks"];  // ↳ Initialisiert tasks mit by["tasks"]
         var next=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted)??open.FirstOrDefault(t=>t.Holder=="");  // ↳ Initialisiert next mit open.FirstOrDefault… oder ersatzweise open.FirstOrDefault…
-        Check(tasks.Value==(open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert")&&tasks.Level==(blocked>0?1:0)&&  // ↳ Prüft tasks.Value==(open.Count=…
+        Check(tasks.Value==(open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} {Measures.Verb(waiting,"wartet","warten")}, {blocked} blockiert")&&tasks.Level==(blocked>0?1:0)&&  // ↳ Zählt wie das Fenster Personal, ein wartender Auftrag mit „wartet“.
             tasks.Site==(next?.Site??0),$"Aufträge {when}: {tasks.Value} · {tasks.Site}");  // ↳ Verknüpft die Teilausdrücke mit ==
         var crew=v.S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];  // ↳ Initialisiert crew mit v.S.Staff?.Crew… oder ersatzweise []
         int duty=crew.Count(w=>w.OnDuty),busy=crew.Count(w=>w.OnDuty&&w.Body.Jobs.Count>0);  // ↳ Legt duty, busy vom Typ int an

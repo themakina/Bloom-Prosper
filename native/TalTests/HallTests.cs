@@ -1675,7 +1675,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         cash=v.F.Money;v.F.Items["compost"]=1;  // ↳ Setzt cash auf v.F.Money
         Drain(v);said=v.Message;v=Reload(v);  // ↳ Ruft Drain mit v auf
         Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.S.Retail!.Carried==null&&v.OpenReturn("compost")==3&&  // ↳ Prüft „fehlende Ware beendet die Rückgabe“
-              said==$"Rückgabe beendet · {Name("compost")} · nur {v.F.Items["compost"]} Stück liegen unverbraucht und frei im Hauslager."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              said==$"Rückgabe beendet · {Name("compost")} · nur {v.F.Items["compost"]} Stück {Measures.Verb(v.F.Items["compost"],"liegt","liegen")} unverbraucht und frei im Hauslager."&&  // ↳ Der eine übrige Sack mit „liegt“, vorher stand hier „1 Stück liegen“.
               v.Returnables().Single() is {Units:var spare,Open:3}&&spare==v.F.Items["compost"],"fehlende Ware beendet die Rückgabe");  // ↳ Ruft v.Returnables().Single auf
         // Ein für ein vorgemerktes Beet benötigter Sack bleibt auf dem Hof.
         int bags=v.F.Items["compost"];  // ↳ Initialisiert bags mit v.F.Items["compost"]

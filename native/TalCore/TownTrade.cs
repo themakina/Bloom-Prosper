@@ -134,7 +134,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             string bad=good==null||grade==""||p.N<1?"Wähle Ware, Güte und Menge.":  // ↳ Unvollständige Auswahl.
                 grp==null||town.Factor(grp,false)==0?$"{name} kauft in {town.Name} niemand.":  // ↳ Passt nicht zum Ort.
                 lines.Any(l=>l.K==p.K&&l.Q==p.Q)?$"{name} in Güte {grade} ist schon gewählt.":  // ↳ Jede Ware und Güte einmal.
-                p.N>free?(free==0?$"Von {name} in Güte {grade} ist nichts frei.":$"Von {name} in Güte {grade} sind nur {free} Stück frei."):"";  // ↳ Nur ungebundene Ware.
+                p.N>free?(free==0?$"Von {name} in Güte {grade} ist nichts frei.":$"Von {name} in Güte {grade} {Measures.Verb(free,"ist","sind")} nur {free} Stück frei."):"";  // ↳ Nur ungebundene Ware, ein Stück mit „ist“.
             if(bad!=""){if(issue=="")issue=bad;continue;}  // ↳ Erster Fehler zählt.
             int before=TownSold(town,grp!,F.Day)+used.GetValueOrDefault(grp!);  // ↳ Was der Ort von dieser Gruppe heute schon hat.
             int room=Math.Max(0,town.Appetite(grp!,TownMarket(town,F.Day))-before);  // ↳ Was er noch nimmt.

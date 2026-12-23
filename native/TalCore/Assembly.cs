@@ -127,7 +127,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return new PartCount(key,entry.Value*units,installed,staged,waiting,cargo,home,fromShop,next.Parts.GetValueOrDefault(key));  // ↳ Liefert ein neues Objekt vom Typ PartCount
         }).ToArray();  // ↳ Ende von anonyme Funktion
         var missing=details.FirstOrDefault(p=>p.Next>p.Staged);  // ↳ Initialisiert missing mit den ersten Treffer oder den Standardwert aus details
-        string block=missing!=null?$"Am Bau fehlen {missing.Next-missing.Staged} × {RangeGoods[missing.Key].Name}.":"";  // ↳ Initialisiert block mit je nach missing!=null entweder $"Am Bau fehlen… oder ""
+        string block=missing!=null?$"Am Bau {Measures.Lack(missing.Next-missing.Staged,RangeGoods[missing.Key].Name)}.":"";  // ↳ Was dem nächsten Bauschritt am Bau fehlt, ein Teil mit „fehlt“, sonst leer.
         string label=next.Name+(units>1?$" · Feld {1+step%units} von {units}":"");  // ↳ Initialisiert label mit next.Name+(units>1?$" · Feld {1…
         double duration=recipe.Steps.Select((s,i)=>s.Seconds*Math.Clamp((i+1)*units-step,0,units)).Sum();  // ↳ Initialisiert duration mit die Summe für recipe.Steps.Select((s,i)=>s.Seconds*Math…
         decimal fee=BuildFee(site.Outline,id);  // ↳ Eine Baustelle zählt sich für die Gebühr nicht selbst mit.

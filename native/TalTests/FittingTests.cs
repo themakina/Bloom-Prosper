@@ -44,7 +44,7 @@ static class FittingTests  // ↳ Probe der Einbauten im Kern
         var rack=Row(v,shed.Id,"fit:innen.regal");var gutter=Row(v,shed.Id,"fit:modul.trauf");  // ↳ Beide Einbauten am Schuppen.
         Check(!rack.Ready&&rack.Reason=="Im Hauslager fehlen 2 × Lärchenleisten. Bauteile gibt es im Fachmarkt."&&  // ↳ Nennt Menge, Teil und Bezugsquelle.
             rack.Needs=="2 × Lärchenleisten · 1 × Stahlprofile"&&!gutter.Ready&&rack.Minutes==0&&  // ↳ Zeigt den Teilebedarf schon vorher.
-            gutter.Reason=="Im Hauslager fehlen 1 × Rinnenset. Bauteile gibt es im Fachmarkt."&&!Has(v,shed.Id,"unfit:innen.regal"),  // ↳ Ohne Einbau gibt es keinen Ausbau.
+            gutter.Reason=="Im Hauslager fehlt 1 × Rinnenset. Bauteile gibt es im Fachmarkt."&&!Has(v,shed.Id,"unfit:innen.regal"),  // ↳ Ein fehlendes Teil mit „fehlt“, vorher „fehlen 1 ×“. Ohne Einbau gibt es keinen Ausbau.
             "Menü ohne Teile · "+rack.Reason+" / "+gutter.Reason);  // ↳ Zeigt die tatsächlichen Texte bei einem Fehler.
         var cistern=Row(v,pump,"fit:netz.speicher");  // ↳ Zisterne an der Regenstation.
         Check(!cistern.Ready&&cistern.Reason=="Im Hauslager fehlen 2 × Faltspeicher. Bauteile gibt es im Fachmarkt."&&cistern.Needs=="2 × Faltspeicher · 1 × "+Valley.Library.Cards["netz.ventil"].Component!.Label,  // ↳ Gleicher Weg zum Fachmarkt wie am Schuppen.

@@ -79,6 +79,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Erntetage.
         return sales;  // ↳ Weder Waren noch Geld noch Aufträge werden gebucht.
     }  // ↳ Ende MarketOverview.
+    // Satzbausteine der Übersicht. Das Verb folgt jeweils der Zahl davor: „1 braucht Wasser“, „1 wartet“, „1 von 6 fehlt“ (BP-105.06).
+    internal static string BedTrouble(int thirsty,int frost,int soggy)=>string.Join(", ",new[]{  // ↳ Durst, Frost und Staunässe der kritischen Beete.
+        thirsty>0?$"{thirsty} {Measures.Verb(thirsty,"braucht","brauchen")} Wasser":"",frost>0?$"{frost} {Measures.Verb(frost,"erfriert","erfrieren")} heute Nacht":"",  // ↳ Je Ursache nur mit mindestens einem Beet.
+        soggy>0?$"{soggy} {Measures.Verb(soggy,"steht","stehen")} im Wasser":""}.Where(x=>x!=""))+".";  // ↳ Mit Komma getrennt, ein Punkt am Ende.
+    internal static string TaskTally(int running,int waiting,int blocked)=>$"{running} in Arbeit, {waiting} {Measures.Verb(waiting,"wartet","warten")}, {blocked} blockiert";  // ↳ Zeile „Offene Aufträge“.
+    internal static string DealGap(int missing,int required)=>$"{missing} von {required} {Measures.Verb(missing,"fehlt","fehlen")}";  // ↳ Fehlmenge eines Abholabends, mit und ohne Nachtgefahr.
     public IReadOnlyList<OverviewLine> Overview(){  // ↳ Definiert Overview mit Rückgabetyp IReadOnlyList<OverviewLine>
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
 
@@ -104,7 +110,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var worst=F.Tiles.FirstOrDefault(FrostThreat)??F.Tiles.FirstOrDefault(t=>Waterlogged(t))??F.Tiles.FirstOrDefault(Thirsty);  // ↳ Initialisiert worst mit F.Tiles.FirstOrDefau… oder ersatzweise F.Tiles.FirstOrDefau…
         lines.Add(new("plants","Kritische Pflanzen",critical==0?"keine":critical==1?"1 Beet":$"{critical} Beete",critical==0?0:frost+soggy>0?2:1,  // ↳ Ergänzt new("plants","Kritische… in lines
             critical==0?"Kein Beet braucht jetzt Wasser, Vlies oder Abfluss.":  // ↳ Übergibt critical==0?"Kein Beet braucht jetzt…
-                string.Join(", ",new[]{thirsty>0?$"{thirsty} brauchen Wasser":"",frost>0?$"{frost} erfrieren heute Nacht":"",soggy>0?$"{soggy} stehen im Wasser":""}.Where(x=>x!=""))+".",  // ↳ Verknüpft die Teilausdrücke mit +
+                BedTrouble(thirsty,frost,soggy),  // ↳ Durst, Frost und Staunässe je Beet, eins mit „braucht“, „erfriert“ und „steht“.
             frost>0?"chain:frost":soggy>0?"chain:wet":"plants"){Site=worst?.Id??0});  // ↳ Übergibt frost>0?"chain:frost":soggy>0?"chain:wet":…
 
         // Aufträge aus derselben Liste wie im Fenster Personal: in Arbeit ist, was jemand hält (auch du), blockiert, was
@@ -120,7 +126,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {(waiting==1?"1 Auftrag wartet":$"{waiting} Aufträge warten")}.":"Alle Angestellten sind verfügbar.","staff"){Person=who?.Key??""});  // ↳ Verknüpft die Teilausdrücke mit &&
 
         var stuck=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted);  // ↳ Initialisiert stuck mit den ersten Treffer oder den Standardwert aus open
-        lines.Add(new("tasks","Offene Aufträge",open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert",blocked>0?1:0,  // ↳ Ergänzt new("tasks","Offene Aufträge"… in lines
+        lines.Add(new("tasks","Offene Aufträge",open.Count==0?"keine offen":TaskTally(running,waiting,blocked),blocked>0?1:0,  // ↳ Offene Aufträge, einer mit „wartet“.
             stuck!=null?$"{stuck.Title}: {stuck.Kept}."+(blocked>1?$" Dazu {blocked-1} weitere.":""):  // ↳ Übergibt stuck!=null?$"{stuck.Title}: {stuck.Kept}…
                 waiting>0?(crew.Count==0?"Ohne Personal erledigst du die Aufträge selbst.":"Das Personal kann alle wartenden Aufträge übernehmen."):  // ↳ Verknüpft die Teilausdrücke mit >
                 running>0?"Alle offenen Aufträge sind in Arbeit.":"Nichts wartet auf eine Hand.",  // ↳ Verknüpft die Teilausdrücke mit >
@@ -139,14 +145,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int level=risk.Balance<0&&risk.Day-F.Day<=warningDays?2:1;  // ↳ Ferne Lücken und noch ausstehende Ernten bleiben Hinweise.
             string value=$"{transit} · {good} · {contract.Schedule.Label(risk.Week)}, Tag {risk.Day}"+(gap!=null?" · Lieferengpass":"");  // ↳ Trennt den gefährdeten Abholtag von den eingehenden Lieferungen.
             string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
-                ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.
+                ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {DealGap(-risk.Balance,risk.Required)}. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht, ein fehlendes Stück mit „fehlt“.
                 :$"Nur {risk.Stock} von {risk.Required} im Lager. Noch {risk.Required-risk.Stock} der {risk.Growing} erwarteten Stück rechtzeitig einlagern.";  // ↳ Weist den Anteil aus, der noch geerntet und zum Hof gebracht werden muss.
             if(weeks.FirstOrDefault(w=>w.NightRisk>0) is {} night){  // ↳ Schon vor einer späteren Lücke kann die heutige Nacht eine Ernte gefährden.
                 string forecastRisk=night.WarnFrost  // ↳ Stellt die Gefährdung der heutigen Nacht getrennt von bereits fehlender Ware dar.
                     ?$"Heute {(night.WarnWater?"Frost und Durst":"Frost")} · {night.NightRisk} Stück für {contract.Schedule.Label(night.Week)} gefährdet."  // ↳ Zählt auch bei zwei Ursachen jedes gefährdete Stück nur einmal.
                     :$"{contract.Schedule.Label(night.Week)} braucht heute Wasser für {night.NightRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
                 cause=risk.Balance<0  // ↳ Die rechnerische Fehlmenge enthält keinen nur möglichen Wasserausfall.
-                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {forecastRisk}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
+                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {DealGap(-risk.Balance,risk.Required)}. {forecastRisk}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe, ein fehlendes Stück mit „fehlt“.
                     :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {forecastRisk}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
             }  // ↳ Ende des Hinweises auf die heutige Pflege.
             lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Terminen.
@@ -164,7 +170,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int stock=Stock,room=Capacity,spoil=forecast.Days[0].Expiring;  // ↳ Legt stock, room, spoil vom Typ int an
         int share=room>0?stock*100/room:100;  // ↳ Initialisiert share mit je nach room>0 entweder stock*100/room oder 100
         lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0),  // ↳ Ergänzt new("store","Lager",$"{stock}… in lines
-            spoil>0?$"{spoil} Stück verderben heute Nacht. Verkaufen, verarbeiten oder kühlen rettet sie.":  // ↳ Übergibt spoil>0?$"{spoil} Stück verderben heute…
+            spoil==1?"1 Stück verdirbt heute Nacht. Verkaufen, verarbeiten oder kühlen rettet es.":spoil>0?$"{spoil} Stück verderben heute Nacht. Verkaufen, verarbeiten oder kühlen rettet sie.":  // ↳ Verderb heute Nacht, ein Stück mit „verdirbt“ und „es“.
             share>=90?"Das Lager ist fast voll. Verkaufen oder verarbeiten schafft Platz.":share>=75?"Das Lager füllt sich.":"Im Lager ist Platz.","store"));  // ↳ Verknüpft die Teilausdrücke mit >=
 
         // Erwartete Stück aus derselben Rechnung wie die Seite Ursachen. Reife Beete führen zur Ernte, sonst führt

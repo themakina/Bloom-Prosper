@@ -253,7 +253,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 .Where(l=>l.Units>0).ToList();  // ↳ Ergänzt die Argumente von shop.List.Select(l=>l…
         }  // ↳ Ende von Bedingung q.Yard==0&&shop.List.Count>0
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück warten am Fachmarkt.");  // ↳ Ruft Yes auf
+        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück {Measures.Verb(shop.Order.Total(),"wartet","warten")} am Fachmarkt.");  // ↳ Bezahlt, die Ware wartet am Fachmarkt, ein Stück mit „wartet“.
     }  // ↳ Ende von BookPurchase
     internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";  // ↳ SupplyJob liefert tool is "collect_goods" or "receive_goods"
     static (int Kg,int Litres) Dimensions(int limit)=>limit switch{  // ↳ Dimensions liefert den passenden Fall für limit
@@ -410,11 +410,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(o.Delivered==o.Total()){  // ↳ Führt den Zweig aus, wenn o.Delivered==o.Total()
             S.Retail!.Order=null;  // ↳ Setzt S.Retail!.Order auf null
             return Yes(back?$"Rückgabe abgeschlossen · {job.Units} Stück abgegeben · +{Euro.Show(refund)}.":  // ↳ Ruft Yes auf
-                $"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");  // ↳ Ergänzt die Argumente von Yes
+                o.Total()==1?"Einkauf eingelagert · 1 Stück ist jetzt nutzbar.":$"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");  // ↳ Ein einzelnes Stück ohne „alle“ und mit „ist“.
         }  // ↳ Ende von Bedingung o.Delivered==o.Total()
         if(o.Repeat&&(a==Player||Shift&&S.Trips<4))StartLoad(a,o);else o.Repeat=false;  // ↳ Ruft StartLoad auf, falls o.Repeat&&(a==Player||Shift&&S.Trips<4)
-        return Yes(back?$"{job.Units} Stück zurückgegeben · +{Euro.Show(refund)} · {o.Total()-o.Delivered} warten im Hauslager.":  // ↳ Ruft Yes auf
-            $"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");  // ↳ Ergänzt die Argumente von Yes
+        return Yes(back?$"{job.Units} Stück zurückgegeben · +{Euro.Show(refund)} · {o.Total()-o.Delivered} {Measures.Verb(o.Total()-o.Delivered,"wartet","warten")} im Hauslager.":  // ↳ Rest der Rückgabe, ein Stück mit „wartet“.
+            $"{job.Units} Stück entladen · {o.Total()-o.Delivered} {Measures.Verb(o.Total()-o.Delivered,"wartet","warten")} am Abholort.");  // ↳ Rest des Einkaufs, ein Stück mit „wartet“.
     }  // ↳ Ende von Handover
     bool ValidCollection(Agent a,CollectOrder o){  // ↳ Definiert ValidCollection mit Rückgabetyp bool
         if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||  // ↳ Liefert false, falls o.Capacity is not (HandLimit or…

@@ -1830,6 +1830,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         CoolingAfterWages();  // ↳ Prüft die Kühlung in der Kassenprognose nach dem Lohn des Tages.
         CountTexts();  // ↳ Prüft Einzahl und Mehrzahl in Meldungen des Betriebs.
         FarmCounts();  // ↳ Prüft die Einzahl in Imkerei, Teich, Zuchtbuch, Obstbau, Rat und Beetprognose (BP-105.06).
+        VerbTests.Run();  // ↳ Prüft das Verb nach einer Stückzahl bei Einkauf, Rückgabe, Lager, Hofrat und Liefervertrag (BP-105.06).
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
         PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.

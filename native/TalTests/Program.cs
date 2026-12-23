@@ -148,6 +148,7 @@ if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Pr�
 if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung samt Erinnerungen, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03, BP-083.05).
 if(args.Contains("--jahresvergleich")){YearRaceTests.Run();return;}  // ↳ Prüft nur den Jahresvergleich der Höfe im Talboten: Jahresstände, Rangfolge, Anteile, Medaillen, Zeile, Meldung und Ladeprüfung (BP-086.04).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
+if(args.Contains("--verb")){VerbTests.Run();return;}  // ↳ Prüft nur das Verb nach einer Stückzahl in Fachmarkt, Lager, Hofrat und Liefervertrag (BP-105.06).
 if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--dorfgeschichten")){TaleTests.Run();return;}  // ↳ Prüft nur die Geschichten der Dorfbewohner mit Kapiteln und Bitten (BP-058.19).
 if(args.Contains("--gedaechtnis")){MemoryTests.Run();return;}  // ↳ Prüft nur das Gedächtnis der Menschen im Tal mit Gewicht und Verfall (BP-083.05).

@@ -23,35 +23,40 @@ internal sealed class FieldAdvisor : IBloomAdapter  // ↳ Definiert die Klasse 
         void Add(string module,Pulse trigger,Func<Valley,string> query,params string[] deps)  // ↳ Definiert die lokale Funktion Add
             =>registry.Register(new FieldAdvisor(module,trigger,query,deps));  // ↳ Bestimmt das Ergebnis aus registry.Register(new FieldAdvisor(module…
         Add("engine",Pulse.NewDay,v=>$"Tag {v.F.Day} · {(int)v.F.Minutes/60:00}:{(int)v.F.Minutes%60:00} Uhr");  // ↳ Ruft Add auf
-        Add("objects",Pulse.Open,v=>$"{v.S.Sites.Count(s=>s.Owner==0)} eigene Objekte · {v.S.Sites.Count(s=>s.Owner==0&&s.Kind=="stand")} Hofstände.");  // ↳ Ruft Add auf
+        Add("objects",Pulse.Open,v=>$"{Measures.Count(v.S.Sites.Count(s=>s.Owner==0),"eigenes Objekt","eigene Objekte")} · {Measures.Count(v.S.Sites.Count(s=>s.Owner==0&&s.Kind=="stand"),"Hofstand","Hofstände")}.");  // ↳ Eigene Objekte und Hofstände, eins in der Einzahl.
         Add("botany",Pulse.Condition,v=>!v.Policy("health").CanRead?"Pflanzengesundheit ist aus. Schalte sie unter Bereiche ein oder pflege das Beet von Hand.":  // ↳ Die Vorschau darf den abgeschalteten Befund nicht ausgeben.
             v.PlantAdvice() is {} p?p.Title+". "+p.Action:"Der Pflanzenrat meldet derzeit keinen dringenden Pflegefall.","climate");  // ↳ Eigene Handpflege bleibt unabhängig.
         Add("health",Pulse.NewDay,v=>v.PlantAdvice()?.Cause??"Kein akuter Befall im Pflanzenrat.","botany");  // ↳ Ruft Add auf
-        Add("lifecycle",Pulse.NewDay,v=>$"{v.F.Tiles.Count(t=>t.Crop!=""&&t.Ready)} Beete erntereif. Vor der Ernte Transport und Lager prüfen.","trace");  // ↳ Ruft Add auf
+        Add("lifecycle",Pulse.NewDay,v=>$"{Measures.Count(v.F.Tiles.Count(t=>t.Crop!=""&&t.Ready),"Beet","Beete")} erntereif. Vor der Ernte Transport und Lager prüfen.","trace");  // ↳ Erntereife Beete, eins in der Einzahl.
         Add("resources",Pulse.NewDay,v=>$"{v.S.Water.Well:0.##} l im Brunnen · {v.S.Water.Can:0.##} l in der Kanne.");  // ↳ Ruft Add auf
-        Add("production",Pulse.Stock,v=>$"{v.S.Workshops.Count} Werkstätten. Für Rezepte nur freie Zutaten verwenden.","trace");  // ↳ Ruft Add auf
+        Add("production",Pulse.Stock,v=>$"{Measures.Count(v.S.Workshops.Count,"Werkstatt","Werkstätten")}. Für Rezepte nur freie Zutaten verwenden.","trace");  // ↳ Werkstätten, eine in der Einzahl.
         Add("quality",Pulse.Stock,v=>$"{v.S.Lots.Where(l=>l.HeldSince!=0).Sum(l=>l.N)} Stück gesperrt. Chargenprüfung vor der Freigabe.");  // ↳ Ruft Add auf
-        Add("trace",Pulse.Delivered,v=>$"{v.S.Lots.Count} Chargen. {v.S.Lots.Where(l=>l.Until==v.F.Day).Sum(l=>l.N)} Stück laufen heute ab.","quality");  // ↳ Ruft Add auf
+        Add("trace",Pulse.Delivered,Trace,"quality");  // ↳ Chargen und heute ablaufende Stücke aus Trace.
         Add("finance",Pulse.Delivered,v=>v.CreditWarning(true)??$"Kasse {Euro.Show(v.F.Money)} · nächste Rate {Euro.Show(v.RequiredCash)}.","market");  // ↳ Ruft Add auf
-        Add("analytics",Pulse.NewDay,v=>$"{v.F.Reports.Count} Tagesberichte vorhanden · {v.Stock} von {v.Capacity} Lagerplätzen belegt.");  // ↳ Ruft Add auf
-        Add("workforce",Pulse.Accepted,v=>v.Shift?$"Mira ist im Dienst. {v.S.Trips} Touren heute.":"Mira hat heute keine Schicht.");  // ↳ Ruft Add auf
+        Add("analytics",Pulse.NewDay,v=>$"{Measures.Count(v.F.Reports.Count,"Tagesbericht","Tagesberichte")} vorhanden · {v.Stock} von {v.Capacity} Lagerplätzen belegt.");  // ↳ Tagesberichte, einer in der Einzahl.
+        Add("workforce",Pulse.Accepted,v=>v.Shift?$"Mira ist im Dienst. {Measures.Count(v.S.Trips,"Tour","Touren")} heute.":"Mira hat heute keine Schicht.");  // ↳ Touren des Tages, eine in der Einzahl.
         Add("priority",Pulse.Open,v=>$"Aufträge am Hof · {v.Player.Jobs.Count} eigene, {v.Helper.Jobs.Count} bei Mira.");  // ↳ Ruft Add auf
         Add("logistics",Pulse.Accepted,v=>v.S.Intelligence?.Pending is {} e?$"{e.Count} Stück für {v.S.People[e.Actor].Name} unterwegs. Zahlung erst bei Übergabe.":  // ↳ Ruft Add auf
-            $"Traglast {v.LoadLimit} Stück · {v.Capacity-v.Stock} freie Plätze.","trace","workforce");  // ↳ Ergänzt die Argumente von Add
+            $"Traglast {v.LoadLimit} Stück · {Measures.Count(v.Capacity-v.Stock,"freier Platz","freie Plätze")}.","trace","workforce");  // ↳ Freie Lagerplätze, einer in der Einzahl.
         Add("climate",Pulse.NewDay,v=>$"Heute {Valley.Content.Weather[v.F.Weather]} · morgen voraussichtlich {Valley.Content.Weather[v.F.Forecast]}.");  // ↳ Ruft Add auf
-        Add("population",Pulse.NewDay,v=>$"{v.S.Flocks.Sum(f=>f.Birds.Count)} Tiere. {v.S.Flocks.Count(f=>f.Feed<f.Need||f.Water<f.Need)} Ställe mit knappen Rationen.");  // ↳ Ruft Add auf
+        Add("population",Pulse.NewDay,v=>$"{Measures.Count(v.S.Flocks.Sum(f=>f.Birds.Count),"Tier","Tiere")}. {Measures.Count(v.S.Flocks.Count(f=>f.Feed<f.Need||f.Water<f.Need),"Stall","Ställe")} mit knappen Rationen.");  // ↳ Tiere und Ställe, eins in der Einzahl.
         Add("machines",Pulse.Open,v=>$"Du kannst {v.TransportLimit(false)} Stück tragen. Mira schafft {v.TransportLimit(true)} pro Weg.");  // ↳ Ruft Add auf
-        Add("memory",Pulse.Delivered,v=>$"{v.S.Intelligence?.Actors.Values.Sum(m=>m.Recent.Count)??0} Gespräche im Kurzzeitverlauf. Auswertung je Haushalt.");  // ↳ Ruft Add auf
+        Add("memory",Pulse.Delivered,v=>$"{Measures.Count(v.S.Intelligence?.Actors.Values.Sum(m=>m.Recent.Count)??0,"Gespräch","Gespräche")} im Kurzzeitverlauf. Auswertung je Haushalt.");  // ↳ Gespräche, eins in der Einzahl.
         Add("risk",Pulse.NewDay,v=>v.Counsel().FirstOrDefault() is {} a?a.Title+" · "+a.Action:"Zurzeit keine aktiven Warnungen im Hofrat.","finance","trace","botany");  // ↳ Ruft Add auf
         Add("validation",Pulse.Open,v=>$"Version {BloomDirectory.Protocol} · {ActionDirectory.Standard.Count} registrierte Funktionen. Jede Zusage wird erneut geprüft.");  // ↳ Ruft Add auf
-        Add("dynamics",Pulse.Open,v=>$"{v.Brain.Events.Count} Ereignisse im laufenden Hofbesuch.");  // ↳ Ruft Add auf
-        Add("recycling",Pulse.NewDay,v=>$"{v.S.Spoiled} verdorbene Stücke bisher. Freie Reste am Komposter prüfen.");  // ↳ Ruft Add auf
+        Add("dynamics",Pulse.Open,v=>$"{Measures.Count(v.Brain.Events.Count,"Ereignis","Ereignisse")} im laufenden Hofbesuch.");  // ↳ Ereignisse, eins in der Einzahl.
+        Add("recycling",Pulse.NewDay,v=>$"{Measures.Count(v.S.Spoiled,"verdorbenes Stück","verdorbene Stücke")} bisher. Freie Reste am Komposter prüfen.");  // ↳ Verdorbene Stücke, eins in der Einzahl.
         Add("chains",Pulse.Delivered,v=>$"{v.Stock} von {v.Capacity} Lagerplätzen belegt. Kasse {Euro.Show(v.F.Money)}. Offene Zusagen sind kein Erlös.","market","logistics","finance");  // ↳ Ruft Add auf
         registry.Register(new NurseAction());  // ↳ Ruft registry.Register mit new NurseAction() auf
         registry.Register(new PlantConsult());  // ↳ Ruft registry.Register mit new PlantConsult() auf
         registry.Register(new CreativeSeat());  // ↳ Ruft registry.Register mit new CreativeSeat() auf
         registry.Register(new PriorityAdvice());  // ↳ Ruft registry.Register mit new PriorityAdvice() auf
     }  // ↳ Ende von Register
+    // Chargen und die Stücke, deren Haltbarkeit heute endet. Eine Charge und ein Stück stehen in der Einzahl (BP-105.06).
+    static string Trace(Valley v){  // ↳ Auskunft der Rückverfolgung.
+        int due=v.S.Lots.Where(l=>l.Until==v.F.Day).Sum(l=>l.N);  // ↳ Stücke aller Chargen, die heute ablaufen.
+        return $"{Measures.Count(v.S.Lots.Count,"Charge","Chargen")}. {due} Stück {Measures.Verb(due,"läuft","laufen")} heute ab.";  // ↳ Etwa „1 Charge. 1 Stück läuft heute ab.“
+    }  // ↳ Ende von Trace
     internal static void React(Valley v,WorldEvent e){  // ↳ Definiert die Aktion React
         if(v.S.Intelligence==null)return;  // ↳ Beendet den Aufruf, falls v.S.Intelligence==null
         foreach(var (module,policy) in v.S.Intelligence.Policies){  // ↳ Setzt React fort

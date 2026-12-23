@@ -62,13 +62,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var chosenLots=units.ToArray();  // ↳ Je Einheit eine Kennung festhalten, auch bei mehreren Stücken derselben Charge.
         ReleaseAfterCheck(action,()=>V.CargoLoss(chosenLots),confirmed,"Trotz Lücke beauftragen");  // ↳ Auch Umlagern und Kochen können die spätere Abholung verhindern.
     }  // ↳ Ende der Auftragsprüfung.
+    // Fehlmengen vor der Freigabe von Vertragsware und Rest einer kleineren Marktabnahme. Das Verb folgt der Zahl (BP-105.06).
+    internal static string MoreMissing(int n)=>$"{n} zusätzlich {Measures.Verb(n,"fehlt","fehlen")}";  // ↳ Was der Verkauf dem Abholabend zusätzlich nimmt.
+    internal static string AllMissing(int n)=>$"insgesamt {Measures.Verb(n,"fehlt","fehlen")} {n}";  // ↳ Fehlmenge am Abholabend nach dem Verkauf.
+    internal static string BudgetRest(int units,int rest)=>$"Etat reicht für {units} Stück · {rest} {Measures.Verb(rest,"bleibt","bleiben")} frei";  // ↳ Kleinere Abnahme im Dorf und der freie Rest.
     void ReleaseCard(ReleaseQuestion ask){  // ↳ Die früheste durch den Verkauf verschlechterte Verpflichtung mit ihren wirklichen Bedingungen zeigen.
         var risk=ask.Loss;var d=risk.Contract;  // ↳ Ein zweiter Betrieb derselben Ware darf nicht mit dem früheren verwechselt werden.
         Modal(397,201,806,492,"Vor der Freigabe","Vertragsware abgeben?",false);  // ↳ Keine Bedienung der verdeckten Auswahl.
         T(ask.ActionLabel,432,338,736,21,Ink,false,true);  // ↳ Verkauf und früher vereinbarte Abholung getrennt benennen.
         T($"Tag {risk.Day} · {Valley.Content.Buyers[d.Buyer].Name} erwartet {d.Units} × {Product(d.K)}",432,382,736,19,Ink);  // ↳ Nennen des betroffenen Abends statt des ersten Vertrags.
-        T($"Lager bis dahin · {risk.Before} → {risk.After} Stück · {risk.Additional} zusätzlich fehlen",432,426,736,18,Rust,false,true);  // ↳ Der Vergleich enthält nur freie, dann noch haltbare Hausware.
-        T($"Abholung aus Lager · {risk.PreviousPickup} → {risk.ExpectedPickup} Stück · insgesamt fehlen {risk.Missing}",432,469,736,17,Ink);  // ↳ Auch eine volle oder anteilige Mindestabnahme wird berücksichtigt.
+        T($"Lager bis dahin · {risk.Before} → {risk.After} Stück · {MoreMissing(risk.Additional)}",432,426,736,18,Rust,false,true);  // ↳ Der Vergleich enthält nur freie, dann noch haltbare Hausware, „1 zusätzlich fehlt“ in der Einzahl.
+        T($"Abholung aus Lager · {risk.PreviousPickup} → {risk.ExpectedPickup} Stück · {AllMissing(risk.Missing)}",432,469,736,17,Ink);  // ↳ Auch eine volle oder anteilige Mindestabnahme wird berücksichtigt, „insgesamt fehlt 1“ in der Einzahl.
         Hint($"Ohne Ersatz drohen bis zu {Euro.Show(d.Penalty)} Strafe an diesem Abend. Spätere Abende können ebenfalls betroffen sein. Künftige Ernten sind hier nicht eingerechnet.",432,508,736,Ink,17,24);  // ↳ Kein vorweggenommener Ausfall und keine zweite Strafe aus einem Plansaldo.
         CancelButton(432,606,320,51,"Ware behalten",()=>KeepCargo());  // ↳ Menge und Kundenauswahl bleiben bestehen.
         ConfirmButton(766,606,402,51,ask.AcceptLabel,()=>{  // ↳ Erst diese Handlung erlaubt das Übergehen der früheren Zusage.
@@ -334,7 +338,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     AcceptSale(offer);  // ↳ Bei anderer Ware den Hofstand erneut prüfen lassen.
                 },village==marketLeads,true,true);  // ↳ Ende von anonyme Funktion
             }else if(village&&App.Amount>1&&SmallerMarketQuote() is {} part){  // ↳ Eine kleinere Marktabnahme nur für frei verfügbare Ware anbieten.
-                T($"Etat reicht für {part.Units} Stück · {available-part.Units} bleiben frei",954,y+48,410,17,Sub);  // ↳ Zeigt den freien Rest nach einem möglichen Verkauf.
+                T(BudgetRest(part.Units,available-part.Units),954,y+48,410,17,Sub);  // ↳ Zeigt den freien Rest nach einem möglichen Verkauf, „1 bleibt frei“ in der Einzahl.
                 Button(953,y+68,415,42,$"{part.Units} Stück für {Euro.Show(part.Price)} auswählen",()=>App.Amount=part.Units,  // ↳ Ändert nur die Auswahl und lässt beide Verkaufswege neu berechnen.
                     dark:true,control:"Teilmenge wählen",advice:"Kein Haushalt kann die ganze Menge bezahlen. Prüfe die kleinere Menge vor dem Verkauf.");  // ↳ Erst die anschließende Bestätigung startet den Transport.
             }else{  // ↳ Ende von Bedingung offer!=null

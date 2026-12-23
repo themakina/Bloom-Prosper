@@ -43,7 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(units<1||units>limit)return Refuse($"Eine Vorbestellung fasst höchstens {limit} Stück.");  // ↳ Liefert Refuse($"Eine Vorbestellung fasst…, falls units<1||units>limit
         if(PreorderOf(key)!=null)return Refuse($"Für {item.Name} läuft schon eine Vorbestellung.");  // ↳ Liefert Refuse($"Für {item.Name} läuft schon eine…, falls PreorderOf(key)!=null
         if(Preorders.Count>=MaxPreorders)return Refuse($"Der Fachmarkt führt höchstens {MaxPreorders} Vorbestellungen für dich.");  // ↳ Liefert Refuse($"Der Fachmarkt führt höchstens…, falls Preorders.Count>=MaxPreorders
-        if(units<=OnDisplay(key))return Refuse($"{OnDisplay(key)} Stück stehen im Regal. Vorbestellen kannst du, was heute fehlt.");  // ↳ Liefert Refuse($"{OnDisplay(key)} Stück stehen im…, falls units<=OnDisplay(key)
+        if(units<=OnDisplay(key))return Refuse($"{OnDisplay(key)} Stück {Measures.Verb(OnDisplay(key),"steht","stehen")} im Regal. Vorbestellen kannst du, was heute fehlt.");  // ↳ Was im Regal steht, gibt es heute ohne Vorbestellung, ein Stück mit „steht“.
         int day=PreorderDay(key);  // ↳ Initialisiert day mit PreorderDay(key)
         if(!OfferSeasons(item.Kind).Contains(SeasonOn(day)))  // ↳ Liefert Refuse($"{item.Name} · am Liefertag (Tag…, falls !OfferSeasons(item.Kind).Contains…
             return Refuse($"{item.Name} · am Liefertag (Tag {day}) nicht im Sortiment.");  // ↳ Liefert Refuse($"{item.Name} · am Liefertag (Tag…
@@ -110,7 +110,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             shop.List=shop.List.Select(l=>l with{Units=l.Units-bought.GetValueOrDefault(l.Key)}).Where(l=>l.Units>0).ToList();  // ↳ Setzt shop.List auf eine Liste aus shop.List.Select(l=>l with{Units=l…
         }  // ↳ Ende von Bedingung shop.List.Count>0
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück warten an der Ausgabe.");  // ↳ Ruft Yes auf
+        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück {Measures.Verb(shop.Order.Total(),"wartet","warten")} an der Ausgabe.");  // ↳ Vorbestellung bezahlt, ein Stück mit „wartet“.
     }  // ↳ Ende von PayPreorders
     // Part of the nightly delivery (SupplyChain.cs): pre-orders arrive with their supplier, snow and a
     // shortage hold them back like every other load. What nobody collects goes back after the holding time.

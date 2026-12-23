@@ -291,6 +291,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Fix=need>supply?"Kanne am Brunnen füllen und gießen, die Regenstation näher setzen oder weniger Beete gleichzeitig bepflanzen.":  // ↳ Wege gegen den Mangel.
                 thirsty>0?"Durstige Beete mit der Kanne gießen.":"Der Vorrat reicht."};  // ↳ Rat ohne Mangel.
     }  // ↳ Ende von WaterQuestion
+    // Satzbausteine der Vertragsfrage. „Frost“ allein gefährdet, „Frost und Durst“ gefährden. Ein Stück „liegt“ (BP-105.06).
+    internal static string NightThreat(bool water,int units,string label)=>$" Heute Nacht {(water?"gefährden Frost und Durst":"gefährdet Frost")} {units} Stück für {label}.";  // ↳ Vorher „gefährden Frost“.
+    internal static string StockShort(int stock,int required)=>$"{Measures.Verb(stock,"liegt","liegen")} erst {stock} von {required} Stück im Lager";  // ↳ Lagerbestand vor einer nur mit Ernte erfüllbaren Frist.
     // Liefervertrag: der erste gefährdete Abholabend aus derselben Terminfolge wie Dorfhandel und Übersicht. Lager und
     // erwartete Ernte zählen bis zu diesem Abend, ebenso die zugesagte Menge. Ohne Gefahr zeigt die Antwort den letzten
     // offenen Abend, dessen Saldo die Deckung aller Abholungen belegt.
@@ -310,14 +313,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             new("Erwartete Ernte",week.Growing,"Stück aus Vertragsbeeten, die bis zu diesem Abend reif sind und die Güte erreichen."){Site=bed?.Id??0},  // ↳ Ernte aus der Ertragsrechnung.
             new($"Zugesagt bis {label}",-week.Required,$"{Count(pickups,"Abholung","Abholungen")} zu je {contract.Units} Stück.")};  // ↳ Vertragsmenge bis zu diesem Abend.
         var night=weeks.FirstOrDefault(w=>w.NightRisk>0);  // ↳ Was die heutige Nacht gefährdet, wie in der Übersicht.
-        string tonight=night==null?"":night.WarnFrost?$" Heute Nacht gefährden {(night.WarnWater?"Frost und Durst":"Frost")} {night.NightRisk} Stück für {contract.Schedule.Label(night.Week)}.":  // ↳ Frost oder beides.
+        string tonight=night==null?"":night.WarnFrost?NightThreat(night.WarnWater,night.NightRisk,contract.Schedule.Label(night.Week)):  // ↳ Frost oder beides, das Verb passt zu „Frost“ allein.
             $" {contract.Schedule.Label(night.Week)} braucht heute Wasser für {night.NightRisk} Stück.";  // ↳ Durst am Abholtag.
         string answer=risk==null?$"Lager und erwartete Ernte decken alle {Count(weeks.Count,"offene Abholung","offenen Abholungen")} von {good}.":  // ↳ Vollständig gedeckt.
-            risk.Balance<0?$"Für {label} an Tag {risk.Day} fehlen {-risk.Balance} von {risk.Required} Stück. Bei Ausfall droht bis {Euro.Show(contract.Penalty)} Strafe.":  // ↳ Echte Lücke.
-            $"Für {label} an Tag {risk.Day} liegen erst {risk.Stock} von {risk.Required} Stück im Lager. Der Rest muss rechtzeitig geerntet und eingelagert werden.";  // ↳ Nur mit Ernte erfüllbar.
+            risk.Balance<0?$"Für {label} an Tag {risk.Day} {Measures.Verb(-risk.Balance,"fehlt","fehlen")} {-risk.Balance} von {risk.Required} Stück. Bei Ausfall droht bis {Euro.Show(contract.Penalty)} Strafe.":  // ↳ Echte Lücke, ein Stück mit „fehlt“.
+            $"Für {label} an Tag {risk.Day} {StockShort(risk.Stock,risk.Required)}. Der Rest muss rechtzeitig geerntet und eingelagert werden.";  // ↳ Nur mit Ernte erfüllbar, ein Stück mit „liegt“.
         return new("deal","Liefervertrag",risk==null?"Ist der Liefervertrag gedeckt?":"Warum ist der Liefervertrag gefährdet?",answer+tonight,  // ↳ Frage nach dem tatsächlichen Stand.
             risk==null?0:risk.Balance<0&&risk.Day-F.Day<=3?2:1,"Stück","",0,week.Balance<0?"Fehlt":"Saldo",week.Balance,parts,"deal"){  // ↳ Dringlichkeit wie in der Übersicht.
-            Value=risk==null?"gedeckt":risk.Balance<0?$"{-risk.Balance} Stück fehlen":$"{risk.Required-risk.Stock} Stück noch ernten",Site=bed?.Id??0,  // ↳ Kurzer Stand.
+            Value=risk==null?"gedeckt":risk.Balance<0?$"{-risk.Balance} Stück {Measures.Verb(-risk.Balance,"fehlt","fehlen")}":$"{risk.Required-risk.Stock} Stück noch ernten",Site=bed?.Id??0,  // ↳ Kurzer Stand, ein fehlendes Stück mit „fehlt“.
             Fix=risk==null?"Nichts zu tun.":risk.Balance<0?"Mehr Vertragsware anbauen oder zukaufen. Der Dorfhandel zeigt jeden Abholabend.":"Reife Vertragsware rechtzeitig ernten und ins Haus bringen."};  // ↳ Weg zur Behebung.
     }  // ↳ Ende von DealQuestion
 
@@ -335,7 +338,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Shelf
         var parts=held.OrderByDescending(p=>p.Value).ThenBy(p=>p.Key,StringComparer.Ordinal)  // ↳ Die größte Menge zuerst.
             .Select(p=>new QuestionPart(Name(p.Key),-p.Value,"Verkaufen oder verarbeiten schafft Platz."+Shelf(p.Key))).ToList();  // ↳ Jede Ware belegt ihre Plätze.
-        string answer=$"{stock} von {room} Plätzen belegt, {Count(room-stock,"Platz","Plätze")} frei."+(spoil>0?$" {spoil} Stück verderben heute Nacht.":"");  // ↳ Belegung und Verderb.
+        string answer=$"{stock} von {room} Plätzen belegt, {Count(room-stock,"Platz","Plätze")} frei."+(spoil>0?$" {spoil} Stück {Measures.Verb(spoil,"verdirbt","verderben")} heute Nacht.":"");  // ↳ Belegung und Verderb, ein Stück mit „verdirbt“.
         return new("store","Lager",share>=75?"Warum ist das Lager so voll?":"Wie voll ist das Lager?",answer,Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0),"Plätze",  // ↳ Stufen wie in der Übersicht.
             F.Up["house"]>0?$"Plätze in Haus und Schuppen ({house}) und im Korb ({bag})":$"Plätze im Haus ({house}) und im Korb ({bag})",  // ↳ Schuppen erweitern die Plätze des Hauses.
             room,"Frei",room-stock,Fold(parts,"{0} weitere Waren"),"store"){  // ↳ Beginnt bei allen Plätzen und endet bei den freien.

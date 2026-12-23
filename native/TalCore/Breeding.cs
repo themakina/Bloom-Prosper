@@ -466,7 +466,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Line(line) is not {Founder:false} strain)return No("Verwerfen lassen sich nur eigene Saatposten, keine Handelssaat.");  // ↳ Ruft No auf, falls Line(line) is not {Founder:false} strain
         if(strain.Seeds==0)return No($"Von {StrainName(strain)} liegt keine Saat in der Saatgutbank.");  // ↳ Ruft No auf, falls strain.Seeds==0
         int free=FreeOf(strain.Crop,line),held=strain.Seeds-free;  // ↳ Legt free, held vom Typ int an
-        if(free<=0)return No($"{StrainName(strain)}: Alle {Portions(strain.Seeds)} sind für geplante Aussaaten vorgemerkt. Erst die Aussaat streichen.");  // ↳ Ruft No auf, falls free<=0
+        if(free<=0)return No($"{StrainName(strain)}: "+(strain.Seeds==1?"Die einzige Portion ist für eine geplante Aussaat vorgemerkt.":$"Alle {Portions(strain.Seeds)} sind für geplante Aussaaten vorgemerkt.")+" Erst die Aussaat streichen.");  // ↳ Ohne freie Saat der Linie keine Abgabe, eine einzelne Portion ohne „Alle“.
         return Yes($"{Portions(free)} von {StrainName(strain)} verwerfen. "+  // ↳ Ruft Yes auf
             (held>0?$"{Portions(held)} {(held==1?"bleibt":"bleiben")} für geplante Aussaaten. ":"")+"Die Linie bleibt im Zuchtbuch.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von CanDiscardSeed

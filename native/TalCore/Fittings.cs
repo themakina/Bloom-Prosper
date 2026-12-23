@@ -74,7 +74,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? MissingParts(FittingPlan plan){  // ↳ Erster fehlender Posten im Hauslager oder null.
         foreach(var (key,n) in plan.Parts){  // ↳ Prüft die Teile in der Reihenfolge des Baubuchs.
             int have=PartInventory(key);  // ↳ Freie Stück im Hauslager, vorgemerkte Einbauten schon abgezogen.
-            if(have<n)return $"Im Hauslager fehlen {n-Math.Max(0,have)} × {RangeGoods[key].Name}. Bauteile gibt es im Fachmarkt.";  // ↳ Nennt Menge, Teil und Bezugsquelle.
+            if(have<n)return $"Im Hauslager {Measures.Lack(n-Math.Max(0,have),RangeGoods[key].Name)}. Bauteile gibt es im Fachmarkt.";  // ↳ Nennt Menge, Teil und Bezugsquelle, ein Teil mit „fehlt“.
         }  // ↳ Ende der Teileprüfung.
         return null;  // ↳ Alle Teile liegen bereit.
     }  // ↳ Ende von MissingParts

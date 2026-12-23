@@ -25,8 +25,12 @@ public static class Measures  // ↳ Definiert die Klasse Measures
     public static string Count(decimal value)=>value.ToString("#,0",German);  // ↳ Dieselbe Schreibweise für die Hofzähler aus Stats.
     public static string Count(long value)=>value.ToString("#,0",German);  // ↳ Ganze Stückzahlen, etwa aus der Hofchronik.
     // Gezählte Dinge in Meldungen und Kurzangaben stehen bei genau einem Stück in der Einzahl, sonst in der Mehrzahl mit
-    // Tausenderpunkt (BP-105.06). Ein Verb im selben Satz richtet sich am Aufrufort nach derselben Zahl.
+    // Tausenderpunkt (BP-105.06). Ein Verb im selben Satz richtet sich mit Verb nach derselben Zahl.
     public static string Count(long value,string one,string many)=>value==1?"1 "+one:Count(value)+" "+many;  // ↳ Etwa „1 Glas“, „0 Gläser“ und „1.200 Gläser“.
+    // Das Verb nach einer Stückzahl. „Stück“ bleibt gleich, das Verb nicht: „1 Stück fehlt“, „2 Stück fehlen“ (BP-105.06).
+    // Fehlende Menge einer Ware mit Malzeichen: „fehlt 1 × Rinnenset“, „fehlen 3 × Rinnenset“ (BP-105.06).
+    public static string Lack(long value,string what)=>$"{Verb(value,"fehlt","fehlen")} {value} × {what}";  // ↳ Ort und Satzende stehen beim Aufrufer.
+    public static string Verb(long value,string one,string many)=>value==1?one:many;  // ↳ Einzahl nur bei genau einem Stück, auch null zählt in der Mehrzahl.
     static (string Suffix,int Digits) Scale(Unit unit)=>unit switch {  // ↳ Scale liefert den passenden Fall für unit
         Unit.Kilogram=>("kg",3), Unit.Litre=>("l",2), Unit.Metre=>("m",2), Unit.SquareMetre=>("m²",2),  // ↳ Für Unit.Kilogram gilt ("kg",3)
         Unit.CubicMetre=>("m³",1),Unit.Hour=>("h",2),Unit.KilowattHour=>("kWh",3),Unit.Celsius=>("°C",1),  // ↳ Für Unit.CubicMetre gilt ("m³",1)
