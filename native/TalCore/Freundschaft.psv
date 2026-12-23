@@ -1,4 +1,4 @@
-# Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17, Geschichten BP-058.19). Felder durch | getrennt, Kommentare mit #.
+# Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17, Tagessätze BP-058.18, Geschichten BP-058.19). Felder durch | getrennt, Kommentare mit #.
 # Die Namen der Personen stehen im Spielstand und können sich ändern. Texte sprechen deshalb in der ersten Person ohne eigenen Namen.
 # person|Haushalt|Vorstellung im ersten Gespräch|Geburtstag Jahreszeit 0 bis 3|Geburtstag als Vierzehntel der Jahreszeit 1 bis 12|Abneigung (Warenschlüssel, Leerzeichen getrennt)|Grund der Abneigung|Saatgut als Gegengeschenk der Stufe 3|Tipp ab Stufe 2 (wunsch, wetter, haustuer, markt)|Lieblingsgeschenke (Warenschlüssel, Leerzeichen getrennt, drei bis sechs eigene Erzeugnisse)
 person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Lavendel und Sonnenblumen passen nicht in meine Gaststube.|tomato|wunsch|tomato egg carp pumpkin sauce
@@ -36,6 +36,11 @@ brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
 # für die Dorfschau {schau} heute, morgen und in {n} Tagen. Jeder Satz nennt die Platzhalter seines Falls, dazu nach Belieben
 # die Namen wie bei den Kapiteln. Waren heißen mal in der Einzahl, mal in der Mehrzahl. Je Person und Fall stehen mindestens
 # zwei Sätze, sie wechseln Tag für Tag.
+# neighbour work, winter und rest erzählen vom eigenen Tag der Person (BP-058.18): von ihrer Arbeit, von ihrer Arbeit im
+# Winter und von ihrem Ruhetag. Auf Höfen mit Dorfleben sagt die Person an jedem zweiten Tag einen dieser Sätze statt ihres
+# Tagesplans, wenn kein Termin ansteht und ihr Tag wie gewohnt läuft. Die Sätze zur Arbeit kommen der Reihe nach, einer je
+# zweiten Tag, die zum Ruhetag Woche für Woche. Sie nennen weder Wetter noch Uhrzeit noch Ware vom Hof und passen zu jedem
+# Tag dieser Art.
 stimme|2|birthday|today|Heute habe ich Geburtstag. {emil} hat mir einen Kuchen gebacken, stell dir vor!
 stimme|2|birthday|today|Heute habe ich Geburtstag. Großmutter hat an diesem Tag die ganze Stube eingeladen.
 stimme|2|feast|today|Schön, dass du zum {fest} gekommen bist! Ich habe für das ganze Dorf gekocht.
@@ -78,6 +83,17 @@ stimme|2|show|tomorrow|Morgen ist {schau}. Ich backe heute Abend Brot für die H
 stimme|2|show|tomorrow|Morgen ist {schau}. Am Stammtisch wird schon gewettet, wer gewinnt.
 stimme|2|show|soon|In {n} Tagen ist {schau}. Ich plane schon das Essen für danach.
 stimme|2|show|soon|Noch {n} Tage bis zur {schau}. Hast du schon etwas Schönes im Beet?
+stimme|2|neighbour|work|Heute gibt es Linsensuppe. {emil} schneidet die Zwiebeln und behauptet, er weint nie.
+stimme|2|neighbour|work|Auf der Tafel stehen heute Knödel mit Pilzrahm. Großmutters Rezept, nur mit weniger Butter.
+stimme|2|neighbour|work|Der Stammtisch will heute Braten. Ich sage: Erst die Suppe, dann reden wir weiter.
+stimme|2|neighbour|work|Heute backe ich das Brot für die ganze Woche. Die Stube riecht danach bis in den Abend.
+stimme|2|neighbour|work|{emil} probiert heute eine neue Soße. Ich koste, er hofft, und der Stammtisch wartet.
+stimme|2|neighbour|winter|Im Winter heize ich den Kachelofen vor dem Einkauf an. Die ersten Gäste wärmen sich die Hände.
+stimme|2|neighbour|winter|Heute gibt es Grünkohl. Im Winter fragt der Stammtisch nach nichts anderem.
+stimme|2|neighbour|winter|Im Winter brät {emil} Äpfel für den Abend. Der Duft zieht bis auf den Dorfplatz.
+stimme|2|neighbour|rest|Heute kocht {emil} allein. Ich habe ihm versprochen, nicht in die Töpfe zu schauen.
+stimme|2|neighbour|rest|Mein freier Tag. Ich lese in Großmutters Rezeptbuch, nur zum Vergnügen, ohne Einkaufszettel.
+stimme|2|neighbour|rest|Ruhetag. Mittags sitze ich als Gast in meiner eigenen Stube, und {emil} bedient mich sehr förmlich.
 stimme|3|birthday|today|Heute habe ich Geburtstag. {johann} schenkt mir wie jedes Jahr einen neuen Mehlsack.
 stimme|3|birthday|today|Heute habe ich Geburtstag. Großvater sagte, an diesem Tag läuft das Rad nur für mich.
 stimme|3|feast|today|Schön, dass du zum {fest} gekommen bist! {johann} hält bestimmt wieder eine Rede.
@@ -120,6 +136,17 @@ stimme|3|show|tomorrow|Morgen ist {schau}. Ich habe extra Mehl für das Brot dan
 stimme|3|show|tomorrow|Morgen ist {schau}. {johann} wettet, dass die Jury streng ist.
 stimme|3|show|soon|In {n} Tagen ist {schau}. Ich drücke dir die Daumen, ob du mitmachst oder nicht.
 stimme|3|show|soon|Noch {n} Tage bis zur {schau}. {johann} zählt sie jeden Morgen laut mit.
+stimme|3|neighbour|work|Heute mahle ich Dinkel für {ida}s Kuchen. Der Stein brummt dabei ganz tief.
+stimme|3|neighbour|work|{johann} prüft heute die Sackwaage. Er sagt, sie lügt. Ich sage, er hat zu viel gegessen.
+stimme|3|neighbour|work|Heute geht Roggen durch den Stein. Daraus backt {hanna} das dunkle Brot für den Stammtisch.
+stimme|3|neighbour|work|Heute schärfe ich die Rillen im Mahlstein. Das macht Lärm, aber danach mahlt er feiner.
+stimme|3|neighbour|work|Am Wehr hat sich Treibholz gesammelt. Das hole ich heute heraus, sonst läuft das Rad unrund.
+stimme|3|neighbour|winter|Im Winter schnitze ich Löffel aus Birnenholz. {hanna} hat schon zwölf und will noch mehr.
+stimme|3|neighbour|winter|Solange das Rad stillsteht, zählt {johann} die Mehlsäcke im Lager. Zweimal, weil er sich verzählt.
+stimme|3|neighbour|winter|Im Winter öle ich jedes Zahnrad. Großvater sagte: Wer im Winter pflegt, mahlt im Frühling.
+stimme|3|neighbour|rest|Die Mühle ruht, also flicke ich heute Säcke. Ganz still sitzen kann ich nicht.
+stimme|3|neighbour|rest|Heute habe ich frei. {johann} passt auf die Mühle auf, und ich passe auf {johann} auf.
+stimme|3|neighbour|rest|An freien Tagen gehe ich am Bach entlang und schaue, wo das Wasser neue Wege sucht.
 stimme|4|birthday|today|Heute habe ich Geburtstag. Ausnahmsweise backe ich nur für mich.
 stimme|4|birthday|today|Heute habe ich Geburtstag. Meine Gäste singen schon den ganzen Morgen.
 stimme|4|feast|today|Schön, dass du zum {fest} gekommen bist! Probier ein Stück von meinem Festkuchen.
@@ -162,6 +189,17 @@ stimme|4|show|tomorrow|Morgen ist {schau}. Ich backe heute Nacht noch für alle 
 stimme|4|show|tomorrow|Morgen ist {schau}. {leon} leiht mir wieder Stühle für die Gäste.
 stimme|4|show|soon|In {n} Tagen ist {schau}. Ich überlege schon, welchen Kuchen ich mitbringe.
 stimme|4|show|soon|Noch {n} Tage bis zur {schau}. Zeigst du etwas Süßes? Beeren vielleicht?
+stimme|4|neighbour|work|Heute gibt es Streuselkuchen. Die Streusel nasche ich immer zuerst, das weiß jeder.
+stimme|4|neighbour|work|Heute probiere ich einen Kuchen mit Honig statt Zucker. Gelingt er, kommt er auf die Karte.
+stimme|4|neighbour|work|Heute backe ich Hefezopf. Der Teig braucht Ruhe, ich nicht, also putze ich die Theke.
+stimme|4|neighbour|work|{hanna} hat zwei Bleche Kuchen für ihren Stammtisch bestellt. Die backe ich heute zuerst.
+stimme|4|neighbour|work|Heute mahle ich den Kaffee von Hand. {jonas} sagt, ich mache ihm Konkurrenz.
+stimme|4|neighbour|winter|Im Winter backe ich jeden Tag Lebkuchen. Die Gäste nehmen ihn für zu Hause mit.
+stimme|4|neighbour|winter|Im Winter rücken drinnen alle zusammen. Dafür koche ich heute einen großen Topf Punsch.
+stimme|4|neighbour|winter|Heute backe ich Stollen für das ganze Dorf. Im Winter riecht mein Café nach Zitronat.
+stimme|4|neighbour|rest|Mein Café hat Ruhetag, und ich backe trotzdem. Nur für mich, das zählt also nicht.
+stimme|4|neighbour|rest|Heute sitze ich selbst einmal bei {hanna} am Tisch und lasse mich bedienen.
+stimme|4|neighbour|rest|Ruhetag. Ich schreibe neue Rezepte auf und streiche alte, die mir nicht mehr schmecken.
 stimme|5|birthday|today|Heute habe ich Geburtstag. Am Stand gibt es für jeden ein Lächeln dazu.
 stimme|5|birthday|today|Heute habe ich Geburtstag. {lotte} hat mir einen Strauß gebunden.
 stimme|5|feast|today|Schön, dass du zum {fest} gekommen bist! Heute zähle ich nur gute Gespräche.
@@ -204,6 +242,17 @@ stimme|5|show|tomorrow|Morgen ist {schau}. Ich gehe heute früh schlafen, damit 
 stimme|5|show|tomorrow|Morgen ist {schau}. Am Markt reden alle nur noch von der Jury.
 stimme|5|show|soon|In {n} Tagen ist {schau}. Am Markt fragen die Leute schon, wer mitmacht.
 stimme|5|show|soon|Noch {n} Tage bis zur {schau}. Meinen Platz in der ersten Reihe habe ich schon im Blick.
+stimme|5|neighbour|work|Heute habe ich neue Körbe aus Weide am Stand. Der erste geht an {lotte}, für ihre Blumen.
+stimme|5|neighbour|work|Heute stelle ich die Kisten neu auf. Wer nach links schaut, kauft mehr, sagt meine Erfahrung.
+stimme|5|neighbour|work|{lotte} bindet heute Kränze neben meinem Stand. Die Kunden bleiben dann zweimal stehen.
+stimme|5|neighbour|work|Die Waage hat eine Macke, also rechne ich heute im Kopf. Bisher hat sich keiner beschwert.
+stimme|5|neighbour|work|Meine älteste Kundin kommt heute. Sie kauft wenig und erzählt viel, so mag ich das.
+stimme|5|neighbour|winter|Im Winter stelle ich einen Kohlenkorb neben den Stand. Die Kunden bleiben dann länger.
+stimme|5|neighbour|winter|Im Winter baue ich später auf und früher ab. Dafür gibt es bei mir heißen Apfelsaft.
+stimme|5|neighbour|winter|Im Winter verkaufe ich Nüsse und Gläser. {lotte} bindet Zweige statt Blumen.
+stimme|5|neighbour|rest|Ruhetag. Heute flicke ich die Plane über meinem Stand. Das Loch sitzt genau über den Äpfeln.
+stimme|5|neighbour|rest|Heute bleibt der Stand zu. Ich schreibe auf, was in zwanzig Jahren am besten lief.
+stimme|5|neighbour|rest|An freien Tagen schlafe ich bis nach Sonnenaufgang. Das ist mein ganzer Luxus.
 # kapitel|Haushalt|Kapitel 1 bis 20|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
 # Jede Person erzählt vier aufeinander aufbauende Geschichten in 20 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
 # Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor

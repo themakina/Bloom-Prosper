@@ -375,6 +375,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // Eigene Stimme beim Plaudern (BP-058.15): Geburtstag, Fest, Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt
         // jede Person mit eigenen Sätzen aus Freundschaft.psv. Kein Satz gehört zwei Personen, je Anlass stehen mindestens zwei, und sie
         // wechseln Tag für Tag der Reihe nach. Bis zum 23.12. sagten alle vier dieselben Sätze, und ein Beet hieß „1 Beete in Kultur“.
+        // Die Sätze zum eigenen Tag (neighbour) zählen hier mit, ihren Wechsel mit dem Tagesplan prüft DayRoutineTests.
         int voices=0;  // ↳ Zahl der eigenen Sätze aller Personen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person.
             Check(FriendCards.Voices.All(v=>c.Voice[v.Key].Count>=2),$"Mindestens zwei eigene Sätze je Anlass bei {c.Id}");  // ↳ Abwechslung in jedem Fall.
