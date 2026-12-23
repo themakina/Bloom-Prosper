@@ -371,6 +371,12 @@ landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE
 fundstellen31|TalCore/Relics.cs|TalTests/RelicTests.cs|Fundstellenkern|OK FUNDSTELLEN ·|Run
 fundstellenschutz|TalCore/Relics.cs||Verweis|landkarteschutz|
 fundstellenspiel31|Tal/LandMap.cs|Tal/RelicMapChecks.cs|Fundstellenspiel|OK FUNDSTELLEN IM SPIEL ·|RelicMapChecks
+nachbardorf31|TalCore/TownTrade.cs|TalTests/TownTests.cs|Nachbardorfkern|OK NACHBARDÖRFER ·|Run
+nachbardorfschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Nachbardorfkern|OK NACHBARDÖRFER IM PREISSCHUTZ ·|Towns
+nachbardorfspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Nachbardorfspiel|OK NACHBARDÖRFER IM SPIEL ·|TownMapChecks
+dorfwunsch31|TalCore/TownWishes.cs|TalTests/TownTests.cs|Dorfwunschkern|OK DORFWÜNSCHE ·|Wishes
+dorfwunschschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Dorfwunschkern|OK DORFWÜNSCHE IM PREISSCHUTZ ·|Wishes
+dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFWÜNSCHE IM SPIEL ·|TownWishChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters

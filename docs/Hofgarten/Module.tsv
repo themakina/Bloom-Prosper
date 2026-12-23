@@ -374,6 +374,8 @@ native/Tal/TitlePages.cs	Client	BP-006 BP-001 BP-105 BP-136	9	–
 native/Tal/TitleScreen.cs	Client	BP-006 BP-001 BP-105 BP-136	24	–
 native/Tal/TodayPanel.cs	Client	BP-024 BP-080	13	–
 native/Tal/TownDetail.cs	Client	BP-101 BP-021 BP-065	9	–
+native/Tal/TownMapChecks.cs	Clienttest	BP-012 BP-105	10	–
+native/Tal/TownView.cs	Client	BP-012 BP-058 BP-105 BP-138	23	–
 native/Tal/TradeSeedChecks.cs	Clienttest	BP-036 BP-038 BP-065	1	–
 native/Tal/TreeFinish.cs	Client	BP-034	1	–
 native/Tal/TrialView.cs	Client	BP-039	4	–
@@ -648,6 +650,9 @@ native/TalCore/Taxes.cs	Kern	BP-071 BP-072 BP-069 BP-122 BP-066	44	–
 native/TalCore/Terrain.cs	Kern	BP-013	27	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062 BP-066 BP-115	30	–
 native/TalCore/ToolTiers.cs	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	2	–
+native/TalCore/TownTrade.cs	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	35	–
+native/TalCore/TownWishes.cs	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	9	–
+native/TalCore/Townships.cs	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	36	–
 native/TalCore/Tracts.cs	Kern	BP-012 BP-011 BP-063 BP-068 BP-093	48	–
 native/TalCore/TradeVarieties.cs	Kern	BP-036 BP-065 BP-038 BP-032 BP-034	19	–
 native/TalCore/TreeRest.cs	Kern	BP-103 BP-034 BP-032	19	–
@@ -818,6 +823,7 @@ native/TalTests/TaxTests.cs	Kerntest	BP-071 BP-072 BP-069 BP-122	19	–
 native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/ToolTierTests.cs	Kerntest	BP-023 BP-065 BP-025	12	–
+native/TalTests/TownTests.cs	Kerntest	BP-012 BP-064 BP-066	10	–
 native/TalTests/TractTests.cs	Kerntest	BP-012 BP-063 BP-068 BP-093	9	–
 native/TalTests/TradeLinkTests.cs	Kerntest	BP-065 BP-066 BP-064 BP-094	4	–
 native/TalTests/TradeSeedTests.cs	Kerntest	BP-036 BP-065 BP-038 BP-032	18	–
