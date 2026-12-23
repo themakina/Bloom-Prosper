@@ -56,6 +56,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
     public const decimal ProjectStep=50;  // ↳ Kleine Geldgabe des Fensters in Euro, der Rest geht mit „Rest“. Preisschutz und Clientprobe nutzen denselben Wert.
     public const string ProjectAccount="Dorfprojekte";  // ↳ Konto der Geldgaben im Haushaltsbuch, laufender Aufwand.
     public const string ProjectCause="Einweihung";  // ↳ Anlass des Gästetags, kurz genug für das Haushaltsbuch.
+    public const double HutGap=2;  // ↳ Abstand zweier Markthütten in Metern, Mitte zu Mitte. Das Dach ist 1,4 Meter breit.
     static readonly string[] ProjectEffects=["regenfest","markttag","fisch","haendler","feste","plaudern","gaeste"];  // ↳ Bekannte Wirkungen, je höchstens einmal im Katalog.
     static readonly string[] ProjectLooks=["huetten","kuebel","steg","traenke","lichter","terrasse","zimmer"];  // ↳ Bekannte Bilder im Dorf.
     static IReadOnlyList<VillageProjectSpec>? projectCatalog;  // ↳ Katalog nach dem ersten Lesen.
@@ -309,7 +310,12 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
             var blocked=StageBlocked(Centre);  // ↳ Türen und Plätze der Haushalte.
             foreach(var m in Mast(sites,blocked,lamps))  // ↳ Mittelstück der Feste, an allen Festen derselbe Platz.
                 for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)blocked.Add(new Cell((int)Math.Floor(m.X)+dx,(int)Math.Floor(m.Z)+dz));  // ↳ Die Zelle des Mittelstücks und ihre Nachbarn bleiben frei.
-            props.AddRange(Stalls(Centre,sites,blocked,lamps).Select(p=>p with{Kind="huette"}));  // ↳ Dieselbe Wahl wie für die Stände, zum Weg gewandt.
+            var huts=new List<EventProp>();  // ↳ Gewählte Hütten.
+            foreach(var place in StallPlaces(Centre,sites,blocked,lamps)){  // ↳ Dieselben Plätze wie für die Stände, zum Weg gewandt, …
+                if(huts.Any(h=>Math.Max(Math.Abs(h.X-place.X),Math.Abs(h.Z-place.Z))<HutGap))continue;  // ↳ … aber eine Zelle frei zwischen zwei Hütten, ihre Dächer sind breiter als eine Zelle.
+                huts.Add(place with{Kind="huette"});if(huts.Count==3)break;  // ↳ Höchstens drei Hütten.
+            }  // ↳ Ende der Platzwahl
+            props.AddRange(huts);  // ↳ Hütten in der Folge ihrer Nähe zum Fachmarkt.
         }  // ↳ Ende der Markthütten
         if(ProjectOpened("blumen"))  // ↳ Blumenschmuck.
             foreach(var lamp in S.Sites.Where(s=>s.Owner==1&&s.Kind=="lantern").OrderBy(s=>s.Id))props.Add(new("kuebel",lamp.X,lamp.Z,lamp.Degrees));  // ↳ Kübel in der Zelle der Laterne, das Bild rückt ihn neben den Mast.

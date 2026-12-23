@@ -101,7 +101,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 
     // Marktstände: bis zu drei Rasenzellen am Dorfplatz mit einem Weg als Nachbarn, dem der Stand zugewandt ist,
     // nächstgelegene zuerst. Bäume, Girlanden, Türen und die Plätze der Haushalte bleiben frei.
-    IReadOnlyList<EventProp> Stalls(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands){  // ↳ Stände nach Nähe zum Fachmarkt.
+    IReadOnlyList<EventProp> Stalls(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands)=>  // ↳ Stände nach Nähe zum Fachmarkt.
+        StallPlaces(anchor,sites,blocked,garlands).Take(3).ToArray();  // ↳ Die drei nächsten.
+    // Alle Plätze für einen Stand in der Folge der Nähe, auch für die Markthütten des Dorfprojekts (BP-088.05).
+    IEnumerable<EventProp> StallPlaces(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<(Site From,Site To)> garlands){  // ↳ Nächster Platz zuerst.
         var found=new List<(double Near,EventProp Prop)>();  // ↳ Mögliche Stände.
         for(int forward=-3;forward<=4;forward++)for(int along=-12;along<=12;along++){  // ↳ Fenster um den Platz.
             var c=Outside(anchor,along,forward);  // ↳ Zelle in den Achsen des Fachmarkts.
@@ -113,8 +116,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
                 if(sites.GetValueOrDefault(c.Offset(dx,dz)) is {Kind:"path"}&&(facing==null||Toward(anchor,deg)))facing=deg;  // ↳ Ein Weg davor, der zum Platz zeigt, hat Vorrang.
             if(facing is int turn)found.Add((Square(along)+Square(forward),new("stand",x,z,turn)));  // ↳ Nähe zur Tür des Fachmarkts.
         }  // ↳ Ende von Schleife über das Fenster
-        return found.OrderBy(f=>f.Near).Take(3).Select(f=>f.Prop).ToArray();  // ↳ Die drei nächsten.
-    }  // ↳ Ende von Stalls
+        return found.OrderBy(f=>f.Near).Select(f=>f.Prop);  // ↳ Bei gleicher Nähe in der Folge des Fensters.
+    }  // ↳ Ende von StallPlaces
     // Zeigt die Blickrichtung von der Fassade weg, also zum Platz vor dem Bau?
     static bool Toward(Site anchor,int degrees)=>degrees==anchor.Dir*90;  // ↳ Gleiche Richtung wie die Tür.
 

@@ -87,7 +87,7 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Damage(v);  // ↳ Gegenproben am fertigen Dorf.
         Console.WriteLine($"OK DORFPROJEKTE · {Valley.ProjectCatalog.Count} Vorhaben des Dorfrats von Tag {Valley.ProjectCatalog[0].Opens} bis Tag {day} mit zusammen " +  // ↳ Ergebniszeile für den Prüfstand.
             $"{Euro.Show(Valley.ProjectCatalog.Sum(p=>p.Money))} und {Valley.ProjectCatalog.Sum(p=>p.Pieces)} Stück Hofware · {first} · " +  // ↳ Umfang des Katalogs und erstes Vorhaben.
-            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten, Leon an Arbeitstagen in einer Hütte in {leon} Dörfern · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
+            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten, drei Markthütten mit Abstand und Leon an Arbeitstagen in einer davon in {leon} Dörfern · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
             $"Lichterketten an Festen bis 150 %, Terrasse am Café +4 je Gespräch, Gästezimmer +10 % jeden Abend · Hofchronik mit vier Stufen · " +  // ↳ Wirkungen der letzten drei Vorhaben und Wertung.
             $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
@@ -191,16 +191,20 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         return square;  // ↳ Zahl für die Ergebniszeile.
     }  // ↳ Ende von Sheltered
 
-    // Leons Stand (BP-058.18): Mit den Markthütten verkauft er an Arbeitstagen aus der ersten Hütte, die er erreicht. Das Bild
-    // stellt dann keinen eigenen Stand auf, die Hütte zeigt Ware. Geprüft im Probendorf und in drei Dörfern mit gedrehtem Dorfplatz.
+    // Markthütten im Alltag. Drei Hütten stehen mit mindestens einer freien Zelle dazwischen, ihre Dächer sind breiter als
+    // eine Zelle. Leons Stand (BP-058.18): Mit den Hütten verkauft er an Arbeitstagen aus der ersten Hütte, die er erreicht. Das
+    // Bild stellt dann keinen eigenen Stand auf, die Hütte zeigt Ware. Geprüft im Probendorf und in fünf Dörfern mit gedrehtem
+    // Dorfplatz. In Dorf 70 stünde Leon ohne die Hütten neben ihnen.
     static int LeonHut(Valley v)  // ↳ Liefert die Zahl der geprüften Dörfer.
     {  // ↳ Beginn von LeonHut
         int villages=0;  // ↳ Dörfer mit Leon in einer Hütte.
-        foreach(var (w,name) in new[]{(v,"Probendorf")}.Concat(new uint[]{1,3,7}.Select(seed=>(HutVillage(seed),$"Dorf {seed}")))){  // ↳ Jedes Dorf mit Markthütten.
+        foreach(var (w,name) in new[]{(v,"Probendorf")}.Concat(new uint[]{1,3,7,70,74}.Select(seed=>(HutVillage(seed),$"Dorf {seed}")))){  // ↳ Jedes Dorf mit Markthütten.
             for(int d=0;d<14&&(w.StallHours()==null||w.EventToday!=null);d++)Night(w);  // ↳ Nächster Arbeitstag mit Stand und ohne Termin.
             var hours=w.StallHours();Check(hours!=null,"Arbeitstag mit Stand nach den Markthütten · "+name);  // ↳ Sonst fehlt der Ausgangspunkt.
             w.Advance(Math.Max(0,hours!.Value.From+30-w.F.Minutes)/Valley.ClockRate);  // ↳ Eine halbe Stunde nach dem Öffnen.
             var stall=w.DailyStall;var huts=w.ProjectProps().Where(p=>p.Kind=="huette").ToArray();  // ↳ Leons Platz und die Hütten.
+            Check(huts.Length==3&&huts.All(a=>huts.All(b=>a.Equals(b)||Math.Max(Math.Abs(a.X-b.X),Math.Abs(a.Z-b.Z))>=2)),  // ↳ Mitten zwei Meter auseinander, das Dach misst 1,4 mal 1,2 Meter.
+                $"Drei Markthütten mit Abstand · {name} · {string.Join(" | ",huts)}");  // ↳ Nennt Dorf und Hütten.
             Check(stall is {Kind:"huette"} at&&huts.Any(p=>Math.Floor(p.X)==Math.Floor(at.X)&&Math.Floor(p.Z)==Math.Floor(at.Z)),  // ↳ Derselbe Platz wie eine Hütte.
                 $"Leon verkauft aus einer Markthütte · {name} · {stall?.Kind} · {huts.Length} Hütten");  // ↳ Nennt Dorf, Art und Zahl.
             villages++;  // ↳ Ein Dorf mehr.
