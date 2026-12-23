@@ -1113,6 +1113,7 @@ teichluft|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichluft|OK TEICHLUFT ·
 teicheis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teicheis|OK TEICHEIS ·|IceHole
 teichlaub|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichlaub|OK TEICHLAUB ·|Leaves
 teichpflege3d|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Teichpflegespiel|OK TEICHPFLEGE 3D ·|PondCareChecks
+dorfseespiel|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Dorfseespiel|OK DORFSEE ·|FishingChecks
 hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
 hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
