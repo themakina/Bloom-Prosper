@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly Vector3[] corners=new Vector3[4];  // ↳ Initialisiert corners mit new Vector3[4]
     readonly Vector2[] screenCorners=new Vector2[4];  // ↳ Initialisiert screenCorners mit new Vector2[4]
     void Boundary(float x,float z,float w,float d,Color c,float opacity=.14f,float stroke=2,float height=.13f,int edges=15){  // ↳ Definiert die Aktion Boundary
+        if(side)strayMarks++;  // ↳ Rechteck auf dem Boden aus einem Seitenfenster: Die Regel „Weltmarke im Fenster“ meldet es.
         var cam=View.Eye;  // ↳ Initialisiert cam mit View.Eye
         var source=corners;var p=screenCorners;  // ↳ Initialisiert source mit corners
         source[0]=new(x,height,z);source[1]=new(x+w,height,z);source[2]=new(x+w,height,z+d);source[3]=new(x,height,z+d);  // ↳ Setzt source[0] auf eine neue Instanz mit (x,height,z)
@@ -367,7 +368,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SideHead(string top){  // ↳ Definiert SideHead mit Rückgabetyp string
         if(heads.TryGetValue(top,out var fit))return fit;  // ↳ Liefert fit, falls heads.TryGetValue(top,out var fit)
         if(heads.Count>96)heads.Clear();  // ↳ Leert heads, falls heads.Count>96
-        fit=top.ToUpperInvariant();  // ↳ Setzt fit auf top.ToUpperInvariant()
+        fit=Caps(top);  // ↳ Kopfzeile in Großbuchstaben, ein Einheitenzeichen hinter einer Zahl wie in „4 m²“ bleibt klein.
         while(Body.GetStringSize(fit,fontSize:13).X>179){  // ↳ Wiederholt den Block, solange Body.GetStringSize(fit,fontSize:13).X>179
             int cut=Math.Max(fit.LastIndexOf('/'),fit.LastIndexOf('·'));  // ↳ Initialisiert cut mit den größeren Wert aus (fit.LastIndexOf('/'),fit.LastIndexOf('·')…
             if(cut<=0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls cut<=0
@@ -1035,11 +1036,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int units=V.Game.HarvestUnits(tile),bred=V.LineYield(tile);  // ↳ Legt units, bred vom Typ int an
             // A line with a low yield level is no care problem: name the cause instead of asking for compost.
             bool lean=units<p.Yield&&bred<0&&units-bred>=p.Yield;  // ↳ Initialisiert lean mit units<p.Yield&&bred<0&&units-bred>=p.Yield
-            T(tile.RemainingCrop>0?$"Teilernte · {units} noch auf dem Beet":lean?$"Ertragsschwache Linie   ·   {units} statt {p.Yield}":units<p.Yield  // ↳ Ruft T auf
-                ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":  // ↳ Ergänzt die Argumente von T
+            Twofold(tile.RemainingCrop>0?$"Teilernte · {units} noch auf dem Beet":lean?$"Ertragsschwache Linie   ·   {units} statt {p.Yield}":units<p.Yield  // ↳ Ertrag und Zustand des Beets, bei Enge in zwei Zeilen statt in 13 Punkten.
+                ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":  // ↳ Ergänzt die Argumente von Twofold
                 tile.Ready||tile.Feed?$"Nährstoffmangel · Ertrag {units} statt {p.Yield}":$"Ertrag {units} von {p.Yield} · Kompost prüfen"  // ↳ Verknüpft die Teilausdrücke mit ||
-                :(tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}")+(bred>0?"   ·   ertragreiche Linie":""),  // ↳ Ergänzt die Argumente von T
-                Left,260,Span,16,units<p.Yield&&!lean?Rust:Fade);  // ↳ Übergibt Left
+                :(tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}")+(bred>0?"   ·   ertragreiche Linie":""),  // ↳ Ergänzt die Argumente von Twofold
+                Left,260,Span,16,units<p.Yield&&!lean?Rust:Fade,false,19,15,0);  // ↳ Eine zweite Zeile zu 15 Punkten rückt darunter, über der Zeile steht der Verweis ins Pflanzenbuch (BP-105.06).
         }else if(b.Kind is "house" or "hut" or "inn"){  // ↳ Ende von Bedingung tile is {Crop.Length:>0}
             var addr=V.AddressOf(b);  // ↳ Initialisiert addr mit V.AddressOf(b)
             T(addr.Street+"   ·   "+addr.Name,Left,238,Span,19,Green);  // ↳ Ruft T auf
@@ -1070,21 +1071,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 LinkButton(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Verweis ins Pflanzenbuch der Kultur, ohne Platte.
                 bool pollinated=bredBed&&signs.Cross;  // ↳ Kreuzungsschutz und Hinweis folgen derselben Mutterpflanze.
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){  // ↳ Führt den Zweig aus, wenn tile.Ready&&Valley.SeedCrop(tile.Crop)
-                    if(tile.RemainingCrop>0)T(V.BloomState(tile),Left,487,Span,16,Green);  // ↳ Auch nach zwei Nächten ist nur die Resternte möglich.
+                    if(tile.RemainingCrop>0)Twofold(V.BloomState(tile),Left,487,Span,16,Green);  // ↳ Auch nach zwei Nächten ist nur die Resternte möglich. Bei Enge zwei Zeilen zu 15 Punkten.
                     else if(tile.Ripening==2){  // ↳ Nur unangebrochene Hülsen gelangen zur Saatentscheidung.
                         // Das Beet verwendet für Sperrgrund, Vorschau und Arbeitsplan denselben Handgriff wie das Menü.
                         Deed(b,"save_seed",Left,468,Span,37,false,15,"Saat gewinnen",  // ↳ Verwendet für die Saatgewinnung dieselben Sperrgründe und Prognosen wie im Objektmenü.
                             pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",  // ↳ Übergibt pollinated?"Statt Ernte · Kreuzungssaat…
                             (pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank.")+  // ↳ Übergibt (pollinated?"Die Saat trägt die Anlagen…
                                 (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {V.SelectionPool} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {Many(V.Game.HarvestUnits(tile),"Saatportion","Saatportionen")}.":""));  // ↳ Mit Auslese nennt der Hinweis die Saatportionen nach Auslese und ohne, „1 Saatportion“ in der Einzahl (BP-105.06).
-                    }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ripening==2
-                }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ready&&Valley.SeedCrop(tile…
+                    }else Twofold((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ripening==2. Sonst nennt die Zeile die Nächte bis zur Saat, bei Enge in zwei Zeilen zu 15 Punkten.
+                }else if(pollinated)Twofold(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);  // ↳ Bestäubtes Beet: Herkunft des Pollens und nächster Schritt, bei Enge in zwei Zeilen zu 15 Punkten (BP-105.06).
                 else if(bredBed&&V.InBloom(tile))Button(Left,468,Span,37,"Blüht heute   ·   Kreuzung planen",()=>OpenSeedBank(bed:b.Id),size:15,control:"Kreuzung planen",  // ↳ Sonst gilt die Bedingung bredBed&&V.InBloom(tile)
                     advice:"Öffnet die Saatgutbank mit diesem Beet als Mutter. Dort wählst du den Pollenspender.");  // ↳ Übergibt "Öffnet die Saatgutbank mit diesem Beet…
                 else if(Flora.Profiles[tile.Crop].Added&&V.Diary.SiteEffects&&b.Kind!="glass"){  // ↳ Sonst gilt die Bedingung Flora.Profiles[tile.Crop].Added&&V.Diary…
                     var env=V.Outlook(tile,tile.Crop,tile.Density);  // ↳ Initialisiert env mit V.Outlook(tile,tile.Crop,tile.Density)
-                    T((tile.Ready?"Bei Ernte":env.Message)+$"   ·   Stress {tile.Exposure}/2",Left,487,Span,16,env.Stress?Rust:Green);  // ↳ Ruft T auf
-                }else T(source,Left,487,Span,16,Green);  // ↳ Ende von Bedingung Flora.Profiles[tile.Crop]…
+                    Twofold((tile.Ready?"Bei Ernte":env.Message)+$"   ·   Stress {tile.Exposure}/2",Left,487,Span,16,env.Stress?Rust:Green);  // ↳ Standort und Stress, bei Enge in zwei Zeilen zu 15 Punkten.
+                }else Twofold(source,Left,487,Span,16,Green);  // ↳ Herkunft der Saat, bei Enge in zwei Zeilen zu 15 Punkten.
             }else T(source,Left,487,Span,17,Green);  // ↳ Ende von Bedingung tile.Crop!=""
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);  // ↳ Ruft Meter auf
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";  // ↳ Initialisiert t mit je nach tile.Crop=="" entweder "sow" oder tile.Ready?"harve…

@@ -129,7 +129,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Own lines count stress days and rot nights by their hardiness. The count stands beside them while the line fits uncut.
         plantFigures=Figures(true);  // ↳ Setzt plantFigures auf Figures(true)
         if(!PlantFiguresFit)plantFigures=Figures(false);  // ↳ Setzt plantFigures auf Figures(false), falls !PlantFiguresFit
-        T(plantFigures,670,497,790,17,Ink);  // ↳ Ruft T auf
+        Twofold(plantFigures,670,497,790,17,Ink);  // ↳ Werte der Pflanzenakte, bei Enge in zwei Zeilen zu 15 Punkten statt in einer zu 13 (BP-105.06).
         T("Jetzt   ·   "+DamageNames(a.Causes),670,532,786,17,a.Causes==0?Green:Rust);  // ↳ Ruft T auf
         T("Dauerhafte Spuren   ·   "+(r==null?"unbekannt":DamageNames(r.Scars)),670,563,786,17,Fade);  // ↳ Trennt eine fehlende Akte von einer Kultur ohne bleibende Schäden
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf

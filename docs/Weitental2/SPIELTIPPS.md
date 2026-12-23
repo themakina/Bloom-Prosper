@@ -68,6 +68,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Pfützen** · Nach einem Regenschauer spiegeln die Pfützen in der Wiese mit der Sonne im Rücken den blauen Himmel. Dreh die Ansicht am Abend mit **Q** und **E** zur tiefen Sonne, dann glänzen sie golden. Bei **Grafik → Spiegelungen → Aus** bleibt das Wasser matt.
 
+> **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
+
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
@@ -192,6 +194,8 @@ Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für dei
 ### Wie pflanze ich mehrere Kulturen in ein Beet?
 
 Klicke ein leeres Freilandbeet an und öffne **Mischkultur**. Wähle **Links / rechts** oder **Oben / unten**. Bei mehr als zwei Metern in dieser Richtung kannst du die Position der Trennlinie ändern. Prüfe die grünen und goldenen Flächen und klicke **Bereich teilen**. Beide Teile brauchen eine zusammenhängende Fläche von mindestens 0,5 m² und eigene Meterzellen.
+
+> **In Entwicklung auf main** · **Fenster Mischkultur** · Die Mischkultur ist ein Seitenfenster wie das Beetfenster. Kopf- und Werkzeugleiste bleiben sichtbar, das Fenster folgt Lage und Größe der Seitenfenster aus [F4](#bedienung-und-kamera) und lässt sich mit **–** einklappen. Die grünen und goldenen Flächen liegen auch im vergrößerten oder links angedockten Fenster auf dem Beet.
 
 Wähle unter **Saatgut** zuerst Radieschen und klicke den ersten Teil an. Wähle Schnittlauch für den zweiten. Die Umrandung bleibt gemeinsam. Aussaat, Wasser, Wachstum, Pflege und Ernte gelten nur für den gewählten Teil. Eine weitere Kultur passt hinein, wenn du eine noch freie Teilfläche erneut teilst. Für **Alle Bereiche vereinen** müssen alle Teile frei sein. Feuchte und Nährstoffe werden nach Fläche gemittelt.
 
@@ -454,6 +458,8 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 **Blüten auf der Wiese**
 
 Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
+
+> **In Entwicklung auf main · Wiesenblumen** · Mohn, Margeriten, Salbei, Kerbel und Lavendel wachsen als volle Horste. Gleiche Arten stehen in Flecken beisammen, Lavendel als halbrunder Busch. Wie viele Horste du siehst, stellst du unter **Menü → Grafik und Leistung → Wiesendichte** ein: Üppig zeigt die meisten, Licht keine. Gemähte Felder blühen nach dem Nachwachsen am selben Ort mit derselben Art.
 
 ### Löwenzahn finden und pflücken
 
@@ -2475,6 +2481,8 @@ Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, e
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 > **In Entwicklung auf main · Lange Zeilen ganz lesen** · Passt eine Zeile nicht in ihr Fenster, steht sie in zwei Zeilen oder endet am letzten ganzen Satz. Halte den Zeiger darauf, dann zeigt die Kurzinfo den vollen Text. Lange Warenlisten nennen die ersten Namen und zählen den Rest, etwa „und 7 weitere“.
+
+> **In Entwicklung auf main · Links angedockte Fenster** · In 1.6.0.0 liegt das Hinweisband neben einem links angedockten Seitenfenster über **Hof** in der Navigation. Der Saatplan eines geteilten Beets zeigt die gewählte Teilfläche im vergrößerten oder links angedockten Fenster an falscher Stelle. Ab der nächsten Ausgabe beginnt das Hinweisband hinter der Navigation, und die Teilfläche liegt in jeder Fensterlage auf dem Beet.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 

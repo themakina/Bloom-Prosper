@@ -20,6 +20,18 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         (char.IsAsciiDigit(before[^1])&&word is "×"||before[^1]=='×'&&char.IsAsciiDigit(word[0]));  // ↳ Zahl vor dem Malzeichen oder Zahl dahinter.
     // Eine Einheit hängt an der vorigen Zahl, wenn diese mit einer Ziffer endet: „+12 %“, „(21 °C“, „1.200 €“. Dazu kommen Maße mit Malzeichen.
     internal static bool Glued(string before,string word)=>before.Length>0&&char.IsAsciiDigit(before[^1])&&UnitWord(word)||Times(before,word);  // ↳ Nur direkt aufeinanderfolgende Wörter.
+    // Versalzeilen wie die Ortszeile großer Fenster und die Kopfzeile der Seitenfenster stehen in Großbuchstaben. Ein Einheitenzeichen
+    // hinter einer Zahl behält seine Schreibweise: „Beet 294 / 4 m²“ wird „BEET 294 / 4 m²“ statt „4 M²“, „12 kg“ nicht „12 KG“.
+    // Wörter wie „Uhr“, „Stück“, „Min“ und „Std“ werden groß wie jedes andere Wort.
+    internal static string Caps(string text)=>string.Create(text.Length,text,static (caps,source)=>{  // ↳ Ein neuer Text wie bisher bei ToUpperInvariant und gleich lang.
+        source.AsSpan().ToUpperInvariant(caps);  // ↳ Zuerst alles in Großbuchstaben.
+        for(int i=2;i<source.Length;i++){  // ↳ Sucht Wörter direkt hinter einer Ziffer und einem Leerzeichen.
+            if(source[i-1]!=' '||source[i]==' '||!char.IsAsciiDigit(source[i-2]))continue;  // ↳ Andere Stellen bleiben groß.
+            int end=source.IndexOf(' ',i);  // ↳ Ende des Worts oder -1 am Textende.
+            var word=source.AsSpan(i,(end<0?source.Length:end)-i);  // ↳ Das Wort samt Satzzeichen wie in UnitWord.
+            if(UnitWord(word)&&word.TrimEnd(".,;:!?)»«“”\"…") is not ("Uhr" or "Stück" or "Min" or "Std"))word.CopyTo(caps[i..]);  // ↳ Zeichen wie m², kg, l und °C stehen wie im Ausgangstext.
+        }  // ↳ Ende der Suche nach Einheiten.
+    });  // ↳ Ende von Caps
     // Teilt Text an Leerzeichen und fügt jede Einheit an ihre Zahl. Mit keepEmpty bleiben doppelte Leerzeichen erhalten,
     // etwa vor und nach „·“. Ohne Einheit hinter einer Zahl liefert die Teilung das unveränderte Feld.
     internal static string[] Words(string text,bool keepEmpty=false){  // ↳ Liefert die Wörter für den Umbruch.
@@ -68,12 +80,13 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
     }  // ↳ Ende von Widow
     // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner, höchstens bis zur Größe small der zweiten Zeile. Passt der
     // Text auch dann nicht, steht er in zwei Zeilen in der Größe small, getrennt nach Folded. Früher schrumpfte eine Meldung bis auf
-    // 13 Punkte, bevor sie umbrach, und stand dann kleiner als eine noch längere Meldung in zwei Zeilen (BP-105.06).
-    void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15){  // ↳ Für Hinweise und Meldungen mit Platz für eine zweite Zeile.
+    // 13 Punkte, bevor sie umbrach, und stand dann kleiner als eine noch längere Meldung in zwei Zeilen (BP-105.06). Die beiden Zeilen
+    // stehen um y. Mit lift 0 bleibt die erste auf y und die zweite rückt darunter, wo über der Zeile kein Platz ist.
+    void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15,float lift=.5f){  // ↳ Für Hinweise, Meldungen und Zeilen in Fenstern mit Platz für eine zweite Zeile.
         var (first,rest)=Fold(text,w,BriefSize(small));  // ↳ Zeilen in der Größe, in der T die zweite Zeile mit der gewählten Textgröße zeichnet.
         if(rest==null){T(first,x,y,w,size,c,center);return;}  // ↳ Eine Zeile, höchstens bis small verkleinert. Ein einzelnes überlanges Wort bleibt ebenso allein.
-        T(first,x,y-step*.5f,w,small,c,center);  // ↳ Erste Zeile über der Mitte.
-        T(rest,x,y+step*.5f,w,small,c,center);  // ↳ Zweite Zeile darunter.
+        T(first,x,y-step*lift,w,small,c,center);  // ↳ Erste Zeile über der Mitte, mit lift 0 auf y.
+        T(rest,x,y+step*(1-lift),w,small,c,center);  // ↳ Zweite Zeile darunter.
     }  // ↳ Ende von Twofold
     // Titel eines Seitenfensters in der Schrift der Namen (BP-105.06): eine Zeile, höchstens bis small verkleinert. Ist er auch dann zu
     // lang, etwa „Konstantinopeler Apfelquitte“, steht er in zwei Zeilen in small, getrennt nach Folded. Früher schrumpfte ein langer

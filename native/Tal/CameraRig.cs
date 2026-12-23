@@ -422,7 +422,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
             Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");  // ↳ Ruft Toggle auf
             Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");  // ↳ Ruft Toggle auf
-            T($"Zoom   {Bound("in")} / {Bound("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Zoomtasten wie in der Tastenübersicht, etwa Bild↑ statt Pageup (BP-105.07).
+            // Drei Hinweiszeilen zu 16 Punkten. Zoom und Fokus standen früher in einer Zeile und schrumpften mit Tasten wie Pageup und
+            // Pagedown auf 13 Punkte (BP-105.06).
+            T($"Zoom   {Bound("in")} / {Bound("out")}",Left,497,Span,16,Ink);  // ↳ Tasten für den Zoom wie in der Tastenübersicht, etwa Bild↑ statt Pageup (BP-105.07).
+            T("Fokus per Doppelklick",Left,518,Span,16,Ink);  // ↳ Eigene Zeile für den Fokus der Kamera.
             T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);  // ↳ Zeichnet den Text „Alt + linke Taste ziehen dreht und neigt.“
             Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);  // ↳ Bietet „Tastenbelegung öffnen“ als Aktion an
             Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.EgoMouse=true;p.Travel=p.ZoomRate=p.PadRate=App.CameraSpeed=100;},size:16);  // ↳ Setzt auch das Stick-Tempo des Gamepads zurück (BP-100.08).
