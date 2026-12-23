@@ -366,6 +366,7 @@ BP-136.09	Hofaufbau nach dem ersten Verkauf	knowledge	Bloom Knowledge	Kein Model
 BP-136.10	Heute am Hof auf dem laufenden Hof	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.01	Entdeckungen und Hofpost	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.02	Wechselnde Einleitungen der Warnungen	knowledge	Bloom Knowledge	Kein Modellauftrag	–
+BP-137.03	Wechselnde Sätze der täglichen Hinweise	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Modellauftrag	–
@@ -934,6 +935,7 @@ BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modella
 BP-094.19	Kapitelfolge und Briefe nach dem eigenen Hof	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.20	Urteile der Jury bei der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.21	Mitbewerber und Sonderpreise der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.22	Das sechste Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–

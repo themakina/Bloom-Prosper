@@ -2528,6 +2528,66 @@ EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortrege
                 Warnungenspiel="Alle 52 Einleitungen mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit dem dreizeiligen Satz zu den Lieferwagen, "
                 "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+# BP-094.22: Das sechste Jahr der Talgeschichte. Nach Kapitel 20 vier Kapitel mit zwölf verschiedenen Maßen, darunter die
+# Gartenterrasse, zwei Medaillen an einem Schautag und die Herzensfreundschaft. Katalog, Ablauf, Fenster, Kapitelfolge und das
+# Ende des fünften Jahres ändern sich mit, darum ziehen ihre Arten auf denselben Lauf.
+LOG.update(Sechstesjahrkern="Sechstesjahr-Linux", Sechstesjahrspiel="Sechstesjahr-Linux",  # ↳ Neue Arten des sechsten Jahres.
+           Fuenftesjahrkern="Sechstesjahr-Linux", Fuenftesjahrspiel="Sechstesjahr-Linux", Viertesjahrspiel="Sechstesjahr-Linux",  # ↳ Das fünfte Jahr endet mit der Meldung zu Kapitel 21, die Übersicht hat vier Abschnitte.
+           Geschichtekern="Sechstesjahr-Linux", Geschichtespiel="Sechstesjahr-Linux", Geschichtefolgespiel="Sechstesjahr-Linux")  # ↳ Katalog, Ablauf, Fenster und Kapitelfolge mit 24 Kapiteln.
+PROBE_TYPES.update(Sechstesjahrkern="Kern", Sechstesjahrspiel="Spiel")  # ↳ Trennt Kapitel und Maße im Kern von Übersicht, Texten und Bauweg im Fenster.
+EVIDENCE.update(Sechstesjahrkern="Meldung nach Kapitel 20 mit acht von zwölf Anliegen des fünften Jahres und dem Beginn von Kapitel 21, 45 verkaufte Stück, Gartenterrasse über den regulären Bau, "
+                "zwei Medaillen an einem Schautag, Honig, Wolle und Milch über die Tiere des vierten Jahres, Herzensfreundschaft mit Hanna über ein echtes Gespräch, vier Streifzüge, "
+                "acht Anliegen im sechsten Jahr und Schluss nach Kapitel 24 im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Sechstesjahrspiel="Übersicht in vier Abschnitten mit Sperre am Rand, Briefe, Titel und Aufgaben des sechsten Jahres und Wartetext vor Kapitel 21 ungekürzt, "
+                "Zeigen bei der Gartenterrasse zur Bauplanung ohne Kauf im Linux-Client ohne Bildausgabe",  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+                Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf Anliegen des vierten Jahres und dem Beginn von Kapitel 17, alte Mühlenstelle, Weinbergmauern und Fischerhütte über reguläre Streifzüge, "
+                "Köhlerplatz aus dem vierten Jahr mit dem Brief erfüllt, vier Freundschaften über echte Gespräche mit der Stufe im Stand, acht Anliegen im fünften Jahr "
+                "und Meldung nach Kapitel 20 mit dem Beginn von Kapitel 21 im Linux-Kern",  # ↳ Das fünfte Jahr endet nicht mehr mit dem Schluss der Geschichte.
+                Fuenftesjahrspiel="Dritter von vier Abschnitten der Übersicht mit Pfeilen zu beiden Nachbarn, Briefe, Titel und Aufgaben des fünften Jahres und Wartetext vor Kapitel 17 ungekürzt, "
+                "Zeigen bei einem Ort ins Umland und bei einer Freundschaft zu den Freunden im Dorf im Linux-Client ohne Bildausgabe",  # ↳ Die Übersicht hat seit BP-094.22 vier Abschnitte.
+                Viertesjahrspiel="Übersicht in vier Abschnitten mit Pfeilen und Sperrgrund am Rand, Überschriften und Texte des vierten Jahres ungekürzt, Zeigen beim Streifzug ins Umland im Linux-Client ohne Bildausgabe",  # ↳ Die Übersicht hat seit BP-094.22 vier Abschnitte.
+                Geschichtekern="Katalog mit vierundzwanzig Kapiteln und 72 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem sechsten Jahr, Jahreszeitlänge, älterer Hof, "
+                "21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
+
+# BP-137.03: Wechselnde Sätze der täglichen Hinweise. 72 Zeilen aus TalCore/Warnungen.psv für die sechs häufigsten Hinweise der
+# Hofpost. Die Proben der Warnungen lesen nur noch die fünf Warnungen, der Einstieg, das Personal mit Ernte und Schichtende
+# und die Schichtzeit erwarten den Satz des Tages, darum ziehen ihre Arten mit auf den Lauf.
+LOG.update(Hinweisekern="Hinweise-Linux", Hinweisespiel="Hinweise-Linux", Warnungenkern="Hinweise-Linux", Warnungenspiel="Hinweise-Linux",
+           Einstiegkern="Hinweise-Linux", Personalkern="Hinweise-Linux", Dorfkartekern="Hinweise-Linux", Gartentischkern="Hinweise-Linux")  # ↳ Neue Arten und die geänderten Proben aus einem Lauf.
+PROBE_TYPES.update(Hinweisekern="Kern", Hinweisespiel="Spiel")  # ↳ Trennt Tabelle, Folge und Hofpost im Kern von Karte und Posteingang im Fenster.
+EVIDENCE.update(Hinweisekern="72 Zeilen für sechs Hinweise mit Wortregeln je Hinweis, Einzahl neben Mehrzahl, erster Satz wie bisher, jede Zeile an erster Stelle erreichbar, "
+                "200 verschiedene Folgen auf 200 Höfen, Wasser an drei Morgen erst zu einem, dann zu zwei Beeten, Erntereife, letzter Tag und Verderb, zwei Schichten am selben Morgen "
+                "mit verschiedenen Sätzen und Schichtende, derselbe Text über den Tag, gleich nach dem Laden, ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Hinweisespiel="Alle 72 Zeilen in Mehrzahl und Einzahl und die Schichtsätze mit jedem Namen aus Personal.psv in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit "
+                "doppeltem Hinweis, Erntereife mit Karte und Posteingang, Schichtbeginn im Posteingang im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+# Neues im sechsten Jahr (BP-065.30, BP-087.01, BP-087.03, BP-088.08, BP-094.21): eigene Anlässe, Echos, Nachrichten, Sätze
+# des Dorfkalenders, Sonderpreise und Leute der Dorfschau für das sechste Jahr der Talgeschichte. Tabellen, Wahl und Anzeige
+# ändern sich mit, Wetterlage und Dorfleben liegen in denselben Dateien, die Dorfschau im Kern liest dieselben Felder.
+LOG.update(Anlasskern="Sechstesjahr-Inhalte-Linux", Anlassspiel="Sechstesjahr-Inhalte-Linux", Echokern="Sechstesjahr-Inhalte-Linux", Echospiel="Sechstesjahr-Inhalte-Linux",  # ↳ Anlässe und Echos aus einem Lauf.
+           Dorfnachrichtenkern="Sechstesjahr-Inhalte-Linux", Dorfnachrichtenspiel="Sechstesjahr-Inhalte-Linux", Wetterlagekern="Sechstesjahr-Inhalte-Linux", Wetterlagespiel="Sechstesjahr-Inhalte-Linux",  # ↳ Jüngster Lauf, der VillageNews.cs ändert.
+           Dorfkalenderkern="Sechstesjahr-Inhalte-Linux", Dorflebenkern="Sechstesjahr-Inhalte-Linux", Dorflebenspiel="Sechstesjahr-Inhalte-Linux",  # ↳ Dorfkalender mit der Spielprobe des Dorflebens.
+           Mitbewerberkern="Sechstesjahr-Inhalte-Linux", Mitbewerberspiel="Sechstesjahr-Inhalte-Linux", Chronikkern="Sechstesjahr-Inhalte-Linux",  # ↳ Mitbewerber, Sonderpreise und die Dorfschau im Kern.
+           Warnungenspiel="Sechstesjahr-Inhalte-Linux", Hinweisespiel="Sechstesjahr-Inhalte-Linux")  # ↳ Erster Lauf nach der Korrektur der beiden Clientproben ohne Nullwarnungen.
+
+
+def neuer_beleg(kind, old, new):  # ↳ Ersetzt einen Teil eines Belegtexts und bricht ab, wenn er fehlt.
+    require(EVIDENCE[kind].count(old) == 1, 'Belegtext ' + kind)  # ↳ Ein veralteter Text fällt sofort auf.
+    EVIDENCE[kind] = EVIDENCE[kind].replace(old, new)  # ↳ Nur die genannten Zahlen und Jahre ändern sich.
+
+
+neuer_beleg("Anlasskern", "384 Anlässe für vier Betriebe, neue bis ins fünfte Jahr", "416 Anlässe für vier Betriebe, neue bis ins sechste Jahr")  # ↳ 32 Anlässe des sechsten Jahres.
+neuer_beleg("Echokern", "251 Sätze für vier Betriebe, neue bis ins fünfte Jahr", "264 Sätze für vier Betriebe, neue bis ins sechste Jahr")  # ↳ 13 Echos des sechsten Jahres.
+neuer_beleg("Echospiel", "alle 251 Sätze mit Ort", "alle 264 Sätze mit Ort")  # ↳ Jedes Echo in zwei Zeilen der Spalte.
+neuer_beleg("Dorfnachrichtenkern", "360 Sätze an acht Orten, an jedem Ort neue bis ins fünfte Jahr", "409 Sätze an acht Orten, an jedem Ort neue bis ins sechste Jahr")  # ↳ 49 Nachrichten des sechsten Jahres.
+neuer_beleg("Dorfnachrichtenspiel", "alle 360 Sätze", "alle 409 Sätze")  # ↳ Jede Nachricht in zwei Zeilen der Spalte.
+neuer_beleg("Dorfkalenderkern", "88 Sätze, 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften",
+            "105 Sätze, 57 Anlässe für Markttag und Wanderhändler und 48 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum sechsten")  # ↳ 17 Sätze des sechsten Jahres.
+neuer_beleg("Dorflebenspiel", "alle 88 Sätze", "alle 105 Sätze")  # ↳ Jeder Satz auch in der längsten Meldung.
+neuer_beleg("Mitbewerberkern", "27 Leute und 40 Sonderpreise", "30 Leute und 48 Sonderpreise")  # ↳ Drei Leute und acht Preise des sechsten Jahres.
+neuer_beleg("Mitbewerberkern", "ab dem fünften 79,8 Punkte mit 31 % Gold,", "ab dem fünften 79,9 Punkte mit 32 % Gold, im siebten Jahr dieselben Stücke wie im fünften,")  # ↳ Die Stärke wächst nur bis zum fünften Jahr.
+neuer_beleg("Mitbewerberspiel", "alle 40 Karten", "alle 48 Karten")  # ↳ Jede Karte am Vorabend im Fenster „Meldung“.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

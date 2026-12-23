@@ -405,6 +405,7 @@ docs/Weitental2/Tests31/Hilfe-Mischkultur-Sitzplatz-Linux.txt	Referenz	Prüfprot
 docs/Weitental2/Tests31/Hilfe-Wetter-Boden-Viertel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hilfewege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hingehen-Vorschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hinweise-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hitze-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hitzewelle-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hochbeete-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -571,6 +572,8 @@ docs/Weitental2/Tests31/Schichtende-Linux.txt	Referenz	Prüfprotokoll und Messda
 docs/Weitental2/Tests31/Schieferflechten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schieferflechten-S28-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schwerpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sechstesjahr-Inhalte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sechstesjahr-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Senken-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Siegelzuschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sockelgras-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1171,6 +1174,8 @@ native/Tal/HenHabits.cs	Quelle	Godot-Client	Client	BP-102 BP-050	Quelltext	–
 native/Tal/HenHabits.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
 native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HintChecks.cs	Quelle	Godot-Client	Clienttest	BP-137 BP-105	Quelltext	–
+native/Tal/HintChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HiveModel.cs	Quelle	Godot-Client	Client	BP-052 BP-046 BP-054 BP-034	Quelltext	–
 native/Tal/HiveModel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HoseChecks.cs	Quelle	Godot-Client	Clienttest	BP-042 BP-024 BP-105	Quelltext	–
@@ -2144,8 +2149,8 @@ native/TalCore/VillageShow.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094 BP-038 BP-
 native/TalCore/VillageStage.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	Quelltext	–
 native/TalCore/VillageTales.cs	Quelle	Hofsimulation	Kern	BP-058 BP-094 BP-080 BP-093	Quelltext	–
 native/TalCore/Walkthrough.cs	Quelle	Hofsimulation	Kern	BP-136 BP-138 BP-094	Quelltext	–
-native/TalCore/WarningTexts.cs	Quelle	Hofsimulation	Kern	BP-137 BP-065 BP-103	Quelltext	–
-native/TalCore/Warnungen.psv	Quelle	Hofsimulation	Kern	BP-137 BP-065 BP-103	UTF-8	–
+native/TalCore/WarningTexts.cs	Quelle	Hofsimulation	Kern	BP-137 BP-025 BP-065 BP-103	Quelltext	–
+native/TalCore/Warnungen.psv	Quelle	Hofsimulation	Kern	BP-137 BP-025 BP-065 BP-103	UTF-8	–
 native/TalCore/WaterQuality.cs	Quelle	Hofsimulation	Kern	BP-043 BP-042	Quelltext	–
 native/TalCore/WaterWorks.cs	Quelle	Hofsimulation	Kern	BP-043 BP-042	Quelltext	–
 native/TalCore/WayMap.cs	Quelle	Hofsimulation	Kern	BP-022	Quelltext	–
@@ -2237,6 +2242,7 @@ native/TalTests/HabitatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/HallTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-111 BP-115 BP-066	Quelltext	–
 native/TalTests/HaulTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060 BP-061 BP-115 BP-066	Quelltext	–
 native/TalTests/HeatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
+native/TalTests/HintTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
 native/TalTests/HoseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-042 BP-022 BP-024	Quelltext	–
 native/TalTests/HouseFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-134 BP-115	Quelltext	–
 native/TalTests/HouseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-021 BP-014 BP-017 BP-071	Quelltext	–
