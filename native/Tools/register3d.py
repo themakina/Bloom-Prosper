@@ -272,6 +272,11 @@ LOG.update(Klarglas="Sammlung32-Linux")  # ↳ Die Glasprobe steht auf dem Samme
 PROBE_TYPES.update(Klarglas="Spiel")  # ↳ Sie läuft im Client in der Grafikprobe nach dem Pfützenhimmel.
 EVIDENCE.update(Klarglas="Perlenregel und Deckkraft im Shader von Klarglas und Fensterglas, Nachrechnung der Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses in Start- und Nahansicht, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Glasprobe.
 
+# Klare Morgenluft wie im Zielbild (BP-103.03): Luftprobe aus der Grafikprobe im eigenen Lauf.
+LOG.update(Klareluft="Klareluft-Linux")  # ↳ Die Luftprobe steht auf diesem Lauf mit angehängter Grafikprobe.
+PROBE_TYPES.update(Klareluft="Spiel")  # ↳ Sie läuft im Client in der Grafikprobe nach dem Klarglas.
+EVIDENCE.update(Klareluft="Tiefennebel mit klarer Nahzone, Nachrechnung des Nebelanteils wie im Godot-Shader mit der echten Kamera für jedes bepflanzte Beet der Startansicht, Vergleich mit dem früheren exponentiellen Nebel am Talrand, bei Nebel, Regen und Abenddunst, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Luftprobe.
+
 LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben an den geprüften Spielcode.
 PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
 EVIDENCE.update(Pinselspiel='Gartenpinsel und Anleitung im Linux-Client ohne Bildausgabe')  # ↳ Trennt die Eingabeprobe von der Sichtprüfung.

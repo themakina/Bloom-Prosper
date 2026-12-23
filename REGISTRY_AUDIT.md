@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...6bc32101eab035d6875683195caf3318908e33082b650424cf3be5dd6588feba) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/613dc979f1d106a0ee1ccff4f5320b91d0fec460a602fac169e2467a67b820a5) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16186 |
+| Roslyn-Einträge | 4231 | 16203 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12097, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12114, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Klare Morgenluft wie im Zielbild](https://github.com/themakina/Bloom-Prosper/blob/613dc979f1d106a0ee1ccff4f5320b91d0fec460a602fac169e2467a67b820a5/docs/Weitental2/Tests31/Klareluft-Linux.txt) · [Spielcode 6bc32101eab0](https://github.com/themakina/Bloom-Prosper/commit/6bc32101eab035d6875683195caf3318908e33082b650424cf3be5dd6588feba). Tiefennebel mit klarer Nahzone, Nachrechnung des Dunstanteils wie im Godot-Shader mit der echten Kamera für jedes bepflanzte Beet der Startansicht und Vergleich mit dem früheren Nebel an der Sichtweite, bei Nebel, Regen und Abenddunst, im Linux-Client ohne Bildausgabe. Das Bild selbst prüft die Probe nicht, der Vergleich mit dem Zielbild stammt aus der Startansicht mit Softwaredarstellung. Forward+ mit räumlichem Streulicht und die Sichtprüfung auf einer Grafikkarte unter Windows stehen aus.
 - [Geschichten erzählen von Dorfprojekten](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). 7 Fassungen zu 6 eingeweihten Dorfprojekten hinter den Rückbezügen und mit der Bitte der Grundfassung, Leons Kapitel 6 vor und nach der Einweihung der Markthütten, unbekanntes Vorhaben und Bitte nach einem Dorfprojekt abgewiesen, alle 215 Texte in drei Zeilen des Fensters. Nur Linux, Windows und persönliche Abnahme offen.
 - [Verschieben in der Ego-Ansicht nennt den Weg zur Hofansicht](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). Ziehen mit gedrückter rechter Maustaste ohne Mausblick nennt in der Ego-Ansicht nach einem echten Zug einmal je Besuch den Weg zur Hofansicht, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Lokale Empfehlungen zeigen Verarbeitung und nennen ihren Sperrgrund](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). Sitzplatz und Morgenrunde zeigen während der lokalen Anfrage Verarbeitung. Die Empfehlung, der Start in „Heute“ und die veraltete Wasserlieferung nennen ihren Sperrgrund, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
