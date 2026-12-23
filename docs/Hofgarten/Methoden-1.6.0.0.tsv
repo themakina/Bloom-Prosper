@@ -2949,17 +2949,17 @@ geändert	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	native/Tal/RestWindow.cs
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	29	–	BP-103 BP-101	Fachvergleich offen
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	79	–	BP-103 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.OverRun(Transform3D)	70	–	BP-103 BP-101	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalSize(string,int)	14	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalNameWidth(string)	16	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalCard(Valley,NeighbourFarm)	18	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalEffectLine(RivalArrival)	24	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalIntro(bool)	26	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalBoard()	31	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalOff()	49	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalState(Valley)	67	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalLinks()	71	–	BP-086 BP-066 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks()	11	–	BP-086 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks().Fits(string,int,float,string)	16	–	BP-086 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalSize(string,int)	17	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalNameWidth(string)	19	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalCard(Valley,NeighbourFarm)	22	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalEffectLine(RivalArrival)	28	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalIntro(bool)	30	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalBoard()	35	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalOff()	57	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalState(Valley)	75	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalLinks(float)	79	–	BP-086 BP-066 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks()	12	–	BP-086 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks().Fits(string,int,float,string)	17	–	BP-086 BP-087	Fachvergleich offen
 geändert	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	80	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks()	7	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks().Night(bool,bool,bool)	24	–	BP-031 BP-032	Fachvergleich offen
@@ -7233,7 +7233,7 @@ neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.Opening.init	11	–	BP
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.SalesSignals.get	12	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.SalesSignals.init	12	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.OwnPrice	13	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.Valid(int)	14	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.Valid(int,int)	14	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.ctor(string,int,int,int,decimal,decimal,decimal,int)	17	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.Deadline	18	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.Lost	19	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
@@ -7245,32 +7245,35 @@ neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.Proceeds	24	–	BP-08
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.Seeds	25	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmOffer.Valid(int,NeighbourFarm)	26	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalSale.ctor(int,string,int,int,decimal,bool,int,decimal,int,int)	33	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalSale.Valid(int)	34	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalSale.Valid(int,int)	34	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalBook.Add(RegionalSale)	47	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalBook.Valid(NeighbourFarm)	51	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalChoice.ctor(string,int,decimal,decimal,decimal,int,decimal)	63	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.RegionalChoice.Score	64	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Strategy	80	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Valid(List < NeighbourFarm >,int)	81	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Rested	84	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Check(int)	85	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.EstateName(int)	95	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.Neighbours	96	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourArrivals(int)	97	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.Planner	99	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.UsesSales(NeighbourFarm)	101	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.RegionalChoices(int)	102	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.SeasonChoices(NeighbourFarm,bool)	103	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.SeasonChoices(NeighbourFarm,bool).Rate(string)	109	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.HarvestUnits(NeighbourFarm)	121	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.PlanNeighbour(NeighbourFarm,string)	122	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourPrice(NeighbourFarm,string,int,FarmOffer ?)	146	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourDawn()	162	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Spec.get	201	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Read(Valley,Intention)	206	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Read(Valley,Intention).Close(Valley,string)	224	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Check(Valley,Intention,OptionNote)	226	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Execute(Valley,Intention,OptionNote)	229	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Lot	83	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Strategy	84	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Valid(List < NeighbourFarm >,int)	85	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Same(List < RivalMark >,List < RivalMark >)	88	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Rested	90	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Check(int)	91	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.EstateName(int)	102	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.Neighbours	103	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourArrivals(int)	104	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.Planner	106	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.UsesSales(NeighbourFarm)	108	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.RegionalChoices(int)	109	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.SeasonChoices(NeighbourFarm,bool)	110	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.SeasonRates(NeighbourFarm,bool)	114	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.SeasonRates(NeighbourFarm,bool).Rate(string)	120	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.HarvestUnits(NeighbourFarm)	133	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.PlanNeighbour(NeighbourFarm,string)	134	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourPrice(NeighbourFarm,string,int,FarmOffer ?)	159	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.Valley.NeighbourDawn()	175	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Spec.get	216	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Read(Valley,Intention)	221	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Read(Valley,Intention).Close(Valley,string)	239	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Check(Valley,Intention,OptionNote)	241	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourSeason.Execute(Valley,Intention,OptionNote)	244	–	BP-080 BP-086 BP-065 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.RivalArrival.ctor(int,string,int,int,bool,decimal,decimal)	16	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.RivalArrival.Change	18	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalsOn	24	–	BP-086 BP-066 BP-065	Fachvergleich offen
@@ -7278,17 +7281,18 @@ neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalRule	26	–	BP-086
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.NeighboursAct	28	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalStart(int)	30	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.SeedCost(string,int)	32	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalCash(NeighbourFarm)	34	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalCrops(int)	36	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalStrategy(int)	38	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.OpenRivals()	44	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalMorning()	52	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.SetRivals(bool)	64	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalArrivals()	73	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalField(NeighbourFarm)	85	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalSale(NeighbourFarm)	93	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalMoney(NeighbourFarm)	97	–	BP-086 BP-066 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalEffect(RivalArrival)	99	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalCash(NeighbourFarm)	35	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalCrops(int)	38	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalStrategy(int)	40	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.OpenRivals()	46	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalMorning()	57	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalMorning().Pick(Func < string , decimal >)	63	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.SetRivals(bool)	80	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalArrivals()	89	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalField(NeighbourFarm)	101	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalSale(NeighbourFarm)	110	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalMoney(NeighbourFarm)	114	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourRivals.cs	Tal.Valley.RivalEffect(RivalArrival)	117	–	BP-086 BP-066 BP-065	Fachvergleich offen
 geändert	native/TalCore/Neighbourhood.cs	Tal.Valley.WindowsLit(Agent)	native/TalCore/Neighbourhood.cs	Tal.Valley.WindowsLit(Agent)	58	–	BP-058 BP-080	Fachvergleich offen
 neu	–	–	native/TalCore/Neighbourhood.cs	Tal.Valley.AwakeAt(Agent,double)	60	–	BP-058 BP-080	Fachvergleich offen
 geändert	native/TalCore/Neighbourhood.cs	Tal.Valley.Companion(Agent)	native/TalCore/Neighbourhood.cs	Tal.Valley.Companion(Agent)	105	–	BP-058 BP-080	Fachvergleich offen
@@ -7838,6 +7842,41 @@ neu	–	–	native/TalCore/Returns.cs	Tal.Valley.TakeBack(RetailLedger)	184	–	
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.TrimRoad(RetailLedger,string,int)	203	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.ReturnNews()	215	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.ValidReturns(RetailLedger)	220	–	BP-065 BP-062	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalMark.ctor(int,long,decimal,decimal,decimal)	16	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalMark.Result	18	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalShare.ctor(int,int,long,long [  ])	25	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalShare.Total	27	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalShare.Percents()	29	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Loan	55	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Costs	56	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Room	57	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.MaxFields(int)	58	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Growth(int,int)	61	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.SetupCost(int)	62	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Keep(List < RivalMark >,RivalMark,int)	64	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Valid(NeighbourFarm,int)	65	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.RivalFirm.Marks(List < RivalMark >,int,NeighbourFarm,int)	77	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.FoundRivalFirm(NeighbourFarm)	93	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalMarkNow(NeighbourFarm,decimal)	98	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalBooks()	104	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalCover(NeighbourFarm,decimal)	125	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalRepay(NeighbourFarm,RivalFirm)	137	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalRebuild(NeighbourFarm,RivalFirm)	144	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalGiveUp(NeighbourFarm,RivalFirm)	159	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalSuccessor(NeighbourFarm,RivalFirm)	165	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalNotice(NeighbourFarm,string)	171	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.PlayerCropSales(int)	174	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalReaction(NeighbourFarm,IReadOnlyDictionary < string , int >)	183	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalReaction(NeighbourFarm,IReadOnlyDictionary < string , int >).Want(string)	189	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalStanceNote(NeighbourFarm,RivalStance,string,IReadOnlyDictionary < string , int >,string)	194	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalShortfall(NeighbourFarm,string,int)	208	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalShares()	212	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalWeekResult(NeighbourFarm)	220	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalPlan(NeighbourFarm)	224	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalBusiness(NeighbourFarm)	232	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.BusinessLine(int,int,int ?,decimal ?)	236	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.RivalShareLine()	244	–	BP-086 BP-066 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/RivalFirms.cs	Tal.Valley.ShareLine(bool,RivalShare ?)	246	–	BP-086 BP-066 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.RootContact.ctor(int,int,int,int,int,int,bool)	7	–	BP-031	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.SeedSpacing.ctor(string,int,double ?,int,int)	9	–	BP-031	Fachvergleich offen
 neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.NutrientShortage(Tile,Planting)	13	–	BP-031	Fachvergleich offen
@@ -10569,6 +10608,26 @@ neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.Drain(Valley)	2
 neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.Run()	28	–	BP-111 BP-025	Fachvergleich offen
 geändert	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	42	–	BP-067	Fachvergleich offen
 geändert	native/TalTests/RequestTests.cs	RequestTests.Run()	native/TalTests/RequestTests.cs	RequestTests.Run()	67	–	BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Check(bool,string)	13	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Reload(Valley)	14	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Reject(Valley,string)	16	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Firm(NeighbourFarm)	20	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Night(Valley,string)	21	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Evening.ctor(int,int,int,int,int,decimal,decimal,decimal,long,decimal,decimal,decimal,decimal,decimal,decimal,decimal,decimal,FarmPlan ?,FarmOffer ?)	24	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Note(NeighbourFarm)	26	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Run()	28	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Founding()	46	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Ledger()	69	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Credit()	123	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Failure()	171	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Reaction()	200	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Reaction().Free(NeighbourFarm)	203	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Reaction().Better(int,decimal,decimal)	212	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Shortfall()	261	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Shares()	279	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Legacy()	309	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Broken()	330	–	BP-086 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/RivalFirmTests.cs	Tal.RivalFirmTests.Broken().Try(Action,Action,string)	334	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Check(bool,string)	12	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Reload(Valley)	13	–	BP-086 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Reject(Valley,string)	16	–	BP-086 BP-066	Fachvergleich offen

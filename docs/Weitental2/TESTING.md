@@ -1,5 +1,17 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Nachbarhöfe als Betriebe
+
+[Spielcode 4ed5111d51b1](https://github.com/themakina/Bloom-Prosper/commit/4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50) · [Prüfstand cde3de5a5db9](https://github.com/themakina/Bloom-Prosper/commit/cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4) · [Vollständiger Prüflauf unter Linux](Tests31/Nachbarbetriebe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Nachbarbetriebe-Linux.txt 'Nachbarhöfe als Betriebe mit Pacht, Erntehilfen, Lagerkosten, Zinsen und Kredit, Wachsen und Schrumpfen nach vier Wochen, Aufgabe mit Nachfolge, Ernteausfall bei Knappheit, Reaktion auf deine Verkäufe und Marktanteil im Fenster Nachbarhöfe am Markt, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft die Nachbarhöfe als Betriebe (BP-086.03) aus [#279](https://github.com/themakina/Bloom-Prosper/pull/279). Er hat 1391 OK-Zeilen, eine mehr als die [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne) mit 1390, deren Grafikprobe er nicht wiederholt. Neu ist `OK BETRIEBSBUCH` im Kern. `OK NACHBARHÖFE FENSTER` prüft zusätzlich Reaktion oder Kredit, Betriebszahlen und deinen Marktanteil, 194 statt 148 Zeilen passen in ihre Felder. Weil Partien jetzt je gepachtetem Feld drei bis fünf Stück bringen und Höfe wachsen, zählt `OK NACHBARHÖFE AM MARKT` 153 Lieferungen mit 838 Stück statt 157 mit 631 und 96 statt 88 zurückgehaltene Partien. Die geänderten Lieferungen bewegen auch die Börse: `OK BÖRSE` zählt 373 statt 353 Marktmeldungen und einen Talindex ab 94,9 statt 95,0, `OK WELTMARKT` für Milch und Eier −2,2 % statt −2,1 %. `OK BEGRIFFE` zählt mit dem Marktanteil 84 statt 83 Einträge, `OK WISSEN 3D` 2265 statt 2264 Ziele. `OK DAUERLAUF` und die übrigen Proben bleiben unverändert grün, sonst weichen nur Messzeiten und Zählungen im Quellcode ab. Die Proben stehen unter [Nachbarhöfe am Markt](#nachbarhöfe-am-markt).
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne
 
 [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73) · [Prüfstand 67381d56091a](https://github.com/themakina/Bloom-Prosper/commit/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung22-Linux.txt)
