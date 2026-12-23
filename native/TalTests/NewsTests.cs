@@ -24,16 +24,29 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
     }  // ↳ Ende von Done
     // Kürzt die Meldungen des Kerns wie die Ausgabe: von hinten vor dem Wetter, bis sie in room Zeilen passen, mindestens
     // Preis und Wetter bleiben.
-    static List<string> Trim(List<string> core,int room){  // ↳ Gleiche Regel wie Valley.Edition
+    internal static List<string> Trim(List<string> core,int room){  // ↳ Gleiche Regel wie Valley.Edition, auch für die Echos
         var kept=core.ToList();  // ↳ Kopie der Meldungen
         while(kept.Count>room&&kept.Count>2)kept.RemoveAt(kept.Count-2);  // ↳ Zuerst die Erntezeile, dann die Hofküche
         return kept;  // ↳ Verbleibende Meldungen
     }  // ↳ Ende von Trim
     // Zeilen über der Nachricht: Wetterlage, Jahreszeit und Termin oder Geburtstag, wie die Ausgabe sie zählt.
-    static int Taken(Valley v){  // ↳ Kopfzeilen und Dorfleben
+    internal static int Taken(Valley v){  // ↳ Kopfzeilen und Dorfleben, auch für die Echos der Lieferungen (BP-087.03)
         string dry=v.ChainHeadline() is {Length:>0} chain?chain:v.StormHeadline() is {Length:>0} storm?storm:v.HeatWaveHeadline();  // ↳ Wetterlage wie in der Ausgabe
         return (dry!=""?1:0)+(v.SeasonHeadline()!=""?1:0)+(v.VillageLine()!=""?1:0);  // ↳ Drei mögliche Zeilen
     }  // ↳ Ende von Taken
+    // Was ein Satz im Talboten nicht nennen darf: Dorfleute, Termine, Schauen und Dorfprojekte haben eigene Zeilen,
+    // gesperrte Wörter gelten wie für alle Inhaltsdaten, Ziffern stünden für Preise oder Uhrzeiten. Liefert den Grund oder
+    // null. Die Echos der Lieferungen nutzen dieselbe Regel (BP-087.03).
+    internal static string? Forbidden(string text){  // ↳ Grund der Sperre oder null
+        if(Banned.Value.Names.FirstOrDefault(b=>text.Contains(b,StringComparison.OrdinalIgnoreCase)) is {} name)return "nennt Person, Termin oder Dorfprojekt „"+name+"“";  // ↳ Keine Namen, Feste oder Bauten
+        return Banned.Value.Words.IsMatch(text.Normalize(NormalizationForm.FormKC))||text.Any(char.IsDigit)?"gesperrtes Wort oder Zahl":null;  // ↳ Keine Preise und keine Uhrzeiten
+    }  // ↳ Ende von Forbidden
+    static readonly Lazy<(List<string> Names,Regex Words)> Banned=new(()=>{  // ↳ Einmal aufgebaut für alle Sätze
+        var v=Valley.NewFarm(263,"Probe",false);  // ↳ Neuer Hof mit den Namen der Dorfleute
+        using var stream=typeof(Valley).Assembly.GetManifestResourceStream("Policy.Blocked")!;  // ↳ Gesperrte Wörter der Inhaltsdaten
+        return ([..Enumerable.Range(2,4).Select(id=>v.S.People[id].Name),..Valley.EventCatalog.Select(e=>e.Name),..ShowBook.Names,"Dorfschau","Dorfprojekt","Terrasse"],  // ↳ Personen, Termine, Schau und Dorfprojekte
+            new Regex(new StreamReader(stream).ReadToEnd().Trim(),RegexOptions.CultureInvariant|RegexOptions.IgnoreCase));  // ↳ Dieselbe Regel wie für die Inhaltsdaten
+    });  // ↳ Ende des Aufbaus
     // Wetter, das in einer Jahreszeit vorkommt: Regen von Frühling bis Herbst, Schnee nur im Winter, Nebel immer.
     static bool Possible(string weather,int season)=>weather switch{"rain"=>season<3,"snow"=>season==3,_=>true};  // ↳ Wie die Wetterregel in Cultivation.cs
 
@@ -58,13 +71,8 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         var all=NewsBook.All;  // ↳ Geprüfte Tabelle
         Check(all.Count>=150,$"zu wenige Nachrichten: {all.Count}");  // ↳ Mindestumfang des Pakets
         foreach(string place in NewsBook.Places)Check(all.Count(r=>r.Place==place)>=8,"zu wenige Nachrichten für "+place);  // ↳ Jeder Ort erzählt in jeder Jahreszeit
-        var v=Valley.NewFarm(263,"Probe",false);  // ↳ Neuer Hof mit den Namen der Dorfleute
-        List<string> banned=[..Enumerable.Range(2,4).Select(id=>v.S.People[id].Name),..Valley.EventCatalog.Select(e=>e.Name),..ShowBook.Names,"Dorfschau","Dorfprojekt","Terrasse"];  // ↳ Personen, Termine, Schau und Dorfprojekte haben eigene Zeilen
-        using var stream=typeof(Valley).Assembly.GetManifestResourceStream("Policy.Blocked")!;  // ↳ Gesperrte Wörter der Inhaltsdaten
-        var blocked=new Regex(new StreamReader(stream).ReadToEnd().Trim(),RegexOptions.CultureInvariant|RegexOptions.IgnoreCase);  // ↳ Dieselbe Regel wie für die Inhaltsdaten
         foreach(var r in all){  // ↳ Jede Zeile
-            Check(!banned.Any(b=>r.Text.Contains(b,StringComparison.OrdinalIgnoreCase)),"nennt Person, Termin oder Dorfprojekt: "+r.Text);  // ↳ Keine Namen, Feste oder Bauten
-            Check(!blocked.IsMatch(r.Text.Normalize(NormalizationForm.FormKC))&&!r.Text.Any(char.IsDigit),"gesperrtes Wort oder Zahl: "+r.Text);  // ↳ Keine Preise und keine Uhrzeiten
+            string? why=Forbidden(r.Text);Check(why==null,why+": "+r.Text);  // ↳ Keine Namen, Feste, Bauten, gesperrten Wörter oder Zahlen
             Check(r.Line==r.Place+" · "+r.Text&&!r.Text.StartsWith(r.Place,StringComparison.Ordinal),"Ort doppelt: "+r.Text);  // ↳ Der Ort steht nur im Kopf
         }  // ↳ Ende der Zeilen
         int fewest=int.MaxValue;  // ↳ Kleinste Auswahl ohne Wetter
