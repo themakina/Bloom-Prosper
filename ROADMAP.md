@@ -92,7 +92,7 @@ Café, Ferienwohnung und Fotoexport bleiben geplant. Private Besuche und Generat
 
 1. **Grundriss und Beläge** · In Entwicklung auf main. Räume, Wände, Türen, Fenster, Böden, Wandbeläge, Fassade und Walmdach (BP-021.25 bis BP-021.27, BP-014.03, BP-017.07, BP-100.02, BP-140.01).
 2. **Einrichten** · In Entwicklung auf main: 143 Möbel und Gegenstände in zehn Gruppen mit 1052 Farb-, Holz- und Stoffvarianten, Suche und Filter, Aufstellen mit nutzbarer Vorderseite, Drehen, Umsetzen, Umfärben, Benennen, Einlagern ins Möbellager und Verkaufen zum halben Preis (BP-021.36, BP-021.28, BP-021.37). Als Nächstes die Raumnutzung aus der Einrichtung (BP-021.29).
-3. **Dachformen** · In Arbeit, noch nicht auf main: Walm-, Sattel-, Krüppelwalm-, Mansard-, Mansardwalm-, Bogen-, Pult- und Flachdach mit drei Neigungen, Firstrichtung oder hoher Seite, Giebelwänden im Fassadenbelag und Attika am Flachdach (BP-021.33).
+3. **Dachformen** · In Entwicklung auf main: Walm-, Sattel-, Krüppelwalm-, Mansard-, Mansardwalm-, Bogen-, Pult- und Flachdach mit drei Neigungen, Firstrichtung oder hoher Seite, Giebelwänden im Fassadenbelag und Attika am Flachdach (BP-021.33).
 4. **Obergeschoss** · Weitere Geschosse mit geraden, gewinkelten und gewendelten Treppen und Gauben (BP-021.31).
 5. **Wohnen** · Einzug ins Eigenheim, Raumnutzung aus der Einrichtung, Raumwirkung auf Erholung und Stimmung, Abnutzung und Reparatur der Geräte (BP-021.41, BP-021.29, BP-021.38, BP-021.50).
 6. **Licht und Kosten** · Leuchten mit Lichtfarbe, Tageszeit in der Vorschau, laufende Kosten und Hauswert (BP-021.39, BP-071.11, BP-021.49).
