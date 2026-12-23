@@ -1183,6 +1183,8 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(outlook.Contains(" · 1 Beet · ",StringComparison.Ordinal)&&  // ↳ Vorher „1 Beete“.
             round.StartsWith("Runde · 1 Beet · ",StringComparison.Ordinal)&&triage.StartsWith("1 Beet mit Befund · ",StringComparison.Ordinal),  // ↳ Vorher „Runde · 1 Beete“ und „1 Beete mit Befund“.
             $"Ein Beet · {outlook} · {round} · {triage}");  // ↳ Nennt alle drei Sätze im Fehlerfall.
+        v.F.Items["compost"]=1;string compost=v.Possibilities().Single(x=>x.Key=="feed").Detail;v.F.Items["compost"]=0;  // ↳ Möglichkeiten am Hof mit genau einer Portion Kompost, danach wieder ohne.
+        Check(compost=="Vorrat am Hof · 1 Portion.","Eine Portion Kompost · "+compost);  // ↳ Vorher „1 Portionen.“
         for(int i=0;i<16&&!bed.Ready;i++){if(!v.Game.Wet(bed))Work(v,v.Order("water",p));Do(v.Finish());v.FlushNotes();}  // ↳ Bis zur Reife mit Wasser in jeder Nacht.
         v.F.House["carrot"][0]+=v.Capacity-v.Stock-1;  // ↳ Im Lager bleibt genau ein Platz frei.
         string pick=v.ConsultBed(bed.Id)!.FollowUp!.Description;  // ↳ Erntehinweis des Pflanzenrats.
@@ -1228,7 +1230,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             $"Eine Frucht · {ripe} · "+string.Join(" / ",orchard.F.Reports[^1].Log.Events));  // ↳ Nennt den Tagesbericht im Fehlerfall.
         Console.WriteLine("OK ZÄHLTEXTE AM HOF · ein Beet in Beetprognose, Pflegerunde und Sprechstunde, 1 Lagerplatz frei, Geplant ist 1 Ladung, "+  // ↳ Eigene Zeile für das Register.
             "+1 Glas · +1 Wachsplatte, 1 Glas Blütenhonig, +1 Kerze · −1 Wachsplatte, 1 Wachsplatte geschmolzen, 1 Fisch abgegeben, "+  // ↳ Imkerei und Teich.
-            "1 Linie im Zuchtbuch und 1 Hofsorte, Für diese Linie ist 1 Saatportion frei, 1 Frucht nach Blütenfrost und 1 Apfel gefallen");  // ↳ Zuchtbuch, Gasthaus und Obstbaum.
+            "1 Linie im Zuchtbuch und 1 Hofsorte, Für diese Linie ist 1 Saatportion frei, 1 Frucht nach Blütenfrost und 1 Apfel gefallen, Vorrat am Hof · 1 Portion Kompost");  // ↳ Zuchtbuch, Gasthaus, Obstbaum und Kompost.
     }  // ↳ Ende von FarmCounts
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.

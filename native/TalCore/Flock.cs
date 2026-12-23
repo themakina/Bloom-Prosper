@@ -64,6 +64,9 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BroodNest? Nest;  // ↳ Brutnest einer Glucke mit markierten Eiern
     // BP-051.03 · Jedes Tier frisst die Ration seiner Rasse. Angefangene Portionen zu 750 g zählen ganz, je Portion
     // ein Liter Wasser. Beim Haushuhn mit 375 g bleibt es bei einer Portion für zwei Tiere wie bisher.
+    // Ablehnung ohne genug Hühnerfutter im Lager, beim Füttern von Hand und am Futterautomaten. Verb und Portion folgen der
+    // fehlenden Menge (BP-105.06).
+    public static string FeedLack(int portions) => $"Es {(portions == 1 ? "fehlt" : "fehlen")} {Measures.Count(portions, "Portion", "Portionen")} Hühnerfutter.";  // ↳ Etwa „Es fehlt 1 Portion Hühnerfutter.“
     public int Need => NeedWithout(0);  // ↳ Portionen Futter und Liter Wasser für die nächste Nacht, Tiernummern beginnen über null
     // Bedarf ohne ein bestimmtes Tier, etwa für die Abgabe: Was danach über dem Bedarf im Trog liegt, entfällt (BP-051.03).
     public int NeedWithout(int id)  // ↳ Eine Schleife ohne Zwischenlisten, weil Fenster und Hofübersicht den Bedarf in jedem Bild lesen
@@ -224,7 +227,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "hen_feed":  // ↳ Behandelt den Wert "hen_feed"
                 int feed = f.Need - f.Feed;  // ↳ Initialisiert feed mit f.Need - f.Feed
                 if (feed <= 0) return No(f.Need == 0 ? "Der Stall steht leer." : "Der Trog reicht für heute.");  // ↳ Ruft No auf, falls feed <= 0
-                if (F.Items["wheat"] < feed) return No($"Es fehlen {feed - F.Items["wheat"]} Portionen Hühnerfutter.");  // ↳ Ruft No auf, falls F.Items["wheat"] < feed
+                if (F.Items["wheat"] < feed) return No(Flock.FeedLack(feed - F.Items["wheat"]));  // ↳ Zu wenig Futter im Lager, eine Portion in der Einzahl.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "hen_water":  // ↳ Behandelt den Wert "hen_water"
                 int water = f.Need - f.Water;  // ↳ Initialisiert water mit f.Need - f.Water

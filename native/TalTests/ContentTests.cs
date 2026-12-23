@@ -278,6 +278,9 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             apples.F.Bag["apple"][lot.Q]=g.Count;  // ↳ Setzt apples.F.Bag["apple"][lot.Q] auf g.Count
             apples.S.Lots.Add(new(apples.F.Next++,"apple",lot.Q,g.Count,apples.F.Day,apples.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt new(apples.F.Next++,"apple",lot… in apples.S.Lots
             Check(apples.CheckCooking(apples.S.Workshops.Single().Id,key,lot.Q).Block==$"Es fehlen {g.Count} × {fruit.Name} in dieser Güte am Haus.","Fremde Frucht "+key);  // ↳ Prüft apples.CheckCooking(apples.S…
+            var scant=Kitchen();Ok(scant.BuyPacks(e.Pack,1));SkillTests.Learn(scant,key);  // ↳ Dritter Hof, dem genau eine Frucht der eigenen Art fehlt (BP-105.06).
+            scant.F.Bag[fruit.Key][lot.Q]=g.Count-1;scant.S.Lots.Add(new(scant.F.Next++,fruit.Key,lot.Q,g.Count-1,scant.F.Day,scant.F.Day+Valley.ShelfLife(fruit.Key)-1));  // ↳ Eine Frucht weniger, als das Rezept braucht.
+            Check(scant.CheckCooking(scant.S.Workshops.Single().Id,key,lot.Q).Block==$"Es fehlt 1 × {fruit.Name} in dieser Güte am Haus.","Eine Frucht zu wenig "+key);  // ↳ Vorher „Es fehlen 1 × …“.
             var quote=v.ForecastBatch(key,lot.Q);  // ↳ Initialisiert quote mit v.ForecastBatch(key,lot.Q)
             Check(quote.Origin==card.Id&&quote.OutputGrade==Math.Min(2,lot.Q+1)&&quote.Available==lot.N,"Vorschau "+key);  // ↳ Prüft quote.Origin==card.Id&&quote…
             decimal start=v.F.Money;  // ↳ Initialisiert start mit v.F.Money

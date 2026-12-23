@@ -204,6 +204,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(m.Advice,Left,565,Span,m.Warn?Rust:Ink,16,22);  // ↳ Die Fachlogik erläutert die Bedeutung des noch offenen Absatzes.
         T("Kein Preisversprechen für die Ernte",Left,635,Span,15,Fade);  // ↳ Kein Angebot, keine Reservierung und keine Buchung.
     }  // ↳ Ende des Marktvergleichs im Saatplan.
+    // Zahlen im Saatbedarf, im Saatplan und im Wegweiser zur Aussaat. Eine Portion, ein Bereich und ein freies Beet stehen in der
+    // Einzahl, das Verb folgt derselben Zahl (BP-105.06). Die Proben lesen dieselben Sätze.
+    internal static string SeedNeed(int beds,int required)=>$"{Many(beds,"Bereich","Bereiche")}   ·   {Many(required,"Portion","Portionen")} benötigt";  // ↳ Etwa „1 Bereich · 1 Portion benötigt“.
+    internal static string StillToGet(int missing)=>$"Noch zu besorgen   ·   {Many(missing,"Portion","Portionen")}";  // ↳ Ungedeckter Rest der Saat.
+    internal static string PreorderGap(int preordered,int missing)=>$"{preordered} vorbestellt · {missing} {(missing==1?"fehlt":"fehlen")}";  // ↳ Vorbestellte und noch fehlende Portionen.
+    internal static string Uncovered(int n)=>n==1?"1 Portion bleibt offen.":$"{n} Portionen bleiben offen.";  // ↳ Was weder Lager noch Regal decken.
+    internal static string BedsShort(int n)=>n==1?"Für diesen Plan fehlt noch 1 freies Beet.":$"Für diesen Plan fehlen noch {n} freie Beete.";  // ↳ Fehlende freie Beete des Plans.
+    internal static string Lacking(int n)=>n==1?"Es fehlt 1.":$"Es fehlen {n}.";  // ↳ Schlusssatz im Wegweiser zur Aussaat.
+    internal static string FreePortions(int n)=>$"{Many(n,"Portion","Portionen")} frei";  // ↳ Freie Saat oder Wolle, etwa „1 Portion frei“.
     void SeedDraftPanel(SeedDraft plan){  // ↳ Zeigt entweder den Saatplan oder seine lesende Absatzprüfung.
         if(seedOutlet!=OutletPage.Closed){SeedOutletPanel(plan);return;}  // ↳ Die Aktionen des verdeckten Saatplans bleiben unerreichbar.
         var review=V.ReviewSowing();  // ↳ Liest auch während einer Abholung die aktuelle Restmenge.
@@ -221,7 +230,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{F.Find(plan.Site)!.SquareMetres:0.##} m²   ·   {spacing}   ·   {d.Required} × Saat",Left,269,Span,17,Ink);  // ↳ Nennt die gerundete Menge der gewählten Teilfläche.
             T($"{d.Free} frei   ·   {d.Ordered} bezahlt, noch offen",Left,306,Span,16,Ink);  // ↳ Bereits entladene Ware zählt nur noch zum freien Vorrat.
             T($"{d.Basket} im Wagen   ·   {review.Preordered} vorbestellt",Left,335,Span,16,Ink);  // ↳ Unbezahlte Packungen sind noch nicht nutzbar.
-            T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,369,Span,17,Green);  // ↳ Zeigt nur den ungedeckten Rest.
+            T(StillToGet(d.Missing),Left,369,Span,17,Green);  // ↳ Zeigt nur den ungedeckten Rest, eine Portion in der Einzahl.
             if(b.Form is {} shape)PanelForm(shape,Mint,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche eines geteilten Beets. Der Weltdurchgang zeichnet sie unter dem Fenster auf das Beet.
             if(d.Target.Length>0)T($"Saatliste {Euro.Show(d.Price)}   ·   Budget {Euro.Show(F.Money)}",Left,400,Span,16,d.Price>F.Money?Rust:Ink);  // ↳ Prüft die aktuellen Preise und den Kassenstand.
             if(V.PendingPurchase!=null)Pickup();  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
@@ -282,16 +291,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+177,219,170,36,$"Freie Beete · {d.OpenBeds}",()=>desiredBeds=Math.Min(Valley.SeedPlanBeds,d.OpenBeds),false,d.OpenBeds>0,size:15,  // ↳ Bietet „Alle freien Beete“ als Aktion an
             control:"Alle freien Beete",advice:d.OpenBeds>0?"Passe die Rechnung an alle freien Beete an. Es wird nichts gesät.":"Lege ein Beet an oder ernte zuerst. Schon verplante Beete zählen nicht.");  // ↳ Übergibt "Alle freien Beete"
         RangeField("seed.plots","Beete",Left,267,Span,desiredBeds,1,Valley.SeedPlanBeds,n=>desiredBeds=n);  // ↳ Ruft RangeField auf
-        T($"{d.Beds} Bereiche   ·   {d.Required} Portionen benötigt",Left,323,Span,17,Ink);  // ↳ Ruft T auf
+        T(SeedNeed(d.Beds,d.Required),Left,323,Span,17,Ink);  // ↳ Bereiche und benötigte Portionen in passender Zahl.
         T($"{d.Free} frei   ·   {d.Ordered} bezahlt   ·   {d.Basket} im Wagen",Left,352,Span,16,Green);  // ↳ Ruft T auf
-        T(d.Preordered>0?$"{d.Preordered} vorbestellt · {d.Missing} fehlen":$"Noch zu besorgen   ·   {d.Missing} Portionen",Left,383,Span,d.Preordered>0?16:19,Ink,false,true);  // ↳ Ruft T auf
+        T(d.Preordered>0?PreorderGap(d.Preordered,d.Missing):StillToGet(d.Missing),Left,383,Span,d.Preordered>0?16:19,Ink,false,true);  // ↳ Vorbestellte und fehlende Portionen oder der ungedeckte Rest.
         string mix=string.Join(" + ",d.Target.Select(l=>l.Units+(l.Key==key?" einzeln":" Sechserpack")));  // ↳ Initialisiert mix mit string.Join(" + ",d.Target.Select(l=>l…
         if(mix!=""){  // ↳ Führt den Zweig aus, wenn mix!=""
             T($"{mix}   ·   {Euro.Show(d.Price)}",Left,414,Span,17,Green);  // ↳ Ruft T auf
             T(d.LoosePrice is decimal only?$"Ohne neue Großpackung   ·   {Euro.Show(only)}":"Zu wenige Einzelportionen am Regal.",Left,441,Span,15,Fade);  // ↳ Ruft T auf
         }else T(d.Free>=d.Required?"Vorrat reicht aus.":d.Ordered>0?"Bezahlte Saat erst entladen.":d.Preordered>0?"Vorbestellungen prüfen.":"Noch keine passende Packung.",Left,418,Span,16,Green);  // ↳ Unterscheidet verfügbare, bezahlte und vorbestellte Saat.
-        string detail=d.Uncovered>0?$"{d.Uncovered} Portionen bleiben offen. {V.RestockNote(key)}".TrimEnd():  // ↳ Initialisiert detail mit je nach d.Uncovered>0 entweder $"{d.Uncovered}… oder d.Beds>d…
-            d.Beds>d.OpenBeds?$"Für diesen Plan fehlen noch {d.Beds-d.OpenBeds} freie Beete. Du kannst im Voraus einkaufen.":  // ↳ Verknüpft die Teilausdrücke mit >
+        string detail=d.Uncovered>0?$"{Uncovered(d.Uncovered)} {V.RestockNote(key)}".TrimEnd():  // ↳ Offene Portionen mit Hinweis zur Nachlieferung, sonst fehlende Beete, Geld oder der Satz zur Liste.
+            d.Beds>d.OpenBeds?BedsShort(d.Beds-d.OpenBeds)+" Du kannst im Voraus einkaufen.":  // ↳ Fehlende freie Beete, eines in der Einzahl.
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";  // ↳ Ergänzt den Wert für detail
         Hint(detail,Left,473,Span,d.Uncovered>0||d.Price>F.Money?Rust:Fade,15,18);  // ↳ Ruft Hint auf

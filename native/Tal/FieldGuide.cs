@@ -16,10 +16,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SeedContext(){  // ↳ Definiert SeedContext mit Rückgabetyp string
         if(planningSeed&&V.Diary.Sowing is {} plan&&plan.Site==seedArea){  // ↳ Die Hilfe muss sich auf denselben Bereich wie der sichtbare Saatplan beziehen.
             var review=V.ReviewSowing();  // ↳ Prüft die aktuelle Belegung auch im Wegweiser.
-            return review.Demand is {} need?$"Bereich {plan.Site} · {Valley.Content.Goods[plan.Crop].Name} · {need.Required} benötigt, {need.Free} frei, {need.Ordered} bezahlt, {need.Basket} im Wagen, {review.Preordered} vorbestellt. Es fehlen {need.Missing}.":review.Block;  // ↳ Trennt ausstehende Lieferung und verfügbaren Vorrat.
+            return review.Demand is {} need?$"Bereich {plan.Site} · {Valley.Content.Goods[plan.Crop].Name} · {need.Required} benötigt, {need.Free} frei, {need.Ordered} bezahlt, {need.Basket} im Wagen, {review.Preordered} vorbestellt. {Lacking(need.Missing)}":review.Block;  // ↳ Trennt ausstehende Lieferung und verfügbaren Vorrat, der Schluss folgt der fehlenden Zahl.
         }  // ↳ Ende des flächenbezogenen Hinweises.
         var d=V.PlanSeed(App.Crop,App.Density,planningSeed?desiredBeds:1);  // ↳ Initialisiert d mit V.PlanSeed(App.Crop,App.Density…
-        return $"{Valley.Content.Goods[App.Crop].Name} · {d.Required} Portionen benötigt, {d.Free} frei, {d.Ordered} bezahlt, {d.Basket} im Wagen, {d.Preordered} vorbestellt. Es fehlen {d.Missing}.";  // ↳ Liefert $"{Valley.Content.Goods[App.Crop].Name} ·…
+        return $"{Valley.Content.Goods[App.Crop].Name} · {Many(d.Required,"Portion","Portionen")} benötigt, {d.Free} frei, {d.Ordered} bezahlt, {d.Basket} im Wagen, {d.Preordered} vorbestellt. {Lacking(d.Missing)}";  // ↳ Liefert $"{Valley.Content.Goods[App.Crop].Name} ·…
     }  // ↳ Ende von SeedContext
     string TermContext(string topic)=>topic switch{  // ↳ TermContext liefert den passenden Fall für topic
         "seed_plan" or "sow" or "trial"=>SeedContext(),  // ↳ Für "seed_plan" or "sow" or… gilt SeedContext()

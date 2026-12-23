@@ -11,6 +11,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal static string CompostTally(int recovered,int made,int litres)=>$"{Many(recovered,"Rest","Reste")} gesichert    ·    {Many(made,"Portion","Portionen")} gesiebt    ·    {litres} l Wasser verbraucht";  // ↳ Etwa „1 Rest gesichert · 1 Portion gesiebt“.
     internal static string CompostRemoval(int waiting)=>waiting switch{0=>"Komposter ohne Erstattung entfernen?",1=>"Komposter und den übrigen Rest ohne Erstattung entfernen?",  // ↳ Ohne Reste nur der Komposter, ein Rest in der Einzahl.
         _=>$"Komposter und {waiting} übrige Reste ohne Erstattung entfernen?"};  // ↳ Mehrere Reste wie bisher.
+    internal static string CompostStock(int n)=>$"{Many(n,"Portion","Portionen")} Kompost";  // ↳ Vorrat am Hof, etwa „1 Portion Kompost“.
     internal static string MissingRests(int n)=>n==1?"Es fehlt noch 1 Rest.":$"Es fehlen noch {n} Reste.";  // ↳ Verb und Rest folgen derselben Zahl.
     void RecyclingWindow(){  // ↳ Definiert die Aktion RecyclingWindow
         var bin=V.Bin;  // ↳ Initialisiert bin mit V.Bin
@@ -37,7 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Icon("compost",1330,280,92);  // ↳ Ruft Icon auf
         T($"{spec.Portions} Reste   +   {spec.Water} l Wasser    ›    1 Portion Reifkompost",654,298,620,21,Ochre);  // ↳ Ruft T auf
         T($"Reife pro Nacht   ·   Sommer 3   /   Winter 1   /   sonst 2 von {spec.Maturity} Punkten",654,342,660,17,Sub);  // ↳ Ruft T auf
-        T($"Vorrat   ·   {F.Items["compost"]} Portionen Kompost     /     im Handel {Euro.Show(V.ShelfPrice("compost",1))} je Portion",654,386,660,18,Milk);  // ↳ Ruft T auf
+        T($"Vorrat   ·   {CompostStock(F.Items["compost"])}     /     im Handel {Euro.Show(V.ShelfPrice("compost",1))} je Portion",654,386,660,18,Milk);  // ↳ Vorrat und Ladenpreis, eine Portion in der Einzahl.
         if(bin==null){  // ↳ Führt den Zweig aus, wenn bin==null
             T("Erst sammeln, dann mischen",637,490,748,23,Ink,false,true);  // ↳ Zeichnet den Text „Erst sammeln, dann mischen“
             Hint($"Die Box fasst {spec.Capacity} Reste. Das Sammeln beginnt erst nach dem Kauf. Mischen und Sieben sind Handarbeit. Du kannst jederzeit fertigen Kompost im Handel kaufen.",637,547,710,Fade,19,27);  // ↳ Ruft Hint auf
@@ -129,7 +130,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Icon("compost",1330,280,92);  // ↳ Gleiches Bild wie beim Komposter
         T($"{spec.Worms} Kompostwürmer   ·   1 Rest aus der Sammelbox = {Valley.Kg(spec.Residue)}",654,298,660,19,Ochre);  // ↳ Besatz und Futtermenge
         T($"Ration im Frühjahr {spec.Appetite*spec.Worms/1000} g je Nacht   ·   {spec.Humus} % werden Wurmhumus",654,342,660,17,Sub);  // ↳ Ration und Humusanteil
-        T($"{Valley.Kg(spec.Portion)} Wurmhumus = 1 Gabe   /   Vorrat {F.Items["compost"]} Portionen Kompost",654,386,660,18,Milk);  // ↳ Gabe und Vorrat
+        T($"{Valley.Kg(spec.Portion)} Wurmhumus = 1 Gabe   /   Vorrat {CompostStock(F.Items["compost"])}",654,386,660,18,Milk);  // ↳ Gabe und Vorrat, eine Portion Kompost in der Einzahl.
         if(bin==null){NeedsBin();return;}  // ↳ Ohne Komposter keine Futterquelle
         bool busy=V.Player.Jobs.Count>0||V.Player.Next!=null;  // ↳ Laufende eigene Arbeit
         if(bin.Worms is not {} w){  // ↳ Kauf der Wurmkiste

@@ -219,7 +219,7 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var hand=v.S.Staff!.Crew.First(w=>w.Key=="tomke");  // ↳ Initialisiert hand mit v.S.Staff!.Crew.First(w=>w.Key=="tomke")
         int sick=hand.Sick;hand.Sick=v.F.Day;  // ↳ Initialisiert sick mit hand.Sick
         var absent=v.Overview().Single(l=>l.Key=="staff");  // ↳ Initialisiert absent mit den eindeutigen Treffer aus v.Overview()
-        Check(absent.Person=="tomke"&&absent.Level==1&&absent.Cause=="1 von 1 fehlen heute.",$"Fehlende Person: {absent.Person} · {absent.Cause}");  // ↳ Prüft absent.Person=="tomke"&&absent…
+        Check(absent.Person=="tomke"&&absent.Level==1&&absent.Cause=="1 von 1 fehlt heute.",$"Fehlende Person: {absent.Person} · {absent.Cause}");  // ↳ Tomke fehlt allein, die Zeile Personal sagt „1 von 1 fehlt heute.“ (BP-105.06).
         hand.Sick=sick;  // ↳ Setzt hand.Sick auf sick
         Check(v.SaveMorningSettings(v.MorningSettings with{Water=CareWater.Aus}).Ok,"Pflegeplan ohne Gießen");  // ↳ Prüft „Pflegeplan ohne Gießen“
         foreach(var t in planted)t.Soil.Moisture=5;  // ↳ Verarbeitet jedes t aus planted

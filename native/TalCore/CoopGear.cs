@@ -116,7 +116,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
                     return bin < -grams ? No($"Im Futterautomaten liegen nur {ShowGrams(bin)}.") : Yes("");  // ↳ Entnimmt nie mehr, als im Behälter liegt
                 if (bin + grams > Flock.BinGrams) return No($"In den Futterautomaten passen noch {ShowGrams(Flock.BinGrams - bin)}.");  // ↳ Hält das Fassungsvermögen von 6 kg ein
                 int packs = FeedPacks(f, grams);  // ↳ Initialisiert packs mit den nötigen Portionen aus dem Lager
-                if (F.Items["wheat"] < packs) return No($"Es fehlen {packs - F.Items["wheat"]} Portionen Hühnerfutter.");  // ↳ Prüft den Weizenvorrat im Lager
+                if (F.Items["wheat"] < packs) return No(Flock.FeedLack(packs - F.Items["wheat"]));  // ↳ Prüft den Weizenvorrat im Lager, eine Portion in der Einzahl.
                 return Yes("");  // ↳ Ruft Yes mit "" auf
             case ("hen_water", _):  // ↳ Tank mit der Gießkanne füllen
                 if (f.Litter == null) return No("Streue den Stall zuerst ein. Unter der Tanktränke wird der Boden nass.");  // ↳ Verlangt Einstreu, bevor der Tank tropfen kann

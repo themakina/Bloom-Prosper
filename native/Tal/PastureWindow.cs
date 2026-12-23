@@ -291,7 +291,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         string lead=wool>=0&&Ask("pas_spin",wool,1).Ok?"Wolle spinnen 1":milk>=0&&Ask("pas_cheese",milk,1).Ok?"Frischkäse 1":cup>=0&&Ask("pas_yogurt",cup,1).Ok?"Joghurt 1":"";  // ↳ Name der hervorgehobenen Bedienfläche.
         Icon("garn",900,290,46);  // ↳ Spinnen.
         T("Wolle spinnen",937,278,450,19,Milk);  // ↳ Bezeichnung.
-        T(wool<0?"Keine freie Wolle im Haus":$"Güte {Valley.Content.Quality[wool]}   ·   {V.FreeIngredient("wolle",wool)} Portionen frei",937,303,450,16,Sub);  // ↳ Zutat.
+        T(wool<0?"Keine freie Wolle im Haus":$"Güte {Valley.Content.Quality[wool]}   ·   {FreePortions(V.FreeIngredient("wolle",wool))}",937,303,450,16,Sub);  // ↳ Freie Wolle dieser Güte, eine Portion in der Einzahl.
         for(int u=1;u<=Pasture.MaxSpin;u++){  // ↳ Eine oder zwei Portionen.
             int units=u;var q=Ask("pas_spin",wool,units);  // ↳ Vorschau dieser Menge.
             Button(876+(u-1)*274,330,257,45,$"{units} {(units==1?"Portion":"Portionen")}   ·   {units*Pasture.YarnPerWool} Stränge",()=>Work("pas_spin",wool,units),  // ↳ Spinnen vormerken.
