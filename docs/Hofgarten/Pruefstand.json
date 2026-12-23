@@ -2397,44 +2397,52 @@
           "results": "cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73",
+      "results": "67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304",
+      "supplement": [
+        "Abendsonne-Linux.txt",
+        "Fensteroptik8-Linux.txt",
+        "Tagesablauf-Linux.txt",
+        "Viertesjahr-Linux.txt",
+        "Wildnisklang-Linux.txt",
+        "Sammlung22-Linux.txt"
+      ],
+      "parallel": {
+        "Abendsonne-Linux.txt": {
+          "platform": "Linux",
+          "code": "16a2f74c406550e6f79c6c6685a4a5865ade670cb99714ceac6d02454b6174d8",
+          "results": "23693f314ff26ca82d964d24c575d5af2b34a70908f42e796c0b8681920e4997"
+        },
+        "Fensteroptik8-Linux.txt": {
+          "platform": "Linux",
+          "code": "1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d",
+          "results": "b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a"
+        },
+        "Tagesablauf-Linux.txt": {
+          "platform": "Linux",
+          "code": "16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3",
+          "results": "013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90"
+        },
+        "Viertesjahr-Linux.txt": {
+          "platform": "Linux",
+          "code": "cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab",
+          "results": "ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b"
+        },
+        "Wildnisklang-Linux.txt": {
+          "platform": "Linux",
+          "code": "ba5534b62d6df8539f4dcfc8ba2d46b5ffab8d59ab37875ea3ebd71e1c7b4bdb",
+          "results": "c16b9d62dfbbc7e78a2774a3c3073edefd8eb2c1cfda0e7b958f685c63d81fdf"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73",
-  "results": "67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304",
+  "code": "9fbf82fd9c668fc5e1351e03c8fbac1d5f0ae613d5c6b674b9a44a621db7444d",
+  "results": "33025599ac1c4237ea0184a9b69a8f1de1d681f9068c9a377fb46d31268cb590",
   "supplement": [
-    "Abendsonne-Linux.txt",
-    "Fensteroptik8-Linux.txt",
-    "Tagesablauf-Linux.txt",
-    "Viertesjahr-Linux.txt",
-    "Wildnisklang-Linux.txt",
-    "Sammlung22-Linux.txt"
-  ],
-  "parallel": {
-    "Abendsonne-Linux.txt": {
-      "platform": "Linux",
-      "code": "16a2f74c406550e6f79c6c6685a4a5865ade670cb99714ceac6d02454b6174d8",
-      "results": "23693f314ff26ca82d964d24c575d5af2b34a70908f42e796c0b8681920e4997"
-    },
-    "Fensteroptik8-Linux.txt": {
-      "platform": "Linux",
-      "code": "1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d",
-      "results": "b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a"
-    },
-    "Tagesablauf-Linux.txt": {
-      "platform": "Linux",
-      "code": "16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3",
-      "results": "013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90"
-    },
-    "Viertesjahr-Linux.txt": {
-      "platform": "Linux",
-      "code": "cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab",
-      "results": "ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b"
-    },
-    "Wildnisklang-Linux.txt": {
-      "platform": "Linux",
-      "code": "ba5534b62d6df8539f4dcfc8ba2d46b5ffab8d59ab37875ea3ebd71e1c7b4bdb",
-      "results": "c16b9d62dfbbc7e78a2774a3c3073edefd8eb2c1cfda0e7b958f685c63d81fdf"
-    }
-  }
+    "Gedaechtnis-Linux.txt"
+  ]
 }
