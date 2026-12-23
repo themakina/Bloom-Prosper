@@ -2831,62 +2831,84 @@
           "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7",
+      "results": "128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f",
+      "supplement": [
+        "Bedienung-Ego-Folgen-Linux.txt",
+        "Bedienung-Ego-Ziel-Linux.txt",
+        "Bedienung-Hof-Laeuft-Linux.txt",
+        "Spiellogik17-Linux.txt",
+        "Spiellogik18-Linux.txt",
+        "Tierrassen3-Linux.txt",
+        "Tierrassen4-Linux.txt",
+        "Tierrassen5-Linux.txt",
+        "Sammlung30-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Ego-Folgen-Linux.txt": {
+          "platform": "Linux",
+          "code": "1654914e6320952302cbc127f17a1242df11f1ee7c67a1f327bbb6ec1102b231",
+          "results": "592f2d4ec638e8388b228cbcb44e4469d8fc3ef65c030a27ab81f5fe8312c288"
+        },
+        "Bedienung-Ego-Ziel-Linux.txt": {
+          "platform": "Linux",
+          "code": "c2be87ca13bd1811a1ebcbd8f025ec01e3ee1d1547b119e911914a2af75c929f",
+          "results": "7921f71dca67817d23e027ac5b4a3a80525d896da61ea9828438c85bceb35539"
+        },
+        "Bedienung-Hof-Laeuft-Linux.txt": {
+          "platform": "Linux",
+          "code": "7f552df95e6ce896a3263cc29048eef867eabb02a703b9f81077077f9885c3e1",
+          "results": "c4302286a0f0ab84222123b93a301dbe22fcd40acb13b2ceea4fd4d3006d22c5"
+        },
+        "Spiellogik17-Linux.txt": {
+          "platform": "Linux",
+          "code": "a91e8cb6e732404d80a335aafc683623510caf60841f8f306b82dd824a535e5f",
+          "results": "ff35d108f4138e8c9d7eba09f012541f9b29c99ab3ba9449a150b46e2445606b"
+        },
+        "Spiellogik18-Linux.txt": {
+          "platform": "Linux",
+          "code": "9234ba4c02af6d213c8fe32433cf4b006cc518fad09f49386bc40a1906c9c535",
+          "results": "b5b5ea635b45bde5067e65a9c493cdbb26babb1f93534812fc8e285d9185ab0d"
+        },
+        "Tierrassen3-Linux.txt": {
+          "platform": "Linux",
+          "code": "afbf8ec9469d8e1937a0aa73d92e9d346eeca2aa0925a9206ab3759d513e973a",
+          "results": "8b37a5c9d0e7c220adfdf39cf3af6a6459f51ea995daa7868c3bd603b1d46259"
+        },
+        "Tierrassen4-Linux.txt": {
+          "platform": "Linux",
+          "code": "d1db4fe99d49a8775e99941ad181927357f378d6328b58488d9f38b18bac8601",
+          "results": "f5cc1fb10d94cd7ac45cc35e2c616feabdb7a168ecd442e109124b1d8ca433d5"
+        },
+        "Tierrassen5-Linux.txt": {
+          "platform": "Linux",
+          "code": "700a29c84c96c10d7d7d066ef92163a5eb3f6f56e2e5577ca5bbf68843570536",
+          "results": "388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7",
-  "results": "128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f",
+  "code": "f18f1e31bd9d6e72ee1e66a8a8c3ec773d701749c376438fac15a5bc40a565c9",
+  "results": "4afb939928e9ae18fcf3b7949310d338e8573a7af7e59935fcd74b16f45a3de5",
   "supplement": [
-    "Bedienung-Ego-Folgen-Linux.txt",
-    "Bedienung-Ego-Ziel-Linux.txt",
-    "Bedienung-Hof-Laeuft-Linux.txt",
-    "Spiellogik17-Linux.txt",
-    "Spiellogik18-Linux.txt",
-    "Tierrassen3-Linux.txt",
-    "Tierrassen4-Linux.txt",
-    "Tierrassen5-Linux.txt",
-    "Sammlung30-Linux.txt"
+    "Stimme-Plaudern-Linux.txt",
+    "Vierter-Bogen-Linux.txt",
+    "Dorfbewohner-S30-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Ego-Folgen-Linux.txt": {
+    "Stimme-Plaudern-Linux.txt": {
       "platform": "Linux",
-      "code": "1654914e6320952302cbc127f17a1242df11f1ee7c67a1f327bbb6ec1102b231",
-      "results": "592f2d4ec638e8388b228cbcb44e4469d8fc3ef65c030a27ab81f5fe8312c288"
+      "code": "da07e4c0cac007e2a48db3308ed62b670dcc1064ac6d1b5f370d7dfab2850602",
+      "results": "56aff0b9b2f8e8dbec95cbab472db9aeb9bea465f9fcb6b324a5f324eb7a8e52"
     },
-    "Bedienung-Ego-Ziel-Linux.txt": {
+    "Vierter-Bogen-Linux.txt": {
       "platform": "Linux",
-      "code": "c2be87ca13bd1811a1ebcbd8f025ec01e3ee1d1547b119e911914a2af75c929f",
-      "results": "7921f71dca67817d23e027ac5b4a3a80525d896da61ea9828438c85bceb35539"
-    },
-    "Bedienung-Hof-Laeuft-Linux.txt": {
-      "platform": "Linux",
-      "code": "7f552df95e6ce896a3263cc29048eef867eabb02a703b9f81077077f9885c3e1",
-      "results": "c4302286a0f0ab84222123b93a301dbe22fcd40acb13b2ceea4fd4d3006d22c5"
-    },
-    "Spiellogik17-Linux.txt": {
-      "platform": "Linux",
-      "code": "a91e8cb6e732404d80a335aafc683623510caf60841f8f306b82dd824a535e5f",
-      "results": "ff35d108f4138e8c9d7eba09f012541f9b29c99ab3ba9449a150b46e2445606b"
-    },
-    "Spiellogik18-Linux.txt": {
-      "platform": "Linux",
-      "code": "9234ba4c02af6d213c8fe32433cf4b006cc518fad09f49386bc40a1906c9c535",
-      "results": "b5b5ea635b45bde5067e65a9c493cdbb26babb1f93534812fc8e285d9185ab0d"
-    },
-    "Tierrassen3-Linux.txt": {
-      "platform": "Linux",
-      "code": "afbf8ec9469d8e1937a0aa73d92e9d346eeca2aa0925a9206ab3759d513e973a",
-      "results": "8b37a5c9d0e7c220adfdf39cf3af6a6459f51ea995daa7868c3bd603b1d46259"
-    },
-    "Tierrassen4-Linux.txt": {
-      "platform": "Linux",
-      "code": "d1db4fe99d49a8775e99941ad181927357f378d6328b58488d9f38b18bac8601",
-      "results": "f5cc1fb10d94cd7ac45cc35e2c616feabdb7a168ecd442e109124b1d8ca433d5"
-    },
-    "Tierrassen5-Linux.txt": {
-      "platform": "Linux",
-      "code": "700a29c84c96c10d7d7d066ef92163a5eb3f6f56e2e5577ca5bbf68843570536",
-      "results": "388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e"
+      "code": "e8769fd3ec22ca1a290afc989df6f5abb98c0280163ab570e68efd7932016eb3",
+      "results": "eaba720b1334b824ecc8c1c5e15504f3e0436371d0e4549e8ebfed9603e0167e"
     }
   }
 }
