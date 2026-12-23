@@ -301,6 +301,7 @@
 136 138|Client|native/Tal|Knowledge DetailReturn
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137 094 038|Client|native/Tal|StartGuide
+136 102|Client|native/Tal|BedStep
 136 137 094 006 103|Clienttest|native/Tal|StartChecks
 136 137 032 038 134|Kern|native/TalCore|FirstSale
 136 137 043 044|Kern|native/TalCore|FarmDay

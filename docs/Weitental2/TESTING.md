@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Figur tritt hinter das kleine Beet
+
+[Spielcode ce5c687692e9](https://github.com/themakina/Bloom-Prosper/commit/ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286) · [Prüfstand c0bf1829975c](https://github.com/themakina/Bloom-Prosper/commit/c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Figur-Beet-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Figur-Beet-Linux.txt 'Bedienung Paket 19: Figur tritt nach dem Umgraben ohne Auftrag hinter ein Beet bis 1,5 m², von der Kamera aus gesehen, und geht bei gedrehter Kamera am Rand nach hinten (BP-136.07); nur Bild, Kern unverändert; Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 19 der Bedienung.
+
+- **Figur am kleinen Beet (BP-136.07).** Bisher blieb die Figur nach dem Umgraben auf der Zelle des ersten Beets stehen und verdeckte einen Teil davon, gerade wenn dort die Aussaat folgte. Jetzt tritt eine Figur ohne Auftrag an einem Beet bis 1,5 m² hinter das Beet, von der Kamera aus gesehen, und schaut auf seine Mitte. Gerät der Platz nach einer Drehung der Kamera vor das Beet, geht sie am Rand nach hinten. Mit dem nächsten Auftrag tritt sie zurück.
+- **Was bleibt.** Der Kern behält die Zelle der Figur. Spielstand, Wege, Arbeitszeiten und Buchungen bleiben gleich. In der Ego-Ansicht bleibt die Hofperson an ihrer Zelle. Größere Beete und Figuren mit Auftrag bleiben unverändert.
+- **Client.** `OK ERSTES BEET NAH` (`--tal-check --tal-einstieg`) misst im Lernweg nach dem Umgraben, dass die Figur 0,35 m außerhalb der Erde hinter dem Beet steht.
+- **Gegenprobe.** Bleibt die Figur an ihrer Zelle, scheitert die Probe an „Figur verdeckt das erste Beet“.
+- **Sichtprüfung.** Unter Linux mit Software-Darstellung steht die Figur nach dem Umgraben hinter dem runden Beet. Nach einer halben Drehung der Kamera geht sie am Rand auf die neue Rückseite.
+- **Übrige Prüfzeilen.** Der Lauf hat 1396 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Tierrassen im Stall
 
 [Spielcode c16040bc0cf1](https://github.com/themakina/Bloom-Prosper/commit/c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3) · [Prüfstand b88be6e98ae3](https://github.com/themakina/Bloom-Prosper/commit/b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff) · [Vollständiger Prüflauf unter Linux](Tests31/Tierrassen2-Linux.txt)
