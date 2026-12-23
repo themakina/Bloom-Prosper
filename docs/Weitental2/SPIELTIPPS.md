@@ -70,6 +70,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
 
+> **In Entwicklung auf main · Schieferdach** · In der Startansicht des Schaugartens steht der Hühnerstall mitten im Bild. Zoome an sein Dach heran: Auf großen blaugrauen Schieferplatten wachsen salbeigrüne und goldgelbe Flechten in kleinen Gruppen, dazwischen gelbe Sprenkel und dunkles Moos. Das Landhaus trägt denselben Schiefer.
+
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
