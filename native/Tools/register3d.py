@@ -1947,11 +1947,11 @@ EVIDENCE.update(Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf An
                 Geschichtekern="Katalog mit zwanzig Kapiteln und 60 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem fünften Jahr, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
-# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Lauf der Erweiterung für das erste Jahr mit 307 Anlässen und der
-# strengeren Probe für Auswahl, Anteil und gesperrte Namen.
-LOG.update(Anlasskern="Anlassvielfalt-Linux", Anlassspiel="Anlassvielfalt-Linux")  # ↳ Beide Arten aus dem Lauf mit der erweiterten Tabelle.
+# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Lauf, der neue Anlässe bis ins fünfte Jahr bringt, nach der
+# Erweiterung für das erste Jahr mit der strengeren Probe für Auswahl, Anteil und gesperrte Namen.
+LOG.update(Anlasskern="Spaetjahre-Linux", Anlassspiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem Lauf mit den Anlässen des vierten und fünften Jahres.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
-EVIDENCE.update(Anlasskern="307 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, keine Namen, Termine und Zahlen, "
+EVIDENCE.update(Anlasskern="368 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, keine Namen, Termine und Zahlen, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
@@ -1965,20 +1965,20 @@ EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindesten
                 Juryspiel="Einreichen in allen sieben Klassen über die Schauseite mit dem Absatz des Kerns unter der Wertung, Blättern ohne Buchung, nach dem Laden gleich, "
                 "alle möglichen Absätze in drei Zeilen im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
-# BP-087.01: Nachrichten aus dem Dorf im Talboten. 158 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
+# BP-087.01: Nachrichten aus dem Dorf im Talboten. 208 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
 # und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
-# laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, seit BP-087.03 auf dem Lauf der Echos.
-LOG.update(Dorfnachrichtenkern="Lieferecho-Linux", Dorfnachrichtenspiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+# laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, zuletzt mit den Nachrichten des vierten und fünften Jahres.
+LOG.update(Dorfnachrichtenkern="Spaetjahre-Linux", Dorfnachrichtenspiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
-EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
+EVIDENCE.update(Dorfnachrichtenkern="264 Sätze an acht Orten, neue bis ins fünfte Jahr, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
                 "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Dorfnachrichtenspiel="Nachricht des Kerns im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
-                "alle 214 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+                "alle 264 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
 # Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
-# Zeile frei ist. Kern und Talbote laufen seit BP-087.03 auf dessen Lauf, weil VillageNews.cs dort das Echo vorzieht.
-LOG.update(Wetterlagekern="Lieferecho-Linux", Wetterlagespiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+# Zeile frei ist. Kern und Talbote laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, zuletzt mit dem fünften Jahr.
+LOG.update(Wetterlagekern="Spaetjahre-Linux", Wetterlagespiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Wetterlagekern="Kern", Wetterlagespiel="Spiel")  # ↳ Trennt Auswahl und Platz im Kern von der Zeile im Talboten.
 EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und möglicher Jahreszeit mindestens fünf, an 67 % der Lagetage ein Satz zur Lage, "
                 "nie zwei Tage nacheinander derselbe, an 80 Morgen mit Preis, Hofküche, Ernte und Wetter weicht nur die Erntezeile, echte Ernte mit Erntezeile in der Einzahl, "
@@ -1986,17 +1986,17 @@ EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und mög
                 Wetterlagespiel="Nachricht zur Frostnacht im Talboten in zwei Zeilen, mit Preis, Hofküche, Ernte und Wetter vier Meldungen ohne Erntezeile und ohne Überlagerung, "
                 "Spielstand unverändert im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
-# BP-087.03: Echo der Lieferungen im Talboten. 221 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
+# BP-087.03: Echo der Lieferungen im Talboten. 247 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
 # Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
-# aus dem Dorf. Kern und Talbote laufen seit der Erweiterung der Anlässe auf deren Lauf, weil die Probe dort auch
-# Wiederholungen von Anlässen ausschließt.
-LOG.update(Echokern="Anlassvielfalt-Linux", Echospiel="Anlassvielfalt-Linux")  # ↳ Seit der Erweiterung der Anlässe darf kein Echo einen Anlass wiederholen, zwei Echos sind neu formuliert.
+# aus dem Dorf. Kein Echo wiederholt einen Anlass. Kern und Talbote laufen auf dem Lauf mit den Echos des vierten und
+# fünften Jahres.
+LOG.update(Echokern="Spaetjahre-Linux", Echospiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem Lauf, der neue Echos bis ins fünfte Jahr bringt.
 PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
-EVIDENCE.update(Echokern="221 Sätze für vier Betriebe, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
+EVIDENCE.update(Echokern="247 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
                 "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
                 "ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Echospiel="Echo nach einer Einzelabholung der Mühle im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
-                "alle 221 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+                "alle 247 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
