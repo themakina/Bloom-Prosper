@@ -198,7 +198,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Bisher stand etwa in der offenen Hofchronik „Öffne das Hofbuch und wähle „Hofchronik““. In „Möglichkeiten am Hof“ und ohne Fenster bleibt der Weg (BP-136.01).
     string HereStep(string key){  // ↳ Erster Satz der Anleitung für Kurzhilfe und Hinweisband.
         var e=Explanation.All[key];  // ↳ Anleitung des Themas.
-        bool here=e.Path!=""&&App.Panel is not ("" or "help")&&ContextTopic()==key;  // ↳ Das Fenster des Themas ist offen.
+        bool open=App.Panel switch{""=>false,"help"=>waterBook,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg.
+        bool here=e.Path!=""&&open&&ContextTopic()==key;  // ↳ Das Fenster des Themas ist offen, im Wasserbuch etwa die Seite „Boden“.
         return (here?e.Here:e.Steps).Split(". ")[0];  // ↳ Im Fenster der Schritt dort, sonst der Weg.
     }  // ↳ Ende von HereStep
     static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];  // ↳ Initialisiert RibbonCuts mit [220.5f,1107.5f,1332.5f]

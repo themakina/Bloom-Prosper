@@ -294,7 +294,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var chronicle=Explanation.All["chronicle"];  // ↳ Thema mit Weg ins Hofbuch.
         Check(Explanation.All.Values.All(e=>e.Steps.IndexOfAny(['[',']'])<0&&(e.Path==""||e.Steps==e.Path+" "+e.Here))&&  // ↳ Weg und Schritte ergeben die ganze Anleitung.
             chronicle.Path=="Öffne das Hofbuch und wähle „Hofchronik“."&&chronicle.Here.StartsWith("„Auszeichnungen“",StringComparison.Ordinal)&&  // ↳ Hofchronik mit Weg und Inhalt.
-            Explanation.All.Values.Count(e=>e.Path!="")==9,"Weg ins Fenster in den Anleitungen");  // ↳ Neun Themen nennen zuerst nur den Weg in ihr Fenster.
+            Explanation.All["soil"].Path=="Öffne „Boden“."&&Explanation.All["soil"].Here.StartsWith("Suche das Beet.",StringComparison.Ordinal)&&  // ↳ Auch eine Seite im Wasserbuch hat ihren Weg.
+            Explanation.All.Values.Count(e=>e.Path!="")==15,"Weg ins Fenster in den Anleitungen");  // ↳ Fünfzehn Themen nennen zuerst nur den Weg in ihr Fenster.
         Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt · Tasten nach Belegung · Wege ins Fenster getrennt");  // ↳ Meldet Themen, Kurse, die Tasten aus der Belegung (BP-105.07) und die Wege ins Fenster (BP-136.01).
         HashSet<int> rotations=[];  // ↳ Initialisiert rotations mit []
         for(uint seed=1;seed<=200&&rotations.Count<4;seed++){  // ↳ Wiederholt den Schritt, solange seed<=200&&rotations.Count<4

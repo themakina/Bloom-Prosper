@@ -6,6 +6,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string ContextKey=>ContextTopic();  // ↳ Thema des offenen Fensters für die Hilfeprobe.
     internal string ContextTip=>ShortContext(ContextTopic());  // ↳ Kurzhilfe, wie sie unter dem Fenster steht (BP-136.01).
     internal void JourneyAt(string key)=>OpenJourney(key);  // ↳ „Möglichkeiten am Hof“ mit gewähltem Eintrag.
+    internal bool WaterBookOpen=>waterBook;  // ↳ Das Hilfefenster zeigt das Wasserbuch, die Probe erwartet dort den Schritt auf der Seite.
     internal void AuditSheet(){  // ↳ Definiert die Aktion AuditSheet
         if(!Explaining||articles.Count!=Explanation.All.Count)throw new InvalidOperationException("Anleitung fehlt");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Explaining||articles.Count!=Explanation…
         var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))  // ↳ Initialisiert bounds mit eine Liste aus hits.Select(b=>(b.rect,b.label)).Concat…
@@ -157,7 +158,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Folgen prüfen“ im Test aus
                 Hit("Entscheidung öffnen");yield return 0;  // ↳ Löst „Entscheidung öffnen“ im Test aus
                 Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);  // ↳ Prüft !Ui.Explaining&&V.F.Money=…
-                if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel is not ("" or "help")){  // ↳ Nach dem Sprung ist das Fenster des Themas offen (BP-136.01).
+                if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel!=""&&(Panel!="help"||Ui.WaterBookOpen)){  // ↳ Nach dem Sprung ist das Fenster des Themas offen, auch eine Seite im Wasserbuch (BP-136.01).
                     Must(Ui.ContextTip==Explanation.All[key].Here.Split(". ")[0],"Hinweis nennt im offenen Fenster den Weg dorthin · "+key+" · "+Ui.ContextTip);here.Add(key);}  // ↳ Kurzhilfe und Band nennen den Schritt dort.
                 disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
                 KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
