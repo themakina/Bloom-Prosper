@@ -344,9 +344,9 @@ Die Welt soll nach außen offen sein und beim Erkunden Neues zeigen, ohne dass d
 5. **Unterschlupf und mehrtägige Gänge** · Erkundete Hütten als Unterschlupf, damit ein Gang über Nacht weiter hinausführt. Der Hof läuft in der Zeit mit Angestellten und Regeln weiter.
 6. **Begegnungen** · Menschen und verlassene Orte mit kleinen Geschichten und freiwilligen Aufträgen, ohne Kämpfe. Funde können dabei zum Hof zurückführen, etwa ein alter Sortenname oder ein Rezept.
 7. **Landschaft in 3D** · Erkundete Gebiete als Gelände nachladen, damit die Figur sichtbar hinausgeht, auch in der Ego-Ansicht. Vorher klären: Godot rechnet in einfacher Genauigkeit, ab etwa 2 bis 4 km muss der Weltmittelpunkt mitwandern. Beim Entladen und Wiederkommen bleiben Eigentum, Uhrzeit und Bestände gleich (Abnahme von BP-012).
-8. **Land draußen kaufen** · Entschieden: Außenflächen mit fester Nutzung wie Heuwiese, Obstwiese, Weide oder Waldstück samt Weg dorthin, weiter draußen günstiger, aber mit längeren Wegen. Beete und Gebäude bleiben auf dem Hofraster, das fest 72 × 72 m groß ist.
+8. **Land draußen kaufen** · Gebaut, Landung über die Sammellandung offen (BP-012.05). Ab zwei Gebieten Abstand steht in gut jedem dritten freien Gebiet Land zum Verkauf: Heuwiese, Streuobstwiese, Waldstück und Fischweiher bewirtschaftet die Hofperson selbst, Schafweide und Acker bringen Pacht ohne Gang. Zwölf Lagen ändern Ertrag, Gehzeit und Preis, weiter draußen ist Land günstiger, aber der Weg länger. Bis zu acht Flächen je Hof, jede weitere ein Viertel teurer, ein hergerichteter Weg kürzt den Gang um ein Drittel. Beete und Gebäude bleiben auf dem Hofraster, das fest 72 × 72 m groß ist. Als Nächstes folgen die Dörfer mit Gedächtnis, Einkauf und Fuhrmann. [Wie kaufe ich Land weit draußen?](docs/Weitental2/SPIELTIPPS.md#wie-kaufe-ich-land-weit-draußen)
 
-Windows und persönliche Abnahme der Landkarte, der Fundstellen und der Nachbardörfer sind offen.
+Windows und persönliche Abnahme der Landkarte, der Fundstellen, der Nachbardörfer und der Außenflächen sind offen.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 

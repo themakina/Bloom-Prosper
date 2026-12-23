@@ -369,6 +369,10 @@
 012 064 066|Kerntest|native/TalTests|TownTests
 012 058 105 138|Client|native/Tal|TownView
 012 105|Clienttest|native/Tal|TownMapChecks
+012 010 034 047 052 071 093|Kern|native/TalCore|Outfields OutfieldWork
+012 010 052 071|Kerntest|native/TalTests|OutfieldTests
+012 093 105 138|Client|native/Tal|OutfieldView
+012 105|Clienttest|native/Tal|OutfieldMapChecks
 048 041 063|Kern|native/TalCore|WormBin
 048 041 061 068|Kerntest|native/TalTests|CompostKitTests
 048 041 061|Clienttest|native/Tal|CompostKitChecks

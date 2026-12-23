@@ -9,7 +9,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Wer ist wann wo im Dorf in Entwicklung](#wer-ist-wann-wo-im-dorf) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühnerrassen in Entwicklung](#welche-hühnerrasse-passt-zu-deinem-stall) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Schaf- und Ziegenrassen in Entwicklung](#welche-schaf--oder-ziegenrasse-passt-zu-deinem-offenstall) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
-| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Gelände](#gelände-verändern) |
+| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Gelände](#gelände-verändern) · [Land weit draußen in Entwicklung](#wie-kaufe-ich-land-weit-draußen) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Nachbardörfer in Entwicklung](#wie-verkaufe-ich-in-nachbardörfern) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
@@ -1031,7 +1031,9 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > **Und weiter draußen?** · Ab drei Gebieten Abstand liegen Nachbardörfer, sieben bis neun Gebiete weit eine Kleinstadt. Wie du dort verkaufst, steht unter [Wie verkaufe ich in Nachbardörfern?](#wie-verkaufe-ich-in-nachbardörfern)
 >
-> Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
+> **Kann ich dort Land kaufen?** · Ab zwei Gebieten Abstand steht Land zum Verkauf, als Heuwiese, Streuobstwiese, Waldstück oder Fischweiher und als verpachtete Schafweide oder Acker. Nach dem Erkunden zeigt es ein Fähnchen auf der Karte. Wie du kaufst, steht unter [Wie kaufe ich Land weit draußen?](#wie-kaufe-ich-land-weit-draußen)
+>
+> Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin.
 
 ## Wie verkaufe ich in Nachbardörfern?
 
@@ -1050,6 +1052,33 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Was ist der Wunsch der Woche?** · In gut der Hälfte der Wochen wünscht sich in einem Dorf jemand eine bestimmte Menge einer Warengruppe, in der Kleinstadt fast jede Woche. Auf der Karte trägt der Marktstand dann einen goldenen Punkt, am Zeiger steht **Wunsch der Woche**. In der Dorfansicht steht über der Warenliste, wer was bis Sonntag möchte und warum, etwa „8 Stück Eier bis Sonntag“ für Kuchen zur Kirmes. Im Dorf sind es vier bis acht Stück, in der Stadt acht bis vierzehn. Bringst du die ganze Menge in einem Gang, zahlt die Person für genau diese Stück ein Viertel mehr. Der Streifen wird grün, sobald deine Auswahl reicht. Ein Stück weniger bringt keinen Aufschlag, mehr Stück gehen zum gewöhnlichen Preis. Jeder Ort hat höchstens einen Wunsch je Woche, ab Montag fragt vielleicht jemand anderes. Für acht Stück brauchst du mindestens einen Korb.
 >
 > **Was muss ich beachten?** · Jedes Dorf besuchst du einmal am Tag. Um 21 Uhr muss deine Figur zurück sein, mit der Sturmlaterne um 22 Uhr. Bis dahin nimmt sie keine anderen Aufträge an. Verdirbt Ware unterwegs, fällt sie aus dem Korb. Brichst du den Gang ab, bleibt alles zu Hause. Waren aus den Dörfern kannst du noch nicht kaufen, und die Leute merken sich deine Besuche noch nicht.
+
+## Wie kaufe ich Land weit draußen?
+
+> **In Entwicklung auf main** · Außenflächen fehlen in Windows 1.6.0.0 noch.
+>
+> Auf der [Landkarte](#was-liegt-hinter-dem-hofrand) steht weit draußen Land zum Verkauf, frühestens zwei Gebiete vom Hof entfernt. Jede Außenfläche hat eine feste Nutzung, die zu ihrer Landschaft passt. Beete und Gebäude baust du dort nicht, aber die Fläche gehört dir und bringt Ertrag oder Pacht. Jedes neue Spiel verteilt die Flächen anders.
+>
+> **Wie finde ich Land zum Kaufen?** · Erkunde ein Gebiet. Steht dort Land zum Verkauf, nennt die Meldung etwa „Heuwiese zu verkaufen“, und auf der Karte steht ein dunkles Fähnchen. Am Zeiger stehen Flurname, Landschaft und Nutzung. Wähle das Gebiet und dann **Zur Fläche**. Dort stehen Größe, Lage, Ertrag, wer verkauft und warum. Die Hofsuche führt unter **Außenflächen** zu deiner ersten Fläche oder zum nächsten Angebot.
+>
+> **Welche Flächen gibt es?** · Sechs Nutzungen, vier davon bewirtschaftest du selbst:
+>
+> | Fläche | Landschaft | Was sie bringt |
+> | --- | --- | --- |
+> | Heuwiese | Wiese, Bachaue | Heu ab der Mitte des Frühlings, im Sommer und im Herbst, je ein Schnitt bei trockenem Wetter |
+> | Streuobstwiese | Wiese, Heckenhang | Äpfel, Birnen, Zwetschgen, Kirschen oder Quitten von vier bis zehn alten Bäumen im Sommer und Herbst |
+> | Waldstück | Laubwald, Nadelwald | dieselben Funde wie im Wald ringsum, nur mehr davon |
+> | Fischweiher | Weiher | Karpfen und Schleien, im Frühling und Sommer mit eigener Angel, im Herbst wird abgefischt |
+> | Schafweide | Heckenhang, Felskuppe | Pacht einer Schäferei am ersten Morgen von Frühling, Sommer und Herbst |
+> | Acker | Felder | Pacht eines Hofs aus der Gegend am ersten Morgen des Herbsts |
+>
+> Dazu hat jede Fläche eine von zwölf Lagen, etwa **Südhang** mit mehr Ertrag, **Windige Kuppe** mit weniger, **Am Feldweg** mit kürzerem Gang oder **Verwildert** mit niedrigem Preis. Am Zeiger steht, was die Lage bedeutet.
+>
+> **Was kostet eine Fläche?** · Der Preis hängt von Größe, Nutzung, Lage und Entfernung ab. Weiter draußen ist Land billiger, bis zur Hälfte. Die erste Fläche kostet den Grundpreis, jede weitere ein Viertel des Grundpreises mehr. Bis zu acht Außenflächen gehören zu einem Hof, sie zählen nicht zur Hoffläche. **Kaufen** zeigt den Preis von heute. Danach steht die Fläche als Grundstück in der [Betriebsrechnung](#was-verdient-der-hof), und ihr Fähnchen wird golden.
+>
+> **Wie hole ich den Ertrag?** · **Hingehen** schickt deine Figur wie beim Erkunden über den Hofrand und nennt die Dauer. Jede Fläche besuchst du einmal am Tag. In der Flächenansicht steht, was heute zu holen ist oder warum nichts. Heu kommt auf den Heuboden deiner Offenställe, was dort keinen Platz hat, kauft der Nachbarhof für 0,18 € je kg. Obst, Funde aus dem Wald und Fisch kommen ins Lager, was nicht passt, bleibt für den nächsten Gang. Mit **Weg herrichten** legst du für 20 € und 5 € je Gebiet Abstand einen festen Weg an, danach geht der Gang gut ein Drittel schneller. Zu Schafweide und Acker musst du nicht hin. Die Pacht kommt in Kasse und Hofpost, **Nächste Pacht** nennt den Tag.
+>
+> **Was muss ich beachten?** · Um 21 Uhr muss deine Figur zurück sein, mit der Sturmlaterne um 22 Uhr. Ganz weit draußen reicht ein Tag manchmal erst mit dem Weg. Bis zur Rückkehr nimmt sie keine anderen Aufträge an. Am Fischweiher brauchst du im Frühling und Sommer eine eigene Angel. Verkaufen oder tauschen kannst du eine Fläche noch nicht, und Angestellte gehen nicht für dich hin.
 
 ## Wie mache ich meinen Fang haltbar?
 
