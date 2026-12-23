@@ -95,6 +95,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SelectInn(line);  // ↳ Erst nach dem Zurücksetzen des Fensters die Linie wählen.
     }  // ↳ Ende der Rückkehr zur Einladung.
     int showLot;  // ↳ Die Wahl gilt nur im geöffneten Fenster und verweist immer auf die tatsächliche Chargen-ID.
+    internal string JuryText {get;private set;}="";  // ↳ Zuletzt gezeigtes Urteil der Jury unter der Wertung, auch für die Bedienprobe (BP-094.20).
     string chronicleQuery="";  // ↳ Initialisiert chronicleQuery mit ""
     // Read by the client probe.
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>  // ↳ ChronicleView liefert (chronicleTab,HonourBook.Tracks[Math.Clamp…
@@ -117,7 +118,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         OpenReview(ChronicleTab);  // ↳ Ruft OpenReview mit ChronicleTab auf
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
-        chronicleTab=tab;  // ↳ Setzt chronicleTab auf tab
+        chronicleTab=tab;memoryShown=false;  // ↳ Setzt chronicleTab auf tab, die Stammkunden beginnen mit der Treue.
         if(HonourBook.ById.TryGetValue(honour,out var def)){  // ↳ Führt den Zweig aus, wenn HonourBook.ById.TryGetValue(honour,out…
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));  // ↳ Setzt honourChoice auf den größeren Wert aus (0,HonourBook.Tracks.ToList().IndexOf(def…
             honourPage=honourChoice/TracksPerPage;  // ↳ Setzt honourPage auf honourChoice/TracksPerPage
@@ -125,7 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenChronicle
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){  // ↳ Definiert die Aktion OpenChronicle
-        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel.
+        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note,V));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel, an seiner Stelle in der Folge dieses Hofs.
         var (head,title,_)=HonourNote(note);  // ↳ Setzt var (head,title,_) auf HonourNote(note)
         if(head=="Speisekarte"&&title.StartsWith("Linie ")&&int.TryParse(title.AsSpan(6),out int line)&&V.InnLetter(line)?.FinishedName!=null){OpenInnMenu(line);return;}  // ↳ Der Frühlingsgruß öffnet die zugehörige Karte, auch bei umbenannter Sorte.
         if(head is "Fertigkeit" or "Freigeschaltet"){OpenSkills(title);return;}  // ↳ Stufen und Freischaltungen führen zum Reiter Fertigkeiten mit ihrer Zeile.
@@ -165,7 +166,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int origin=tab==1?menuOrigin:0;  // ↳ Bewahrt das Ziel nur bei direkter Rückkehr zur Chronik.
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
-        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;  // ↳ Neue Abschnitte beginnen auf der ersten Seite.
+        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;memoryShown=false;  // ↳ Neue Abschnitte beginnen auf der ersten Seite, die Stammkunden mit der Treue.
         if(origin>0){  // ↳ Nur der Rückweg von einer angewählten Gasthauszeile benötigt die erneute Suche.
             var rows=V.ChronicleLines(chronicleQuery,chronicleYear);  // ↳ Der aktuelle Filter bestimmt die heute gültige Reihenfolge.
             for(int i=0;i<rows.Count;i++)if(rows[i].InnLine==origin){chroniclePage=i/ChronicleRows;break;}  // ↳ Ohne Treffer bleibt die erste gültige Seite sichtbar.
@@ -213,14 +214,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Der übliche Zugang zu allen Briefen bleibt erhalten.
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
-        }else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
+        }else if(chronicleTab==3&&V.MemoryOn)Button(178,663,300,42,memoryShown?"Treue der Haushalte":"Erinnerungen im Tal",()=>memoryShown=!memoryShown,dark:true,size:16,control:"Erinnerungen",  // ↳ Umschalter im Reiter Stammkunden (BP-083.05).
+            advice:memoryShown?"Kauftage, Vertrauen und Treueaufschlag je Haushalt.":"Was Haushalte und Betriebe vom Hof in Erinnerung behalten und was daraus heute folgt.");  // ↳ Nennt die andere Ansicht.
+        else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
         // Wege zu Hofkasse und Haushalten sind Verweise ↗ wie im übrigen Hofbuch, keine Platten (BP-105.05).
         LinkButton(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Verweis zur Hofkasse.
         LinkButton(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Verweis zu den Haushalten im Dorf.
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
             case 1:ChronicleList();break;  // ↳ Behandelt den Wert 1
             case 2:YearBook(book);break;  // ↳ Behandelt den Wert 2
-            case 3:PatronBoard();break;  // ↳ Behandelt den Wert 3
+            case 3:if(MemoryShown)MemoryBoard();else PatronBoard();break;  // ↳ Treue der Haushalte oder Erinnerungen im Tal (BP-083.05).
             case ShowTab:if(menuOpen)MenuBoard();else if(innLine!=0)InnBoard();else ShowBoard();break;  // ↳ Hält die drei Wege unter derselben Schauklasse zusammen.
             case FocusTab:FocusBoard();break;  // ↳ Behandelt den Wert FocusTab
             case SkillTab:SkillBoard();break;  // ↳ Fertigkeiten und Freischaltungen.
@@ -603,12 +606,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ShowCard(292,done.Item,score,true);  // ↳ Ruft ShowCard auf
             T(ShowBonus(score,done.Line!=0),1060,348,358,13,Fade);  // ↳ Ruft T auf
             T(score.Medal>0?$"Eingereicht   ·   Schausiegel ab morgen bis Tag {done.Day+4*F.Options.Length}":"Eingereicht   ·   ohne Medaille kein Schausiegel",1024,371,394,14,Green);  // ↳ Ruft T auf
-            Hint("In dieser Klasse ist heute eingereicht. Jede Klasse nimmt je Schau ein Stück an.",1002,418,438,Fade,15,21);  // ↳ Ruft Hint auf
+            // Urteile der Jury (BP-094.20): Befund und Urteil aus dem Kern, fest je Hof, Schautag und Klasse. Die Bedienprobe
+            // misst jeden möglichen Absatz, er passt in drei Zeilen über dem Gasthausbrief und den Schausiegeln.
+            JuryText=V.JuryVerdict(done);  // ↳ Liest nur, bucht nichts und zieht keine Zufallszahl.
+            if(JuryText!=""){  // ↳ Ohne bekannte Klasse und Ware bleibt der Platz leer.
+                T("Urteil der Jury",1002,412,438,18,Green,false,true);  // ↳ Überschrift wie beim Gasthausbrief darunter.
+                Paragraph("„"+JuryText+"“",1002,438,438,Ink,3,15,21);  // ↳ Höchstens drei Zeilen mit dem gemeinsamen Umbruch.
+            }  // ↳ Ende des Urteils.
             if(done.Item=="pea"&&V.InnLetter(done.Line) is {} letter){  // ↳ Nur eine wirklich eingereichte Hofsorte hat einen zugehörigen Brief.
-                T($"{Valley.Content.Buyers["inn"].Name} · Gasthaus",1002,490,438,18,Green,false,true);  // ↳ Verwendet den Betriebsnamen aus dem bestehenden Katalog.
-                Button(1002,516,438,46,letter.Pending?"Einladung prüfen":"Einladung ansehen",()=>SelectInn(done.Line),letter.Pending,control:"Einladung prüfen");  // ↳ Auch eine wiederholte Einreichung öffnet nur den vorhandenen Eintrag.
-            }  // ↳ Ende des direkten Zugangs nach der Schau.
+                T($"{Valley.Content.Buyers["inn"].Name} · Gasthaus",1002,514,438,18,Green,false,true);  // ↳ Unter dem Urteil der Jury, mit dem Betriebsnamen aus dem bestehenden Katalog.
+                Button(1002,540,438,46,letter.Pending?"Einladung prüfen":"Einladung ansehen",()=>SelectInn(done.Line),letter.Pending,control:"Einladung prüfen");  // ↳ Auch eine wiederholte Einreichung öffnet nur den vorhandenen Eintrag.
+            }else T("Jede Klasse nimmt je Schau ein Stück an.",1002,514,438,15,Fade);  // ↳ Ohne Gasthausbrief bleibt Platz für die Regel der Abgabe.
         }else{  // ↳ Ende von Bedingung V.EnteredToday(chosen.Key) is {}…
+            JuryText="";  // ↳ Ohne Abgabe in dieser Klasse gibt es kein Urteil.
             var picks=V.ShowCandidates(chosen.Key);  // ↳ Initialisiert picks mit V.ShowCandidates(chosen.Key)
             if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {ClassNames(chosen.Items)}.",1002,310,438,Fade,16,23);  // ↳ Ohne Ware nennt der Hinweis die Erzeugnisse der Klasse, lange Klassen gekürzt.
             int y=292;  // ↳ Initialisiert y mit 292

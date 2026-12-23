@@ -1,9 +1,10 @@
 using System.Globalization;  // ↳ Liest Zahlen der Datentabelle unabhängig von der Landeseinstellung
+using System.Text.Json.Serialization;  // ↳ Lässt neue Speicherfelder weg, solange sie leer sind
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17). Die Hoffigur pflegt persönliche Beziehungen zu den vier
+// Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17, Geschichten BP-058.19 in VillageTales.cs). Die Hoffigur pflegt persönliche Beziehungen zu den vier
 // Dorfhaushalten. Punkte entstehen nur aus echten Begegnungen und Geschenken. Sie verändern weder Vertrauen noch
 // Treuepunkte, Gebote, Preise oder Lieferpflichten. Briefe und Gegengeschenke kommen beim Erreichen einer Stufe, das
 // Nachlassen ohne Kontakt rechnet der Kern beim Lesen. Deshalb braucht die Freundschaft keinen eigenen Tageshaken.
@@ -24,6 +25,8 @@ public sealed class Friend  // ↳ Freundschaft der Hoffigur mit einem Dorfhaush
     public int BirthdayGift;  // ↳ Tag des letzten Geburtstagsgeschenks, 0 für noch nie
     public List<string> Learned=[];  // ↳ Waren, deren Wirkung die Hoffigur beim Schenken erlebt hat
     public int Seeded;  // ↳ Tag des letzten Saatguts zur Jahreszeit ab Stufe 5, 0 für noch nie
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Tales;  // ↳ Erzählte Fassung je Kapitel der Geschichte (BP-058.19), fehlt vor dem ersten Kapitel
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int TaleDay;  // ↳ Tag des zuletzt erzählten Kapitels, 0 vor dem ersten
     // Prüft den Speicherteil beim Laden. Zeitpunkte, Stufe, Geschenke und gemerkte Waren bleiben in ihren Grenzen.
     internal bool Valid(int day)=>Id is >=2 and <=5&&Points is >=0 and <=Valley.FriendMax&&  // ↳ Haushalt und Punkte liegen im erlaubten Bereich
         Reached==Valley.FriendLevelOf(Points)&&(Contact>0||Points==0)&&Contact>=0&&Contact<=day&&  // ↳ Die Stufe folgt aus den Punkten, Punkte nur nach einem Kontakt
@@ -32,7 +35,9 @@ public sealed class Friend  // ↳ Freundschaft der Hoffigur mit einem Dorfhaush
         Gifts.All(d=>d>=1&&d<=Contact)&&Gifts.Distinct().Count()==Gifts.Count&&BirthdayGift>=0&&BirthdayGift<=Contact&&  // ↳ Geschenktage liegen bis zum letzten Kontakt
         !Gifts.Contains(BirthdayGift)&&Learned!=null&&Learned.Count<=Valley.FriendLearned&&  // ↳ Ein Tag zählt nur einmal als Geschenk
         Learned.Distinct().Count()==Learned.Count&&Learned.All(k=>k!=null&&Valley.Content.Goods.ContainsKey(k))&&  // ↳ Gemerkt werden nur bekannte Waren
-        Seeded>=0&&Seeded<=Contact&&(Seeded==0||Reached==5);  // ↳ Saatgut zur Jahreszeit gibt es nur bei einem Kontakt ab Herzensfreundschaft
+        Seeded>=0&&Seeded<=Contact&&(Seeded==0||Reached==5)&&  // ↳ Saatgut zur Jahreszeit gibt es nur bei einem Kontakt ab Herzensfreundschaft
+        (Tales==null?TaleDay==0:Tales.Count is >=1 and <=FriendTales.Chapters&&FriendTales.Stage(Tales.Count)<=Reached&&  // ↳ Kapitel nur, soweit die Stufe sie freigibt
+        TaleDay>=1&&TaleDay<=Talked&&Tales.Select((v,i)=>v!=null&&FriendTales.Exists(Id,i+1,v)).All(ok=>ok));  // ↳ Erzählt beim Plaudern, nur bekannte Fassungen
 }  // ↳ Ende von Friend
 
 // Alle Freundschaften eines Hofs. Fehlt bei Höfen, deren Hoffigur noch mit niemandem geplaudert hat.
@@ -44,9 +49,9 @@ public sealed class FriendLedger  // ↳ Speicherteil der Freundschaften im Spie
 }  // ↳ Ende von FriendLedger
 
 // Feste Angaben je Dorfhaushalt aus Freundschaft.psv: Vorstellung, Geburtstag, Lieblingsgeschenke, Abneigung, Gegengeschenk,
-// Tipp, Briefe, Geschichten. Die Lieblingsgeschenke sind bewusst wenige, damit sie im Spiel etwas Besonderes bleiben.
+// Tipp, Briefe, Kapitel der Geschichte. Die Lieblingsgeschenke sind bewusst wenige, damit sie im Spiel etwas Besonderes bleiben.
 public sealed record NeighbourCard(int Id,string Hello,int BirthSeason,int BirthPart,IReadOnlyList<string> Loves,IReadOnlyList<string> Dislikes,  // ↳ Datenzeile einer Person
-    string DislikeReason,string Seed,string Tip,IReadOnlyList<string> Letters,IReadOnlyList<string> Stories);  // ↳ Briefe für Stufe 1 bis 5, Geschichten für Stufe 3 bis 5
+    string DislikeReason,string Seed,string Tip,IReadOnlyList<string> Letters,IReadOnlyList<IReadOnlyList<TaleRow>> Tales);  // ↳ Briefe für Stufe 1 bis 5, Fassungen der Kapitel 1 bis 15
 
 public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfhaushalte
 {  // ↳ Beginn von FriendCards
@@ -60,7 +65,9 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
         using var stream=typeof(FriendCards).Assembly.GetManifestResourceStream("Freundschaft.psv")!;  // ↳ Die Tabelle ist als Ressource eingebettet
         using var file=new StreamReader(stream);  // ↳ Liest die Tabelle zeilenweise
         Dictionary<int,string[]> people=[];  // ↳ Personenzeilen je Haushalt
-        Dictionary<(int,int),string> letters=[],stories=[];  // ↳ Briefe und Geschichten je Haushalt und Stufe
+        Dictionary<(int,int),string> letters=[];  // ↳ Briefe je Haushalt und Stufe
+        List<TaleRow> tales=[];  // ↳ Fassungen der Kapitel aller Haushalte in Tabellenfolge
+        bool Keep(TaleRow tale){tales.Add(tale);return true;}  // ↳ Merkt eine geprüfte Fassung
         while(file.ReadLine() is {} raw){  // ↳ Geht jede Zeile durch
             string line=raw.Trim();  // ↳ Entfernt Leerraum am Rand
             if(line.Length==0||line[0]=='#')continue;  // ↳ Überspringt Leerzeilen und Erläuterungen
@@ -70,7 +77,7 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             bool added=a[0] switch{  // ↳ Ordnet die Zeile nach ihrer Art zu
                 "person"=>a.Length==10&&people.TryAdd(id,a),  // ↳ Eine Personenzeile je Haushalt
                 "brief"=>a.Length==4&&Text(a[3])&&letters.TryAdd((id,Number(a[2],1,5)),a[3]),  // ↳ Ein Brief je Haushalt und Stufe
-                "geschichte"=>a.Length==4&&Text(a[3])&&stories.TryAdd((id,Number(a[2],3,5)),a[3]),  // ↳ Eine Geschichte je Haushalt und Stufe ab 3
+                "kapitel"=>Keep(FriendTales.Row(a,line)),  // ↳ Fassung eines Kapitels (BP-058.19), doppelte Kennungen prüft FriendTales.Book
                 _=>false};  // ↳ Unbekannte Arten sind ein Fehler
             if(!added)throw new InvalidDataException("Freundschaft · unbekannte oder doppelte Zeile "+line);  // ↳ Doppelte oder fehlerhafte Zeilen brechen ab
         }  // ↳ Ende der Zeilen
@@ -84,8 +91,7 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >4||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
                !Valley.Content.Crop(p[7])||!Tips.Contains(p[8]))throw new InvalidDataException("Freundschaft · Person unvollständig "+id);  // ↳ Gegengeschenk ist eine Kultur, der Tipp eine bekannte Art
             var mail=Enumerable.Range(1,5).Select(n=>letters.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Brief {n} fehlt bei {id}")).ToArray();  // ↳ Für jede Stufe ein Brief
-            var tales=Enumerable.Range(3,3).Select(n=>stories.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Geschichte {n} fehlt bei {id}")).ToArray();  // ↳ Für Stufe 3 bis 5 je eine Geschichte
-            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,tales);  // ↳ Legt die geprüfte Karte ab
+            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,FriendTales.Book(id,tales));  // ↳ Legt die geprüfte Karte mit allen 15 Kapiteln ab
         }  // ↳ Ende der Haushalte
         return all;  // ↳ Liefert die vier Karten
     }  // ↳ Ende von Read
@@ -230,7 +236,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     // Gesprächszeilen aus dem tatsächlichen Spielstand. Das lokale Modell darf nur unter diesen Zeilen wählen.
     public IReadOnlyList<ChatLine> ChatLines(int id){  // ↳ Alle heute erlaubten Zeilen einer Person
         if(id is <2 or >5||id>=S.People.Count)return [];  // ↳ Nur die vier Dorfhaushalte
-        var card=FriendCards.Card(id);var f=FriendOf(id);int level=f?.Reached??0;  // ↳ Angaben und Stand der Freundschaft
+        var card=FriendCards.Card(id);var f=FriendOf(id);  // ↳ Angaben und Stand der Freundschaft
         List<ChatLine> lines=[];  // ↳ Sammelt die Zeilen
         void Add(string key,string? text){if(text is {Length:>0 and <=FriendLineLength})lines.Add(new(key,text));}  // ↳ Nur vorhandene Zeilen passender Länge
         if(BirthdayToday(id))Add("birthday","Heute habe ich Geburtstag. Schön, dass du an mich denkst.");  // ↳ Am Geburtstag zuerst
@@ -239,16 +245,17 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         Add("weather",WeatherTalk());  // ↳ Wetter heute und morgen
         Add("show",ShowTalk());  // ↳ Dorfschau in den nächsten Tagen
         if(PatronOf(id) is {} patron)Add("patron",PatronTalk(patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
+        Add("memory",MemoryRemark(id));  // ↳ Stärkste wirksame Erinnerung des Haushalts an Geschäfte mit dem Hof, nur mit Dorfleben (BP-083.05)
         Add("season",SeasonTalk(id));  // ↳ Lieblingsware der Jahreszeit
         Add("farm",FarmTalk());  // ↳ Was man vom Hof aus sieht
-        Add("neighbour",NeighbourTalk(id));  // ↳ Treffpunkt der Nachbarn am Gasthof
-        if(level>=3)Add("story",card.Stories[Math.Min(level,5)-3]);  // ↳ Persönliche Geschichte ab Freundschaft
+        Add("neighbour",NeighbourTalk(id));  // ↳ Mit Dorfleben der heutige Tag der Person (BP-058.18), sonst der Treffpunkt der Nachbarn am Gasthof
+        Add("story",TaleLine(id));  // ↳ Das fällige Kapitel der Geschichte ab Nachbarschaft, sonst nichts (BP-058.19)
         return lines;  // ↳ Liefert die erlaubten Zeilen
     }  // ↳ Ende von ChatLines
-    // Kernregel: Geburtstag, Vorstellung und Fest gehen vor, sonst wechselt das Thema von Tag zu Tag fest.
+    // Kernregel: Geburtstag, Vorstellung, Fest und ein fälliges Kapitel gehen vor, sonst wechselt das Thema von Tag zu Tag fest.
     public ChatLine? NativeChat(int id,IReadOnlyList<ChatLine> lines){  // ↳ Zeile der Kernregel
         if(lines.Count==0)return null;  // ↳ Ohne Zeilen kein Gespräch
-        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge
+        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast" or "story") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge, das Kapitel nach dem Fest
         return lines[(int)(Mix(S.Seed,unchecked(F.Day*31+id))%(uint)lines.Count)];  // ↳ Festes Tagesthema je Person und Spielstand
     }  // ↳ Ende von NativeChat
     string WeatherTalk(){  // ↳ Wetter heute und Ansage für morgen
@@ -278,7 +285,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(ripe>0)return ripe==1?"Bei dir ist ein Beet erntereif. Das sieht man schon von der Straße.":$"Bei dir sind {ripe} Beete erntereif. Das sieht man schon von der Straße.";  // ↳ Erntereife zuerst
         return growing>0?$"Auf deinem Hof stehen gerade {growing} Beete in Kultur.":null;  // ↳ Sonst die bestellten Beete
     }  // ↳ Ende von FarmTalk
-    string NeighbourTalk(int id)=>id==2?$"Mittags kommen {Who(3)}, {Who(4)} und {Who(5)} gern zu mir in den Gasthof.":  // ↳ Im Gasthof sieht man alle beim Mittag
+    string NeighbourTalk(int id)=>VillageLife&&DayTalk(id) is {} day?day:  // ↳ Mit Dorfplatz erzählt die Person von ihrem heutigen Tag (BP-058.18).
+        id==2?$"Mittags kommen {Who(3)}, {Who(4)} und {Who(5)} gern zu mir in den Gasthof.":  // ↳ Im Gasthof sieht man alle beim Mittag
         $"Mittags treffe ich {Who(id^1)} oft am Gasthof.";  // ↳ Die Nachbarn treffen sich mittags am Gasthof
     // Tipp ab Stufe 2. Er nennt nur Angaben, die der Spielstand gerade enthält.
     internal string? TipTalk(int id){  // ↳ Hilfreiche Auskunft der Person
@@ -316,12 +324,14 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         var lines=ChatLines(id);  // ↳ Heute erlaubte Zeilen
         var said=line==null?NativeChat(id,lines):lines.FirstOrDefault(l=>l.Id==line);  // ↳ Gewählte oder Kernzeile
         if(said==null)return No("Diese Zeile passt gerade nicht. Bitte erneut plaudern.");  // ↳ Fremde Zeilen sind nicht erlaubt
+        var tale=TaleDue(id);  // ↳ Fälliges Kapitel vor jeder Änderung. Es zählt bei jeder Zeile, die Wahl des Modells ändert keine Folge (BP-058.19)
         var f=Befriend(id);  // ↳ Speicherteil anlegen oder fortsetzen
         int before=f.Reached;  // ↳ Stufe vor dem Gespräch
         int gain=ChatGain(id);  // ↳ Feste Punkte je Gespräch, am Fest doppelt
         Gain(f,gain);  // ↳ Schreibt die Punkte gut
         f.Talked=F.Day;f.Minute=Math.Clamp((int)(F.Minutes+1e-8),0,1439);f.Line=said.Text;  // ↳ Merkt Tag, Minute und Zeile
-        string extra="";  // ↳ Weitere Folgen des Gesprächs
+        bool told=tale!=null&&said.Id=="story";  // ↳ Die Person sagt den Text des Kapitels selbst
+        string extra=tale!=null?TaleTold(f,tale,!told):"";  // ↳ Weitere Folgen des Gesprächs, zuerst das Kapitel, falls eine andere Zeile fiel, und seine Bitte
         if(before>=2&&TipTalk(id) is {} tip)extra+="   ·   "+tip;  // ↳ Ab Gute Nachbarschaft gibt es einen Tipp
         if(before>=4&&Math.Min(S.Body.Fatigue,FriendRelief) is var relief&&relief>0){  // ↳ Ab Enge Freundschaft tut ein Gespräch gut
             S.Body=S.Body with{Fatigue=S.Body.Fatigue-relief};  // ↳ Senkt die Müdigkeit wie eine kurze Pause
@@ -329,7 +339,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         }  // ↳ Ende der Erholung
         extra+=Rewards(f,before)+SeasonGift(f);  // ↳ Briefe neuer Stufen und Saatgut zur Jahreszeit
         Revision++;  // ↳ Neuer Hofstand für Angebote und Anzeige
-        return Yes($"{Who(id)}: „{said.Text}“   ·   +{gain} Freundschaft"+(gain>FriendTalk?" am Fest":"")+extra);  // ↳ Meldet Zeile und Punkte, am Fest mit Anlass
+        string head=told?$"{Who(id)} erzählt Kapitel {tale!.Number} von {FriendTales.Chapters}: {tale.Title}":$"{Who(id)}: „{said.Text}“";  // ↳ Ein Kapitel steht mit Titel in der Meldung, sein Text auf der Seite „Geschichte“
+        return Yes($"{head}   ·   +{gain} Freundschaft"+(gain>FriendTalk?" am Fest":"")+extra);  // ↳ Meldet Zeile oder Kapitel und Punkte, am Fest mit Anlass
     }  // ↳ Ende von Chat
     // Schreibt das Nachlassen fest, rechnet die neuen Punkte und hebt die Stufe. Liefert nichts, die Stufe steht im Eintrag.
     void Gain(Friend f,int delta){  // ↳ Gemeinsamer Punkteweg für Gespräch und Geschenk

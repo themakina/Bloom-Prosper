@@ -32,6 +32,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
         if(App.Panel=="land"&&S.Land.Find(p=>p.Key==App.PlotKey) is {Owner:-1} parcel&&V.Adjacent(parcel))return V.LandPrice(parcel);  // ↳ Nur das ausgewählte angrenzende Grundstück bewerten.
         if(App.Panel=="terrain"&&App.EarthQuote is {} earth)return earth.Price;  // ↳ Bei Erdarbeiten zählt der ausgewiesene Zukauf.
+        if(App.Panel==Main.HouseTool&&App.HouseChanged)return App.HouseQuote.Cost;  // ↳ Im Hausbau zählt der Voranschlag des offenen Entwurfs (BP-021.25).
         if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
         if(chairPaint is {} finish)return finish.Price;  // ↳ Nur die tatsächlich gewählten Bauteile vergleichen.
         if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.
@@ -65,7 +66,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "construction" or "lighting"=>$"Kiesweg je m² {Euro.Show(Spec.All["path"].Price)}, Leuchte {Euro.Show(Spec.All["lamp"].Price)}. Vor dem Bau Zugang und Endpreis prüfen.",  // ↳ Ergänzt Paragraph um "construction" or…
             "inventory" or "night" or "rest"=>TermContext("stock"),  // ↳ Für "inventory" or "night" or… gilt TermContext("stock")
             "supplies" or "checkout"=>TermContext("shopping_walk"),  // ↳ Für "supplies" or "checkout" gilt TermContext("shopping_walk")
-            "camera"=>$"Zoom · {App.Shortcut("in")} / {App.Shortcut("out")}    Drehen · {App.Shortcut("ccw")} / {App.Shortcut("cw")}    Übersicht · {App.Shortcut("overview")}.",  // ↳ Für "camera" gilt $"Zoom · {App.Shortcut("in")} / {App…
+            "camera"=>$"Zoom · {Bound("in")} / {Bound("out")}    Drehen · {Bound("ccw")} / {Bound("cw")}    Übersicht · {Bound("overview")}.",  // ↳ Belegte Tasten mit den Zeichen der Tastenübersicht, etwa Bild↑ statt Pageup (BP-105.07).
             "chain"=>ChainCosts(),  // ↳ Für "chain" gilt ChainCosts()
             _=>TermContext(key)  // ↳ Für _ gilt TermContext(key)
         };  // ↳ Ende von CurrentCosts

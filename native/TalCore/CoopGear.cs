@@ -1,5 +1,6 @@
 using Bloom;  // ↳ Importiert Euro und Maßeinheiten für die Meldungen
 using System.Globalization;  // ↳ Liest Grammangaben und Huhnnummern unabhängig von der Ländereinstellung
+using System.Text.Json.Serialization;  // ↳ Lässt die Rasse eines Bruteis aus älteren Spielständen weg (BP-051.03)
 using static Bloom.Result;  // ↳ Kürzt Zusage und Ablehnung auf Yes und No
 
 namespace Tal;  // ↳ Ordnet die Stallausstattung dem Namensraum Tal zu
@@ -28,7 +29,11 @@ public sealed class CoopLitter  // ↳ Einstreu und Mist eines Stalls
 }  // ↳ Ende von CoopLitter
 
 /// <summary>BP-051.02 · Markiertes Brutei. Nights zählt die versorgten Brutnächte, Tag und Eltern bleiben vom Legen erhalten.</summary>
-public sealed record BroodEgg(int Day, int Q, int Mother, int Father, int Nights);  // ↳ Definiert den Datensatz BroodEgg
+public sealed record BroodEgg(int Day, int Q, int Mother, int Father, int Nights)  // ↳ Definiert den Datensatz BroodEgg
+{  // ↳ Beginn von BroodEgg
+    // BP-051.03 · Rasse des Kükens, beim Markieren aus beiden Eltern bestimmt. Leer schlüpft ein Haushuhn.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Breed { get; init; }  // ↳ Ältere Spielstände bleiben gleich
+}  // ↳ Ende von BroodEgg
 
 /// <summary>BP-051.02 · Brutnest einer Glucke. Seine Eier gehören nie zum Sammelauftrag.</summary>
 public sealed class BroodNest  // ↳ Brutnest eines Stalls
@@ -216,7 +221,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
                 foreach (var egg in marked)  // ↳ Verarbeitet jedes markierte Ei
                 {  // ↳ Beginn von Schleife über marked
                     f.Eggs.Remove(egg);  // ↳ Das Ei verlässt den Sammelauftrag
-                    nest.Eggs.Add(new(egg.Day, egg.Q, egg.Mother, egg.Father, 0));  // ↳ Und liegt mit Legetag und Eltern unter der Glucke
+                    nest.Eggs.Add(new(egg.Day, egg.Q, egg.Mother, egg.Father, 0) { Breed = f.PureBreed(egg.Mother, egg.Father) });  // ↳ Und liegt mit Legetag, Eltern und deren gemeinsamer Rasse unter der Glucke
                 }  // ↳ Ende von Schleife über marked
                 string name = f.Birds.Single(b => b.Id == id).Name;  // ↳ Initialisiert name mit dem Namen der Glucke
                 return Yes((marked.Count == 1 ? $"Ein Brutei unter {name}" : $"{marked.Count} Bruteier unter {name}") +  // ↳ Meldet Zahl und Glucke
@@ -237,7 +242,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
         }  // ↳ Ende von Bedingung drinker
         if (f.Litter is not { } litter) return (dirty, soaked);  // ↳ Ohne Einstreu bleibt es bei der Tränke
         soaked = litter.Soaked;  // ↳ Initialisiert soaked mit dem Zustand der Stelle unter der Tränke
-        int cap = f.Cared ? 100 : 80;  // ↳ Dieselbe Obergrenze wie beim Pflegen
+        int cap = f.Cap;  // ↳ Dieselbe Obergrenze wie beim Pflegen, ohne Pflege 80 plus die Ruhe der Rassen (BP-051.03)
         if (soaked) f.Joy = Math.Max(0, f.Joy - 6);  // ↳ Nasse Einstreu schadet am stärksten
         else if (litter.Soiled) f.Joy = Math.Max(0, f.Joy - 2);  // ↳ Verschmutzte Felder schaden etwas
         else if (supplied && f.Joy < cap) f.Joy = Math.Min(cap, f.Joy + 2);  // ↳ Frische Einstreu hilft versorgten Hühnern bis zur Obergrenze
@@ -257,7 +262,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
             var egg = nest.Eggs[i] with { Nights = nest.Eggs[i].Nights + 1 };  // ↳ Zählt die Brutnacht dieses Eis
             if (egg.Nights < Flock.BroodDays) { nest.Eggs[i] = egg; continue; }  // ↳ Unvollständige Brut bleibt mit ihrer Zeit im Nest
             f.Birds.Add(new Bird { Id = F.Next++, Male = MaleChick(S.Seed, egg.Day, egg.Mother, egg.Father),  // ↳ Das Küken schlüpft im Stall
-                Mother = egg.Mother, Father = egg.Father });  // ↳ Mit den Eltern des Eis, nicht der Glucke
+                Mother = egg.Mother, Father = egg.Father, Breed = egg.Breed });  // ↳ Mit den Eltern und der Rasse des Eis, nicht der Glucke
             nest.Eggs.RemoveAt(i--);  // ↳ Entfernt die Schale und prüft dieselbe Stelle erneut
             chicks++;  // ↳ Erhöht chicks um eins
         }  // ↳ Ende von Schleife über nest.Eggs

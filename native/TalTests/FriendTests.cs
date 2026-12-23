@@ -26,7 +26,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Door=Enumerable.Range(2,4).SelectMany(id=>new[]{"apple","carrot","tomato","egg","onion"}.Select(k=>v.DoorPremium(id,k))).ToArray(),  // ↳ Haustüraufschläge.
         v.F.Market,v.F.World.Relations,Patrons=v.S.Chronicle?.Patrons,Actors=v.S.Intelligence?.Actors,v.F.Money},Data.Json);  // ↳ Markt, Beziehungen, Kundenbuch, Erfahrungen und Kasse.
     // Setzt eine Freundschaft auf einen Stand, als wäre er heute erreicht worden. Briefe früherer Stufen gelten als zugestellt.
-    static void Prime(Valley v,int id,int points)  // ↳ Kürzt lange Spielzeiten in der Probe ab.
+    internal static void Prime(Valley v,int id,int points)  // ↳ Kürzt lange Spielzeiten in den Proben ab, auch im fünften Jahr der Talgeschichte.
     {  // ↳ Beginn von Prime
         var book=v.S.Friends??=new();book.People.RemoveAll(f=>f.Id==id);  // ↳ Ersetzt einen vorhandenen Eintrag.
         book.People.Add(new Friend{Id=id,Points=points,Reached=Valley.FriendLevelOf(points),Contact=v.F.Day});  // ↳ Stand mit Kontakt heute.
@@ -106,7 +106,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // Datentabelle: vier vollständige Karten, verschiedene Geburtstage, Abneigungen ohne Widerspruch zu Lieblingswaren.
         var probe=Valley.Create(263);  // ↳ Hof für Abfragen ohne Spiel.
         static bool Fish(string k)=>Fishery.IsFish(k)||Outskirts.Find(k)?.Place==Outskirts.Brook;  // ↳ Teichfische und Fische aus dem Talbach.
-        Check(FriendCards.All.Count==4&&FriendCards.All.Values.All(c=>c.Letters.Count==5&&c.Stories.Count==3),"Karten, Briefe und Geschichten");  // ↳ Vier Personen mit allen Texten.
+        Check(FriendCards.All.Count==4&&FriendCards.All.Values.All(c=>c.Letters.Count==5&&c.Tales.Count==FriendTales.Chapters),"Karten, Briefe und Geschichten");  // ↳ Vier Personen mit allen Texten, die Kapitel prüft TaleTests.
         Check(FriendCards.All.Values.Select(c=>(c.BirthSeason,c.BirthPart)).Distinct().Count()==4,"Verschiedene Geburtstage");  // ↳ Kein Tag mit zwei Geburtstagen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person die Vorlieben prüfen.
             Check(c.Dislikes.All(k=>!probe.Favorite(c.Id,k)&&probe.Taste(c.Id,k)==GiftTaste.Disliked),$"Abneigung von {c.Id} ist keine Lieblingsware");  // ↳ Keine widersprüchliche Vorliebe.
@@ -312,9 +312,11 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Prime(x,5,Valley.FriendSteps[3]-10);Meet(x,5);  // ↳ Kurz vor Freundschaft.
         int seeds=Seeds(x),letters=x.Notices.Count(n=>n.Path=="friends");decimal money=x.F.Money;  // ↳ Saatgut, Briefe und Kasse davor.
         int sown=x.F.Seeds[market.Seed];  // ↳ Vorrat des Gegengeschenks.
+        string opening=market.Tales[0][^1].Text;  // ↳ Erstes Kapitel des Wochenmarkts ohne besondere Bedingung (BP-058.19).
+        Check(x.ChatLines(5).Any(l=>l.Id=="story"&&l.Text==opening),"Erstes Kapitel der Geschichte fällig");  // ↳ Persönliche Zeile aus der Geschichte.
         Check(x.Chat(5) is {Ok:true} third&&third.Message.Contains("Neue Stufe: Freundschaft",StringComparison.Ordinal)&&x.F.Seeds[market.Seed]==sown+Valley.FriendSeeds&&  // ↳ Drei Saatportionen.
-            Seeds(x)==seeds+Valley.FriendSeeds&&x.F.Money==money&&x.Notices.Count(n=>n.Path=="friends")==letters+1,"Stufe 3 mit Saatgut");  // ↳ Ein Brief, keine Kosten.
-        Check(x.ChatLines(5).Any(l=>l.Id=="story"&&l.Text==market.Stories[0]),"Geschichte ab Freundschaft");  // ↳ Persönliche Zeile ab Stufe 3.
+            Seeds(x)==seeds+Valley.FriendSeeds&&x.F.Money==money&&x.Notices.Count(n=>n.Path=="friends")==letters+1&&  // ↳ Ein Brief, keine Kosten.
+            third.Message.Contains($" erzählt Kapitel 1 von {FriendTales.Chapters}: ",StringComparison.Ordinal)&&x.Friendship(5).Line==opening,"Stufe 3 mit Saatgut und erstem Kapitel");  // ↳ Das Kapitel geht der Tageszeile vor, sein Text ist die gesagte Zeile.
         Sleep(x);Prime(x,5,Valley.FriendSteps[4]-5);Meet(x,5);  // ↳ Kurz vor Enge Freundschaft.
         x.S.Body=x.S.Body with{Fatigue=50};  // ↳ Müde Hoffigur.
         Check(x.Chat(5) is {Ok:true}&&x.FriendLevel(5)==4&&x.S.Body.Fatigue==50,"Stufe 4 ohne sofortige Erholung");  // ↳ Die Wirkung gilt ab dem nächsten Gespräch.
@@ -357,12 +359,26 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             Check(rejected,"Gegenprobe "+what);refused++;  // ↳ Die Prüfung erkennt den Fehler.
         }  // ↳ Ende der Gegenproben
         Check(FarmFixtures.Reload(Valley.Create(9)).S.Friends==null,"Hof ohne Freundschaft lädt ohne Speicherteil");  // ↳ Ältere Höfe bleiben unverändert.
+        // Erinnerung im Gespräch (BP-058.15 mit BP-083.05): Die stärkste wirksame Erinnerung eines Haushalts an Geschäfte mit
+        // dem Hof steht ab dem Morgen danach unter seinen Zeilen. Sie bringt dieselben Punkte, Höfe ohne Dorfleben haben sie nicht.
+        var r=Valley.NewFarm(263);  // ↳ Neuer Hof mit Dorfleben.
+        r.Memorize(Valley.HomeCircle,"2","abgesagt","tomato");  // ↳ Die Gastwirtschaft hat vergeblich auf Tomaten gewartet.
+        Check(r.ChatLines(2).All(l=>l.Id!="memory"),"Erinnerung im Gespräch erst ab dem Morgen danach");  // ↳ Am selben Tag wirkt sie noch nicht.
+        Sleep(r);r=Reload(r);Meet(r,2);  // ↳ Nächster Morgen, nach dem Laden bei der Person.
+        string remark=$"Auf „{Valley.Content.Goods["tomato"].Name}“ habe ich neulich vergeblich gewartet.";  // ↳ Satz aus Erinnerungen.psv mit dem Namen der Ware.
+        Check(r.MemoryRemark(2)==remark&&r.ChatLines(2).Count(l=>l.Id=="memory"&&l.Text==remark)==1&&r.ChatLines(3).All(l=>l.Id!="memory"),"Erinnerung als Gesprächszeile");  // ↳ Nur bei diesem Haushalt.
+        string calm=Business(r);  // ↳ Geschäftswerte vor dem Gespräch.
+        Check(r.Chat(2,"memory") is {Ok:true} recalled&&recalled.Message.Contains($"„{remark}“",StringComparison.Ordinal)&&  // ↳ Die Person sagt den Satz selbst.
+            r.FriendPoints(2)==Valley.FriendTalk&&r.Friendship(2).Line==remark&&Business(r)==calm,"Gespräch über die Erinnerung");  // ↳ Gleiche Punkte, Geschäft unverändert.
+        var old=Valley.Create(263);old.Memorize(Valley.HomeCircle,"2","abgesagt","tomato");Sleep(old);  // ↳ Hof ohne Dorfleben mit demselben Anlass.
+        Check(old.ChatLines(2).All(l=>l.Id!="memory"),"Ohne Dorfleben keine Erinnerung im Gespräch");  // ↳ Ältere Höfe plaudern wie bisher.
         var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked} auch für Eingemachtes daraus, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
+            "Erinnerung eines Haushalts ab dem Morgen danach als eigene Zeile mit gleichen Punkten, ohne Dorfleben keine · "+  // ↳ Erinnerung im Gespräch.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt · Markttipp ohne Verb für Möhre und Heidelbeeren");  // ↳ Geschäft, Speicherstand und der Wortlaut des Markttipps.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FriendTests

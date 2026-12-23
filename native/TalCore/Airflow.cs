@@ -130,7 +130,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
     readonly byte[] dense=new byte[Side*Side];  // ↳ Initialisiert dense mit new byte[Side*Side]
     public static byte Density(Site site)=>site.Kind=="terrace"&&(!site.ChairColours.OnDeck(ChairFinish.Parasol)||site.ChairColours.Folded)?(byte)12:Density(site.Kind);  // ↳ Bei geschlossenem oder versetztem Schirm bleiben die niedrigen Möbel als Windschutz.
     public static byte Density(string kind)=>kind switch{  // ↳ Density liefert den passenden Fall für kind
-        "house" or "inn" or "hut" or "shed" or "kitchen" or "glass" or "coop"=>100,  // ↳ Für "house" or "inn" or "hut"… gilt 100
+        "house" or "inn" or "hut" or "shed" or "kitchen" or "glass" or "coop" or Valley.HouseKind=>100,  // ↳ Geschlossene Häuser samt Eigenheim halten den Wind ganz ab.
         "market"=>70,"stand"=>60,"well"=>80,"pump"=>70,  // ↳ Für "market" gilt 70
         "border"=>60,"fence"=>45,"pot"=>50,"yard"=>40,"terrace"=>25,  // ↳ Für "border" gilt 60
         Pasture.Kind=>70,  // ↳ Der Offenstall hat drei Wände und eine offene Front zur Weide.

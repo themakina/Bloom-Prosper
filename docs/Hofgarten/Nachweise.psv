@@ -170,7 +170,7 @@ menu26|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Spiel|OK ANLEITUNGEN 3D ·|Gui
 knowledge26|Tal/Knowledge.cs|Tal/GuidanceChecks.cs|Spiel|OK WISSEN 3D ·|GuidanceChecks
 blocked26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK SPERRGRÜNDE 3D ·|GuidanceChecks
 lesson26|TalCore/Walkthrough.cs|Tal/GuidanceChecks.cs|Spiel|OK EINSTIEG 3D ·|GuidanceChecks
-nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK HILFEZIELE ·|FullHelp
+nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Hilfezielspiel|OK HILFEZIELE ·|FullHelp
 bids28|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kern|OK VERHANDLUNG ·|Run
 gate28|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|Kern|OK BLOOM VALIDATION ·|Run
 mind28|TalCore/FieldAdvisor.cs|TalTests/IntelligenceTests.cs|Kern|OK MODULREGISTER ·|Run
@@ -368,6 +368,15 @@ umlandspiel31|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Umlandspiel|OK UMLAND
 landkarte31|TalCore/Tracts.cs|TalTests/TractTests.cs|Landkartekern|OK LANDKARTE ·|Run
 landkarteschutz|TalCore/Tracts.cs|TalTests/PriceGuard.cs|Landkartekern|OK LANDKARTE IM PREISSCHUTZ ·|Survey
 landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE IM SPIEL ·|LandMapChecks
+fundstellen31|TalCore/Relics.cs|TalTests/RelicTests.cs|Fundstellenkern|OK FUNDSTELLEN ·|Run
+fundstellenschutz|TalCore/Relics.cs||Verweis|landkarteschutz|
+fundstellenspiel31|Tal/LandMap.cs|Tal/RelicMapChecks.cs|Fundstellenspiel|OK FUNDSTELLEN IM SPIEL ·|RelicMapChecks
+nachbardorf31|TalCore/TownTrade.cs|TalTests/TownTests.cs|Nachbardorfkern|OK NACHBARDÖRFER ·|Run
+nachbardorfschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Nachbardorfkern|OK NACHBARDÖRFER IM PREISSCHUTZ ·|Towns
+nachbardorfspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Nachbardorfspiel|OK NACHBARDÖRFER IM SPIEL ·|TownMapChecks
+dorfwunsch31|TalCore/TownWishes.cs|TalTests/TownTests.cs|Dorfwunschkern|OK DORFWÜNSCHE ·|Wishes
+dorfwunschschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Dorfwunschkern|OK DORFWÜNSCHE IM PREISSCHUTZ ·|Wishes
+dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFWÜNSCHE IM SPIEL ·|TownWishChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -434,6 +443,8 @@ angebot3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Angebotspiel|OK ANGEBOT 3D ·|H
 vorbestellung31|TalCore/Preorders.cs|TalTests/HallTests.cs|Vorbestellkern|OK VORBESTELLUNG ·|Preorders
 vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBESTELLUNG 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
+abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
+pfuetzenhimmel31|Tal/TerrainSkin.cs|Tal/ArtChecks.cs|Lichtspiel|OK PFÜTZENHIMMEL ·|PuddleSkyChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
 klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
@@ -442,6 +453,8 @@ tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|Sou
 klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
 arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
 saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks
+wildnis31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Wildnis ·|Wildland
+wildnisspiel31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK WILDNIS ·|SoundChecks
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
@@ -502,6 +515,8 @@ personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK P
 personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
 personalvertretung31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vertretung ·|StandIn
 personalvertretungspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VERTRETUNG ·|StaffChecks
+bewerbungen|TalCore/Newcomers.cs|TalTests/WorkforceTests.cs|Bewerbungskern|OK PERSONAL NEUE BEWERBUNGEN ·|Newcomers
+bewerbungen3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Bewerbungsspiel|OK NEUE BEWERBUNGEN 3D ·|NewcomerChecks
 arbeitsstufe31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vorrang ·|Ranks
 arbeitsstufespiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORRANG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
@@ -608,6 +623,8 @@ weltmarkt|TalCore/WorldMarket.cs|TalTests/WorldMarketTests.cs|Weltmarktkern|OK W
 weltmarktspiel|Tal/WorldBoard.cs|Tal/WorldMarketChecks.cs|Weltmarktspiel|OK WELTMARKT FENSTER ·|WorldMarketChecks
 konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
+nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK BETRIEBSBUCH ·|Run
+hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -1210,6 +1227,8 @@ gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TA
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
 dorffest31|Tal/VillageCalendar.cs|Tal/VillageEventChecks.cs|Dorflebenspiel|OK DORFFEST ·|VillageEventChecks
+festformen|TalCore/VillageFeasts.cs||Verweis|dorfleben31|
+festformspiel|Tal/FestivalDress.cs||Verweis|dorffest31|
 spielleitung|TalCore/GameDirector.cs|TalTests/DirectorTests.cs|Spielleitungkern|OK SPIELLEITUNG ·|Run
 spielleitungspiel|Tal/VillageCalendar.cs|Tal/DirectorChecks.cs|Spielleitungspiel|OK SPIELLEITUNG IM KALENDER ·|DirectorChecks
 baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
@@ -1336,6 +1355,8 @@ geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|O
 geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
 geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
 geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
+geschichtefolge|TalCore/StoryOrder.cs|TalTests/StoryOrderTests.cs|Geschichtefolgekern|OK TALGESCHICHTE FOLGE ·|Order
+geschichtefolgespiel|Tal/StoryPanel.cs|Tal/StoryOrderChecks.cs|Geschichtefolgespiel|OK TALGESCHICHTE FOLGE IM FENSTER ·|StoryOrderChecks
 fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
 tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
 topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit
@@ -1436,6 +1457,9 @@ kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D �
 einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN ·|Run
 einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
 einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks
+hausbau31|TalCore/HousePlan.cs|TalTests/HouseTests.cs|Hausbaukern|OK HAUSBAU ·|Run
+hausbauschutz|TalCore/HomeBuilding.cs|TalTests/PriceGuard.cs|Hausbaukern|OK EIGENHEIM IM PREISSCHUTZ ·|Check
+hausbauspiel31|Tal/HouseTool.cs|Tal/HouseChecks.cs|Hausbauspiel|OK HAUSBAU IM SPIEL ·|HouseChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
@@ -1445,6 +1469,10 @@ meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTE
 meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
 freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK FREUNDSCHAFT ·|Run
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
+tagesablauf|TalCore/VillageDays.cs|TalTests/DayRoutineTests.cs|Tagesablaufkern|OK TAGESABLAUF ·|Run
+tagesablaufspiel|Tal/FestivalDress.cs|Tal/DayRoutineChecks.cs|Tagesablaufspiel|OK TAGESABLAUF IM BILD ·|DayRoutineChecks
+dorfgeschichten|TalCore/VillageTales.cs|TalTests/TaleTests.cs|Dorfgeschichtenkern|OK DORFGESCHICHTEN ·|Run
+dorfgeschichtenspiel|Tal/FriendsPanel.cs|Tal/TaleChecks.cs|Dorfgeschichtenspiel|OK DORFGESCHICHTEN IM FENSTER ·|TaleChecks
 wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
 testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
 testnachweisimkerei|TalCore/ContentProof.cs|TalTests/ApiaryTests.cs|Katalognachweis|OK TESTNACHWEIS IMKEREI ·|Run
@@ -1465,3 +1493,23 @@ raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK R
 raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
 tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
 tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
+viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGESCHICHTE VIERTES JAHR ·|FourthYear
+viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks
+fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TALGESCHICHTE FÜNFTES JAHR ·|FifthYear
+fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
+anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
+anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
+gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
+gedaechtnisspiel|Tal/MemoryBoard.cs|Tal/MemoryChecks.cs|Gedaechtnisspiel|OK ERINNERUNGEN FENSTER ·|MemoryChecks
+jury|TalCore/JuryVerdicts.cs|TalTests/JuryTests.cs|Jurykern|OK JURYURTEILE ·|Run
+juryspiel|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Juryspiel|OK URTEILE DER JURY 3D ·|JuryChecks
+dorfnachrichten|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Dorfnachrichtenkern|OK DORFNACHRICHTEN ·|Run
+dorfnachrichtenspiel|Tal/Operations.cs|Tal/NewsChecks.cs|Dorfnachrichtenspiel|OK DORFNACHRICHTEN IM TALBOTEN ·|NewsChecks
+rassen|TalCore/Flock.cs|TalTests/BreedTests.cs|Rassenkern|OK RASSEN ·|Run
+testnachweisrassen|TalCore/ContentProof.cs|TalTests/BreedTests.cs|Rassenkern|OK TESTNACHWEIS RASSEN ·|Run
+rassenschutz|TalCore/Flock.cs|TalTests/PriceGuard.cs|Rassenkern|OK HÜHNERRASSEN IM PREISSCHUTZ ·|Hens
+rassenspiel|Tal/BreedPage.cs|Tal/BreedChecks.cs|Rassenspiel|OK RASSEN IM SPIEL ·|BreedChecks
+wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
+wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
+echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
+echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks

@@ -51,7 +51,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     static void FirstShift(){  // ↳ Definiert die Aktion FirstShift
         var v=Farm();  // ↳ Initialisiert v mit Farm()
         v.F.Tiles[1].Weed=v.F.Tiles[4].Weed=true;  // ↳ Setzt v.F.Tiles[1].Weed auf v.F.Tiles[4].Weed=true
-        Check(Applicant.All.Count==6&&v.HireBlock("niemand")!=""&&!v.Crew.Any()&&v.StaffTotals==default,"Bewerbungen");  // ↳ Prüft „Bewerbungen“
+        Check(v.Applicants.SequenceEqual(Applicant.All.Take(6))&&v.HireBlock("niemand")!=""&&!v.Crew.Any()&&v.StaffTotals==default,"Bewerbungen");  // ↳ Zu Spielbeginn die sechs ersten Bewerbungen aus Personal.psv in ihrer Reihenfolge (BP-025.18).
         var empty=ValleyStore.Encode(v);  // ↳ Initialisiert empty mit ValleyStore.Encode(v)
         Check(!v.BookShift("tomke",v.F.Day,480,240).Ok&&!v.AssignStaff("tomke","water",v.F.Tiles[0].Id).Ok&&  // ↳ Prüft „Ablehnung ohne Einstellung schreibt Daten“
             ValleyStore.Encode(v).SequenceEqual(empty)&&v.S.Staff==null,"Ablehnung ohne Einstellung schreibt Daten");  // ↳ Ruft SequenceEqual mit empty auf
@@ -1925,6 +1925,68 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(w.Body.Jobs.First(j=>j.Tool=="water").Id==dry&&v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0}&&v.Payroll.Count==1,"Gewählte Vergabe, laufender Auftrag und ein Lohn");  // ↳ Keine neue Vergabe während der laufenden Arbeit.
         Console.WriteLine("OK PERSÖNLICHE FOLGE · persönliche Stufe, belegte Kanne, freie Pflege, Zuständigkeit, Abbruch und Laden");  // ↳ Vorschau und reguläre Vergabe sind über denselben Auftrag verbunden.
     }  // ↳ Der Ausgangshof benötigt keine zusätzlichen Speicherfelder.
+    // BP-025.18 · Neue Bewerbungen über die Jahre. Echte Tageswechsel mit Jahreszeiten von sieben Tagen: Ankunft, Rückkehr und
+    // Wegzug nach Personal.psv, jede Meldung genau einmal, Beschäftigte bleiben, Anlass im Urlaubswunsch, Laden und alter Spielstand.
+    static void Newcomers(){  // ↳ Läuft vom ersten Frühling bis zum Herbst im dritten Jahr.
+        string[] six=["tomke","enno","selma","kalle","frieda","bogdan"];  // ↳ Die Bewerbungen vor diesem Paket.
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;  // ↳ Kurze Jahreszeiten und genug Geld für Löhne.
+        Check(Applicant.All.Count==26&&Applicant.All.Take(6).Select(a=>a.Key).SequenceEqual(six)&&v.Applicants.Select(a=>a.Key).SequenceEqual(six)&&  // ↳ Die sechs ersten Zeilen bleiben unverändert vorn.
+            Applicant.All.Take(6).All(a=>a is {Arrives:0,Seasons:15,Leaves:-1})&&Applicant.All.Skip(6).All(a=>a.Arrives>0)&&Applicant.All.All(a=>a.Reasons.Count>=3),"Sechs Bewerbungen zu Spielbeginn");  // ↳ Neue Personen kommen später, jede mit mindestens drei Anlässen.
+        Check(v.HireBlock("jakob")=="Jakob Wendt ist noch nicht im Tal."&&!v.Engage("jakob",Contract.Aushilfe).Ok&&v.S.Staff==null,"Vor der Ankunft");  // ↳ Keine Einstellung vor der Ankunft, kein Personalbuch.
+        var told=new List<(int Season,string Text)>();  // ↳ Alle Meldungen zu Bewerbungen, unabhängig von der Länge der Hofpost.
+        int Season()=>v.F.Calendar/v.F.Options.Length;  // ↳ Jahreszeiten seit dem ersten Frühling.
+        void Night(){  // ↳ Ein echter Tageswechsel über „Tag beenden“.
+            Accept(v.Finish());  // ↳ Schließt den Tag mit allen Nachtschritten ab.
+            foreach(var n in v.Notices.Where(n=>n.Day==v.F.Day&&n.Path=="crew"&&n.Kind==BulletinKind.Farm&&(n.Text.StartsWith("Neu im Tal: ")||n.Text.Contains(" ist wieder im Tal "))).Reverse())  // ↳ Nur die Meldungen dieses Morgens, in der Folge ihres Eintrags.
+                told.Add((Season(),n.Text));  // ↳ Merkt Jahreszeit und Text.
+        }  // ↳ Ende von Night
+        void To(int season){while(Season()<season)Night();}  // ↳ Bis zum ersten Morgen der Jahreszeit.
+        string Stay(string key)=>v.StayText(Applicant.Find(key)!);  // ↳ Zeile im Fenster Personal.
+        To(1);  // ↳ Erster Sommer.
+        Check(told.SequenceEqual([(1,"Neu im Tal: Svenja Petersen, Gartenbaustudentin, sucht Aushilfe auf Abruf. Sie bleibt bis zum Ende des Sommers und kommt bis Jahr 3 jedes Jahr wieder. Die Bewerbung liegt im Fenster Personal.")]),"Ankunft im ersten Sommer · "+string.Join(" / ",told));  // ↳ Genau eine Meldung.
+        Check(v.Applicants.Count==7&&v.Applicants[0].Key=="svenja"&&Stay("svenja")=="Im Tal jeden Sommer bis Jahr 3   ·   diesmal bis Ende Sommer"&&Stay("tomke")=="Bleibt dauerhaft im Tal"&&  // ↳ Neueste Bewerbung zuerst mit ihrer Saison.
+            v.Possibilities().Single(o=>o.Key=="crew").Detail.StartsWith("7 Bewerbungen liegen vor."),"Neueste Bewerbung zuerst · "+Stay("svenja"));  // ↳ Der Hofrat zählt die Personen im Tal.
+        To(2);  // ↳ Herbst im ersten Jahr.
+        Check(told.Count==2&&told[1]==(2,"Neu im Tal: Jakob Wendt, Wandernder Erntehelfer, sucht Aushilfe auf Abruf. Er zieht nach dem Herbst weiter. Die Bewerbung liegt im Fenster Personal.")&&  // ↳ Jakob bleibt nur diesen Herbst.
+            v.HireBlock("svenja")=="Svenja Petersen ist erst im Sommer wieder im Tal."&&v.Applicants.All(a=>a.Key!="svenja")&&v.Applicants[0].Key=="jakob"&&  // ↳ Die Saison von Svenja ist vorbei.
+            Stay("jakob")=="Im Tal bis Ende Herbst, Jahr 1   ·   zieht dann weiter","Jakob kommt, Svenja geht · "+string.Join(" / ",told));  // ↳ Wegzug in der Zeile.
+        Accept(v.Engage("jakob",Contract.Aushilfe));  // ↳ Wer eingestellt ist, bleibt im Tal.
+        To(3);  // ↳ Winter im ersten Jahr.
+        Check(told.Count==3&&told[2].Text.StartsWith("Neu im Tal: Marta Kowalczyk, Tierpflegerin, sucht Teilzeit.")&&v.Employee("jakob")!=null&&  // ↳ Jakob arbeitet weiter.
+            v.Applicants.Any(a=>a.Key=="jakob")&&Stay("jakob").StartsWith("Arbeitet seit Tag "),"Jakob bleibt auf dem Hof");  // ↳ In der Liste als Beschäftigter.
+        v=CheckedReload(v,Check);  // ↳ Laden ändert die Liste nicht.
+        Check(v.Applicants.Select(a=>a.Key).SequenceEqual(["marta","jakob",..six]),"Liste nach dem Laden · "+string.Join(" ",v.Applicants.Select(a=>a.Key)));  // ↳ Marta zuerst, Jakob als Beschäftigter.
+        Accept(v.Dismiss("jakob"));  // ↳ Aushilfe ohne Abfindung.
+        Check(v.Applicants.All(a=>a.Key!="jakob")&&v.HireBlock("jakob")=="Jakob Wendt hat das Tal verlassen."&&!v.Engage("jakob",Contract.Aushilfe).Ok,"Nach der Kündigung weitergezogen");  // ↳ Kein zweites Angebot nach dem Wegzug.
+        Accept(v.Engage("marta",Contract.Teilzeit));  // ↳ Feste Stelle mit Urlaubsanspruch.
+        To(5);  // ↳ Sommer im zweiten Jahr.
+        Check(told.Skip(3).SequenceEqual([(4,"Neu im Tal: Torben Lüders, Junglandwirt, sucht Vollzeit. Die Bewerbung liegt im Fenster Personal."),  // ↳ Ganzjährig ohne Satz zur Dauer.
+            (5,"Svenja Petersen ist wieder im Tal und sucht Aushilfe auf Abruf. Sie bleibt bis zum Ende des Sommers und kommt bis Jahr 3 jedes Jahr wieder. Die Bewerbung liegt im Fenster Personal."),  // ↳ Rückkehr.
+            (5,"Neu im Tal: Ionela Marin, Saisonkraft, sucht Aushilfe auf Abruf. Sie bleibt bis zum Ende des Herbstes und kommt jedes Jahr wieder. Die Bewerbung liegt im Fenster Personal.")]),"Zweites Jahr · "+string.Join(" / ",told));  // ↳ Saisonkraft.
+        Check(v.Applicants.Select(a=>a.Key).SequenceEqual(["svenja","ionela","torben","marta",..six]),"Neueste zuerst · "+string.Join(" ",v.Applicants.Select(a=>a.Key)));  // ↳ Gleiche Ankunft in der Reihenfolge der Datei.
+        Accept(v.Engage("svenja",Contract.Aushilfe));  // ↳ Beschäftigte erhalten keine Meldung zur Rückkehr.
+        var marta=Applicant.Find("marta")!;  // ↳ Anlässe aus Personal.psv.
+        Bulletin? Wish()=>v.Notices.FirstOrDefault(n=>n.Text.StartsWith("Marta Kowalczyk wünscht sich am Tag "));  // ↳ Hofpost zum Urlaubswunsch.
+        for(int i=0;i<200&&Wish()==null;i++)Night();  // ↳ Bis zum ersten Urlaubswunsch.
+        Check(Wish() is {} wish&&marta.Reasons.Count(r=>wish.Text.Contains(" frei. "+r+" Entscheide im Fenster Personal."))==1&&Season()<=10,"Anlass im Urlaubswunsch · "+Wish()?.Text);  // ↳ Genau ein Anlass zwischen Wunsch und Hinweis.
+        string wished=Wish()!.Text;  // ↳ Text bis zum Laden.
+        To(10);  // ↳ Herbst im dritten Jahr.
+        Check(told.Skip(6).Select(x=>(x.Season,x.Text.StartsWith("Neu im Tal: ")?x.Text[..x.Text.IndexOf(',')]:x.Text)).SequenceEqual([(6,"Neu im Tal: Gerd Tönnies"),(7,"Neu im Tal: Ulrike Sander"),(8,"Neu im Tal: Hauke Brandt"),  // ↳ Je Jahreszeit die neuen Personen.
+            (8,"Neu im Tal: Merle Schulte"),(9,"Ionela Marin ist wieder im Tal und sucht Aushilfe auf Abruf. Sie bleibt bis zum Ende des Herbstes und kommt jedes Jahr wieder. Die Bewerbung liegt im Fenster Personal."),(9,"Neu im Tal: Clara Vogt"),(10,"Neu im Tal: Luis Ferreira")])&&  // ↳ Svenja ist eingestellt und meldet sich nicht.
+            told.Count(x=>x.Text.StartsWith("Neu im Tal: Hauke Brandt, Waldarbeiter, sucht Teilzeit. Er bleibt bis zum Ende des Herbstes und kommt jedes Jahr wieder."))==1,"Drittes Jahr · "+string.Join(" / ",told.Skip(6)));  // ↳ Saison von Frühling bis Herbst.
+        string[] list=["luis","ionela","hauke","merle","ulrike","gerd","torben","marta","svenja",..six];  // ↳ Neueste Ankunft zuerst, Svenja als Beschäftigte nach ihrer Ankunft.
+        Check(v.Applicants.Select(a=>a.Key).SequenceEqual(list)&&Stay("hauke")=="Im Tal von Frühling bis Herbst   ·   diesmal bis Ende Herbst"&&Stay("luis")=="Im Tal seit Herbst, Jahr 3   ·   bleibt dauerhaft"&&  // ↳ Saison und Ankunft in der Zeile.
+            v.HireBlock("clara")=="Clara Vogt hat das Tal verlassen."&&v.HireBlock("agnes")=="Agnes Kluge ist noch nicht im Tal.","Liste im dritten Jahr · "+string.Join(" ",v.Applicants.Select(a=>a.Key)));  // ↳ Wegzug und spätere Ankunft.
+        v=CheckedReload(v,Check);  // ↳ Laden ohne Abweichung.
+        Check(v.Applicants.Select(a=>a.Key).SequenceEqual(list)&&v.Notices.Count(n=>n.Text==wished)<=1&&told.Count==13,"Nach dem Laden");  // ↳ Keine neue Meldung beim Laden.
+        var old=Valley.Create(263);old.F.Options.Length=7;old.SetBulletins(BulletinKind.Farm,false);  // ↳ Wie ein älterer Stand ohne Meldungen zu Bewerbungen.
+        while(old.F.Calendar<70)Accept(old.Finish());  // ↳ Echte Tageswechsel bis zum Herbst im dritten Jahr.
+        old.SetBulletins(BulletinKind.Farm,true);old=Reload(old);  // ↳ Über das echte Speicherformat, der Spielstand kennt keine eigene Angabe dazu.
+        Check(old.Applicants.Select(a=>a.Key).SequenceEqual(["luis","ionela","hauke","merle","ulrike","gerd","torben","marta",..six])&&  // ↳ Alle Personen der Jahreszeit sofort in der Liste.
+            !old.Notices.Any(n=>n.Path=="crew"),"Älterer Spielstand");  // ↳ Ohne Meldungen früherer Jahreszeiten.
+        Console.WriteLine($"OK PERSONAL NEUE BEWERBUNGEN · 6 zu Spielbeginn, {told.Count} Meldungen in zehn Jahreszeiten je einmal · neueste zuerst, Saison, Rückkehr und Wegzug · Jakob bleibt eingestellt über den Herbst hinaus · Anlass im Urlaubswunsch · {list.Length} nach dem Laden · älterer Spielstand mit 14");  // ↳ Eigener Nachweis.
+    }  // ↳ Ende von Newcomers
+
     public static void Run(){  // ↳ Definiert die Aktion Run
         FirstShiftProof();  // ↳ Den Beleg der ersten Schicht unabhängig von der Bildrate prüfen.
         PersonalOrder();  // ↳ Die individuelle Arbeitsfolge mit und ohne Freigabe prüfen.
@@ -1964,5 +2026,6 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         DeadlinePriority();  // ↳ Die heutige Frist gegen eine unabhängige Zonenstufe prüfen.
         EveningOrder();  // ↳ Die Regel am eigenen Hof bleibt auf Wunsch abschaltbar.
         Urge();  // ↳ Prüft Überstundenvorschläge vor und nach dem Laden.
+        Newcomers();  // ↳ Neue Bewerbungen über zehn Jahreszeiten mit Hofpost, Saison, Wegzug und Laden (BP-025.18).
     }  // ↳ Ende von Run
 }  // ↳ Ende von WorkforceTests

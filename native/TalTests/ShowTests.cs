@@ -30,7 +30,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
     }  // ↳ Ende von Reject
     static Valley Fixture(string name)=>ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures",name)));  // ↳ Fixture liefert ValleyStore.Decode(File.ReadAllBytes(Path…
     // A farm with short seasons on the morning of the given day.
-    static Valley Farm(int day){  // ↳ Definiert Farm mit Rückgabetyp Valley
+    internal static Valley Farm(int day){  // ↳ Hof mit siebentägigen Jahreszeiten, auch für die Urteile der Jury (BP-094.20)
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         v.F.Options.Length=7;  // ↳ Setzt v.F.Options.Length auf 7
         while(v.F.Day<day)Yes(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Day<day
@@ -38,7 +38,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Farm
     // One piece as a harvest, a nest, a catch or the kitchen would have stored it.
-    static int Supply(Valley v,string k,int grade,int age=0,bool traced=true,string? cultivar=null,int unproven=0){  // ↳ Definiert Supply mit Rückgabetyp int
+    internal static int Supply(Valley v,string k,int grade,int age=0,bool traced=true,string? cultivar=null,int unproven=0){  // ↳ Legt ein Stück ins Hoflager, auch für die Urteile der Jury (BP-094.20)
         Check(v.F.Free(true)>=1,"Testlager");  // ↳ Prüft „Testlager“
         int id=v.F.Next++,day=v.F.Day-age;  // ↳ Legt id, day vom Typ int an
         int keep=cultivar!=null&&k=="apple"?Valley.Library.Varieties[cultivar].Orchard!.Keep:Valley.ShelfLife(k);  // ↳ Initialisiert keep mit je nach cultivar!=null&&k=… entweder Valley.Library… oder Valley.ShelfLife…

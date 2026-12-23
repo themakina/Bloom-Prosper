@@ -5,7 +5,8 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // Katalog ohne Hof, einen Probenhof ohne Dorfleben (Valley.Create) und einen neuen Hof (Valley.NewFarm) über eine ganze
 // Jahreszeit: Planung durch eine Spielleitung mit allen Ablehnungsgründen, Hofpost am Vortag und am Tag, Talbote,
 // Gästetag und Lohnzettel, Wege der Haushalte zum Fest, Nachfrage für die Börse, das Frühlingsfest am Schautag, den
-// Dorfrat ohne Spielleitung, Speichern und Laden sowie abgewiesene Manipulationen im Spielstand.
+// Dorfrat ohne Spielleitung, Speichern und Laden sowie abgewiesene Manipulationen im Spielstand. BP-088.07 · Festformen:
+// großes Fest nach Verkauf, stilles Fest nach Dürre ohne Lieferung, Dank bei Lieferung in der Not (Forms).
 public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalender.
 {  // ↳ Beginn von VillageEventTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Dorfleben · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -33,11 +34,13 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         int pieces=Stage();  // ↳ Aufbau im Bild auf drei Dorfplänen.
         int moved=Shelter();  // ↳ Markttag weicht dem Regen aus.
         int walking=Walking();  // ↳ Speichern und Laden, während Haushalte zu ihren Plätzen gehen.
+        var (big,quiet)=Forms();  // ↳ Festformen nach Verkauf und Wetter (BP-088.07).
         Console.WriteLine($"OK DORFLEBEN · vier Jahreszeitenfeste am Schautag, Markttag und Wanderhändler mit Gästetag {market} %, Frühlingsfest {guests} %, " +  // ↳ Ergebniszeile für den Prüfstand.
             $"Hofpost am Vortag und am Tag, Talbote, Wege zum Fest mit eigenem Platz je Haushalt, Nachfrage für die Börse, Dorfrat plant {planned} Termine in 4 Wochen, " +  // ↳ Nennt die Planung ohne Spielleitung.
-            $"Aufbau mit {pieces} Teilen auf 3 Dorfplänen ohne Wirkung auf den Spielstand, " +  // ↳ Girlanden, Mittelstück, Stände und Planwagen.
+            $"Aufbau mit {pieces} Teilen auf 3 Dorfplänen ohne Wirkung auf den Spielstand, " +  // ↳ Girlanden, Mittelstück, Festtafel, Stände und Planwagen.
             $"Markttag bei Regen einmal um {moved} Tage verlegt mit denselben Waren, Hofpost, Talbote und Händler am Gasthof, " +  // ↳ BP-088.04.
             $"Speichern auf dem Weg zum Platz vor dem Gasthof ({walking} von 4 Haushalten unterwegs), nach dem Laden dieselben Plätze, " +  // ↳ Gang zum Festplatz, Laden und Weiterspielen.
+            $"großes Frühlingsfest nach 60 verkauften Stück mit {big} % Gästen, drei Waren und Festtafel, stilles nach Dürre mit {quiet} % ohne Girlanden, Dank bei 30 Stück wie gewohnt, Ausblick im Kalender, " +  // ↳ BP-088.07.
             $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
 
@@ -185,6 +188,119 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         return walking;  // ↳ Zahl für die Ergebniszeile.
     }  // ↳ Ende von Walking
 
+    // BP-088.07 · Festformen. Ohne Hof: Schwellen und Abwandlung der Katalogarten. Auf vier Höfen gleicher Weltzahl: Ein
+    // Hof verkauft in der ersten Jahreszeit 60 Stück (ein echter Verkauf am Dorfmarkt, der Rest als Probe im Tagesbuch)
+    // und feiert groß, einer erlebt ohne Verkauf eine Dürre und feiert still, einer versorgt das Tal in der Dürre mit 30
+    // Stück und feiert wie gewohnt mit Dank, einer bleibt zum Vergleich ohne Form. Geprüft werden Ausblick, Form am
+    // Vorabend, Hofpost, Talbote, Gästetag, Nachfrage, Aufbau, Plätze der Haushalte, Speichern und Laden, Abräumen nach
+    // vier Wochen und abgewiesene Manipulationen.
+    static (int big,int quiet) Forms()  // ↳ Liefert den Gästetag des großen und des stillen Fests.
+    {  // ↳ Beginn von Forms
+        Check(Valley.FeastPlenty(14)==60&&Valley.FeastPlenty(7)==25&&Valley.FeastPlenty(28)==130&&  // ↳ Fünf Stück je gezähltem Tag.
+            Valley.FeastRelief(14)==30&&Valley.FeastRelief(7)==12&&Valley.FeastRelief(28)==65,"Schwellen der Festformen");  // ↳ Die Hälfte versorgt das Tal in der Not.
+        foreach(var spec in Valley.EventCatalog){  // ↳ Jede Art des Katalogs.
+            var large=Valley.FeastShape(spec,"gross");var calm=Valley.FeastShape(spec,"still");var thanks=Valley.FeastShape(spec,"dank");  // ↳ Drei Formen.
+            if(!spec.Fixed){Check(large==spec&&calm==spec&&thanks==spec,"wählbarer Termin ohne Form · "+spec.Key);continue;}  // ↳ Markttag und Händler bleiben.
+            Check(large is {Form:"gross",Goods:3,Push:50}&&large.Guests==Math.Min(Valley.GuestDayMost,spec.Guests+Valley.FeastGuests)&&large.Look=="Festtafel, "+spec.Look&&  // ↳ Mehr Gäste, eine Ware mehr, Festtafel.
+                calm is {Form:"still",Goods:1,Push:50}&&calm.Guests==spec.Guests-Valley.QuietGuests&&thanks==spec with{Form="dank"}&&  // ↳ Weniger Gäste und eine Ware, Dank ändert keine Zahl.
+                large.Key==spec.Key&&large.Name==spec.Name&&calm.Name==spec.Name&&calm.Open==spec.Open&&calm.Close==spec.Close,"Abwandlung · "+spec.Key);  // ↳ Kennung, Name und Zeiten bleiben.
+        }  // ↳ Ende von Schleife über den Katalog
+        static Valley Farm(){var w=Valley.NewFarm(7,"Probe",false);w.BeginObserving();return w;}  // ↳ Gleiche Weltzahl wie Season.
+        var plain=Farm();var gross=Farm();var still=Farm();var dank=Farm();  // ↳ Vergleichshof und drei Höfe der Probe.
+        var wares=plain.EventWares(Valley.EventCatalog[0],14);  // ↳ Waren des gewohnten Frühlingsfests.
+        Check(gross.FeastLine(14)=="Frühlingsfest in 13 Tagen: Verkauft dein Hof bis Tag 12 noch 60 Stück, feiert das Dorf groß.","Ausblick am ersten Tag · "+gross.FeastLine(14));  // ↳ Ziel in Stück.
+        // Ein echter Verkauf am Dorfmarkt zählt, dazu weitere Stück der Jahreszeit als Probe im Tagesbuch.
+        FarmFixtures.Stock(gross,"radish",6);int sold=Sell(gross,"radish");  // ↳ Radieschen aus dem Lager.
+        Check(sold>0&&gross.F.Log.Sales.Values.Sum()==sold,"Verkauf am Dorfmarkt im Tagesbuch · "+sold);  // ↳ Dieselbe Buchung wie jeder Verkauf.
+        static void Sun(Valley w){w.F.Weather="sun";w.F.Forecast="sun";}  // ↳ Probe: Sonne heute und morgen.
+        Sun(still);Sun(dank);dank.F.Log.Sales["radish"]=30;  // ↳ Probe: Die Dürre beginnt, der Hof mit Dank liefert am ersten Tag 30 Stück.
+        void All(){Sun(still);Sun(dank);Night(plain);Night(gross);Night(still);Night(dank);}  // ↳ Ein Tag auf allen Höfen.
+        All();Check(gross.FeastOutlook(14) is {Form:"",Hardship:""} o&&o.Supply==sold,"Verkauf im Ausblick · "+gross.FeastOutlook(14));  // ↳ Der Tagesbericht zählt.
+        gross.F.Log.Sales["radish"]=60-sold;All();  // ↳ Probe: weitere Verkäufe am zweiten Tag.
+        Check(gross.FeastLine(14)=="Frühlingsfest in 11 Tagen: Dein Hof hat in diesem Frühling schon 60 Stück verkauft. Das Dorf feiert groß."&&  // ↳ Die Schwelle ist erreicht.
+            dank.FeastLine(14)=="Frühlingsfest in 11 Tagen: Verkauft dein Hof bis Tag 12 noch 30 Stück, feiert das Dorf groß.","Ausblick mit Verkauf · "+gross.FeastLine(14)+" | "+dank.FeastLine(14));  // ↳ Noch ohne Dürre.
+        while(plain.F.Day<13)All();  // ↳ Bis zum Vorabend.
+        // Vorabend: Die Form steht fest, Hofpost, Talbote und Kalender nennen sie mit ihrem Grund.
+        Check(still.S.Dry is {Days:>=12}&&dank.S.Dry is {Days:>=12}&&plain.FeastOf(14)==null&&plain.S.Events?.Feasts==null&&  // ↳ Dürre auf zwei Höfen, ohne Form nichts im Spielstand.
+            gross.FeastOf(14)==new FeastPlan(14,"gross",60,"")&&still.FeastOf(14)==new FeastPlan(14,"still",0,"duerre")&&dank.FeastOf(14)==new FeastPlan(14,"dank",30,"duerre"),  // ↳ Drei Formen.
+            $"Formen am Vorabend · {still.S.Dry?.Days} · {gross.FeastOf(14)} · {still.FeastOf(14)} · {dank.FeastOf(14)}");  // ↳ Nennt den Stand.
+        string Eve(Valley w)=>Notes(w,"Dorfschau · Morgen ist Frühjahrsschau · ").Single().Text;  // ↳ Ankündigung der Dorfschau.
+        Check(Eve(gross).EndsWith(" Dazu ist großes Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert.")&&  // ↳ Groß mit Grund.
+            Eve(still).EndsWith(" Dazu ist stilles Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Wegen der Dürre feiert das Dorf im kleinen Kreis.")&&  // ↳ Still mit Grund.
+            Eve(dank).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt.")&&  // ↳ Wie gewohnt mit Dank.
+            Eve(plain).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."),"Hofpost am Vorabend · "+Eve(gross)+" | "+Eve(still)+" | "+Eve(dank));  // ↳ Ohne Form wie bisher.
+        Check(gross.FeastLine(14)=="Morgen großes Frühlingsfest. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."&&  // ↳ Kalender groß.
+            still.FeastLine(14)=="Morgen stilles Frühlingsfest. Wegen der Dürre feiert das Dorf im kleinen Kreis."&&  // ↳ Kalender still.
+            dank.FeastLine(14)=="Morgen Frühlingsfest wie gewohnt. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt."&&plain.FeastLine(14)=="Morgen Frühlingsfest wie gewohnt."&&  // ↳ Kalender mit Dank und ohne Form.
+            gross.Edition().Contains("Dorfleben · Morgen großes Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr")&&  // ↳ Talbote mit Form.
+            still.Edition().Contains("Dorfleben · Morgen stilles Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr"),"Ausblick am Vorabend · "+gross.FeastLine(14)+" | "+still.FeastLine(14)+" | "+dank.FeastLine(14));  // ↳ Nennt die Zeilen.
+        // Gegenproben am Vorabend: Jede Form muss zu Schautag, Verkauf und Wetterschaden passen.
+        static void Put(Valley w,FeastPlan p)=>w.S.Events!.Feasts![0]=p;  // ↳ Ersetzt die Form des Hofs.
+        static FeastPlan Plan(Valley w)=>w.S.Events!.Feasts![0];  // ↳ Form des Hofs.
+        Rejected(gross,"unbekannte Festform",w=>Put(w,Plan(w) with{Form="riesig"}));  // ↳ Nur drei Formen.
+        Rejected(gross,"groß unter der Schwelle",w=>Put(w,Plan(w) with{Supply=59}));  // ↳ Groß erst ab 60 Stück.
+        Rejected(gross,"Dank trotz großer Lieferung",w=>Put(w,new(14,"dank",60,"duerre")));  // ↳ Ab der Schwelle immer groß.
+        Rejected(gross,"still ohne Wetterschaden",w=>Put(w,new(14,"still",0,"")));  // ↳ Still nur nach einem Schaden.
+        Rejected(gross,"Dank ohne Wetterschaden",w=>Put(w,new(14,"dank",30,"")));  // ↳ Dank nur in der Not.
+        Rejected(gross,"Dank unter der Versorgung",w=>Put(w,new(14,"dank",29,"duerre")));  // ↳ Dank erst ab 30 Stück.
+        Rejected(gross,"still trotz Versorgung",w=>Put(w,new(14,"still",30,"duerre")));  // ↳ Ab 30 Stück dankt das Dorf.
+        Rejected(gross,"unbekannter Wetterschaden",w=>Put(w,Plan(w) with{Hardship="sturm"}));  // ↳ Nur bekannte Schäden.
+        Rejected(gross,"negative Stückzahl",w=>Put(w,new(14,"still",-1,"duerre")));  // ↳ Zähler ab null.
+        Rejected(gross,"Form an einem anderen Tag",w=>Put(w,Plan(w) with{Day=13}));  // ↳ Nur Schautage.
+        Rejected(gross,"Form vor dem Vorabend",w=>Put(w,Plan(w) with{Day=28}));  // ↳ Frühestens am Vorabend.
+        Rejected(gross,"Form vor Spielbeginn",w=>Put(w,Plan(w) with{Day=0}));  // ↳ Schautage beginnen mit Tag 14.
+        Rejected(gross,"doppelte Form",w=>w.S.Events!.Feasts!.Add(Plan(w)));  // ↳ Eine Form je Schautag, aufsteigend.
+        Rejected(gross,"leere Liste der Formen",w=>w.S.Events!.Feasts!.Clear());  // ↳ Ohne Form keine Liste.
+        gross=Reload(gross);still=Reload(still);dank=Reload(dank);foreach(var w in new[]{gross,still,dank})w.BeginObserving();  // ↳ Formen überstehen Speichern und Laden bytegenau.
+        // Schautag: Gästetag, Nachfrage, Talbote, Schmuck und Plätze der Haushalte folgen der Form.
+        All();  // ↳ Morgen von Tag 14.
+        var fest=plain.EventToday!;var mast=plain.EventStage(fest);var garlands=plain.EventGarlands(fest);  // ↳ Gewohntes Fest als Vergleich.
+        var big=gross.EventToday!;var quiet=still.EventToday!;var thank=dank.EventToday!;  // ↳ Die drei Feste.
+        Check(big.Spec.Form=="gross"&&quiet.Spec.Form=="still"&&thank.Spec.Form=="dank"&&fest.Spec.Form==""&&big.Name=="Frühlingsfest"&&quiet.Name=="Frühlingsfest","Feste mit Form am Schautag");  // ↳ Name bleibt.
+        Check(gross.GuestDayTonight==140&&still.GuestDayTonight==115&&dank.GuestDayTonight==125&&plain.GuestDayTonight==125&&gross.S.GuestDay is {Percent:140,Cause:"Frühlingsfest"},  // ↳ Gästetag nach der Form.
+            $"Gästetag · {gross.GuestDayTonight} · {still.GuestDayTonight} · {dank.GuestDayTonight}");  // ↳ Nennt die Werte.
+        var more=gross.EventMarket(14);var less=still.EventMarket(14);  // ↳ Nachfrage für die Börse.
+        Check(more.Count==3&&more.All(x=>x.Permille==50)&&more.Take(2).Select(x=>x.Ware).SequenceEqual(wares)&&less.Count==1&&less[0] is {Permille:50}&&less[0].Ware==wares[0]&&  // ↳ Eine Ware mehr oder nur die erste.
+            dank.EventMarket(14).SequenceEqual(plain.EventMarket(14)),"Nachfrage nach Form · "+string.Join(", ",more.Concat(less).Select(x=>x.Ware+" "+x.Permille)));  // ↳ Dank ändert die Nachfrage nicht.
+        Check(gross.FeastOrigin(big)=="Großes Jahreszeitenfest zur Frühjahrsschau"&&still.FeastOrigin(quiet)=="Stilles Jahreszeitenfest zur Frühjahrsschau"&&  // ↳ Herkunft im Kalender.
+            dank.FeastOrigin(thank)=="Jahreszeitenfest zur Frühjahrsschau"&&plain.FeastOrigin(fest)=="Jahreszeitenfest zur Frühjahrsschau"&&  // ↳ Mit Dank und ohne Form wie bisher.
+            gross.FeastNote(big)=="Anlass: 60 Stück vom Hof in diesem Frühling"&&still.FeastNote(quiet)=="Anlass: Dürre in diesem Frühling"&&  // ↳ Anlass groß und still.
+            dank.FeastNote(thank)=="Anlass: 30 Stück vom Hof trotz der Dürre"&&plain.FeastNote(fest)==null,  // ↳ Anlass mit Dank, ohne Form der Schmuck.
+            $"Kalender am Schautag · {gross.FeastOrigin(big)} · {gross.FeastNote(big)} · {still.FeastNote(quiet)} · {dank.FeastNote(thank)}");  // ↳ Nennt die Zeilen.
+        Check(gross.Edition().Contains("Dorfleben · Heute großes Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr")&&  // ↳ Talbote groß.
+            still.Edition().Contains("Dorfleben · Heute stilles Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr")&&  // ↳ Talbote still.
+            dank.Edition().Contains("Dorfleben · Heute Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr"),"Talbote am Schautag");  // ↳ Mit Dank wie gewohnt.
+        var stage=gross.EventStage(big);  // ↳ Mittelstück und Festtafel.
+        Check(mast.Count==1&&stage.Count==2&&stage[0]==mast[0]&&stage[1].Kind=="tafel"&&still.EventStage(quiet).SequenceEqual(mast)&&dank.EventStage(thank).SequenceEqual(mast)&&  // ↳ Mittelstück überall am selben Platz.
+            still.EventGarlands(quiet).Count==0&&dank.EventGarlands(thank).Count==garlands.Count&&gross.EventGarlands(big).Count==garlands.Count&&garlands.Count>0,  // ↳ Still ohne Girlanden.
+            $"Aufbau nach Form · {string.Join(" | ",stage)} · {garlands.Count}");  // ↳ Nennt den Aufbau.
+        var table=stage[1];bool along=table.Degrees%180==0;  // ↳ Tafel längs zu X oder zu Z.
+        bool Under(Cell c)=>Math.Abs(c.X+.5-table.X)<(along?1.5:1)&&Math.Abs(c.Z+.5-table.Z)<(along?1:1.5);  // ↳ Zelle unter Tafel und Bänken.
+        int feasting=Gathered(gross,930,"Frühlingsfest auf dem Dorfplatz");  // ↳ Nachmittags beim großen Fest.
+        Check(feasting>=3&&gross.Buyers.Where(gross.AtEvent).All(a=>!Under(a.At)),$"Haushalte neben der Festtafel · {feasting} · {table} · "+string.Join(" | ",gross.Buyers.Select(a=>a.At)));  // ↳ Niemand steht in der Tafel.
+        Check(Gathered(still,930,"Frühlingsfest auf dem Dorfplatz")>=3,"Haushalte beim stillen Fest");  // ↳ Auch still feiert das Dorf.
+        // Der Tag danach: Der Ausblick nennt das nächste Fest, die anhaltende Dürre macht es still, außer der Hof liefert.
+        All();  // ↳ Morgen von Tag 15.
+        Check(still.FeastLine(28)=="Sommerfest in 13 Tagen: Wegen der Dürre feiert das Dorf still, außer dein Hof verkauft bis Tag 26 noch 30 Stück."&&  // ↳ Still, solange nichts geliefert wird.
+            gross.FeastLine(28)=="Sommerfest in 13 Tagen: Verkauft dein Hof bis Tag 26 noch 60 Stück, feiert das Dorf groß.","Ausblick auf das Sommerfest · "+still.FeastLine(28)+" | "+gross.FeastLine(28));  // ↳ Jede Jahreszeit zählt neu.
+        dank.F.Log.Sales["radish"]=30;All();  // ↳ Probe: 30 Stück in der neuen Jahreszeit.
+        Check(dank.FeastLine(28)=="Sommerfest in 12 Tagen: Dein Hof versorgt das Tal trotz der Dürre. Mit 30 weiteren Stück bis Tag 26 feiert das Dorf groß.","Ausblick mit Dank · "+dank.FeastLine(28));  // ↳ Die Not ist abgewendet.
+        // Nach vier Wochen räumt der Morgen die Form ab wie vergangene Termine.
+        Until(gross,14+Valley.EventMemory);Check(gross.FeastOf(14)!=null,"Form bleibt vier Wochen");Night(gross);  // ↳ Am letzten Tag der Rückschau noch da.
+        Check(gross.FeastOf(14)==null&&(gross.S.Events?.Feasts?.All(f=>f.Day>14)??true),"Form nach vier Wochen abgeräumt");  // ↳ Spätere Feste können eine eigene Form haben.
+        Reload(gross);  // ↳ Weiter bytegenau.
+        return (big.Spec.Guests,quiet.Spec.Guests);  // ↳ Zahlen für die Ergebniszeile.
+    }  // ↳ Ende von Forms
+    // Verkauft eine Ware aus dem Lager am Dorfmarkt in Portionen, wie die Haushalte sie bezahlen können, und spielt den Gang
+    // zu Ende. Liefert die verkauften Stück.
+    static int Sell(Valley v,string k){  // ↳ Wie der Verkauf in der Imkereiprobe.
+        int sold=0;  // ↳ Verkaufte Stück.
+        for(int n=6;n>0;n--)  // ↳ Von der größten Portion abwärts.
+            if(v.Offer(v.Market.Id,k,1,n) is {} t){Yes(v.Ship(t));sold=n;break;}  // ↳ Erstes bezahlbares Angebot mit Weg.
+        for(int i=0;v.Busy||v.Player.Next!=null||v.Helper.Next!=null;i++){Check(i<3000,"Gang zum Dorfmarkt hängt");v.Advance(.5/Valley.ClockRate);}  // ↳ Höchstens 1 500 Spielminuten in halben Minuten.
+        return sold;  // ↳ Null ohne Käufer.
+    }  // ↳ Ende von Sell
+
     // Spielt bis zur Spielminute minute und zählt die Haushalte, deren Aufenthalt den Grund reason nennt.
     static int Gathered(Valley v,int minute,string reason){  // ↳ Nur am selben Tag.
         Check(v.F.Minutes<=minute,$"Uhrzeit {v.F.Minutes} liegt nach {minute}");  // ↳ Die Probe spielt vorwärts.
@@ -195,7 +311,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         return here.Length;  // ↳ Zahl der Haushalte am Ziel.
     }  // ↳ Ende von Gathered
 
-    // Aufbau im Bild (BP-088.01): Der Kern wählt Girlanden, Mittelstück, Marktstände und Planwagen. Sie stehen auf freiem
+    // Aufbau im Bild (BP-088.01, Festtafel BP-088.07): Der Kern wählt Girlanden, Mittelstück, Festtafel, Marktstände und Planwagen. Sie stehen auf freiem
     // Rasen oder im Beet des Dorfs, nie auf Wegen, vor Türen oder dort, wo Haushalte am Termin stehen, halten Abstand zu
     // Kronen, Laternen, Wänden und Girlanden, sind auf gleichen Höfen gleich und ändern den Spielstand nicht.
     static int Stage()  // ↳ Liefert die Zahl der aufgebauten Teile.
@@ -227,6 +343,16 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             var m=mast[0];var mc=At(m.X,m.Z);  // ↳ Mitte und Zelle.
             Check((Lawn(mc)||sites.GetValueOrDefault(mc) is {Kind:"border",Owner:1}&&!doors.Contains(mc))&&Near(m.X,m.Z,Tree)>=Valley.StageTree&&Near(m.X,m.Z,Lamp)>=Valley.StageLantern&&  // ↳ Prüft „Mittelstück“
                 Near(m.X,m.Z,House)>=Valley.StageHouse&&garlands.All(g=>Line(m.X,m.Z,g.From,g.To)>=Valley.StageGarland),$"Platz des Mittelstücks · {seed} · {m}");  // ↳ Nennt den Platz.
+            // BP-088.07 · Ein großes Fest deckt die Festtafel auf sechs freien Rasenzellen neben dem Mittelstück, das in jeder
+            // Form am selben Platz steht. Das stille Fest hängt keine Girlanden auf.
+            var feast=fest with{Spec=Valley.FeastShape(fest.Spec,"gross")};var quiet=fest with{Spec=Valley.FeastShape(fest.Spec,"still")};  // ↳ Dasselbe Fest groß und still.
+            var laid=v.EventStage(feast);  // ↳ Mittelstück und Festtafel.
+            Check(laid.Count==2&&laid[0]==m&&laid[1].Kind=="tafel"&&v.EventStage(quiet).SequenceEqual(mast)&&v.EventGarlands(quiet).Count==0&&  // ↳ Prüft „groß und still“
+                v.EventGarlands(feast).Count==garlands.Count,$"Aufbau groß und still · {seed} · {string.Join(" | ",laid)}");  // ↳ Nennt den Aufbau.
+            var t=laid[1];bool along=t.Degrees%180==0;  // ↳ Tafel längs zu X oder zu Z.
+            var under=(from i in Enumerable.Range(0,3) from j in Enumerable.Range(0,2) select along?At(t.X-1+i,t.Z-.5+j):At(t.X-.5+j,t.Z-1+i)).ToArray();  // ↳ Drei Zellen längs, zwei in die Tiefe.
+            Check(under.Distinct().Count()==6&&under.All(Lawn)&&!under.Contains(mc)&&Near(t.X,t.Z,Tree)>=Valley.TableTree&&Near(t.X,t.Z,Lamp)>=Valley.TableLantern&&  // ↳ Prüft „Festtafel“
+                Math.Sqrt(Math.Pow(t.X-m.X,2)+Math.Pow(t.Z-m.Z,2))>=Valley.TableMast,$"Platz der Festtafel · {seed} · {t}");  // ↳ Nennt den Platz.
             // Drei Marktstände auf Rasen, jeder mit einem Weg vor der Theke.
             var stands=v.EventStage(market);  // ↳ Marktstände.
             Check(stands.Count==3&&stands.All(p=>p.Kind=="stand")&&stands.Select(p=>At(p.X,p.Z)).Distinct().Count()==3,$"drei Stände · {seed} · {stands.Count}");  // ↳ Drei eigene Zellen.
@@ -243,7 +369,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             Check(cells.All(Lawn)&&cells.Distinct().Count()==3&&Near(w0.X,w0.Z,Tree)>=2&&Near(w0.X,w0.Z,Lamp)>=1.5,$"Platz des Wagens · {seed} · {w0}");  // ↳ Nennt den Wagen.
             // Gleiche Höfe zeigen denselben Aufbau, und der Aufbau ändert den Spielstand nicht.
             var twin=Farm();  // ↳ Gleiche Weltzahl und Termine.
-            Check(twin.EventStage(fest).SequenceEqual(mast)&&twin.EventStage(market).SequenceEqual(stands)&&twin.EventStage(cart).SequenceEqual(wagon)&&  // ↳ Prüft „gleicher Aufbau“
+            Check(twin.EventStage(fest).SequenceEqual(mast)&&twin.EventStage(feast).SequenceEqual(laid)&&twin.EventStage(market).SequenceEqual(stands)&&twin.EventStage(cart).SequenceEqual(wagon)&&  // ↳ Prüft „gleicher Aufbau“
                 ValleyStore.Encode(v).AsSpan().SequenceEqual(bytes),$"gleicher Aufbau ohne Wirkung · {seed}");  // ↳ Kein Zufall, kein Spielstand.
             // Am Termin stehen die Haushalte neben dem Aufbau, jeder auf einer eigenen Zelle. Sagt der Wetterbericht für den
             // Markttag Regen an, verlegt das Dorf ihn (BP-088.04), dann folgt die Probe ihm an seinen neuen Tag.
@@ -254,7 +380,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             void Inn(){v.F.Weather="sun";int inn=Gathered(v,720,"Wanderhändler am Gasthof");  // ↳ Mittags am Wagen, ebenfalls trocken.
                 Check(inn>=3&&v.Buyers.Where(v.AtEvent).All(a=>!cells.Contains(a.At)),$"Haushalte am Wagen · {seed} · {inn}");}  // ↳ Niemand steht im Wagen.
             if(marketDay<5){Until(v,marketDay);Square();Until(v,5);Inn();}else{Until(v,5);Inn();Until(v,marketDay);Square();}  // ↳ In der Reihenfolge der Tage.
-            pieces+=garlands.Count+mast.Count+stands.Count+wagon.Count;  // ↳ Zählt Girlanden, Mittelstück, Stände und Wagen.
+            pieces+=garlands.Count+mast.Count+stands.Count+wagon.Count+laid.Count-mast.Count;  // ↳ Zählt Girlanden, Mittelstück, Stände, Wagen und Festtafel.
         }  // ↳ Ende von Schleife über Dorfpläne
         return pieces;  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Stage

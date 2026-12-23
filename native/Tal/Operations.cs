@@ -315,6 +315,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);  // ↳ Ruft Pager auf
         LinkButton(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),size:17);  // ↳ Weg zu Lieferungen und Herkunft der Chargen als Verweis ↗ (BP-105.05).
     }  // ↳ Ende von Supply
+    // Für die Clientprobe der Dorfnachrichten (BP-087.01): Zeilen einer Meldung im zuletzt gezeichneten Talboten, 0 ohne sie,
+    // und die Zeilen, die eine beliebige Meldung in dieser Spalte bräuchte.
+    internal int PaperRows(string line)=>paperLines.Find(p=>p.Line==line).Rows;  // ↳ Liest nur die gemerkten Zeilen
+    internal int PaperFit(string line)=>Math.Max(2,Rows(line,Span,16,true).Count);  // ↳ Dieselbe Messung wie beim Zeichnen
     // Zeilen dieser Ausgabe und ihr Platz. Eine Meldung, die mehr als zwei Zeilen braucht, schiebt alles darunter nach unten,
     // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).
     readonly List<(string Line,int Rows)> paperLines=[];  // ↳ Wird in jedem Bild neu gefüllt, ohne neue Liste.
@@ -366,7 +370,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else{  // ↳ Mit Anfrage zwei Verweise und darunter die Anfrage.
             LinkButton(Left,ways,170,40,"Hofbuch",()=>App.Open("ledger"));  // ↳ Hofbuch in der linken Hälfte.
             LinkButton(Left+177,ways,170,40,"Handel",()=>App.Open("shop"));  // ↳ Handel in der rechten Hälfte.
-            NoticeLink(Left,ways+42,Span,37,$"Anfrage   ·   {Euro.Show(ask.Reward)}",()=>App.Open("village"),true,control:"Dorfhandel");  // ↳ Offene Anfrage mit Betrag, markiert bis zur Lieferung.
+            NoticeLink(Left,ways+42,Span,37,$"Anfrage   ·   {Euro.Show(ask.Reward)}",()=>App.Open("village"),true,control:"Dorfhandel",  // ↳ Offene Anfrage mit Betrag, markiert bis zur Lieferung.
+                advice:$"{Valley.Content.Buyers[ask.Buyer].Name}: {V.RequestOccasion(ask)}");  // ↳ Beim Zeigen nennt der Verweis Betrieb und Anlass der Anfrage (BP-065.30).
         }  // ↳ Ende der Verweise
         // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
         // Beim Spätfrost zählt auch die erwartete Nacht, die der Talbote schon am Morgen ankündigt.
@@ -402,6 +407,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(n.Kind==BulletinKind.Honour)LinkButton(Left+114,y+68,151,27,n.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14,across:true);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
             else if(n.Path=="crew")LinkButton(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14,across:true);  // ↳ Personalmeldungen führen ins Fenster Personal.
             else if(n.Path=="events")LinkButton(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14,across:true);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
+            else if(n.Path=="memory")LinkButton(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenMemory();},size:14,across:true);  // ↳ Zu den Erinnerungen im Tal in der Hofchronik (BP-083.05).
             else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
             else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
             else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.

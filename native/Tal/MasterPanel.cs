@@ -8,7 +8,7 @@ namespace Tal;  // ↳ Ordnet die Seite dem Tal zu.
 // passenden Arbeit, wie bei den Anliegen der Kapitel.
 public partial class Hud  // ↳ Ergänzt die Talgeschichte um den Meisterbrief.
 {  // ↳ Beginn von Hud
-    internal const int StoryMasterPage=99,StoryMasterLabel=108,StoryMasterName=140,StoryMasterPoints=127;  // ↳ Seitennummer hinter den zwölf Kapiteln, Breiten von Überschrift, Name und Punkten.
+    internal const int StoryMasterPage=99,StoryMasterLabel=108,StoryMasterName=140,StoryMasterPoints=127;  // ↳ Seitennummer hinter allen Kapiteln, Breiten von Überschrift, Name und Punkten.
     // Einleitung der Seite: Bedingungen, Schwelle und Lohn in höchstens drei Zeilen.
     internal static readonly string StoryMasterIntro=$"Sechs Dinge zählen mit je bis zu zwei Punkten. Ab {MasterBook.Pass} von {MasterBook.Max} Punkten stellt der Dorfrat den Meisterbrief aus. Lohn sind Titel und Eintrag in der Hofchronik.";  // ↳ Kein Geld, keine Ware.
     MasterStanding? storyMaster;  // ↳ Gemerkter Stand der Bedingungen.

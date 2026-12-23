@@ -88,6 +88,7 @@ BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynam
 BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
 BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.07	Jahreszeitenfeste nach Verkauf und Wetter der Jahreszeit	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -140,6 +141,9 @@ BP-010.02	Eigentumsgrenzen und Ausbauten erhalten	objects	Bloom Objects	Kein Mod
 BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
 BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-012.01	Landkarte mit Nebel rings um den Hof	space	Bloom Space	Kein Modellauftrag	–
+BP-012.02	Fundstellen mit Beute in verlassenen Orten	space	Bloom Space	Kein Modellauftrag	–
+BP-012.03	Nachbardörfer und Kleinstadt als Absatzmarkt	space	Bloom Space	Kein Modellauftrag	–
+BP-012.04	Wunsch der Woche in Nachbardörfern und Kleinstadt	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -166,6 +170,7 @@ BP-025.08	Geplante Aussaat durch Angestellte	workforce	Bloom Workforce	Kein Mode
 BP-025.09	Tagesplanung durch Vorarbeit	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.10	Feste Tage für die Verkaufshilfe	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.18	Neue Bewerbungen über die Jahre	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -323,6 +328,7 @@ BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience
 BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.06	Wildnis am Hofrand: Wald, Auensee und Talbach	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
 BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
@@ -458,9 +464,12 @@ BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automatio
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
 BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
+BP-087.01	Nachrichten aus dem Dorf im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.02	Nachrichten zur Wetterlage im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.03	Echo der Lieferungen im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
-BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
-BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
+BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Indirekter Bezug	–
+BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Indirekter Bezug	–
 BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Kein Modellauftrag	–
 BP-071.10	Steuern auf den Hofgewinn als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
 BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
@@ -787,9 +796,9 @@ BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Mod
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.18	Jahreszeitenwechsel im Tal ankündigen	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
+BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-014.04	Beckentreppe und Rückweg vor dem Bau prüfen	objects	Bloom Objects	Geplant	–
-BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Geplant	–
+BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.07	Einzelne Möbelteile und Hausflächen färben	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.08	Farbtöne aufnehmen und gezielt übertragen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.09	Gartenbank und Liege als Ruheplätze nutzen	objects	Bloom Objects	Geplant	–
@@ -803,14 +812,27 @@ BP-018.16	Hausnummer und Hofschild lesbar anbringen	objects	Bloom Objects	Geplan
 BP-018.17	Saisonschmuck aufstellen und wiederverwenden	objects	Bloom Objects	Geplant	–
 BP-018.18	Rechteckiges Badebecken entwerfen	objects	Bloom Objects	Geplant	–
 BP-018.19	Freie Beckenformen und Abdeckung planen	objects	Bloom Objects	Geplant	–
-BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Geplant	–
-BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Geplant	–
-BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Geplant	–
+BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Geplant	–
 BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	Geplant	–
 BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
 BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
 BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.33	Dachformen und Dachneigung wählen	engine	Bloom Engine	Geplant	–
+BP-021.34	Wandhöhe, Sockel und Stufen am Eigenheim	engine	Bloom Engine	Geplant	–
+BP-021.35	Keller unter dem Eigenheim	engine	Bloom Engine	Geplant	–
+BP-021.36	Einrichtung aus einem großen Katalog wählen	engine	Bloom Engine	Geplant	–
+BP-021.37	Einrichtung einlagern, umstellen und verkaufen	engine	Bloom Engine	Geplant	–
+BP-021.38	Raumwirkung aus Größe, Licht und Einrichtung	engine	Bloom Engine	Geplant	–
+BP-021.39	Licht im Haus planen	engine	Bloom Engine	Geplant	–
+BP-021.40	Räume und ganzes Haus verschieben, drehen und kopieren	engine	Bloom Engine	Geplant	–
+BP-021.41	Im Eigenheim wohnen	engine	Bloom Engine	Geplant	–
+BP-021.42	Landhaus als Grundriss umbauen	engine	Bloom Engine	Geplant	–
+BP-021.43	Tür- und Fensterformen mit Rahmenfarbe	engine	Bloom Engine	Geplant	–
+BP-018.20	Säulen, Halbwände, Geländer und Zierleisten setzen	objects	Bloom Objects	Geplant	–
+BP-071.11	Laufende Kosten des Eigenheims	finance	Bloom Finance	Geplant	–
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
@@ -843,8 +865,8 @@ BP-059.02	Ein Ernteessen mit dem Hofvorrat planen	relations	Bloom Social	Geplant
 BP-059.03	Einen Gartenworkshop mit Material vorbereiten	relations	Bloom Social	Geplant	–
 BP-059.04	Gartenveranstaltungen bei Regen verlegen oder absagen	relations	Bloom Social	Geplant	–
 BP-083.06	Private Begegnungen begrenzt und ohne Modell erinnern	memory	Bloom Memory	Geplant	–
-BP-100.02	Innenwände für die Raumansicht absenken	interaction	Bedienung	Geplant	–
-BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Geplant	–
+BP-100.02	Innenwände für die Raumansicht absenken	interaction	Bedienung	Kein Modellauftrag	–
+BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Kein Modellauftrag	–
 BP-059.05	Einen Café-Nachmittag auf dem Hof abrechnen	relations	Bloom Social	Geplant	–
 BP-059.06	Ferienwohnung nach Abreise wieder freigeben	relations	Bloom Social	Geplant	–
 BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience	Geplant	–
@@ -855,6 +877,8 @@ BP-058.14	Namen für Ort und Bewohner vorschlagen	creative	Bloom Creative	Techni
 BP-058.15	Mit Dorfbewohnern plaudern	relations	Bloom Social	Aktion mit Modellwahl	relations.chat
 BP-058.16	Dorfbewohner beschenken	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.17	Briefe und Dank bei neuer Freundschaftsstufe	relations	Bloom Social	Kein Modellauftrag	–
+BP-058.18	Eigener Tagesablauf je Person	dynamics	Bloom Dynamics	Indirekter Bezug	–
+BP-058.19	Geschichten der Dorfbewohner	relations	Bloom Social	Indirekter Bezug	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–
@@ -887,12 +911,17 @@ BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.19	Kapitelfolge und Briefe nach dem eigenen Hof	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.20	Urteile der Jury bei der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
 BP-036.03	Kübelpflanzen im Hofatlas finden und aufstellen	content	Bloom Content	Kein Modellauftrag	–
 BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	production	Bloom Production	Kein Modellauftrag	–
 BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–
+BP-065.30	Anlässe der Anfragen aus dem Dorf	market	Bloom Market	Kein Modellauftrag	–
 BP-100.04	Mausblick mit Fadenkreuz in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.05	Hände und Werkzeug im Bild der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.06	Gleiten an Kanten beim Gehen in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
@@ -900,3 +929,4 @@ BP-100.07	Fachmarkt und Fensteraufträge in der Ego-Ansicht	interaction	Bedienun
 BP-100.08	Gamepad in Hofansicht und Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.09	Zeigen aus der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-052.05	Heu aus der eigenen Mahd	population	Bloom Population	Kein Modellauftrag	–
+BP-051.03	Tierrassen vergleichen, kaufen und rein nachziehen	population	Bloom Population	Kein Modellauftrag	–

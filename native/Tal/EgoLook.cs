@@ -17,8 +17,8 @@ public partial class Main  // ↳ Ergänzt die Steuerung um den Mausblick
     internal void ToggleEgo(){  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
         World.ToggleEgo();  // ↳ Die Kamera wechselt wie bisher.
         if(!World.Ego)return;  // ↳ Die Rückkehr zur Hofansicht braucht keinen Hinweis.
-        string back=Shortcut("ego").ToString();  // ↳ Taste für den Rückweg, wie sie im Fenster „Bedienung“ steht.
-        Tell(Desk.EgoMouse?$"Ego-Ansicht · Die Maus lenkt den Blick, Alt zeigt den Zeiger, {back} führt zurück.":$"Ego-Ansicht · W, A, S und D gehen, {back} führt zurück.");  // ↳ Ein Satz statt eines Fensters.
+        string back=Hud.KeyName(Shortcut("ego"));  // ↳ Taste für den Rückweg mit demselben Zeichen wie in der Tastenübersicht (BP-105.07).
+        Tell(Desk.EgoMouse?$"Ego-Ansicht · Die Maus lenkt den Blick, Alt zeigt den Zeiger, {back} führt zurück.":Explanation.Keyed("Ego-Ansicht · {up}, {left}, {down} und {right} gehen, ")+back+" führt zurück.");  // ↳ Ein Satz statt eines Fensters, auch ohne Mausblick mit den belegten Tasten.
     }  // ↳ Ende von ToggleEgo
 
     // Braucht gerade etwas anderes die Maus, bleibt der Zeiger frei. Jede offene Ansicht über dem Hof zählt dazu.
@@ -81,9 +81,9 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um Fadenkreuz und Kame
         Toggle("ego-mouse",Left,392,Span,"Mausblick mit Fadenkreuz",StylePrefs.EgoMouse,x=>StylePrefs.EgoMouse=x,"Die Maus lenkt den Blick, Klicks wirken am Fadenkreuz. Alt halten zeigt den Zeiger.");  // ↳ Gilt für dieses Fensterprofil.
         RangeField("view-speed","Drehgefühl",Left,442,Span,App.CameraSpeed,30,180,n=>App.CameraSpeed=n,"%",5);  // ↳ Gilt auch für den Mausblick.
         T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);  // ↳ Neigung nach unten in Grad, wie am Kompass.
-        T("W, A, S und D gehen, Rechtsklick für Handgriffe.",Left,533,Span,16,Ink);  // ↳ Kurz die Bedienung.
+        T($"{Bound("up")}, {Bound("left")}, {Bound("down")} und {Bound("right")} gehen, Rechtsklick für Handgriffe.",Left,533,Span,16,Ink);  // ↳ Kurz die Bedienung mit den belegten Tasten, bisher fest W, A, S und D (BP-105.07).
         T("Alt halten zeigt den Mauszeiger.",Left,555,Span,16,Ink);  // ↳ Weg zu Leisten und Schaltflächen.
-        ChoiceButton(Left,575,150,38,"Ego-Ansicht",App.ToggleEgo,true,size:16,control:"Ego-Ansicht",advice:"Zurück zur Hofansicht über der Hofperson. Taste "+App.Shortcut("ego")+".");  // ↳ Gewählt, ein Klick führt zurück.
+        ChoiceButton(Left,575,150,38,"Ego-Ansicht",App.ToggleEgo,true,size:16,control:"Ego-Ansicht",advice:"Zurück zur Hofansicht über der Hofperson. Taste "+Bound("ego")+".");  // ↳ Gewählt, ein Klick führt zurück. Der Rat nennt die belegte Taste (BP-105.07).
         Button(Left+158,575,Span-158,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Umkehren, Tempo und Tastenbelegung.
         Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);  // ↳ Blick nach Norden.
         Button(1380,624,173,42,"Zum Hof",App.GoHome,true);  // ↳ Sprung zum Hof beendet die Ego-Ansicht.

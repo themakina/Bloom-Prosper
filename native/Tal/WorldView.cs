@@ -366,6 +366,11 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};  // ↳ Für "coop" gilt 2.7f
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)  // ↳ Setzt height auf shell.GetAabb().End.Y, falls view.TryGetValue(b.Id,out var shown…
                 height=shell.GetAabb().End.Y;  // ↳ Setzt height auf shell.GetAabb().End.Y
+            if(b.House!=null){  // ↳ Das Eigenheim trifft nur über seinen Wohnmetern, nicht im ganzen umgebenden Rechteck eines Winkelhauses.
+                float floor=Rise((float)b.X,(float)b.Z);  // ↳ Das Haus steht auf ebenem Grund.
+                foreach(var c in b.House.Cells)Consider(new Aabb(new(c.X,floor,c.Z),new(1,height,1)),b);  // ↳ Je Wohnmeter ein Körper bis zum First.
+                continue;  // ↳ Keine zusätzliche Box über freien Hofecken.
+            }  // ↳ Ende des Eigenheims.
             if(b.Angled){  // ↳ Führt den Zweig aus, wenn b.Angled
                 // Intersect in model space. A rigid inverse keeps the ray distance comparable.
                 var oldOrigin=origin;var oldDirection=dir;  // ↳ Initialisiert oldOrigin mit origin
@@ -478,6 +483,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             if(b.Kind=="market")details+=":ort:"+v.S.Village;  // ↳ Der bestätigte Ortsname gehört auch ohne Regalwechsel zum sichtbaren Schild.
+            if(b.House!=null)details=":home:"+b.House.Signature;  // ↳ Jeder Umbau des Eigenheims tauscht sein Modell aus (BP-021.25).
             var outfit=v.FittedAt(b.Id);  // ↳ Einbauten wie Kistenregal und Traufrinne (BP-021.32).
             if(outfit.Count>0)details+=":fit:"+string.Join(",",outfit.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>$"{p.Key}={p.Value}"));  // ↳ Ein Ein- oder Ausbau tauscht das Modell aus.
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
@@ -504,6 +510,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "yard"=>Architecture.SiteWork(b,v.ConstructionPlan(b)),  // ↳ Für "yard" gilt Architecture.SiteWork(b,v.ConstructionPlan…
                 "shed"=>Architecture.Model(b.Kind,stock),  // ↳ Für "shed" gilt Architecture.Model(b.Kind,stock)
                 "lake" or "pond"=>PoolView.Create(b,v.PoolAt(b.Id)!.Reeds),  // ↳ Für "lake" or "pond" gilt PoolView.Create(b,v.PoolAt(b.Id)!.Reeds)
+                Valley.HouseKind=>Architecture.OwnHome(b.House!,HouseView.Full),  // ↳ Eigenheim nach eigenem Grundriss mit Decke und Dach (HouseModel.cs).
                 _=>Architecture.Model(b.Kind,stock,b.Id==sale?.Id?sale.K:"")  // ↳ Für _ gilt Architecture.Model(b.Kind,stock,b.Id=…
             };  // ↳ Ende von Schleife über sites
             if(orchard is {BoughMemory:>0})OrchardTree.BendBranches(model,orchard);  // ↳ Nur dieser Baum erhält seine gespeicherte Restbiegung.
@@ -548,6 +555,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             }  // ↳ Ende von Bedingung bed!=null
             model.Position=OnGround(Locate(b));  // ↳ Setzt model.Position auf OnGround(Locate(b))
             if(b.Kind is not ("path" or "fence"))model.RotationDegrees=new(0,-b.Degrees,0);  // ↳ Setzt model.RotationDegrees auf eine neue Instanz mit (0,-b.Degrees,0), falls b.Kind is not ("path" or "fence")
+            if(b.House!=null)model.Visible=!HomeDrafting;  // ↳ Während eines Entwurfs zeigt der Hausbau sein eigenes Modell an dieser Stelle.
             AddChild(model);view[b.Id]=(model,new ModelSnapshot(key));  // ↳ Speichert den neuen Zustand erst mit dem fertig aufgebauten Modell.
         }  // ↳ Ende von Schleife über sites
         land.GroundShadows(view);  // ↳ Ruft land.GroundShadows mit view auf
@@ -572,6 +580,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
         ShowFestival(v);  // ↳ Festschmuck des heutigen Termins nach Uhrzeit und Wegenetz (BP-088.01).
+        ShowDailyStall(v);  // ↳ Leons Marktstand an seinen Arbeitstagen (BP-058.18).
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
         if(intakeHandle is {} valve){  // ↳ Führt den Zweig aus, wenn intakeHandle is {} valve
@@ -622,7 +631,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf und nicht auf dem Streifzug im Umland (BP-093.01), niemand im Haus.
-            person.Place(this,person.WorkPosition(v,a));  // ↳ Ruft person.Place auf
+            person.Place(this,person.BesideSmallBed(v,a,person.WorkPosition(v,a),Eye.GlobalPosition,paused?0:dt,Ego&&a==v.Player));  // ↳ Ort aus dem Kern, ohne Auftrag auf einem kleinen Beet am Rand. Die Ego-Ansicht bleibt an der Zelle (BP-136.07).
             var companion=v.Companion(a);  // ↳ Initialisiert companion mit v.Companion(a)
             // A household in the garden centre looks at its rack, at the till or at the customer ahead.
             var guest=a.Id>=2?v.GuestOf(a.Id):null;  // ↳ Initialisiert guest mit je nach a.Id>=2 entweder v.GuestOf(a.Id) oder null
@@ -650,6 +659,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;  // ↳ Sonst gilt die Bedingung a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b
             else if(companion!=null)direction=Locate(companion)-Locate(a);  // ↳ Sonst gilt die Bedingung companion!=null
             else if(Ego&&a==v.Player&&a.Jobs.Count==0)direction=EgoFacing;  // ↳ In der Ego-Ansicht dreht sich die stehende Figur mit dem Blick, Hände bleiben vor dem Auge (BP-100.05).
+            else if(person.BedHeading.LengthSquared()>1e-8f)direction=person.BedHeading;  // ↳ Beim Schritt vom kleinen Beet blickt die Figur in Schrittrichtung (BP-136.07).
+            else if(person.BedLook.LengthSquared()>.04f)direction=person.BedLook;  // ↳ Am Rand des kleinen Beets schaut die Figur auf seine Mitte (BP-136.07).
             person.Prepare(v,a,direction,dt,paused);  // ↳ Ruft person.Prepare auf
             string pose=companion!=null?"greet":a.Action switch {  // ↳ Initialisiert pose mit je nach companion!=null entweder "greet" oder a.Action switch {…
                 "aisle" when a.Jobs[0] is {} visit&&v.By(visit.Id) is {} house=>Math.Abs(a.Work-Valley.AisleDistance(house,visit.Units))>1e-6?"walk":"idle",  // ↳ Der Wegzähler treibt die Schritte an. Am gewählten Punkt ruhen die Füße.
@@ -665,9 +676,11 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             var incoming=mine?v.InBasket:null;  // ↳ Initialisiert incoming mit je nach mine entweder v.InBasket oder null
             var order=v.PendingPurchase;  // ↳ Initialisiert order mit v.PendingPurchase
             bool carrying=order is {OnBoard:>0}&&order.Carrier==a.Id;  // ↳ Initialisiert carrying mit order is {OnBoard:>0}&&order.Carrier==a.Id
+            if(pose=="idle"&&person.BedHeading.LengthSquared()>1e-8f)pose="walk";  // ↳ Den Schritt an den Rand des kleinen Beets geht die Figur, mit Last trägt sie (BP-136.07).
             if(carrying&&pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls carrying&&pose=="walk"
             if(carrying&&pose=="idle")pose="holding";  // ↳ Setzt pose auf "holding", falls carrying&&pose=="idle"
             if(pose=="return")pose="deliver";  // ↳ Setzt pose auf "deliver", falls pose=="return"
+            if(pose is "walk" or "idle"&&v.CarriesFlour(a))pose=pose=="walk"?"carry":"holding";  // ↳ Jonas trägt auf der Mehlrunde einen Korb, unterwegs und bei der Übergabe (BP-058.18).
             bool gathering=mine&&job?.Tool=="harvest";  // ↳ Initialisiert gathering mit mine&&job?.Tool=="harvest"
             if(incoming!=null||gathering){  // ↳ Führt den Zweig aus, wenn incoming!=null||gathering
                 if(pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls pose=="walk"

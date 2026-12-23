@@ -28,6 +28,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // Die Leisten stehen in jedem Bild. Ihre Befehle und Texte entstehen deshalb
     // einmal und werden nur bei geändertem Wert neu gebildet.
+    // Spalten der Kopfleiste für Kasse, Vorrat, Gießkanne und Brunnen (BP-105.06). Titel und Wert beginnen HeadInset Punkte hinter dem
+    // Spaltenstrich, rechts bleiben HeadPad frei. So stehen Beträge wie „35.467,45 €“ oder „99.999,99 €“, jede dreistellige Belegung des
+    // Vorrats und jeder Füllstand von Kanne und Brunnen in 22 Punkten. Früher stand nur der Brunnen sicher in voller Größe, Kasse, Vorrat
+    // und Kanne schrumpften bei üblichen Werten auf 17 bis 19 Punkte. Der erste Strich steht wie die übrigen fünf Punkte hinter der Fläche davor.
+    internal static readonly int[] HeadColumns=[399,580,741,911,1040];  // ↳ Spaltenstriche von links nach rechts, der letzte vor dem Wetter.
+    internal const int HeadInset=53,HeadPad=3;  // ↳ Zeichen mit der Mitte 29 Punkte hinter dem Strich, Titel und Wert ab 53 Punkten.
+    internal static int HeadRoom(int i)=>HeadColumns[i+1]-HeadColumns[i]-HeadInset-HeadPad;  // ↳ Breite für Titel und Wert der Spalte i.
+    internal static string StockText(int stock,int room)=>$"{stock} / {room}";  // ↳ Belegung und Plätze des Vorrats.
+    internal static string CanText(decimal can,int litres)=>$"{Measures.Number(can,Unit.Litre)} / {litres} l";  // ↳ Füllstand der Gießkanne.
     static readonly string[] InfoIds=["Info 0","Info 1","Info 2","Info 3"],SpeedIds=["II","1×","2×","4×"];  // ↳ Legt InfoIds, SpeedIds vom Typ string[] an
     static readonly int[] ToolGroup=[0,1,1,2,2,2,2,3,3,3];  // ↳ Initialisiert ToolGroup mit [0,1,1,2,2,2,2,3,3,3]
     static readonly string?[] ToolKeys=[null,null,null,null,null,null,null,"build","land","shop"];  // ↳ Initialisiert ToolKeys mit [null,null,null,null,null,null,null…
@@ -51,7 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             tip:StylePrefs.CompactNav?"Navigation mit Beschriftungen einblenden.":"Nur die Symbole der Navigation anzeigen.");  // ↳ Übergibt StylePrefs.CompactNav?"Navigation mit…
         Sign("leaf",63,60,50,Mint);  // ↳ Ruft Sign auf
         var key=App.Shortcut("farm");  // ↳ Initialisiert key mit App.Shortcut("farm")
-        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+key;}  // ↳ Führt den Zweig aus, wenn key!=farmKey||farmId==""
+        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+KeyName(key);}  // ↳ Neue Beschriftung nur bei geänderter Taste, mit dem Zeichen der Tastenübersicht (BP-105.07).
         openFarm??=()=>App.Open("farm");  // ↳ Setzt openFarm nur dann auf ()=>App.Open("farm"), wenn der Wert fehlt
         Face(FaceRole.Flat,new(101,28,234,64),farmId,openFarm);  // ↳ Ruft Face auf
         int owned=0;  // ↳ Initialisiert owned mit 0
@@ -68,17 +77,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Value(int i,int start,int end,string icon,string title,string text){  // ↳ Definiert die lokale Funktion Value
             Rule(start);  // ↳ Ruft Rule mit start auf
             Face(FaceRole.Flat,new(start+5,28,end-start-10,63),InfoIds[i],infoRuns![i]);  // ↳ Ruft Face auf
-            Sign(icon,start+35,60,i==2?38:34,Mint);  // ↳ Ruft Sign auf
-            T(title,start+63,44,end-start-70,15,Sub);  // ↳ Ruft T auf
-            T(text,start+63,68,end-start-70,22,Milk,false,true);  // ↳ Ruft T auf
+            Sign(icon,start+29,60,i==2?38:34,Mint);  // ↳ Zeichen der Spalte, das der Kanne etwas größer.
+            T(title,start+HeadInset,44,end-start-HeadInset-HeadPad,15,Sub);  // ↳ Titel über dem Wert.
+            T(text,start+HeadInset,68,end-start-HeadInset-HeadPad,22,Milk,false,true);  // ↳ Wert in 22 Punkten, kleiner nur bei sehr großen Zahlen.
         }  // ↳ Ende von Value
-        Value(0,409,571,"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));  // ↳ Ruft Value auf
-        Value(1,571,719,"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>$"{k.Item1} / {k.Item2}"));  // ↳ Ruft Value auf
-        Value(2,719,885,"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>$"{Measures.Number(k.Item1,Unit.Litre)} / {k.Item2} l"));  // ↳ Ruft Value auf
-        Box(782,81,82,5,new Color(Ink,.8f),2);  // ↳ Ruft Box auf
-        Box(782,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);  // ↳ Ruft Box auf
-        Value(3,885,1040,"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));  // ↳ Ruft Value auf
-        Rule(1040);  // ↳ Ruft Rule mit 1040 auf
+        Value(0,HeadColumns[0],HeadColumns[1],"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));  // ↳ Kasse, neu gebildet nur bei geändertem Betrag.
+        Value(1,HeadColumns[1],HeadColumns[2],"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>StockText(k.Item1,k.Item2)));  // ↳ Belegung und Plätze des Vorrats.
+        Value(2,HeadColumns[2],HeadColumns[3],"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>CanText(k.Item1,k.Item2)));  // ↳ Wasser in der Gießkanne.
+        Box(HeadColumns[2]+HeadInset,81,82,5,new Color(Ink,.8f),2);  // ↳ Leiste für den Füllstand unter dem Wert der Kanne.
+        Box(HeadColumns[2]+HeadInset,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);  // ↳ Füllung nach dem Wasser in der Kanne, mit Farbhilfe in Eisblau.
+        Value(3,HeadColumns[3],HeadColumns[4],"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));  // ↳ Wasser im Brunnen.
+        Rule(HeadColumns[4]);  // ↳ Strich vor dem Wetter.
         openStation??=()=>App.StartMenu("station");  // ↳ Setzt openStation nur dann auf ()=>App.StartMenu("station"), wenn der Wert fehlt
         Face(FaceRole.Flat,new(1048,31,66,57),"Wetter",openStation);  // ↳ Ruft Face auf
         SkyIcon(new(1085,60));  // ↳ Ruft SkyIcon mit new(1085,60) auf
@@ -114,7 +123,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(i>0&&ToolGroup[i]!=ToolGroup[i-1]){  // ↳ Führt den Zweig aus, wenn i>0&&ToolGroup[i]!=ToolGroup[i-1]
                 DrawLine(new(x+10,DockTop+20),new(x+10,DockTop+DockHeight-20),new Color(Edge,.5f),1);x+=20;  // ↳ Ruft DrawLine auf
             }  // ↳ Ende von Bedingung i>0&&ToolGroup[i]!=ToolGroup[i-1…
-            bool active=App.Panel=="shop"?tool=="shop":App.Tool==tool||tool=="build"&&App.Tool=="terrain";  // ↳ Initialisiert active mit je nach App.Panel=="shop" entweder tool=="shop" oder App.Tool=…
+            bool active=App.Panel=="shop"?tool=="shop":App.Tool==tool||tool=="build"&&App.Tool is "terrain" or Main.HouseTool;  // ↳ Bauen bleibt auch bei Erdarbeiten und im Hausbau markiert, im Handel nur der Handel.
             float lift=active?4:0;  // ↳ Initialisiert lift mit je nach active entweder 4 oder 0
             var fg=Face(FaceRole.Tool,new(x,DockTop+8-lift,100,DockHeight-16+lift),Captions[i],toolRuns[i],active);  // ↳ Initialisiert fg mit Face(FaceRole.Tool,new(x,DockTop+8-lift…
             float cx=x+50;  // ↳ Initialisiert cx mit x+50
@@ -124,9 +133,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             x+=104;  // ↳ Ergänzt x um 104
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Dock
-    static string KeyName(Key key)=>key switch{  // ↳ KeyName liefert den passenden Fall für key
+    internal string Bound(string id)=>KeyName(App.Shortcut(id));  // ↳ Name der belegten Taste für Hinweise, wie in der Tastenübersicht (BP-105.07).
+    internal static string KeyName(Key key)=>key switch{  // ↳ Zeichen der Taste. Die Anleitungen nutzen es über Explanation.Keys (BP-105.07).
         Key.Pageup=>"Bild↑",Key.Pagedown=>"Bild↓",Key.Up=>"↑",Key.Down=>"↓",Key.Left=>"←",Key.Right=>"→",  // ↳ Für Key.Pageup gilt "Bild↑"
-        Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()  // ↳ Für Key.KpAdd gilt "Num +"
+        Key.Home=>"Pos1",Key.End=>"Ende",Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()  // ↳ Pos1, Ende und Nummernblock mit deutschem Namen, Buchstaben und F4 wie bisher (BP-105.07).
     };  // ↳ Ende von KeyName
     void HelpCorner(){  // ↳ Definiert die Aktion HelpCorner
         Card(22,DockTop+3,169,DockHeight-6,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
@@ -144,20 +154,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von HelpCorner
     // Hinweise mit laufenden Werten entstehen erst, wenn sie gezeigt werden.
     string? HudTip(string id){  // ↳ Definiert HudTip mit Rückgabetyp string?
-        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+App.Shortcut("farm");  // ↳ Liefert "Hof verwalten, Fläche erweitern und…, falls id==farmId
+        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+Bound("farm");  // ↳ Hinweis zur Schaltfläche „Betrieb“ mit der belegten Taste (BP-105.07).
         if(StylePrefs.CompactNav)switch(id){  // ↳ Führt den Zweig aus, wenn StylePrefs.CompactNav
-            case "Hof  H":return "Hof   "+App.Shortcut("home")+"   ·   Kamera zum Hof zurückholen.";  // ↳ Behandelt den Wert "Hof H"
+            case "Hof  H":return "Hof   "+Bound("home")+"   ·   Kamera zum Hof zurückholen.";  // ↳ Hinweis der schmalen Navigation mit der belegten Taste (BP-105.07).
             case "Karte":return "Karte   ·   Übersicht, Kartenebenen und Kameraführung.";  // ↳ Behandelt den Wert "Karte"
-            case "Markthalle":return "Markt   Umschalt + "+App.Shortcut("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";  // ↳ Behandelt den Wert "Markthalle"
-            case "Schnell supply":return "Lager   "+App.Shortcut("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";  // ↳ Behandelt den Wert "Schnell supply"
-            case "Schnell jobs":return "Arbeit   "+App.Shortcut("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";  // ↳ Behandelt den Wert "Schnell jobs"
+            case "Markthalle":return "Markt   Umschalt + "+Bound("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";  // ↳ Hinweis zum Markt mit der belegten Taste (BP-105.07).
+            case "Schnell supply":return "Lager   "+Bound("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";  // ↳ Hinweis zum Lager mit der belegten Taste (BP-105.07).
+            case "Schnell jobs":return "Arbeit   "+Bound("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";  // ↳ Hinweis zum Arbeitsplan mit der belegten Taste (BP-105.07).
             case "Mehr":return "Mehr   ·   Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.";  // ↳ Behandelt den Wert "Mehr"
         }  // ↳ Ende von Fallunterscheidung für id
         return id switch{  // ↳ Liefert den passenden Fall für id
-            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {App.Shortcut("station")}",  // ↳ Für "Wetter" gilt $"{Valley.Content.Weather[F.Weather]} ·…
+            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {Bound("station")}",  // ↳ Wetter, Wiesenfeuchte und die belegte Taste der Regenstation (BP-105.07).
             "Auswahl"=>"Hofobjekte anklicken und prüfen. Rechtsklick öffnet die Aktionen am Objekt.",  // ↳ Für "Auswahl" gilt "Hofobjekte anklicken und prüfen.…
             "Jäten"=>"Verunkrautete Beete markieren. Unkraut bremst das Wachstum.",  // ↳ Für "Jäten" gilt "Verunkrautete Beete markieren. Unkraut…
-            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+App.Shortcut("land"),  // ↳ Für "Land" gilt "Grundstücke ansehen und den Hof erweitern…
+            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+Bound("land"),  // ↳ Hinweis zu den Grundstücken mit der belegten Taste (BP-105.07).
             _=>null  // ↳ Für _ gilt null
         };  // ↳ Ende von HudTip
     }  // ↳ Ende von HudTip

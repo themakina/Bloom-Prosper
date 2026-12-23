@@ -107,18 +107,19 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
         // Ausgewogen: Die Prüfung nach Jahr 3 scheitert mit sechs Punkten, ein Jahr später besteht der Hof mit sieben.
         v.MasterProbe=Points(1,1,1,1,1,1);Close(v);  // ↳ Kapitel 12 endet, der Dorfrat prüft.
         var exam=v.MasterTrials[^1];  // ↳ Die Prüfung.
-        Check(v.StoryFinished&&v.MasterTrials.Count==3&&exam is {Year:3,Points:6}&&exam.Day==v.F.Day&&v.MasterPassed==0&&  // ↳ Nicht bestanden.
+        Check(v.StoryOpened==StoryCatalogue.FirstArc&&!v.StoryChapter(StoryCatalogue.FirstArc)!.Open&&!v.StoryFinished&&  // ↳ Kapitel 12 ist erzählt, das vierte Jahr folgt (BP-094.17).
+            v.MasterTrials.Count==3&&exam is {Year:3,Points:6}&&exam.Day==v.F.Day&&v.MasterPassed==0&&  // ↳ Nicht bestanden.
             v.MasterRuleBlock()=="Seit dem Ende des dritten Jahres gilt die gewählte Frist."&&!v.SetMasterRule(MasterRule.Gemuetlich).Ok,"Prüfung nach Jahr 3, Frist fest");  // ↳ Kein Wechsel nach der Prüfung.
         Check(Council(v)[0].Text.StartsWith("Meisterbrief · Prüfung nicht bestanden · Der Dorfrat hat deinen Hof nach Jahr 3 geprüft: 6 von 12 Punkten, verdient ab 7. Am meisten fehlt bei Ansehen: ")&&  // ↳ Ergebnis und Rat.
             Council(v)[0].Text.EndsWith("Die nächste Prüfung ist in einem Jahr."),"Brief zur Prüfung");  // ↳ Wie es weitergeht.
         Check(v.ChronicleLines().Single(l=>l.Kind=="Meisterbrief") is {Title:"Meisterprüfung nach Jahr 3 nicht bestanden",Points:0,  // ↳ Eintrag in der Hofchronik ohne Ansehen.
             Text:"6 von 12 Punkten · Ansehen 1, Nachbarschaft 1, Dorfschau 1, Jahresergebnis 1, Hofausbau 1, Vielfalt 1"},"Chronik der Prüfung");  // ↳ Mit Punkten je Bedingung.
         int end=MasterBook.YearEnd(v.Annals.Story!,4);  // ↳ Jahreszeit der nächsten Prüfung.
-        Check(end==v.Annals.Story!.Pages[^1].Season+5&&v.MasterSchedule()==$"Die nächste Prüfung folgt am ersten Morgen im {Valley.Content.Seasons[end%4]} von Jahr {end/4+1}.","Termin der nächsten Prüfung");  // ↳ Vier Jahreszeiten nach Kapitel 12.
+        Check(end==v.Annals.Story!.Pages[StoryCatalogue.FirstArc-1].Season+5&&v.MasterSchedule()==$"Die nächste Prüfung folgt am ersten Morgen im {Valley.Content.Seasons[end%4]} von Jahr {end/4+1}.","Termin der nächsten Prüfung");  // ↳ Vier Jahreszeiten nach Kapitel 12.
         v.MasterProbe=Points(2,1,1,1,1,1);  // ↳ Sieben Punkte zwischen den Prüfungen.
         while(StoryCatalogue.SeasonIndex(v.F)<end){Check(v.MasterPassed==0&&v.MasterTrials.Count==3,"Ausgewogen nur mit Prüfung");Night(v);}  // ↳ Kein Brief vor dem Jahresende.
         Check(v.MasterTrials.Count==4&&v.MasterTrials[^1] is {Year:4,Points:7}&&v.MasterPassed==v.F.Day&&v.MasterTitle=="Meisterbetrieb des Tals"&&  // ↳ Bestanden am ersten Morgen des neuen Jahres.
-            v.StoryLine()=="Alle Kapitel erzählt   ·   Meisterbrief verdient"&&v.MasterLine()==$"Meisterbetrieb des Tals   ·   seit Tag {v.F.Day}","Bestanden nach Jahr 4");  // ↳ Titel und Zeilen.
+            v.StoryLine()=="Kapitel 17   ·   0 von 3 Anliegen"&&v.StoryChapter(17)!.Open&&v.MasterLine()==$"Meisterbetrieb des Tals   ·   seit Tag {v.F.Day}","Bestanden nach Jahr 4");  // ↳ Titel und Zeilen, am selben Morgen beginnt das fünfte Jahr (BP-094.18).
         Check(Council(v)[0].Text==$"Meisterbrief · Meisterbetrieb des Tals · Der Dorfrat von {v.S.Village} schreibt: {v.S.Name}, mit 7 von 12 Punkten ist dein Hof ein Meisterbetrieb des Tals. "+  // ↳ Glückwunsch.
             "Der Meisterbrief steht ab heute in der Hofchronik. Das Spiel geht frei weiter.","Verdienter Brief");  // ↳ Kein Ende des Spiels.
         Check(v.ChronicleLines().Where(l=>l.Kind=="Meisterbrief").Select(l=>l.Title).Order().SequenceEqual(["Meisterbrief des Tals","Meisterprüfung nach Jahr 3 nicht bestanden"])&&  // ↳ Die gescheiterte Prüfung und der Brief.
@@ -169,7 +170,7 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
         No(even,"Brief vor Kapitel 1",(b,m)=>m.Trials[0]=m.Trials[0] with{Day=b.Pages[0].Opened-1});  // ↳ Erst ab dem ersten Kapitel.
         No(even,"Jahr nach heute",(b,m)=>m.Trials[^1]=m.Trials[^1] with{Year=9});  // ↳ Kalender und Kapitel belegen höchstens das laufende Jahr.
         No(even,"Brief in der Zukunft",(b,m)=>{m.Trials[^1]=m.Trials[^1] with{Day=today+1};m.Passed=today+1;});  // ↳ Höchstens heute.
-        No(even,"Viertes Jahr am Tag der dritten Prüfung",(b,m)=>m.Trials[3]=m.Trials[3] with{Day=b.Pages[^1].Closed});  // ↳ Spätere Jahre folgen dem letzten Kapitel.
+        No(even,"Viertes Jahr am Tag der dritten Prüfung",(b,m)=>m.Trials[3]=m.Trials[3] with{Day=b.Pages[StoryCatalogue.FirstArc-1].Closed});  // ↳ Spätere Jahre folgen Kapitel 12, auch wenn danach weitere Kapitel erzählt sind.
         No(even,"Verdient ohne Punkte",(b,m)=>m.Parts=null);  // ↳ Der Brief nennt seine Punkte.
         No(even,"Verdient unter der Schwelle",(b,m)=>{m.Parts=[1,1,1,1,1,1];m.Trials[^1]=m.Trials[^1] with{Parts=[1,1,1,1,1,1]};});  // ↳ Mindestens sieben Punkte.
         No(even,"Andere Punkte als die Prüfung",(b,m)=>m.Parts=[2,2,2,1,0,0]);  // ↳ Dieselben Punkte wie die bestandene Prüfung.

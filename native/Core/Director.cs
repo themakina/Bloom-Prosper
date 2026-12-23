@@ -90,7 +90,8 @@ public sealed class ValleyDirector : IWorldDirector  // ↳ Definiert die Klasse
         else if(d.Value!=0)w.News.Add($"{book.Goods[d.Key].Name} · Preis {game.Price(d.Key)} Münzen ({d.Value:+0;-0} zum Vortag)");  // ↳ Sonst gilt die Bedingung d.Value!=0
         else w.News.Add("Die Marktpreise sind unverändert.");  // ↳ Führt den Alternativzweig aus
         if(r.Log.Made.Count>0)w.News.Add($"In der Hofküche fertig geworden: {book.Goods[r.Log.Made.Keys.First()].Name}.");  // ↳ Ergänzt $"In der Hofküche fertig… in w.News, falls r.Log.Made.Count>0
-        if(r.Log.Harvest.Count>0)w.News.Add($"Auf dem Hof wurden gestern {r.Log.Harvest.Values.Sum()} Produkte eingesammelt.");  // ↳ Ergänzt $"Auf dem Hof wurden gestern {r… in w.News, falls r.Log.Harvest.Count>0
+        int picked=r.Log.Harvest.Values.Sum();  // ↳ Zahl der gestern eingesammelten Produkte
+        if(r.Log.Harvest.Count>0)w.News.Add(picked==1?"Auf dem Hof wurde gestern 1 Produkt eingesammelt.":$"Auf dem Hof wurden gestern {picked} Produkte eingesammelt.");  // ↳ Erntezeile in Einzahl oder Mehrzahl, falls gestern geerntet wurde
         w.News.Add($"Wetter · {book.Weather[s.Weather]}   /   Morgen · {book.Weather[s.Forecast]}");  // ↳ Ergänzt $"Wetter · {book.Weather[s… in w.News
     }  // ↳ Ende von Step
 }  // ↳ Ende von ValleyDirector

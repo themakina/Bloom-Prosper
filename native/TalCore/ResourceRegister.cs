@@ -47,6 +47,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         {Id:"dienst.runde"}=>"Dorfrunde planen",  // ↳ Den Transport stellt der Hof selbst zusammen.
         {Id:"mittel.kompost"}=>"Zum Komposter",  // ↳ Öffnet die Verwertung.
         {Id:"schaden.frost"}=>"Blüten prüfen",  // ↳ Zeigt die Wirkung der Frostnächte.
+        {Breed:not null}=>"Rasse im Stall ansehen",  // ↳ Öffnet die Seite „Rassen“ im Stall oder plant ihn (BP-051.03).
         _=>""};  // ↳ Weder ein Bild noch ein allgemeiner Rückverweis genügt als Beleg.
     public static ResourceEntry[] Entries(BloomContent lib,Catalog book){  // ↳ Definiert Entries mit Rückgabetyp ResourceEntry[]
         var result=new List<ResourceEntry>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<ResourceEntry>

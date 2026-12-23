@@ -62,7 +62,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ChronicleView.Tab==0&&HonourBook.Tracks.Take(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&  // ↳ Prüft „Erste Seite der Wertungen“
             !Ui.HasAction("Wertung schau")&&Ui.HasAction("Wertungen weiter"),"Erste Seite der Wertungen");  // ↳ Ergänzt die Argumente von Must
         int controls=Ui.AuditPremium();  // ↳ Initialisiert controls mit Ui.AuditPremium()
-        // Seit den Wertungen für Tiere und Umland (BP-094.16) füllen 39 Wertungen drei Seiten zu je 18.
+        // Seit den Wertungen für Tiere und Umland (BP-094.16) und für Fundstücke und Sammlungen (BP-012.02) füllen 41 Wertungen drei Seiten zu je 18.
         int pages=(HonourBook.Tracks.Count+17)/18;string[] ordinal=["Erste","Zweite","Dritte","Vierte","Fünfte"];  // ↳ Zahl der Seiten und ihre Namen in den Meldungen der Probe.
         for(int page=1;page<pages;page++){  // ↳ Blättert jede weitere Seite einmal auf.
             Hit("Wertungen weiter");yield return 0;  // ↳ Löst „Wertungen weiter“ im Test aus
@@ -566,4 +566,54 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK CHRONIKGERICHT 3D · Zwei gleichnamige Gerichte, ältere Zeile nach Laden ohne Gruß, Rückweg mit Seite, Jahr und Suche");  // ↳ Belegt den Weg aus der Hofchronik.
         Open("");Store=primary;Slot=slot;  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ShowChecks
+    // BP-094.20 · Urteile der Jury: Nach dem Einreichen steht unter der Wertung ein Absatz der Jury aus Befund und Urteil.
+    // Die Probe reicht am ersten Schautag in allen sieben Klassen über die Seite ein. Der Absatz kommt aus dem Kern, das
+    // Lesen bucht nichts, nach dem Laden steht derselbe Absatz da, und jeder mögliche Absatz passt in drei Zeilen.
+    public IEnumerable<int> JuryChecks(){  // ↳ Probe der Urteile auf der Schauseite
+        phase="Jury";  // ↳ Name des Abschnitts in den Meldungen
+        var farm=Valley.Create(263);farm.F.Options.Length=7;LoadWorld(farm);Open("");yield return 0;  // ↳ Hof mit siebentägigen Jahreszeiten wie in der Schauprobe
+        while(V.F.Day<7)Must(V.Finish().Ok,"Tag bis zur Frühjahrsschau");  // ↳ Bis zum ersten Schautag
+        Must(V.ShowToday,"Schautag");  // ↳ Heute nimmt die Jury Stücke an
+        (string K,int Grade,int Age)[] stock=[("carrot",2,0),("lettuce",1,1),("tomato",0,0),("lavender",0,6),("apple",1,0),("egg",2,0),("jam",1,0)];  // ↳ Je Klasse ein Stück, verschieden in Güte und Frische
+        foreach(var (k,grade,age) in stock){  // ↳ Jedes Stück wie aus Ernte, Stall oder Küche
+            int id=V.F.Next++,born=V.F.Day-age;var good=Valley.Content.Goods[k];  // ↳ Nummer, Tag der Ernte und Ware
+            List<Ingredient>? inputs=Valley.Content.Recipe(k)?Enumerable.Range(0,good.Count).Select(_=>new Ingredient(id-1,1,good.Input,grade,1,born,null)).ToList():null;  // ↳ Ein Glas trägt seine Zutaten
+            V.F.Bag[k][grade]++;V.S.Lots.Add(new Lot(id,k,grade,1,born,born+Valley.ShelfLife(k)-1){Source=1,Inputs=inputs});  // ↳ Bestand und Warenbuch mit lückenloser Herkunft
+        }  // ↳ Ende des Lagers
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Dorfschau");yield return 0;  // ↳ Der Weg des Spielers zur Schauseite
+        Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Seite Dorfschau");  // ↳ Schauseite offen
+        Dictionary<string,string> shown=[];List<string> medals=[];  // ↳ Gezeigte Urteile je Klasse und ihre Medaillen
+        foreach(var c in ShowBook.Classes){  // ↳ Jede Klasse über die Seite einreichen
+            Hit("Schauklasse "+c.Key);yield return 0;  // ↳ Klasse wählen
+            Must(Ui.JuryText=="","Urteil vor dem Einreichen in "+c.Name);  // ↳ Ohne Abgabe gibt es kein Urteil
+            var best=V.ShowCandidates(c.Key)[0];  // ↳ Das empfohlene Stück
+            Must(best.Ready,"Freie Ware in "+c.Name);  // ↳ Am Schautag frei
+            Hit("Einreichen "+best.Lot.K);yield return 0;yield return 0;  // ↳ Einreichen und die Wertung zeichnen lassen
+            Must(V.EnteredToday(c.Key) is {} judged&&Ui.JuryText!=""&&Ui.JuryText==V.JuryVerdict(judged),"Urteil in "+c.Name+" · "+Ui.JuryText);  // ↳ Der gezeigte Absatz ist der des Kerns
+            Must(Ui.Rows("„"+Ui.JuryText+"“",438,15).Count<=3,"Urteil länger als drei Zeilen in "+c.Name);  // ↳ Ohne Auslassung
+            Ui.AuditPremium();  // ↳ Keine Überlagerung mit Wertung, Hinweis und Schausiegeln
+            shown[c.Key]=Ui.JuryText;medals.Add(ShowBook.Medals[V.ShowScoreOf(V.EnteredToday(c.Key)!).Medal]);  // ↳ Für den Vergleich nach dem Laden
+        }  // ↳ Ende der Klassen
+        var before=ValleyStore.Encode(V);  // ↳ Spielstand nach den Abgaben
+        foreach(var c in ShowBook.Classes){Hit("Schauklasse "+c.Key);yield return 0;Must(Ui.JuryText==shown[c.Key],"Urteil wechselt beim Blättern in "+c.Name);}  // ↳ Dasselbe Urteil bei jedem Besuch
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Lesen der Urteile ändert den Spielstand");  // ↳ Keine Buchung, kein Zufallszug
+        LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Speichern und Laden
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Dorfschau");yield return 0;  // ↳ Wieder zur Schauseite
+        foreach(var c in ShowBook.Classes){Hit("Schauklasse "+c.Key);yield return 0;Must(Ui.JuryText==shown[c.Key],"Urteil nach dem Laden in "+c.Name);}  // ↳ Derselbe Absatz nach dem Laden
+        // Jeder mögliche Absatz: jede Ware jeder Klasse mit jeder erreichbaren Wertung, alle Paare aus Befund und Urteil.
+        HashSet<string> paragraphs=[];  // ↳ Verschiedene Absätze
+        foreach(var c in ShowBook.Classes)foreach(string k in c.Items){  // ↳ Jede Ware
+            bool seasonal=Valley.Content.Goods[k].Season.Length>0;  // ↳ Saisonware nur mit Saison
+            HashSet<JuryView> views=[];  // ↳ Verschiedene Ansichten der Ware
+            for(int grade=0;grade<3;grade++)for(int fresh=1;fresh<=100;fresh++)foreach(bool season in seasonal?new[]{false,true}:[false])foreach(bool named in new[]{false,true})  // ↳ Güte, Frische, Saison und Sorte
+                views.Add(JuryBook.View(new ShowScore(grade,fresh,season,named),seasonal));  // ↳ Was die Jury abliest
+            foreach(var view in views)  // ↳ Je Ansicht alle Paare
+                foreach(var (finding,_) in JuryBook.Candidates(JuryPart.Befund,k,c.Key,view))foreach(var (verdict,_) in JuryBook.Candidates(JuryPart.Urteil,k,c.Key,view))  // ↳ Befund mal Urteil
+                    paragraphs.Add("„"+finding.Text+" "+JuryBook.Fill(verdict.Text,view)+"“");  // ↳ So wie die Seite ihn zeigt
+        }  // ↳ Ende der Waren
+        var wide=paragraphs.Where(t=>Ui.Rows(t,438,15).Count>3).ToList();  // ↳ Absätze über drei Zeilen
+        Must(wide.Count==0,$"{wide.Count} Urteile länger als drei Zeilen · "+string.Join(" | ",wide.Take(3)));  // ↳ Jeder Absatz passt
+        Open("");  // ↳ Fenster schließen
+        GD.Print($"OK URTEILE DER JURY 3D · sieben Klassen über die Seite eingereicht ({string.Join(", ",medals)}), Absatz aus dem Kern unter der Wertung, Blättern ohne Buchung, nach dem Laden gleich, alle {paragraphs.Count} möglichen Absätze in drei Zeilen");  // ↳ Marker für das Register
+    }  // ↳ Ende der Probe der Urteile
 }  // ↳ Ende von Main

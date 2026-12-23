@@ -9,6 +9,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int chartIndex;  // ↳ Legt chartIndex vom Typ int an
     (Valley world,int rev,int day,int request,bool staff)? quoteStamp;  // ↳ Legt quoteStamp vom Typ (Valley world,int rev,int day,int request… an
     internal string RequestWarning {get;private set;}="";  // ↳ Sichtbarer Verlust an Vertragsdeckung durch die konkret vorgesehene Fahrt.
+    internal string RequestLine {get;private set;}="";  // ↳ Zuletzt gezeigte Zeile unter der Anfrage: Anlass oder Warnung (BP-065.30).
     int requestFresh;  // ↳ Frühester Verfall der angebotenen Ladung, ohne fremde Lagerorte oder bereits gebundene Stücke.
     Trade? cachedQuote;  // ↳ Legt cachedQuote vom Typ Trade? an
     string[] dealCounts=[],dealGaps=[];  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
@@ -518,7 +519,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{o.N} × {Valley.Content.Goods[o.K].Name}",340,346,271,24,Milk,false,true);  // ↳ Ruft T auf
         T($"Güte {Valley.Content.Quality[o.Grade]}   ·   {free} frei",340,382,259,17,Sub);  // ↳ Ruft T auf
         T($"+{Euro.Show(o.Reward)}",600,358,139,32,Ochre,false,true,true);  // ↳ Ruft T auf
-        T(warning==""?b.Story:warning+" · vor Abholung prüfen",258,423,484,17,warning==""?Milk:Ochre);  // ↳ Bei gefährdeter Abholung erhält die erste betroffene Frist Vorrang im Angebot.
+        RequestLine=warning==""?V.RequestOccasion(o):warning+" · vor Abholung prüfen";  // ↳ Anlass passend zu Betrieb, Ware, Jahreszeit und Jahr, eine Warnung geht vor (BP-065.30).
+        T(RequestLine,258,423,484,17,warning==""?Milk:Ochre);  // ↳ Bei gefährdeter Abholung erhält die erste betroffene Frist Vorrang im Angebot.
         T($"Freier Markt heute   {Euro.Show(spot)}      /      Unterschied   {Cash(o.Reward-spot)}",258,460,487,17,Sub);  // ↳ Ruft T auf
         if(V.Shift){  // ↳ Führt den Zweig aus, wenn V.Shift
             ChoiceButton(235,505,246,41,"Selbst liefern",()=>App.Staff=false,!App.Staff);  // ↳ Ruft ChoiceButton auf

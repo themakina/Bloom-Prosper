@@ -16,12 +16,21 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
 
     static void Music()  // ↳ Definiert die Aktion Music
     {  // ↳ Beginn von Music
-        Check(Songbook.All.Count==8&&Songbook.All.Select(p=>p.Key).Distinct().Count()==8,"Acht Stücke");  // ↳ Prüft „Acht Stücke“
+        Check(Songbook.All.Count==16&&Songbook.All.Select(p=>p.Key).Distinct().Count()==16&&Songbook.All.Select(p=>p.Title).Distinct().Count()==16,"Sechzehn Stücke");  // ↳ Zwei Stücke je Jahreszeit für den Tag und zwei für Abend und trübes Wetter, alle mit eigenem Namen.
         for(int season=0;season<4;season++){  // ↳ Wiederholt den Schritt, solange season<4
             var day=Songbook.Choose(season,false);var evening=Songbook.Choose(season,true);  // ↳ Initialisiert day mit Songbook.Choose(season,false)
             Check(day.Season==season&&!day.Calm&&evening.Season==season&&evening.Calm&&day!=evening,"Tag und Abend je Jahreszeit");  // ↳ Prüft „Tag und Abend je Jahreszeit“
         }  // ↳ Ende von Zählschleife
         Check(Songbook.Choose(9,true)==Songbook.All[0],"Rückfall bei unbekannter Jahreszeit");  // ↳ Prüft „Rückfall bei unbekannter Jahreszeit“
+        // The pieces of a mood take turns (BP-104.01): never the same melody twice in a row, and only after every
+        // piece of the mood has been heard does the next round swap the colours of melody and accompaniment.
+        for(int season=0;season<4;season++)foreach(bool calm in new[]{false,true}){  // ↳ Jede Jahreszeit in beiden Stimmungen.
+            var mood=Songbook.All.Where(p=>p.Season==season&&p.Calm==calm).ToArray();  // ↳ Die Stücke dieser Stimmung.
+            var round=Enumerable.Range(0,2*mood.Length).Select(turn=>Songbook.Next(season,calm,(uint)turn)).ToArray();  // ↳ Zwei Runden.
+            Check(mood.Length==2&&round[0].Piece==Songbook.Choose(season,calm)&&round.Zip(round.Skip(1)).All(pair=>pair.First.Piece!=pair.Second.Piece)&&  // ↳ Kein Stück zweimal hintereinander.
+                round.Select(play=>(play.Piece.Key,play.Variation&1)).Distinct().Count()==2*mood.Length,$"Stücke wechseln sich ab · Jahreszeit {season}, {(calm?"ruhig":"Tag")}");  // ↳ Jedes Stück in beiden Fassungen.
+        }  // ↳ Ende der Stimmungen.
+        Check(Songbook.Next(9,false,5).Piece==Songbook.All[0],"Rückfall der Reihe bei unbekannter Jahreszeit");  // ↳ Wie bei der Wahl des ersten Stücks.
         int notes=0;  // ↳ Initialisiert notes mit 0
         foreach(var piece in Songbook.All){  // ↳ Verarbeitet jedes piece aus Songbook.All
             var problems=Songbook.Check(piece);  // ↳ Initialisiert problems mit Songbook.Check(piece)
@@ -43,7 +52,7 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
             for(int i=tape.Frames-quiet;i<tape.Frames;i++)tail=Math.Max(tail,Math.Max(Math.Abs(tape.Left[i]),Math.Abs(tape.Right[i])));  // ↳ Wiederholt den Schritt, solange i<tape.Frames
             Check(tail<level.Peak*.03f,piece.Key+" · Ausklang");  // ↳ Prüft tail<level.Peak*.03f
         }  // ↳ Ende von Schleife über Songbook.All
-        Check(notes>700,"Melodienoten "+notes);  // ↳ Prüft notes>700
+        Check(notes>1400,"Melodienoten "+notes);  // ↳ Die acht neuen Stücke tragen gut so viele Melodienoten wie die ersten acht.
 
         // What is written is what sounds: every melody note of one piece is found at its pitch and time.
         var song=Songbook.All.Single(p=>p.Key=="herbst-abend");  // ↳ Initialisiert song mit den eindeutigen Treffer aus Songbook.All
@@ -77,7 +86,7 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         }  // ↳ Ende von Zählschleife
         double loud=10*Math.Log10(sum/active/(32768.0*32768.0));  // ↳ Initialisiert loud mit 10*Math.Log10(sum/active/(32768.0*32768.0)…
         Check(peak<=32767*Synth.Db(-1.5)+2&&loud is >-25 and <-20,$"Aussteuerung Spitze {peak} Lautheit {loud:0.0} dB");  // ↳ Prüft peak<=32767*Synth.Db(-1.5)…
-        Console.WriteLine($"OK Saisonmusik · 8 Stücke, {notes} Melodienoten, Tonart, Takte und Akkordtöne geprüft, {heard} von {written} Noten im Klang wiedergefunden, Aussteuerung {loud:0.0} dB");  // ↳ Gibt $"OK Saisonmusik · 8 Stücke,… aus
+        Console.WriteLine($"OK Saisonmusik · {Songbook.All.Count} Stücke im Wechsel je Stimmung, {notes} Melodienoten, Tonart, Takte und Akkordtöne geprüft, {heard} von {written} Noten im Klang wiedergefunden, Aussteuerung {loud:0.0} dB");  // ↳ Gibt $"OK Saisonmusik · 8 Stücke,… aus
     }  // ↳ Ende von Music
 
     static void Clips()  // ↳ Definiert die Aktion Clips
@@ -124,12 +133,20 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         Check(Band("spout",1000,1500)>Band("spout",6000,6500)*3&&Band("spout",1000,1500)>Band("spout",40,90)*10,"Brunnen plätschert hell und ohne Brummen");  // ↳ Strahl und Bläschen liegen im mittleren Band.
         Check(Band("compost",60,140,.22,.12)>Band("compost",60,140,.02,.12)*10,"Kompost landet dumpf");  // ↳ Erst schabt die Schaufel, dann folgt der tiefe Aufprall.
         Check(Band("mount",3300,3900,.19,.2)>Band("mount",150,450,.19,.2)*4&&Band("unbolt",3700,4300,.09,.2)>Band("unbolt",150,450,.09,.2)*4,"Ratsche rastet hell");  // ↳ Beim Montieren und Demontieren klicken die Rastungen deutlich über dem Klopfen.
+        // Wild land (BP-104.06): the forest roars dark, the leaves of a farm tree rustle bright, the brook babbles in the middle.
+        Check(Band("canopy",300,1000)>Band("canopy",3000,6000)*30&&Band("rustle",3000,6000)>Band("rustle",300,1000)*4,"Wald rauscht dunkel, Laub raschelt hell");  // ↳ Wipfelrauschen und Laub bleiben unterscheidbar.
+        Check(Band("brook",500,2000)>Band("brook",6000,8000)*10,"Bach plätschert in der Mitte");  // ↳ Die Bläschen liegen zwischen 0,5 und 2 kHz.
+        Check(Band("woodpecker",500,1700,.03,.75)>Band("woodpecker",500,1700,.95,.3)*100,"Specht trommelt zwei Wirbel");  // ↳ Zwischen den Wirbeln ist es still.
+        Check(Band("stag",80,400)>Band("stag",3000,4000)*300&&Band("raven",500,1700)>Band("raven",4000,6000)*300,"Hirsch und Rabe rufen tief");  // ↳ Die gedämpften Tierstimmen haben oben kaum Rauschen.
+        Check(Band("kingfisher",6000,7500)>Band("kingfisher",500,2500)*1000&&Band("wren",3500,7500)>Band("wren",300,2000)*1000,"Eisvogel und Zaunkönig singen hoch");  // ↳ Reine hohe Töne ohne Tiefen.
+        Check(Band("buzzard",2350,2650,.1,.3)>Band("buzzard",2350,2650,1,.3)*100&&Band("buzzard",1600,1850,1,.3)>Band("buzzard",1600,1850,.1,.3)*5,"Bussard ruft abwärts");  // ↳ Erst um 2,5 kHz, am Ende um 1,7 kHz.
         var cuckoo=Foley.Make("cuckoo").Left;  // ↳ Initialisiert cuckoo mit Foley.Make("cuckoo").Left
         int call=(int)(.05f*Foley.Rate),length=(int)(.15f*Foley.Rate),second=(int)(.37f*Foley.Rate);  // ↳ Legt call, length, second vom Typ int an
         Check(Tone(cuckoo.AsSpan(call,length),Foley.Rate,666)>Tone(cuckoo.AsSpan(call,length),Foley.Rate,538)*4&&  // ↳ Prüft „Kuckuck ruft erst hoch, dann tief“
             Tone(cuckoo.AsSpan(second,length),Foley.Rate,538)>Tone(cuckoo.AsSpan(second,length),Foley.Rate,666)*4,"Kuckuck ruft erst hoch, dann tief");  // ↳ Verknüpft die Teilausdrücke mit >
         try{Foley.Make("unbekannt");Check(false,"Unbekannter Klang");}catch(ArgumentException){}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
-        Console.WriteLine($"OK Klangerzeugung · {count} Klänge, {loops} nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen, Windpfeifen als Ton, Brunnen ohne Brummen, dumpfer Kompost und helle Ratsche");  // ↳ Nennt auch die Tonproben der neuen Klänge.
+        Console.WriteLine($"OK Klangerzeugung · {count} Klänge, {loops} nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen, Windpfeifen als Ton, Brunnen ohne Brummen, dumpfer Kompost und helle Ratsche, "+  // ↳ Nennt auch die Tonproben der neuen Klänge.
+            "dunkles Wipfelrauschen, Bach, Specht, tiefer Hirsch und Rabe, hoher Eisvogel und Zaunkönig, fallender Bussard");  // ↳ Und die Tonproben der Wildnis.
     }  // ↳ Ende von Clips
 
     static Valley Moment(Valley v,int season,double hour,string weather,int date=4)  // ↳ Definiert Moment mit Rückgabetyp Valley
@@ -262,10 +279,104 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         Console.WriteLine("OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Windpfeifen in Düsen, Nacht, Schnee, Abstand zum Wasser, Hahn, Stimmen und Brunnen ohne Eingriff in den Hof");  // ↳ Nennt alle Teilproben des Hörmodells.
     }  // ↳ Ende von Hearing
 
+    // The wild land around the farm (BP-104.06): forest stands, still water and the brook are handed over as points.
+    // The check builds a small landscape west and north of the show farm: broadleaf at the edge, conifers further out,
+    // a lake in the north and a brook running into it.
+    static void Wildland()  // ↳ Prüft Wald, See und Bach im Hörmodell.
+    {  // ↳ Beginn von Wildland
+        var v=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Schaugarten029.bloomtal")));  // ↳ Derselbe Schaugarten wie im Hörmodell.
+        var wilds=new List<Wild>();  // ↳ Die Landschaft der Probe.
+        for(int z=-20;z<=40;z+=4)for(int x=-60;x<=-42;x+=4)wilds.Add(new(Wild.Broadleaf,x,z));  // ↳ Laubwald westlich vor dem Hofrand.
+        for(int z=-20;z<=40;z+=4)for(int x=-104;x<=-80;x+=4)wilds.Add(new(Wild.Conifer,x,z));  // ↳ Nadelwald weiter draußen.
+        for(int z=-64;z<=-44;z+=4)for(int x=0;x<=32;x+=4)wilds.Add(new(Wild.Lake,x,z));  // ↳ Ein See im Norden.
+        for(int n=0;n<=10;n++)wilds.Add(new(Wild.Brook,4-n,-66-4*n));  // ↳ Ein Bach, der von Norden in den See mündet.
+        Soundscape Hear(double x,double z,IReadOnlyList<Wild>? land)=>Soundscape.At(v,x,z,land);  // ↳ Was am Hörpunkt ankommt.
+        string[] animals=["woodpecker","jay","wren","kingfisher","duck","buzzard","raven","deer","fox","stag"];  // ↳ Die Tiere der Wildnis.
+        float Peak(int season,int date,string sky,double x,double z,Func<Soundscape,float> pick,IReadOnlyList<Wild>? land){  // ↳ Höchster Wert über einen Tag in halben Stunden.
+            float best=0;  // ↳ Bisher höchster Wert.
+            for(double hour=0;hour<24;hour+=.5){Moment(v,season,hour,sky,date);best=Math.Max(best,pick(Hear(x,z,land)));}  // ↳ Jede halbe Stunde des Tages.
+            return best;  // ↳ Liefert den Höchstwert.
+        }  // ↳ Ende von Peak
+
+        // Without points the account is the same as before, and listening never changes the farm.
+        var before=ValleyStore.Encode(v);  // ↳ Stand vor dem Hören.
+        var clock=(v.F.Calendar,v.F.Day,v.F.Minutes,v.F.Weather);  // ↳ Kalender und Wetter des Spielstands, damit er danach wieder gültig ist.
+        foreach(var (season,hour,sky) in new[]{(0,6.0,"sun"),(1,22.5,"sun"),(2,19.0,"mist"),(3,12.0,"snow")}){  // ↳ Vier Momente des Jahres.
+            Moment(v,season,hour,sky);  // ↳ Stellt den Moment ein.
+            foreach(var (x,z) in new[]{(-30.0,10.0),(10.0,-30.0),(0.0,0.0)}){  // ↳ Westrand, Nordrand und Mitte.
+                var plain=Hear(x,z,null);var empty=Hear(x,z,[]);  // ↳ Ohne Landschaft und mit leerer Landschaft.
+                Check(plain.Canopy==default&&plain.Brook==default&&empty.Canopy==default&&plain.Frogs==empty.Frogs&&plain.Shore==empty.Shore&&  // ↳ Kein Wald, kein Bach, gleiches Wasser.
+                    plain.Callers.SequenceEqual(empty.Callers)&&!plain.Callers.Any(caller=>animals.Contains(caller.Key)),"Ohne Landschaft wie bisher");  // ↳ Dieselben Rufer und keine Tiere der Wildnis.
+                Hear(x,z,wilds);  // ↳ Auch mit Landschaft wird nur gelesen.
+            }  // ↳ Ende der Hörpunkte.
+        }  // ↳ Ende der Momente.
+        (v.F.Calendar,v.F.Day,v.F.Minutes,v.F.Weather)=clock;  // ↳ Stellt nur den Moment zurück, den die Probe gesetzt hat.
+        Check(ValleyStore.Encode(v).AsSpan().SequenceEqual(before),"Hören der Wildnis verändert den Hof nicht");  // ↳ Der Spielstand bleibt bytegleich.
+
+        // The forest roars in the wind and is quiet when the air stands still. Far away it is not heard.
+        int length=v.F.Options.Length;  // ↳ Tage je Jahreszeit.
+        int Windiest(int season)=>Enumerable.Range(season*length+1,length).MaxBy(day=>Wind.At(v.S.Seed,day,"cloud",12).Gust);  // ↳ Bewölkter Tag der Jahreszeit mit den stärksten Böen.
+        int Calmest(int season)=>Enumerable.Range(season*length+1,length).MinBy(day=>Wind.At(v.S.Seed,day,"sun",12).Gust);  // ↳ Ruhigster Sonnentag der Jahreszeit.
+        void Day(int day,string sky){v.F.Day=day;v.F.Calendar=day-1;v.F.Minutes=720;v.F.Weather=sky;}  // ↳ Setzt Tag und Wetter direkt, Mittag.
+        Day(Windiest(1),"cloud");  // ↳ Windiger Sommermittag.
+        var stormy=Hear(-38,20,wilds);  // ↳ Hörpunkt vor dem Waldrand.
+        float loud=stormy.Canopy.Level;  // ↳ Rauschen im Wind.
+        Check(loud>.3f&&stormy.Canopy.X<=-42&&Hear(10,20,wilds).Canopy.Level<loud*.5f&&Hear(60,20,wilds).Canopy==default,$"Wald rauscht im Wind und wird mit dem Abstand leiser ({loud:0.00})");  // ↳ Laut am Waldrand, leiser in der Mitte, still jenseits von 60 m.
+        Day(Calmest(1),"sun");  // ↳ Windstiller Sommermittag.
+        Check(Hear(-38,20,wilds).Canopy.Level<loud*.25f,"Bei Windstille schweigt der Wald");  // ↳ Ohne Wind kaum Rauschen.
+        var broadleaf=wilds.Where(wild=>wild.Kind==Wild.Broadleaf).ToList();var conifer=wilds.Where(wild=>wild.Kind==Wild.Broadleaf).Select(wild=>wild with{Kind=Wild.Conifer}).ToList();  // ↳ Derselbe Wald einmal als Laub-, einmal als Nadelwald.
+        Day(Windiest(3),"cloud");  // ↳ Windiger Wintermittag.
+        float bareLeaf=Hear(-38,20,broadleaf).Canopy.Level,winterPine=Hear(-38,20,conifer).Canopy.Level;  // ↳ Kahles Laub und Nadeln im Winter.
+        float pitch=Hear(-38,20,conifer).CanopyPitch,leafPitch=Hear(-38,20,broadleaf).CanopyPitch;  // ↳ Tonhöhe beider Wälder.
+        Day(Windiest(1),"cloud");  // ↳ Wieder der windige Sommermittag.
+        float fullLeaf=Hear(-38,20,broadleaf).Canopy.Level/Math.Max(.001f,Hear(-38,20,conifer).Canopy.Level);  // ↳ Laub gegen Nadeln im Sommer.
+        Check(winterPine>bareLeaf*2&&fullLeaf>.95f&&pitch>1.2f&&leafPitch==1,$"Kahles Laub flüstert im Winter, Nadelwald rauscht heller ({bareLeaf:0.00} gegen {winterPine:0.00})");  // ↳ Jahreszeit und Waldart.
+
+        // The brook babbles near its course, fuller in rain, and is gone beyond 55 m.
+        Moment(v,1,12,"sun");float dry=Hear(10,-70,wilds).Brook.Level;  // ↳ Sommer, trocken, gut 7 m vom Bach.
+        Moment(v,1,12,"rain");float wet=Hear(10,-70,wilds).Brook.Level;  // ↳ Derselbe Ort im Regen.
+        Moment(v,0,12,"sun");  // ↳ Frühling.
+        Check(dry>.4f&&wet>dry&&Hear(10,-70,wilds).Brook.Level>dry&&Hear(10,-10,wilds).Brook==default,$"Bach plätschert, voller im Regen und im Frühling ({dry:0.00}/{wet:0.00})");  // ↳ Wasserführung und Abstand.
+        Moment(v,3,12,"sun");  // ↳ Winter.
+        Check(Hear(10,-70,wilds).Brook.Level<dry,"Bach im Winterfrost leiser");  // ↳ Unter dem Eis weniger Plätschern.
+
+        // At night the frogs of the lake are heard where it lies closer than any pond. Its reeds count.
+        Moment(v,1,22.5,"sun");  // ↳ Sommernacht.
+        var shore=Hear(16,-40,wilds);  // ↳ Hörpunkt am Südufer des Sees.
+        Check(shore.Frogs.Level>.3f&&shore.Frogs.Z<=-44&&shore.Shore.Level>0&&shore.Shore.Z<=-44,"Frösche und Wellen am See der Landschaft");  // ↳ Klang kommt vom See.
+
+        // Animals of the wild land, each at its time and place.
+        Moment(v,0,8,"sun");var spring=Hear(-38,20,wilds);  // ↳ Frühlingsmorgen am Waldrand.
+        Check(spring.Rate("woodpecker")>0&&spring.Rate("jay")>0&&spring.Rate("wren")>0&&spring.Rate("tit")>0,"Specht, Häher, Zaunkönig und Meise am Waldrand");  // ↳ Waldvögel am Morgen.
+        Check(spring.Callers.Where(caller=>caller.Key=="tit").All(caller=>caller.X<=-42),"Singvögel sitzen am Waldrand");  // ↳ Der Waldrand liegt näher als jeder Baum des Hofs.
+        Moment(v,1,15,"sun");  // ↳ Sommernachmittag.
+        Check(Hear(-38,20,wilds).Rate("woodpecker")<spring.Rate("woodpecker")*.3f,"Specht trommelt vor allem im Frühling");  // ↳ Im Sommer selten.
+        Moment(v,0,12,"rain");  // ↳ Regen am Frühlingsmittag.
+        Check(Hear(-38,20,wilds).Rate("buzzard")==0,"Kein Bussard im Regen");  // ↳ Ohne Thermik kein Kreisen.
+        Moment(v,0,13,"sun");  // ↳ Sonniger Frühlingsmittag.
+        Check(Hear(-38,20,wilds).Rate("buzzard")>0,"Bussard am hellen Mittag");  // ↳ In der Thermik.
+        int late=v.F.Options.Length;  // ↳ Letzter Tag einer Jahreszeit.
+        Check(Peak(2,3,"sun",-70,20,s=>s.Rate("stag"),wilds)>0&&Peak(2,late,"sun",-70,20,s=>s.Rate("stag"),wilds)==0&&Peak(1,3,"sun",-70,20,s=>s.Rate("stag"),wilds)==0,  // ↳ Nur in der Brunft.
+            "Rothirsch röhrt nur in der Brunft im frühen Herbst");  // ↳ Name der Teilprobe.
+        Moment(v,1,12,"sun");  // ↳ Sommermittag.
+        Check(Hear(-38,20,wilds).Rate("deer")==0&&Peak(1,4,"sun",-38,20,s=>s.Rate("deer"),wilds)>0,"Reh schreckt in Dämmerung und Nacht");  // ↳ Mittags still.
+        Moment(v,3,1,"sun");float fox=Hear(-38,20,wilds).Rate("fox");  // ↳ Winternacht.
+        Moment(v,1,1,"sun");  // ↳ Sommernacht.
+        Check(fox>0&&Hear(-38,20,wilds).Rate("fox")<fox*.2f,"Fuchs bellt in Winternächten");  // ↳ Paarungszeit im Winter.
+        Moment(v,1,10,"sun");var water=Hear(8,-62,wilds);  // ↳ Sommervormittag zwischen See und Bach.
+        float Loud(Soundscape scape,string key)=>scape.Callers.Where(caller=>caller.Key==key).Select(caller=>caller.Level).DefaultIfEmpty(0).Max();  // ↳ Lautstärke eines Rufers am Hörpunkt.
+        Check(water.Rate("duck")>0&&water.Rate("kingfisher")>0&&water.Rate("wren")>0&&Loud(water,"duck")>Loud(Hear(-20,10,wilds),"duck")*1.5f&&Hear(-20,60,wilds).Rate("duck")==0,  // ↳ Wasservögel am Wasser laut, fern leiser, über 100 m still.
+            "Stockente, Eisvogel und Zaunkönig am Wasser");  // ↳ Name der Teilprobe.
+        Check(Hear(-70,20,wilds).Rate("raven")>0&&Hear(-70,20,wilds).Callers.Where(caller=>caller.Key=="raven").All(caller=>caller.X<=-80),"Kolkrabe ruft aus dem Nadelwald");  // ↳ Fern und tief im Wald.
+        Console.WriteLine($"OK Wildnis · Wipfelrauschen im Wind ({loud:0.00}) mit Abstand und Jahreszeit, Nadelwald heller, Bach ({dry:0.00}, im Regen {wet:0.00}), Frösche und Wellen am See, "+  // ↳ Nennt die Teilproben.
+            "Specht, Häher, Zaunkönig, Bussard, Kolkrabe, Reh, Fuchs, Rothirsch, Stockente und Eisvogel zu ihrer Zeit, Singvögel am Waldrand, ohne Landschaft wie bisher und ohne Eingriff in den Hof");  // ↳ Und die Tiere.
+    }  // ↳ Ende von Wildland
+
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         Music();  // ↳ Ruft Music auf
         Clips();  // ↳ Ruft Clips auf
         Hearing();  // ↳ Ruft Hearing auf
+        Wildland();  // ↳ Wald, See und Bach rings um den Hof (BP-104.06).
     }  // ↳ Ende von Run
 }  // ↳ Ende von SoundTests
