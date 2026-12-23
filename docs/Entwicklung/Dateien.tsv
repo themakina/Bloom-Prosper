@@ -463,6 +463,8 @@ docs/Weitental2/Tests31/Kuehlstrom-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Kuehlwartung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kuerbissaat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kundenstimmen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kundenstimmen-Sammlung35-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lagerregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Landkarte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1843,6 +1845,10 @@ native/Tal/VisualSettings.cs	Quelle	Godot-Client	Client	BP-120	Quelltext	–
 native/Tal/VisualSettings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/VisualWindow.cs	Quelle	Godot-Client	Client	BP-120	Quelltext	–
 native/Tal/VisualWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VoiceChecks.cs	Quelle	Godot-Client	Clienttest	BP-066 BP-083 BP-105	Quelltext	–
+native/Tal/VoiceChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VoiceViews.cs	Quelle	Godot-Client	Client	BP-066 BP-083 BP-105	Quelltext	–
+native/Tal/VoiceViews.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Wardrobe.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
 native/Tal/Wardrobe.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/WarningChecks.cs	Quelle	Godot-Client	Clienttest	BP-137 BP-105	Quelltext	–
@@ -1935,6 +1941,7 @@ native/TalCore/CoopGear.cs	Quelle	Hofsimulation	Kern	BP-050 BP-051 BP-053	Quellt
 native/TalCore/Counsel.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
 native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Quelltext	–
 native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
+native/TalCore/CustomerVoices.cs	Quelle	Hofsimulation	Kern	BP-066 BP-083 BP-065 BP-094	Quelltext	–
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071 BP-106 BP-115	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
 native/TalCore/DeliveryEchoes.cs	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	Quelltext	–
@@ -2051,6 +2058,7 @@ native/TalCore/KitchenPlan.cs	Quelle	Hofsimulation	Kern	BP-070 BP-065 BP-068 BP-
 native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Synth.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Kundenstimmen.psv	Quelle	Hofsimulation	Kern	BP-066 BP-083 BP-065 BP-094	UTF-8	–
 native/TalCore/Lieferechos.psv	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	UTF-8	–
 native/TalCore/LinearBuild.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalCore/LivingWorld.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
@@ -2214,6 +2222,7 @@ native/TalTests/ContourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/CoolingTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-044 BP-071 BP-103 BP-043	Quelltext	–
 native/TalTests/CoopGearTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-050 BP-051 BP-053	Quelltext	–
 native/TalTests/CounselTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
+native/TalTests/CustomerVoiceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-083 BP-065	Quelltext	–
 native/TalTests/CutFlowerTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-065	Quelltext	–
 native/TalTests/DayRoutineTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-058 BP-088 BP-103	Quelltext	–
 native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	Quelltext	–

@@ -216,7 +216,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string k=lot.K;  // ↳ Ware, Güte und Geschmack stammen aus derselben Charge.
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)
         decimal market=steps[^1].Price;  // ↳ Initialisiert market mit steps[^1].Price
-        List<(string Label,int Points)> marks=[(Favorite(id,k)?"Lieblingsware":"Lieferung an die Haustür",Favorite(id,k)?18:4),  // ↳ Initialisiert marks mit [(Favorite(id,k)?"Lieblingsware":"Lieferun…
+        List<(string Label,int Points)> marks=[(Favorite(id,k)?"Lieblingsware":"Lieferung an die Haustür",Favorite(id,k)?DoorFavorite:DoorPlain),  // ↳ Initialisiert marks mit [(Favorite(id,k)?"Lieblingsware":"Lieferun…
             ("Vertrauen",TrustBonus(id)),("Kundenbuch",Loyalty(id)),("Schausiegel",Seal(k)),("Schwerpunkt",Focus(k)),("Erinnerung",MemoryPoints(id,k))];  // ↳ Ergänzt den Wert für marks
         int raw=marks.Sum(x=>x.Points),premium=DoorPremium(id,k);  // ↳ Legt raw, premium vom Typ int an
         if(raw!=premium)marks.Add(("Nie unter dem Marktpreis",premium-raw));  // ↳ Ergänzt ("Nie unter dem Marktpreis"… in marks, falls raw!=premium

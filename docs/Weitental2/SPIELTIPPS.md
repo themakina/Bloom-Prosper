@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühnerrassen in Entwicklung](#welche-hühnerrasse-passt-zu-deinem-stall) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fischarten am Talbach in Entwicklung](#wann-beißt-welcher-fisch) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Schaf- und Ziegenrassen in Entwicklung](#welche-schaf--oder-ziegenrasse-passt-zu-deinem-offenstall) · [Rinder in Entwicklung](#wie-halte-ich-rinder) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Haus einrichten](#wie-richte-ich-mein-haus-ein) · [Im Haus wohnen](#wie-wohne-ich-im-eigenen-haus) · [Gelände](#gelände-verändern) · [Land weit draußen in Entwicklung](#wie-kaufe-ich-land-weit-draußen) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Nachbardörfer in Entwicklung](#wie-verkaufe-ich-in-nachbardörfern) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Beim Fest mitmachen in Entwicklung](#beim-fest-mitmachen) · [Dorfprojekte in Entwicklung](#dorfprojekte-unterstützen) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Nachbardörfer in Entwicklung](#wie-verkaufe-ich-in-nachbardörfern) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Stimmen der Kundschaft in Entwicklung](#was-hält-die-kundschaft-vom-preis) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Beim Fest mitmachen in Entwicklung](#beim-fest-mitmachen) · [Dorfprojekte in Entwicklung](#dorfprojekte-unterstützen) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Jahresvergleich in Entwicklung](#wer-hatte-das-beste-jahr-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
@@ -1912,6 +1912,36 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. In Entwicklung auf main kannst du auch um eine Aussprache bitten, wenn ein Haushalt nach [schlechten Erfahrungen](#was-merken-sich-haushalte-betriebe-und-angestellte) skeptisch oder schlechter gestimmt ist.
 
+### Was hält die Kundschaft vom Preis?
+
+> **In Entwicklung auf main** · Am Hofstand und an der Haustür sagen Hanna, Jonas, Ida und Leon in einem kurzen Satz, wie sie deinen Preis finden, etwa „Fair für so frische Ware.“ oder „Am Markt bekomme ich das billiger.“ Die Stimmen gibt es auf jedem Hof. Ein Hof aus einem älteren Spielstand beginnt mit einem leeren Stimmenbuch.
+
+**Wo höre ich, was die Haushalte sagen?**
+
+- **Am Hofstand** · Wähle im Handel eine Ware und öffne **Kundengebote**. Auf jeder Karte steht unter Name und Gebot der Satz des Haushalts zu deinem Stückpreis. Lässt du das Preisfeld leer, spricht jeder Haushalt zu seinem eigenen Gebot. Trägst du einen anderen Preis ein, ändern sich die Sätze mit. Nach der Zusage steht der Satz des Käufers auch in der Meldung.
+- **An der Haustür** · Ein Klick auf den Namen auf der Karte oder **Frische & Wege → Haushalte → Haushaltsbuch** öffnet das Buch des Haushalts. Klicke rechts unter **Nachfrage im Dorf heute** auf eine Ware. Unter der Preisaufschlüsselung steht, was der Haushalt zu diesem Preis sagt. Hat er einen besonderen Wunsch, etwa das Gasthaus eine Erbsenlinie, steht dort weiter der Wunsch. Bei der Übergabe auf der Dorfrunde nennt die Meldung den Satz zur teuersten Ware.
+- **Im Dorfhandel** · Öffne **J → Dorfhandel**. Bei **Anfragen** wählst du rechts unter dem Preisverlauf den Reiter **Stimmen zum Preis**, die Ware oben rechts über dem Preisverlauf. **Diese Woche** und **Vorige Woche** zählen, wie viele Stimmen **zufrieden**, **knapp**, **zu teuer** oder **ohne Bedarf** waren. Darunter stehen die drei jüngsten Sätze mit Tag und Namen, grün für zufrieden und rostrot für zu teuer. **Aus dem Dorf** zeigt wieder die Meldungen. Die Hofsuche findet die Ansicht unter „Kundenstimmen“, **F1** im Dorfhandel erklärt sie.
+
+**Was bedeuten die Sätze?** · Stimmung und Grund folgen aus derselben Rechnung wie das Gebot am Hofstand und der Preis an der Haustür.
+
+| Der Haushalt sagt etwa | Das bedeutet es |
+| --- | --- |
+| „Das ist ja günstiger als am Markt!“ | Er zahlt höchstens den Marktwert der Ladung. |
+| „Fair für so frische Ware.“ | Er kauft gern, am meisten zählt die Frische. |
+| „Das ist meine Grenze.“ | Dein Preis liegt bei mindestens 95 % seines Gebots. |
+| „Ganz schön happig, aber ich nehme es.“ | Er kauft, zahlt aber mindestens das Anderthalbfache des Marktwerts. |
+| „Am Markt bekomme ich das billiger.“ | Er kauft nicht. Dein Preis liegt über seinem Gebot und über dem Marktwert. |
+| „Schön, dass du es bis an die Tür bringst.“ | An der Haustür zahlt er gern einen Aufschlag, auch ohne Lieblingsware. |
+| „Danke, ich habe noch genug im Haus.“ | Er braucht heute nichts mehr. |
+
+**Welchen Grund nennt ein Haushalt?** · Den stärksten Zu- oder Abschlag in seinem Gebot: Schausiegel und Schwerpunkt, seine Lieblingsware, den Geschmack deiner eigenen Sorte, seine Stufe als Stammkunde, Vertrauen und gute Erinnerungen, Frische ab 85 % und heute gefragte Ware. Auf der anderen Seite Misstrauen und schlechte [Erinnerungen](#was-merken-sich-haushalte-betriebe-und-angestellte), eigenen Vorrat im Haus, alte Ware unter 50 % Frische und einen Fußweg ab 32 m zum Stand. Über seinem Gebot klingt kein Haushalt zufrieden.
+
+**Was ändert eine Stimme?** · Nichts. Weder die Sätze noch das Stimmenbuch ändern Gebot, Haustürpreis oder Verkauf. Was sich ein Haushalt über den Preis merkt, folgt aus dem Kauf selbst, siehe [Was merken sich Haushalte, Betriebe und Angestellte?](#was-merken-sich-haushalte-betriebe-und-angestellte)
+
+**Was steht im Stimmenbuch?** · Nach jeder Zusage am Hofstand und jeder Übergabe an der Haustür kommt die Stimme ins Buch, je Tag, Haushalt, Ware und Ort die letzte. Nach zwei Wochen fällt sie heraus. Was die Karten vor der Zusage zeigen, ist eine Vorschau. Bei gleicher Stimmung sagt ein Haushalt am selben Tag denselben Satz, auch nach dem Laden. Am Dorfmarkt, bei Anfragen, Lieferverträgen, Sträußen und Nachbarhöfen gibt es keine Stimmen.
+
+**So nutzt du die Stimmen** · Steht auf mehreren Karten „Das ist meine Grenze.“, liegt dein Preis knapp unter den Geboten. Mehr Spielraum geben frische Ware, eine Lieblingsware oder gute Erinnerungen. Häufen sich im Dorfhandel die Stimmen unter **zu teuer**, zeigt ein Klick auf das Gebot je Stück, was es drückt.
+
 ### Wenn das Dorf weniger kaufen kann
 
 Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze Menge bezahlen, kannst du am Dorfmarkt eine kleinere Menge für den angezeigten Betrag auswählen. Prüfe den freien Rest und bestätige erst dann mit **Zum Markt bringen**.
@@ -2176,6 +2206,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 - Dieselben Punkte halten einen Haushalt bei dir, wenn ein Nachbarhof am Erntetag [am Hoftor verkauft](#wer-verkauft-noch-am-regionalmarkt). Schlechte Erinnerungen lockern diese Bindung, wechselt ein Kunde deswegen, nennt die Hofpost die stärkste schlechte Erinnerung.
 - Ein **verärgerter** Haushalt kauft eine Portion weniger. Ab 20 Punkten nimmt ein Haushalt neuen Ärger nur halb so schwer.
 - Beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) spricht ein Haushalt seine stärkste Erinnerung an. Das Gespräch bringt dieselben Punkte wie sonst.
+- Am Hofstand und an der Haustür nennt ein Haushalt gute und schlechte Erinnerungen auch als Grund in seiner [Stimme zum Preis](#was-hält-die-kundschaft-vom-preis), etwa „Nach dem letzten Mal gebe ich nicht mehr.“ Die Stimme selbst ändert die Haltung nicht.
 - Ein Betrieb unter −20 Punkten schließt keinen neuen Liefervertrag. Er nennt dir den Grund und den Tag, ab dem er wieder verhandelt. Laufende Verträge bleiben.
 - Angestellte werden ab 15 Punkten jede Nacht einen Punkt zufriedener. Ab −15 Punkten werden sie jede Nacht einen Punkt unzufriedener und machen keine **Überstunde**. Wer zuletzt oft länger geblieben ist, lehnt eine weitere ab, bis ein paar ruhige Tage vergangen sind.
 

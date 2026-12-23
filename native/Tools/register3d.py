@@ -2616,6 +2616,20 @@ EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfpla
                 "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
                 "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
 
+# BP-066.13: Stimmen der Kundschaft. Am Hofstand und an der Haustür sagt jeder Haushalt in einem Satz aus TalCore/Kundenstimmen.psv,
+# wie er den Preis findet. Stimmung und Grund folgen aus derselben Rechnung wie Gebot und Haustürpreis, das Stimmenbuch hält zwei Wochen.
+# Die Hilfe zum Dorfhandel nennt den neuen Reiter, darum stehen auch die Hilfeziele auf demselben Lauf. Fensteroptikspiel liest dieselbe
+# Zeile „OK HILFEZIELE“ und bleibt deshalb auf seinem Lauf.
+LOG.update(Kundenstimmenkern="Kundenstimmen-Sammlung35-Linux", Kundenstimmenspiel="Kundenstimmen-Sammlung35-Linux", Hilfezielspiel="Kundenstimmen-Sammlung35-Linux")  # ↳ Kern, Preisschutz, Client und Hilfe aus einem Lauf.
+PROBE_TYPES.update(Kundenstimmenkern="Kern", Kundenstimmenspiel="Spiel")  # ↳ Trennt Tabelle, Regeln, Stimmenbuch und Preisschutz im Kern von Karten, Haustür und Dorfhandel im Client.
+EVIDENCE.update(Kundenstimmenkern="Tabelle mit 141 Sätzen nach Ort, Stimmung, Grund und Haus, 13 Lagen und 13 Gründe ohne Zufall, Haustür nach Aufschlag, "
+                "480 Preise über, an und unter dem Gebot ohne zufriedenen Satz über der Zahlungsbereitschaft, Schwellen wie im Gedächtnis, Spielstand unverändert, "
+                "Zusage und Übergabe an der Haustür mit Satz in Meldung und Stimmenbuch, Wochenblick über zwei Wochen, elf abgewiesene Stimmenbücher "
+                "und der Preisschutz mit vier Vorschauen ohne Wirkung, Zusage nach Laden und Geboten, Nachfrage, Haustürpreis und Kasse mit und ohne Stimmenbuch im Linux-Kern",  # ↳ Umfang von Kernprobe und Preisschutz.
+                Kundenstimmenspiel="Alle Sätze an Karte, Haustür und Dorfhandel ohne Kürzung, Karten ohne Vorgabe und über der Zahlungsbereitschaft wie im Kern, "
+                "Satz an der Haustür im Haushaltsbuch, Zusage mit dem Satz der Karte in Meldung und Stimmenbuch, Hofsuche, Reiter „Stimmen zum Preis“ und Wochenblick vor "
+                "und nach dem Laden, große Schrift und Ansehen ohne Wirkung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

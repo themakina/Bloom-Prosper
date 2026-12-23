@@ -577,6 +577,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         ResolveTalk(seller,original,delivered);  // ↳ Ordnet auch den Abbruch wieder dem ursprünglich angenommenen Gebot zu.
     }  // ↳ Ende der Verkaufsbindung.
     Result StartSale(Trade t,List<int> dispatch){
+        var voice=SaleVoice(t);  // ↳ Vor der Bindung der Ware: der Käufer sagt zum vereinbarten Preis seinen Satz (BP-066.13).
         var seller=t.Staff?Helper:Player;
         seller.Dispatch=dispatch;  // ↳ Setzt seller.Dispatch auf dispatch
         var shop=By(t.Stall)!;  // ↳ Initialisiert shop mit By(t.Stall)!
@@ -585,7 +586,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         seller.Jobs.AddRange(DeliveryJobs(t));  // ↳ Ruft seller.Jobs.AddRange mit DeliveryJobs(t) auf
         confirmedSale=CurrentSale();BindCargo(seller);  // ↳ Nur die neu versandte Ladung binden, einen fremden Heimweg nicht neu einlesen.
         if(t.Staff)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls t.Staff
-        Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");  // ↳ Erhöht Revision um eins
+        NoteVoice(voice);  // ↳ Die Zusage steht mit ihrer Stimme im Stimmenbuch des Hofbuchs.
+        Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.{Quoted(voice)}");  // ↳ Erhöht Revision um eins, die Meldung trägt den Satz des Käufers.
     }  // ↳ Ende von Ship
     Result Close(Agent seller,TaskOrder job){  // ↳ Definiert Close mit Rückgabetyp Result
         var buyer=S.People[job.Buyer];  // ↳ Initialisiert buyer mit S.People[job.Buyer]
