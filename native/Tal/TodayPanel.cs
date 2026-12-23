@@ -6,6 +6,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly List<MorningStep> stepsToday=[];  // ↳ Initialisiert stepsToday mit []
     internal const string FirstStep="Das ist schon der erste Schritt.";  // ↳ Hinweis an „↑“ beim ersten Schritt der Runde, die Probe vergleicht damit.
     internal const string LastStep="Das ist schon der letzte Schritt.";  // ↳ Hinweis an „↓“ beim letzten Schritt der Runde.
+    internal const string NoStepToday="Keine ausführbaren Schritte. Prüfe Pflegeprofil, Frist, freie Ware und Wege.";  // ↳ Hinweis der leeren Liste und Grund an „Schritt 1 starten“.
+    // Die lokale Empfehlung ordnet mehrere Schritte der ganzen Runde. Jede Sperre nennt, was ihr fehlt, und den Rückweg.
+    internal const string AdviceFewSteps="Eine Empfehlung braucht mindestens zwei Schritte zur Wahl.";  // ↳ Grund bei keinem oder nur einem Schritt.
+    internal const string AdviceOwnArea="Nur für alle Beete. In einer eigenen Auswahl ordnest du selbst.";  // ↳ Grund in einer Runde für markierte Beete.
+    internal const string AdviceSkipped="Nur ohne ausgelassene Beete. Unter „Beete“ kannst du sie wieder einbeziehen.";  // ↳ Grund, wenn in dieser Runde Beete ausgelassen sind.
+    internal const string AdviceOwnCare="Nur mit dem gespeicherten Pflegeprofil. Unter „Profil“ kannst du die geänderte Pflege merken.";  // ↳ Grund bei einer Pflegewahl, die vom gemerkten Profil abweicht.
     MorningPriority focusToday;  // ↳ Legt focusToday vom Typ MorningPriority an
     (Valley? world,int day,string[]? keys) preferred;  // ↳ Legt preferred vom Typ (Valley? world,int day,string[]? keys) an
     // Keep only the user's choices for this day. Never keep a quote or start a follow-up automatically.
@@ -91,7 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             TabButton(Left+117*i,264,111,36,labels[i],()=>{focusToday=(MorningPriority)k;TodayList(p,true);},  // ↳ Ruft TabButton auf
                 (int)focusToday==i,size:15,control:"Priorität "+labels[i]);  // ↳ Übergibt (int)focusToday==i
         }  // ↳ Ende von Zählschleife
-        if(stepsToday.Count==0)Hint("Keine ausführbaren Schritte. Prüfe Pflegeprofil, Frist, freie Ware und Wege.",Left,354,Span,Ink);  // ↳ Ruft Hint auf, falls stepsToday.Count==0
+        if(stepsToday.Count==0)Hint(NoStepToday,Left,354,Span,Ink);  // ↳ Erklärt die leere Liste mit demselben Text wie die gesperrte Starttaste.
         for(int i=0;i<stepsToday.Count;i++){  // ↳ Wiederholt den Schritt, solange i<stepsToday.Count
             int n=i,y=310+i*78;  // ↳ Legt n, y vom Typ int an
             var step=stepsToday[i];  // ↳ Initialisiert step mit stepsToday[i]
@@ -112,11 +118,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             PageButton(Left+266,y+14,35,43,"↑",()=>MoveIdea(n,n-1,true),blocked:n>0?null:FirstStep,control:"Vorziehen "+i);  // ↳ Zieht den Schritt eine Stelle vor.
             PageButton(Left+305,y+14,35,43,"↓",()=>MoveIdea(n,n+1,true),blocked:n+1<stepsToday.Count?null:LastStep,control:"Später "+i);  // ↳ Schiebt den Schritt eine Stelle nach hinten.
         }  // ↳ Ende von Zählschleife
-        bool whole=careArea==null&&excludedBeds.Count==0&&p.Settings==V.MorningSettings;  // ↳ Initialisiert whole mit careArea==null&&excludedBeds.Count==0&&p…
+        string? adviceBlock=stepsToday.Count<2?AdviceFewSteps:careArea!=null?AdviceOwnArea:  // ↳ Wählt den ersten fehlenden Teil: zwei Schritte, alle Beete,
+            excludedBeds.Count>0?AdviceSkipped:p.Settings!=V.MorningSettings?AdviceOwnCare:null;  // ↳ kein ausgelassenes Beet und das gemerkte Pflegeprofil. Sonst bleibt die Empfehlung frei.
+        if(opinionJob!=null)Busy("Lokale Empfehlung für Schritt 1");  // ↳ Zeigt während der laufenden Anfrage Verarbeitung statt einer Sperre und nimmt keine zweite an.
         Button(Left,551,Span,37,"Lokale Empfehlung für Schritt 1",()=>{  // ↳ Bietet „Lokale Empfehlung für Schritt 1“ als Aktion an
             RequestOpinion(new("priority.morning",0,Item:string.Join(',',stepsToday.Select(x=>x.Key)),Grade:(int)focusToday),choice=>  // ↳ Ruft RequestOpinion auf
                 MoveIdea(stepsToday.FindIndex(x=>x.Key==choice.Id),0,false));  // ↳ Ruft MoveIdea auf
-        },enabled:whole&&stepsToday.Count>1&&opinionJob==null,size:16,  // ↳ Ende von anonyme Funktion
+        },adviceBlock,size:16,  // ↳ Gesperrt nennt die Schaltfläche am Zeiger und über F8 den Grund, frei den Ratstext.
             advice:"Für mehrere Schritte des gespeicherten Hofprofils. Deine Auswahl kannst du jederzeit selbst sortieren.");  // ↳ Übergibt "Für mehrere Schritte des gespeicherten…
         T(opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText.StartsWith("Lokale Empfehlung")?  // ↳ Ruft T auf
             "Empfehlung vorn · Reihenfolge anpassbar":opinionText!=""?ManualNotice:  // ↳ Ergänzt die Argumente von T
@@ -136,6 +144,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             continuing=(careArea?.ToArray(),excludedBeds.ToArray(),p.Settings);  // ↳ Setzt continuing auf (careArea?.ToArray(),excludedBeds.ToArray(…
             stepsToday.Clear();  // ↳ Leert stepsToday
             App.Open("jobs");View.Track(V.Player);  // ↳ Ruft App.Open mit "jobs" auf
-        },true,stepsToday.Count>0,size:16,control:"Heute starten");  // ↳ Ende von anonyme Funktion
+        },blocked:stepsToday.Count>0?null:NoStepToday,primary:true,size:16,control:"Heute starten");  // ↳ Ohne ausführbaren Schritt bleibt der Start gesperrt und nennt den Grund der leeren Liste.
     }  // ↳ Ende von TodayPanel
 }  // ↳ Ende von Hud
