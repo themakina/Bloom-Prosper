@@ -70,6 +70,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Klares Glas** · In der Startansicht siehst du durch das Glasdach des Gewächshauses auf die Tomaten. Zoome nach dem Regen nah an das Dach heran, dann hängen feine Regenperlen auf den Scheiben.
 
+> **In Entwicklung auf main · Klare Morgenluft** · An einem klaren Vormittag liegt kein Dunst über deinen Beeten, Salat und Kohl leuchten in sattem Grün. Erst weiter hinten im Tal wird die Luft dunstig. Bei Nebel, Regen und Schnee und in der tiefen Abendsonne liegt der Dunst wie gewohnt auch über dem Hof.
+
 > **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
 
 > **In Entwicklung auf main · Schieferdach** · In der Startansicht des Schaugartens steht der Hühnerstall mitten im Bild. Zoome an sein Dach heran: Auf großen blaugrauen Schieferplatten wachsen salbeigrüne und goldgelbe Flechten in kleinen Gruppen, dazwischen gelbe Sprenkel und dunkles Moos. Das Landhaus trägt denselben Schiefer.

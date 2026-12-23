@@ -251,6 +251,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var step in EveningLightChecks())yield return step;  // ↳ Abendsonne im Gegenlicht nach dem Goldlicht (BP-103.06).
             foreach(var step in PuddleSkyChecks())yield return step;  // ↳ Wiesenpfützen spiegeln Gold nur zur tiefen Sonne (BP-103.03).
             foreach(var step in GlassClarityChecks())yield return step;  // ↳ Klares Glasdach ohne Punkteraster, Perlen nur aus der Nähe (BP-021.04).
+            foreach(var step in ClearAirChecks())yield return step;  // ↳ Klare Morgenluft über Hof und Beeten, Nebel, Regen und Abenddunst wie bisher (BP-103.03).
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
         foreach(var step in PeaGardenChecks())yield return step;  // ↳ Die beiden isolierten Speicherproben auch in der regulären Linux- und Windows-Klickfolge ausführen.
         SparrowPostureChecks();  // ↳ Sperlinge sitzen aufrecht wie im Zielbild, in jeder Linux- und Windows-Klickfolge (BP-103.05).

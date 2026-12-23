@@ -274,6 +274,64 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK KLARGLAS · Startansicht: Perlen auf {Share(morning.New)} statt {Share(morning.Old)} des Glases, {Cell(morning.Blur)} Tropfenzellen je Bildpunkt · Nahansicht 3,5 m: Perlen auf {Share(close.New)}, {Cell(close.Blur)} je Bildpunkt · Scheibenmitte 0,024 statt 0,053 deckend, Walzglanz höchstens 0,24 statt 0,50 · Himmel ohne Blauverstärkung · Fensterglas mit derselben Perlenregel");  // ↳ Ergebnis mit Vorher und Nachher.
     }  // ↳ Ende der Glasprobe.
 
+    // Klare Morgenluft wie im Zielbild: Der frühere exponentielle Nebel legte schon an der Kamera einen
+    // milchigen Schleier über Hof und Beete. Godots Tiefennebel folgt ihm bis zur Dunstweite, lässt bei
+    // klarer Luft die ersten 24 m frei und beginnt bei Nebel, Regen und Abenddunst wieder an der Kamera.
+    // Die Probe rechnet den Nebelanteil wie fog_process im Godot-Shader mit der echten Kamera für jedes
+    // bepflanzte Beet im Bild nach und vergleicht Ferne, Nebel, Regen und Abend mit dem früheren Verlauf (BP-103.03).
+    IEnumerable<int> ClearAirChecks()  // ↳ Läuft in der Grafikprobe nach dem Klarglas.
+    {  // ↳ Beginn der Luftprobe.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Schaugarten in der Startansicht.
+        var start=(V.F.Minutes,V.F.Weather);  // ↳ Uhrzeit und Wetter für die Rückgabe merken.
+        IEnumerable<int> Show(float minute,string sky){  // ↳ Stellt Uhrzeit und Wetter ein.
+            V.F.Minutes=minute;V.F.Weather=sky;  // ↳ Uhrzeit und Wetter des Schaugartens.
+            World.MorningView(V);  // ↳ Übliche Schrägsicht zum Gewächshaus.
+            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Wolken, Nebel und Licht stellen sich in vier Bildern ein.
+        }  // ↳ Ende der Einstellung.
+        float Veil(float metres){var f=World.DepthFog;return MathF.Pow(Mathf.SmoothStep(f.Begin,f.End,metres),f.Curve)*f.Peak;}  // ↳ Nebelanteil wie fog_process im Godot-Shader.
+        float Before(float metres)=>1-MathF.Exp(-World.Extinction*metres);  // ↳ Früherer exponentieller Nebel mit derselben Dichte.
+        float[] marks={15,30,60,120,240};  // ↳ Entfernungen vom Hof bis zum Talrand.
+        float[] Ratios()=>marks.Select(m=>Veil(m)/Before(m)).ToArray();  // ↳ Tiefennebel im Verhältnis zum früheren Nebel.
+        float morning=(float)start.Minutes;  // ↳ Uhrzeit der Startansicht.
+        foreach(var step in Show(morning,"sun"))yield return step;  // ↳ Klarer Sommermorgen wie im Zielbild.
+        var eye=World.Eye.GlobalPosition;var frame=GetViewport().GetVisibleRect();  // ↳ Kamera und Bildausschnitt der Startansicht.
+        var beds=V.F.Tiles.Where(t=>t.Crop!="").Select(t=>V.By(t.Id)).OfType<Site>().Where(s=>s.Kind=="bed"&&s.Owner==0).Distinct()  // ↳ Bepflanzte Freilandbeete.
+            .Where(s=>!World.Eye.IsPositionBehind(WorldView.Locate(s))&&frame.HasPoint(World.Eye.UnprojectPosition(WorldView.Locate(s)))).ToArray();  // ↳ Nur Beete, deren Mitte im Bild liegt.
+        float Near(Site s)=>eye.DistanceTo(WorldView.Locate(s));  // ↳ Abstand zur Beetmitte.
+        float Far(Site s)=>new[]{-1,1}.SelectMany(x=>new[]{-1,1},(x,z)=>eye.DistanceTo(WorldView.Locate(s)+new Vector3(x*(s.W*.5f+.5f),0,z*(s.D*.5f+.5f)))).Max();  // ↳ Fernste Ecke mit einem halben Meter Rand.
+        Must(beds.Length>=5,$"Beete in der Startansicht {beds.Length}");  // ↳ Ohne Beete im Bild wäre die Rechnung leer.
+        var dawn=World.DepthFog;float clear=World.ClearAir,nearest=beds.Min(Near),farthest=beds.Max(Far);  // ↳ Nebel, klare Luft und Beetabstände am Morgen.
+        float veil=beds.Max(s=>Veil(Far(s))),before=beds.Min(s=>Before(Near(s))),rim=Veil(World.Eye.Far),rimBefore=Before(World.Eye.Far);  // ↳ Schleier jetzt und vorher, Dunst am Talrand.
+        float edge=rim/rimBefore,wide=Veil(200)/Before(200);  // ↳ Talrand und 200 m im Verhältnis zu vorher.
+        Must(World.DepthMode&&clear>.99f&&Mathf.IsEqualApprox(dawn.Begin,24*clear),$"Klare Nahzone am Morgen {dawn} {clear}");  // ↳ Tiefennebel mit 24 m freier Luft.
+        Must(farthest<dawn.Begin&&veil==0&&before>.015f,$"Beete ohne Schleier {nearest} {farthest} {veil} {before}");  // ↳ Vorher lag auf jedem Beet mindestens 1,5 Prozent Dunst.
+        Must(edge is >.9f and <1.15f&&wide is >.85f and <1.2f,$"Ferne wie früher {edge} {wide}");  // ↳ Am Talrand und in 200 m höchstens ein Zehntel weniger und ein Siebtel oder Fünftel mehr als vorher.
+        foreach(var step in Show(720,"sun"))yield return step;  // ↳ Klarer Mittag.
+        float noon=World.ClearAir,noonVeil=beds.Max(s=>Veil(Far(s)));  // ↳ Klare Luft und Schleier am Mittag.
+        Must(noon>.99f&&noonVeil==0,$"Klarer Mittag {noon} {noonVeil}");  // ↳ Mittags bleibt der Hof klar.
+        foreach(var step in Show(morning,"mist"))yield return step;  // ↳ Gleicher Morgen im Nebel.
+        var mist=Ratios();float mistBegin=World.DepthFog.Begin;  // ↳ Nebel im Verhältnis zu vorher und Beginn an der Kamera.
+        Must(World.ClearAir==0&&mistBegin==0&&mist.All(r=>r is >.85f and <1.2f),$"Nebel dicht wie früher {mistBegin} {string.Join(" ",mist)}");  // ↳ Nebel beginnt an der Kamera.
+        foreach(var step in Show(720,"rain"))yield return step;  // ↳ Regen am Mittag.
+        var rain=Ratios();  // ↳ Regen im Verhältnis zu vorher.
+        Must(World.ClearAir<.001f&&World.DepthFog.Begin<.03f&&rain.All(r=>r is >.85f and <1.2f),$"Regen dicht wie früher {string.Join(" ",rain)}");  // ↳ Regen beginnt an der Kamera.
+        float dusk=-1;  // ↳ Erste Minute nach Mittag mit tiefer Sonne.
+        for(int minute=723;minute<1440&&dusk<0;minute++)  // ↳ Läuft vom Mittag zum Abend.
+            if(SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,minute/60f).Height<.12f)dusk=minute;  // ↳ Sonne unter etwa sieben Grad wie in der Abendprobe.
+        Must(dusk>1000,$"Tiefe Abendsonne im Schaugarten {dusk}");  // ↳ Sommerabend nach 16:40 Uhr.
+        foreach(var step in Show(dusk,"sun"))yield return step;  // ↳ Abenddunst der tiefen Sonne.
+        var evening=Ratios();float eveningClear=World.ClearAir,haze=World.DuskHaze;  // ↳ Abend im Verhältnis zu vorher.
+        Must(haze>.25f&&eveningClear<.1f&&evening.All(r=>r is >.85f and <1.2f),$"Abenddunst wie früher {haze} {eveningClear} {string.Join(" ",evening)}");  // ↳ Der goldene Abenddunst bleibt an der Kamera.
+        (V.F.Minutes,V.F.Weather)=start;  // ↳ Uhrzeit und Wetter wie vor der Probe.
+        World.MorningView(V);  // ↳ Kamera wieder in der Startansicht.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        string Share(float x)=>(100*x).ToString("0.0",de)+" %";  // ↳ Anteil in Prozent mit einer Nachkommastelle.
+        string Metres(float x)=>x.ToString("0.0",de)+" m";  // ↳ Entfernung in Metern.
+        string Span(float[] r)=>r.Min().ToString("0.00",de)+" bis "+r.Max().ToString("0.00",de);  // ↳ Spanne der Verhältnisse.
+        GD.Print($"OK KLARE LUFT · Startansicht {Clockface(morning)} Uhr: {beds.Length} Beete {Metres(nearest)} bis {Metres(farthest)} vor der Kamera ohne Dunst statt mindestens {Share(before)}, Dunst ab {Metres(dawn.Begin)}, Talrand {Share(rim)} statt {Share(rimBefore)} · Mittag klar · Nebel {Span(mist)}, Regen {Span(rain)}, Abend {Clockface(dusk)} Uhr {Span(evening)} des früheren Dunsts zwischen 15 und 240 m");  // ↳ Nennt Beetabstände, Talrand und die Verhältnisse je Wetter.
+        string Clockface(float m)=>$"{(int)m/60}:{(int)m%60:00}";  // ↳ Uhrzeit für das Protokoll.
+    }  // ↳ Ende der Luftprobe.
+
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.

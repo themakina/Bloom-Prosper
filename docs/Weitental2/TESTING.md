@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Klare Morgenluft wie im Zielbild
+
+[Spielcode 6bc32101eab0](https://github.com/themakina/Bloom-Prosper/commit/6bc32101eab035d6875683195caf3318908e33082b650424cf3be5dd6588feba) · [Prüfstand 613dc979f1d1](https://github.com/themakina/Bloom-Prosper/commit/613dc979f1d106a0ee1ccff4f5320b91d0fec460a602fac169e2467a67b820a5) · [Vollständiger Prüflauf unter Linux mit Grafikprobe](Tests31/Klareluft-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Klareluft-Linux.txt 'Klare Morgenluft wie im Zielbild: Tiefennebel folgt dem früheren Nebel bis zur Dunstweite, bei klarer Luft am Vormittag und Mittag Dunst erst ab 24 m, Nebel, Regen, Schnee und Abenddunst wie bisher ab der Kamera, Belichtung gleicht den Schleier aus, Probe OK KLARE LUFT in der Grafikprobe; Windows, Grafikkarte und persönliche Abnahme offen' --tal-grafik
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) liegt klare Morgenluft über dem Hof, Salat und Kohl leuchten in sattem Grün. Im Schaugarten lag am klaren Morgen schon ab der Kamera ein milchiger Schleier über den Beeten. Der exponentielle Nebel mischte dort wenige Prozent der hellen Dunstfarbe ein. Das hebt das fast leere Blau in dunklem Grün stark an, Salat und Kohl wirkten blass und cremig.
+
+- **Dunst erst hinter den Beeten.** [Daylight.cs](../../native/Tal/Daylight.cs) zeichnet den Dunst mit Godots Tiefennebel statt mit dem exponentiellen Nebel. Die Dunstdichte je Meter entsteht wie bisher aus Wolken, Nebel, Goldlicht und Abenddunst. Bis zur Dunstweite folgt der Tiefennebel dem früheren Verlauf auf etwa ein Zehntel genau. Die Dunstweite ist die Sichtweite der Grafikeinstellung. In dünner Luft rückt sie weiter hinaus, im Nebel näher heran, sodass der Dunst dort 71 bis 92 % erreicht. Der Anstieg ist in dünner Luft fast gerade und im Nebel an der Kamera steiler.
+- **Klare Nahzone.** Bei klarer Luft am Vormittag und Mittag beginnt der Dunst erst 24 m vor der Kamera. Unter bedecktem Himmel beginnt er nach etwa 11 m, bei Nebel, Regen, Schnee und im Abenddunst der tiefen Sonne wie bisher an der Kamera. Die Belichtung steigt bei klarer Luft mit der Dunstdichte, am klaren Morgen um etwa 14 %, und ersetzt so die Aufhellung durch den Schleier. Himmel, Wolken und die Belichtung der Abendsonne bleiben unverändert.
+- **Probe.** `OK KLARE LUFT` läuft in der Grafikprobe (`--tal-grafik`) nach `OK KLARGLAS`. Sie rechnet den Dunstanteil wie Godots Shader (`fog_process`) mit der echten Kamera der Startansicht nach und vergleicht ihn mit dem früheren exponentiellen Nebel derselben Dichte. Um 7:38 Uhr liegen die 5 bepflanzten Beete im Bild 17,0 bis 19,9 m vor der Kamera ohne Dunst, der frühere Nebel lag dort bei mindestens 3,1 %. Der Dunst beginnt nach 24,0 m und erreicht an der Sichtweite von 360 m 51,9 % statt 48,8 %. Mittags bleibt der Hof klar. Zwischen 15 und 240 m erreicht der Dunst bei Nebel das 0,89- bis 1,01-Fache, bei Regen das 1,01- bis 1,09-Fache und im Abenddunst um 19:08 Uhr das 1,01- bis 1,07-Fache des früheren Anteils.
+- **Bildvergleich.** Im Schaugarten um 7:38 Uhr unter Linux mit Softwaredarstellung steigt die Sättigung der Beete von 0,56 auf 0,64 (Zielbild 0,66), Blau zu Grün sinkt von 0,46 auf 0,40 (Zielbild 0,36). In der Bildmitte steigt die Sättigung von 0,46 auf 0,53 (Zielbild 0,47). Die dunkelsten Stellen werden dunkler, 0,11 statt 0,15 (Zielbild 0,13), die hellsten heller, 0,89 statt 0,86 (Zielbild 0,92). Die Helligkeit bleibt bei 0,39 (Zielbild 0,41). Der Rasen wird satter als im Zielbild, 0,68 statt 0,61 (Zielbild 0,59). Mittags steigt die Sättigung der Bildmitte von 0,40 auf 0,46, um 17 Uhr von 0,55 auf 0,64. Um 18 Uhr im Abenddunst, im Nebel und im Regen ändert sich die Bildmitte um höchstens 0,01.
+- **Gegenproben.** Mit dem früheren exponentiellen Nebel scheitert die Probe an „Klare Nahzone am Morgen“, mit der Sichtweite als fester Dunstweite und fester Kurve an „Nebel dicht wie früher“.
+- **Übrige Prüfzeilen.** Kern-, Client-, Hilfe- und Grafiklauf melden 1.500 OK-Zeilen ohne Fehler.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus. Unter Forward+ mit räumlichem Streulicht übernimmt Godots volumetrischer Nebel ein Viertel des Dunsts und legt weiter einen leichten Schleier ab der Kamera. Der Rasen ist satter und in den Schatten dunkler als im Zielbild, sein Ton kommt aus dem Geländeshader in [TerrainSkin.cs](../../native/Tal/TerrainSkin.cs).
+
 ## Anlässe, Nachrichten, Feste und Dorfschau im sechsten Jahr
 
 [Spielcode 8b9971f02a3d](https://github.com/themakina/Bloom-Prosper/commit/8b9971f02a3daeea7d84ed3abeb89652dac3cc2ea7e76b5321a6714b1c68614f) · [Prüfstand cc429693ddc8](https://github.com/themakina/Bloom-Prosper/commit/cc429693ddc85f8860c422c83f633feb3d7d80b6c152478626eead2ccc017b0c) · [Vollständiger Prüflauf unter Linux](Tests31/Sechstesjahr-Inhalte-Linux.txt)

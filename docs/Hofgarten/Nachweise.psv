@@ -458,6 +458,7 @@ goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|Golden
 abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
 pfuetzenhimmel31|Tal/TerrainSkin.cs|Tal/ArtChecks.cs|Lichtspiel|OK PFÜTZENHIMMEL ·|PuddleSkyChecks
 klarglas31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Klarglas|OK KLARGLAS ·|GlassClarityChecks
+klareluft31|Tal/Daylight.cs|Tal/ArtChecks.cs|Klareluft|OK KLARE LUFT ·|ClearAirChecks
 laubgruen31|Tal/LensPass.cs|Tal/ArtChecks.cs|Laubgruen|OK LAUBGRÜN ·|LeafGreenChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 schieferflechten31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Schieferflechten|OK SCHIEFERFLECHTEN ·|SlateLichenChecks
