@@ -272,7 +272,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(card.Id.StartsWith("FL-")){  // ↳ Ende von Bedingung card.Id is "mittel.kompost" or…
             Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);  // ↳ Bietet „Eintrag im Pflanzenbuch öffnen“ als Aktion an
         }else if(card.Breed is {} breed&&Valley.Library.Breeds.TryGetValue(card.Key,out var line)){  // ↳ Spielbare Rasse aus rasse.json (BP-051.03)
-            bool hen=line.Species=="huhn";  // ↳ Hühner leben im Hühnerstall, Schafe und Ziegen im Offenstall
+            bool hen=line.Species=="huhn";  // ↳ Hühner leben im Hühnerstall, Schafe, Ziegen und Rinder im Offenstall
             T(breed.Short+"   ·   "+(hen?$"Henne {Euro.Show(breed.Price)}   ·   Hahn {Euro.Show(breed.Male)}":Euro.Show(breed.Price)),663,439,722,20,Green,false,true);  // ↳ Kurzname und Kaufpreise wie auf der Seite „Rassen“
             T(breed.Origin,663,472,722,17,Ink);  // ↳ Herkunft aus dem Steckbrief
             Hint(breed.Range,663,503,704,Fade,16,22);  // ↳ Leistung aus dem Steckbrief

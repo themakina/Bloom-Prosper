@@ -54,8 +54,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         // Jede Bedienfläche zeigt die Sperre und den Grund aus dem Kern.
         (string Control,string Tool,string Key,int Units)[] works=[("Schaf kaufen","pas_buy","schaf",0),("Ziege kaufen","pas_buy","ziege",0),  // ↳ Kauf der Tiere.
             ("Heuballen kaufen","pas_hay","",1),("Heuvorrat kaufen","pas_hay","",Pasture.MaxBales),("Weidetränke füllen","pas_water","",0),  // ↳ Heu und Wasser.
-            ("Weidetiere pflegen","pas_care","",0),("Offenstall ausmisten","pas_muck","",0),("Schafe scheren","pas_shear","",0),("Ziegen melken","pas_milk","",0),  // ↳ Pflege und Ertrag.
-            ("Mist zu Kompost","pas_compost","",0),("Verdorbenes Heu aussortieren","pas_sort","",0)];  // ↳ Misthaufen und Heuboden.
+            ("Weidetiere pflegen","pas_care","",0),("Offenstall ausmisten","pas_muck","",0),("Schafe scheren","pas_shear","",0),("Melken","pas_milk","",0),  // ↳ Pflege und Ertrag, Melken gilt für Ziegen und Kühe.
+            ("Mist zu Kompost","pas_compost","",0),("Verdorbenes Heu aussortieren","pas_sort","",0),("Weidetränke bauen","pas_trough","",0)];  // ↳ Misthaufen, Heuboden und die Weidetränke für Rinder (BP-051.03).
         void Same(string where){  // ↳ Vergleicht das Fenster mit den Vorschauen des Kerns.
             foreach(var w in works){  // ↳ Jede Arbeit am Stall.
                 var q=V.PreviewHerding(id,w.Tool,w.Key,0,w.Units);  // ↳ Vorschau aus dem Kern.
@@ -80,8 +80,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         // Heu, Wasser und Pflege über das Fenster.
         int cared=Ui.MissingCare;  // ↳ Unversorgte Ställe bei voller Tränke.
         Herd().Trough=0;  // ↳ Der neue Stall kommt mit voller Tränke. Hier haben die Tiere sie leer getrunken, ein gültiger Stand.
-        Must(Ui.MissingCare==cared+1&&Ui.FoldAlarm(Herd())&&Hud.CareWarning(1,1)=="In einem Stall fehlt Futter oder Wasser. Vor Mitternacht versorgen, sonst verlieren Schafe und Ziegen Gesundheit."&&  // ↳ Stallhinweis, Ruhefenster, Hofübersicht und Fenster warnen beim Offenstall.
-            Hud.CareWarning(2,1).EndsWith("damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.",StringComparison.Ordinal),$"Leere Tränke im Stallhinweis · {cared} → {Ui.MissingCare}");  // ↳ Mit Hühnerstall nennt die Warnung beide Folgen.
+        Must(Ui.MissingCare==cared+1&&Ui.FoldAlarm(Herd())&&Hud.CareWarning(1,1)=="In einem Stall fehlt Futter oder Wasser. Vor Mitternacht versorgen, sonst verlieren die Weidetiere Gesundheit."&&  // ↳ Stallhinweis, Ruhefenster, Hofübersicht und Fenster warnen beim Offenstall.
+            Hud.CareWarning(2,1).EndsWith("damit die Hühner Eier legen und die Weidetiere gesund bleiben.",StringComparison.Ordinal),$"Leere Tränke im Stallhinweis · {cared} → {Ui.MissingCare}");  // ↳ Mit Hühnerstall nennt die Warnung beide Folgen, seit den Rindern für alle Weidetiere.
         Inspect(id,false);yield return 0;Audit();Same("Zwei Tiere");  // ↳ Fenster mit zwei Tieren.
         Must(Ui.RoleOf("Weidetränke füllen")==FaceRole.Primary,$"Leere Tränke führt · {Ui.RoleOf("Weidetränke füllen")} · {V.PreviewHerding(id,"pas_water").Problem} · Tränke {Herd().Trough} l");  // ↳ Wasser zuerst.
         // Morgenrunde und Flächengießen lassen das Wasser für die leere Tränke im Brunnen (BP-052.02, BP-024.02, BP-042.02).
@@ -148,7 +148,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Inspect(id,false);yield return 0;Audit();Same("Volles Vlies");  // ↳ Fenster mit vollem Vlies und Euter.
         Must(shear is {Ok:true,Units:2}&&milking is {Ok:true,Units:2}&&Ui.RoleOf("Schafe scheren")==FaceRole.Primary,$"Schur führt vor dem Melken · {shear.Units} {shear.Problem} · {milking.Units} {milking.Problem} · {Ui.RoleOf("Schafe scheren")} · Tränke {Herd().Trough} l");  // ↳ Zwei Portionen Wolle, zwei Liter Milch.
         Hit("Schafe scheren");yield return 0;Drain();yield return 0;  // ↳ Die Figur schert.
-        Inspect(id,false);yield return 0;Hit("Ziegen melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt.
+        Inspect(id,false);yield return 0;Hit("Melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt.
         Must(V.S.Lots.Single(l=>l.K=="wolle") is {N:2} wool&&wool.Q==shear.Grade&&V.S.Lots.Single(l=>l.K=="milch") is {N:2} milk&&milk.Q==milking.Grade&&  // ↳ Wolle und Milch im Lager.
             Herd().Animals[0].Wool==0&&Herd().Animals[1].Udder==0,"Geschoren und gemolken");  // ↳ Ganze Portionen und Liter, der Vliesrest unter einer Portion fällt beim Scheren ab.
         Inspect(id,false);yield return 0;Hit("Seite Verarbeitung");yield return 0;  // ↳ Zur Verarbeitung.
@@ -164,7 +164,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(V.S.Lots.Single(l=>l.K=="kaese") is {N:1} cheese&&cheese.Q==milkGrade&&V.AvailableStock("milch",milkGrade)==0&&V.F.Money==cash-Pasture.CheeseCost,"Frischkäse hergestellt");  // ↳ Lab und Salz bezahlt.
         // Ein einzelner Liter reicht nicht für Käse, aber für zwei Gläser Joghurt. Die übrige Wolle führt weiter.
         Herd().Animals[1].Udder=Pasture.MilkUnit;  // ↳ Ein Liter im Euter wie nach einem Tag.
-        Inspect(id,false);yield return 0;Hit("Ziegen melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt einen Liter.
+        Inspect(id,false);yield return 0;Hit("Melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt einen Liter.
         int cupGrade=V.S.Lots.Single(l=>l.K=="milch").Q;  // ↳ Güte des neuen Liters.
         Inspect(id,false);yield return 0;Hit("Seite Verarbeitung");yield return 0;Audit();  // ↳ Verarbeitung mit einem Liter Milch.
         Must(Ui.RoleOf("Wolle spinnen 1")==FaceRole.Primary&&Ui.HasAction("Joghurt 1")&&Ui.Locked("Frischkäse 1")&&Ui.Locked("Joghurt 2")&&  // ↳ Joghurt aus einem Liter ist frei, Käse und zwei Liter fehlen.
@@ -205,7 +205,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(V!=old&&ValleyStore.Encode(V).SequenceEqual(saved)&&Herd().Animals.Count==2&&V.S.Pasture!.Spun==1&&V.S.Pasture.Cheese==1,"Weidetiere nach dem Laden");  // ↳ Der geladene Hof gleicht dem gespeicherten.
 
         // Ausmisten bei verschmutzter Einstreu: der Mist geht auf den Haufen.
-        var dirty=Herd();var pasture=V.S.Pasture;int extra=Pasture.DirtyGrams*dirty.Animals.Count+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze.
+        var dirty=Herd();var pasture=V.S.Pasture;int extra=dirty.DirtyLimit+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze, für Schafe und Ziegen 4 kg je Tier.
         if(extra>0){dirty.Dung+=extra;pasture.DungMade+=extra;}  // ↳ Als angefallener Mist gebucht, die Bilanz bleibt geschlossen.
         int dung=dirty.Dung,heap=pasture.HeapGrams;  // ↳ Mengen vor dem Ausmisten.
         Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");Must(Ui.FoldAlarm(Herd()),$"Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger {Herd().Short}, Durst {Herd().Thirst}");  // ↳ Fenster mit verschmutzter Einstreu, Schmutz allein zählt als dringend.
@@ -226,7 +226,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
+        GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle, Garn und Kuhmilch · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
             $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Morgenrunde und Flächengießen lassen das Tränkenwasser, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
             $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.

@@ -26,7 +26,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             "terrace"=>(stock & int.MaxValue)%12,  // ↳ Für "terrace" gilt (stock & int.MaxValue)%12
             "border"=>(stock & int.MaxValue)%12,  // ↳ Für "border" gilt (stock & int.MaxValue)%12
             "shed"=>Math.Clamp(stock,1,27),  // ↳ Für "shed" gilt den begrenzten Wert aus (stock,1,27)
-            Pasture.Kind=>Math.Clamp(stock,0,24),  // ↳ Offenstall: Schafe × 5 + Ziegen, siehe FoldModel.cs.
+            Pasture.Kind=>Math.Clamp(stock,0,FoldValve*2-1),  // ↳ Offenstall: Schafe × 5 + Ziegen + Rinder × 25, Weidetränke + 75, also 0 bis 149, siehe FoldModel.cs.
             _=>0  // ↳ Für _ gilt 0
         };  // ↳ Ende von Model
         if(!cache.TryGetValue((kind,variation),out var mesh)){  // ↳ Führt den Zweig aus, wenn !cache.TryGetValue((kind,variation),out…
@@ -48,7 +48,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case Smokery.Kind: b.Smokehouse();break;  // ↳ Räucherkammer aus SmokeModel.cs (BP-047.13).
                 case "kitchen": b.PreservingHouse();break;  // ↳ Behandelt den Wert "kitchen"
                 case "well": b.Well();break;  // ↳ Behandelt den Wert "well"
-                case Pasture.Kind: b.Fold(variation/5,variation%5);break;  // ↳ Offenstall mit seinen Tieren aus FoldModel.cs.
+                case Pasture.Kind: b.Fold(variation%FoldValve%FoldCow/5,variation%5,variation%FoldValve/FoldCow,variation>=FoldValve);break;  // ↳ Offenstall mit Schafen, Ziegen, Rindern und Tränke aus FoldModel.cs (BP-051.03).
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
                 case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.

@@ -82,6 +82,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
         yield return ("bau."+Smokery.Kind,Smoke,"Räucherkammer bauen und räuchern");  // ↳ Planung, Bau, erster Gang und Laden (BP-047.13).
         foreach(var g in Smokery.Goods)yield return ("ware."+g.Key,Smoke,"Räuchern "+g.Name);  // ↳ Fisch einlagern, räuchern, Frist, Verkauf und Laden je Räucherware.
         foreach(var b in db.Breeds.Values)yield return (b.Card,Breeds,"Rasse "+b.Name);  // ↳ Kauf, Versorgung, Erzeugnis, Wesen, Nachzucht oder Wintermilch und Laden je Rasse.
+        foreach(var id in new[]{"tier.rind","netz.trog","ware."+Pasture.CowMilk})yield return (id,Breeds,"Hausrind an der Weidetränke");  // ↳ Weidetränke bauen, Kuh kaufen, tränken, melken, Kuhmilch einlagern und Laden (BP-051.03).
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

@@ -88,7 +88,8 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         var p=v.S.Pasture!;var h=v.HerdAt(id)!;  // ↳ Weidetierhaltung und Tiergruppe.
         Check(v.F.Money==2000-148&&p.Since==v.F.Day&&h.Trough==Pasture.TroughLitres&&h.Animals.Count==0&&p.Loft==Pasture.LoftGrams,"Offenstall gebaut");  // ↳ Erstfüllung der Tränke und ein Heuboden.
         Check(v.ViewFold(id) is {Cells:>40,Grass:>0} view&&view.HayDays==-1,"Weidefläche");  // ↳ Freie Wiese im Umkreis, ohne Tiere kein Heubedarf.
-        Check(Problem(v,id,"pas_buy","rind")=="Unbekanntes Weidetier."&&Problem(v,id,"pas_care")=="Der Offenstall steht leer.","Ohne Tiere");  // ↳ Rinder fehlen noch, Pflege braucht Tiere.
+        Check(Problem(v,id,"pas_buy","pferd")=="Unbekanntes Weidetier."&&Problem(v,id,"pas_buy","rind")=="Hausrind trinkt an heißen Tagen bis zu 50 l. Baue zuerst eine Weidetränke."&&  // ↳ Pferde gibt es nicht, Rinder erst mit Weidetränke (BP-051.03).
+            Problem(v,id,"pas_care")=="Der Offenstall steht leer.","Ohne Tiere");  // ↳ Pflege braucht Tiere.
         decimal before=v.F.Money;  // ↳ Kasse vor dem Kauf.
         var quote=v.PreviewHerding(id,"pas_buy","schaf");  // ↳ Vorschau des Kaufs.
         Do(v.Herding(id,"pas_buy","schaf"));  // ↳ Vorgemerkt, bezahlt wird erst am Stall.

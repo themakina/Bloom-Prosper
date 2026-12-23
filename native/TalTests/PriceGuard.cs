@@ -586,12 +586,16 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     // Arbeit auf zwei geladenen Kopien führt zum selben Hof, Tiere, Heu, Lab und Salz sowie Kultur und Gläser werden genau
     // einmal bezahlt. Ware entsteht nur aus Schur und Melken und wandelt sich beim Spinnen, Käsen und Joghurt im festen
     // Verhältnis, Kompost nur aus reifem Mist. Eine Abgabe bringt kein Geld, und der Offenstall hat keinen Rückkauf.
-    static void Grazers(Probe p)  // ↳ Ein Offenstall mit Schaf und Ziege auf dem Vergleichshof.
+    // Rinder (BP-051.03) stehen in einem zweiten Offenstall mit Weidetränke: Die Weidetränke am ersten Stall verlässt die
+    // Kasse genau einmal, Kuhmilch entsteht nur beim Melken der Kuh.
+    static void Grazers(Probe p)  // ↳ Ein Offenstall mit Schaf und Ziege und einer mit Kuh auf dem Vergleichshof.
     {  // ↳ Beginn von Grazers.
         int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
         var v = Farm(day: 12);  // ↳ Der gewohnte Prüfhof mit 3.000 €, spät genug für reifen Mist.
         if (!Spot(c => v.Build(Pasture.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Offenstall");  // ↳ Ohne Stall keine Probe.
         int id = v.S.Sites.Last(x => x.Kind == Pasture.Kind).Id, home = v.Home.Id;  // ↳ Offenstall und Landhaus.
+        if (!Spot(c => v.Build(Pasture.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Rinderstall");  // ↳ Zweiter Offenstall für die Kuh (BP-051.03).
+        int byre = v.S.Sites.Last(x => x.Kind == Pasture.Kind).Id;  // ↳ Der Stall mit Weidetränke.
         void Run(string tool, string key = "", int grade = 0, int units = 0, int site = 0)  // ↳ Eine Arbeit über den regulären Befehl bis zum Ende.
         {  // ↳ Beginn von Run.
             var done = v.Herding(site == 0 ? id : site, tool, key, grade, units);  // ↳ Vormerken wie im Fenster.
@@ -599,17 +603,20 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Drain(v);  // ↳ Weg und Arbeit abschließen.
         }  // ↳ Ende von Run.
         Run("pas_buy", "schaf"); Run("pas_buy", "ziege"); Run("pas_hay", units: Pasture.MaxBales);  // ↳ Zwei Tiere und vier Ballen über die Arbeiten.
+        Run("pas_trough", site: byre); Run("pas_buy", "rind", site: byre);  // ↳ Weidetränke und Hauskuh im zweiten Stall, zwei Plätze bleiben frei.
         var herd = v.HerdAt(id)!; var pasture = v.S.Pasture!;  // ↳ Tiergruppe und Zähler.
         herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Vlies und Euter wie nach einigen Wochen.
         Run("pas_shear"); Run("pas_milk");  // ↳ Wolle und Milch für die Verarbeitung ins Lager.
         herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Erneut volles Vlies und Euter für die Proben.
+        v.HerdAt(byre)!.Animals[0].Udder = 6 * Pasture.MilkUnit;  // ↳ Sechs Liter im Euter der Kuh.
         herd.Dung += 9000; pasture.DungMade += 9000;  // ↳ Verschmutzte Einstreu, als angefallener Mist gebucht.
         pasture.Heap.Insert(0, new ManureLot(8000, v.F.Day - Pasture.RipeNights)); pasture.DungMade += 8000; pasture.DungMucked += 8000; pasture.HeapIn += 8000;  // ↳ Reifer Mist für zwei Kompostgaben.
         herd.Trough = 0; v = Load(Save(v));  // ↳ Leere Tränke, danach ein gültiger geladener Spielstand.
         int wool = v.S.Lots.Single(l => l.K == "wolle").Q, milk = v.S.Lots.Single(l => l.K == "milch").Q;  // ↳ Güte der Zutaten im Lager.
         int goat = v.HerdAt(id)!.Animals.Single(a => a.Kind == "ziege").Id;  // ↳ Die Ziege für die Abgabe.
         (string Name, string Tool, string Key, int Grade, int Units, int Site)[] works = [  // ↳ Alle Arbeiten mit Ziel und Angaben.
-            .. Pasture.Offers.Select(o => (o.Female + " kaufen", "pas_buy", o.Breed ?? o.Key, 0, 0, id)),  // ↳ Tierkäufe jeder Art und jeder Rasse aus rasse.json (BP-051.03), die Kopie hat noch zwei Plätze frei.
+            .. Pasture.Offers.Select(o => (o.Female + " kaufen", "pas_buy", o.Breed ?? o.Key, 0, 0, Pasture.Thirsty(o) ? byre : id)),  // ↳ Tierkäufe jeder Art und jeder Rasse aus rasse.json (BP-051.03), Rinder an der Weidetränke, beide Ställe haben zwei Plätze frei.
+            ("Weidetränke", "pas_trough", "", 0, 0, id), ("Kuh melken", "pas_milk", "", 0, 0, byre),  // ↳ Weidetränke am ersten Stall und Kuhmilch aus dem zweiten (BP-051.03).
             ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Heukauf.
             ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
             ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
@@ -636,8 +643,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         }  // ↳ Ende von Schleife.
         p.Bought++;  // ↳ Zählt den Rückkaufweg.
         if (v.Buyback(id).Ok) p.Note("P0 Offenstall hat einen Rückkauf", "Stall mit Tieren");  // ↳ Der Stall bringt beim Abbau kein Geld.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg des Rinderstalls.
+        if (v.Buyback(byre).Ok) p.Note("P0 Offenstall mit Weidetränke hat einen Rückkauf", "Stall mit Kuh");  // ↳ Auch die Weidetränke bringt kein Geld zurück (BP-051.03).
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
-            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
+            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Weidetränke, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken von Ziege und Kuh, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
     }  // ↳ Ende von Grazers.
 
     // Hühnerstall mit Haushuhn und Hühnerrassen (BP-051.03): Jeder Tierkauf läuft über den regulären Stallgang, bucht genau den

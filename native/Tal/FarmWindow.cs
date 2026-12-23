@@ -126,7 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(359,712,144,50,"Einkochküche   ·   124,00 €",()=>Plan("kitchen"),size:16);  // ↳ Name wie in der Liste darüber, so stehen alle fünf Baupläne gleich in zwei Zeilen (BP-105.06).
         Button(510,712,144,50,"Fischteich   ·   ab 82,50 €",()=>Plan("pond"),size:16,control:"Teich planen");  // ↳ Name und Preis wie bei den übrigen Bauplänen, der Preis gilt ab dem kleinsten Teich.
         Button(661,712,144,50,$"Bienenstand   ·   {Euro.Show(Spec.All["hive"].Price)}",()=>Plan("hive"),size:16,control:"Bienenstand planen");  // ↳ Imkerei (BP-052.01), das Volk kauft man am Stand.
-        Button(812,712,147,50,$"Offenstall   ·   {Euro.Show(Spec.All[Pasture.Kind].Price)}",()=>Plan(Pasture.Kind),size:16,control:"Offenstall planen");  // ↳ Weidetiere (BP-052.02), Schafe und Ziegen kauft man am Stall.
+        Button(812,712,147,50,$"Offenstall   ·   {Euro.Show(Spec.All[Pasture.Kind].Price)}",()=>Plan(Pasture.Kind),size:16,control:"Offenstall planen");  // ↳ Weidetiere (BP-052.02), Schafe, Ziegen und Rinder (BP-051.03) kauft man am Stall.
         Box(985,222,406,540,Pine,18);  // ↳ Ruft Box auf
         T("Heute im Blick",1011,265,350,28,Milk,false,true);  // ↳ Zeichnet den Text „Heute im Blick“
         int dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V.Game.Wet(t));  // ↳ Initialisiert dry mit F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V…

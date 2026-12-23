@@ -27,10 +27,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    // Warnung vor der Nacht. Hühner legen ohne Futter und Wasser keine Eier, Schafe und Ziegen verlieren Gesundheit (BP-052.02).
-    // Bis zum 22.12. nannte das Fenster nur die Eier, obwohl der Stallhinweis auch Offenställe zählt.
+    // Warnung vor der Nacht. Hühner legen ohne Futter und Wasser keine Eier, Weidetiere verlieren Gesundheit (BP-052.02).
+    // Bis zum 22.12. nannte das Fenster nur die Eier, obwohl der Stallhinweis auch Offenställe zählt. Seit den Rindern
+    // (BP-051.03) heißen Schafe, Ziegen und Rinder hier gemeinsam Weidetiere wie im Hofatlas.
     internal static string CareWarning(int stalls,int folds)=>(stalls==1?"In einem Stall":$"In {stalls} Ställen")+" fehlt Futter oder Wasser. Vor Mitternacht versorgen, "+  // ↳ Anzahl der Ställe, ein einzelner in der Einzahl.
-        (folds<=0?"damit die Hühner Eier legen.":folds>=stalls?"sonst verlieren Schafe und Ziegen Gesundheit.":"damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.");  // ↳ Folge je nachdem, ob Hühnerställe, Offenställe oder beide betroffen sind.
+        (folds<=0?"damit die Hühner Eier legen.":folds>=stalls?"sonst verlieren die Weidetiere Gesundheit.":"damit die Hühner Eier legen und die Weidetiere gesund bleiben.");  // ↳ Folge je nachdem, ob Hühnerställe, Offenställe oder beide betroffen sind.
     // Warnung vor der Nacht für Bienenstände, deren Vorrat nicht für die Zehrung reicht (BP-052.01). Bis zum 22.12. nannte
     // das Fenster hungernde Bienen nicht, ein spät im Herbst gekauftes Volk verhungerte so im Winter ohne Hinweis.
     internal static string HiveWarning(int hives)=>hives==1?  // ↳ Ein Stand in der Einzahl.
@@ -93,7 +94,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string info=busy?"Warte, bis die laufenden Arbeiten abgeschlossen sind.":plan==null?  // ↳ Initialisiert info mit je nach busy entweder "Warte, bis die… oder plan==null? "Die…
             "Die Zeit reicht für den Heimweg und die Ruhe nicht aus. Wähle eine spätere Uhrzeit oder morgen.":  // ↳ Ergänzt den Wert für info
             !App.Tomorrow?"Kurze Ruhe am selben Tag. Erst um Mitternacht wachsen Pflanzen und die Tagesbilanz wird gebucht.":  // ↳ Ergänzt den Wert für info
-            MissingCare>0?CareWarning(MissingCare,V.FoldsShort):  // ↳ Unversorgte Ställe mit der Folge für Hühner, Schafe und Ziegen.
+            MissingCare>0?CareWarning(MissingCare,V.FoldsShort):  // ↳ Unversorgte Ställe mit der Folge für Hühner und Weidetiere.
             V.HivesShort>0?HiveWarning(V.HivesShort):  // ↳ Danach Bienen, deren Vorrat nicht für die Nacht reicht.
             due>0?$"Bei gleichem Bestand verderben um Mitternacht {due} Stück. Davon kommen {forecast.Recovered} in die Sammelbox.":  // ↳ Verknüpft die Teilausdrücke mit >
             forecast.Saved>0?$"Die Kühlung verlängert heute die Haltbarkeit von {forecast.Saved} Stück. Stromkosten für alle Kühlorte zusammen {Euro.Show(forecast.Cost)}.":  // ↳ Verknüpft die Teilausdrücke mit >
