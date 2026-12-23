@@ -182,6 +182,9 @@ public static class YearRaceTests  // ↳ Bündelt die Proben des Jahresvergleic
         Check(world.Neighbours.Any(f=>f.Firm!.Years[0].Units>0)&&world.Race(1)==null&&world.RaceYears.Count==0&&world.YearLine()==""&&  // ↳ Teiljahr ohne Vergleich.
             world.RaceNote()=="Der Talbote vergleicht die Höfe am ersten Morgen jedes neuen Jahres, zum ersten Mal am ersten Morgen von Jahr 3.","Nach früheren Lieferungen kein Vergleich des angebrochenen Jahres");  // ↳ Erklärung.
         Check(world.S.Intelligence!.HomeYears!.Single().Year==1&&!world.Notices.Any(n=>n.Text.StartsWith("Jahresvergleich",StringComparison.Ordinal)),"Dein Jahr 1 gespeichert, aber keine Meldung");  // ↳ Ohne Vergleich keine Meldung.
+        var firm=world.Neighbours[0].Firm!;var founded=firm.Years[0];firm.Years[0]=founded with{Units=0,Earned=0,Spent=0,Costs=0};  // ↳ Nur der erste Hof ohne frühere Lieferungen, nur gelesen.
+        Check(world.RaceNote().EndsWith("zum ersten Mal am ersten Morgen von Jahr 3.",StringComparison.Ordinal),"Die Erklärung richtet sich nach allen drei Betriebsbüchern");  // ↳ Die beiden anderen fehlen noch.
+        firm.Years[0]=founded;  // ↳ Zurück zum gespielten Stand.
         Nights(world,57,"Erster Morgen von Jahr 3");  // ↳ Erstes volles Jahr.
         Check(world.Race(2) is {From:29,To:56}&&world.RaceYears.SequenceEqual([2])&&world.YearLine().StartsWith("Jahresvergleich · Jahr 2 ",StringComparison.Ordinal),"Erstes volles Jahr wird verglichen");  // ↳ Danach wie gewohnt.
         return "Börse mitten im Jahr ohne frühere Lieferungen vergleicht das Jahr, nach Lieferungen unter Bloom World erst das nächste volle Jahr";  // ↳ Für die Ergebniszeile.
