@@ -159,12 +159,16 @@
 094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv
 094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
+094 063 068|Kern|native/TalCore|JuryVerdicts Jury.psv
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
 014 094 045 068|Kern|native/TalCore|BuildFees
 087 091|Kern|native/TalCore|Edition
+087 058 065 093|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
+087|Kerntest|native/TalTests|NewsTests
+087|Clienttest|native/Tal|NewsChecks
 071 005 068 066|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
 047 044 048 068 103|Kern|native/TalCore|PondCare
@@ -235,6 +239,7 @@
 094 090|Kerntest|native/TalTests|StoryTests
 094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
+094|Kerntest|native/TalTests|JuryTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests

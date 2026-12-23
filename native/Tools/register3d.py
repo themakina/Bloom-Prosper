@@ -2060,7 +2060,7 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
 # TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem Sammellauf 23.
-LOG.update(Anlasskern="Sammlung23-Linux", Anlassspiel="Sammlung23-Linux")  # ↳ Beide Arten aus dem Sammellauf 23.
+LOG.update(Anlasskern="Cafeanlaesse-Linux", Anlassspiel="Cafeanlaesse-Linux")  # ↳ Beide Arten aus dem Lauf mit den Sätzen des Cafés ohne fertige Terrasse.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2109,6 +2109,24 @@ EVIDENCE.update(Hausbaukern="Räume aus geschlossenen Umrissen mit gemeinsamer W
                 Hausbauspiel="Verweis am Landhaus auch bei 120 % Schrift, Raum, Tür und Fenster mit der Maus, Esc im Zug, Strg + Z und Wiederholen, Beläge nach Art und Farbton für Raum und Fassade, falsche Seite ohne Wirkung, Vorschau offen, mit Dach und mit tiefen Wänden, Bau mit Buchung und Treffer in der Welt, Umbau am Eigenheim, Entwurf behalten und verworfen, Laden, Hofsuche, F1 und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
                 Fensterhilfekern="Fünfzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, dazu die Ego-Ansicht mit eigenem Thema auf beiden Höfen, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Der Hausbau ist das fünfzehnte Thema mit Fenster, die Ego-Ansicht behält ihr eigenes ohne Fenster.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe")  # ↳ Fünfzehn Fenster mit eigenem Thema, dazu die Ego-Ansicht.
+
+# BP-094.20: Urteile der Jury bei der Dorfschau. Zu jeder Wertung ein Befund und ein Urteil aus TalCore/Jury.psv, fest je Hof,
+# Schautag und Klasse. Kern und Schauseite sind neue Arten auf dem eigenen Lauf.
+LOG.update(Jurykern="Jury-Linux", Juryspiel="Jury-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+PROBE_TYPES.update(Jurykern="Kern", Juryspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige auf der Schauseite.
+EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindestens drei Befunde und drei Urteile, jede Zeile erreichbar, Versprechen mit Medaille und Hebel nachgerechnet, "
+                "Verteilung genau nach Gewicht, erste Wertung ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Juryspiel="Einreichen in allen sieben Klassen über die Schauseite mit dem Absatz des Kerns unter der Wertung, Blättern ohne Buchung, nach dem Laden gleich, "
+                "alle möglichen Absätze in drei Zeilen im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# BP-087.01: Nachrichten aus dem Dorf im Talboten. 158 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
+# und Wetter, fest je Hof und Tag, nur in einer freien Zeile. Kern und Talbote sind neue Arten auf dem eigenen Lauf.
+LOG.update(Dorfnachrichtenkern="Dorfnachrichten-Linux", Dorfnachrichtenspiel="Dorfnachrichten-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
+EVIDENCE.update(Dorfnachrichtenkern="158 Sätze an acht Orten, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
+                "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorfnachrichtenspiel="Nachricht des Kerns im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
+                "alle 158 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

@@ -1482,3 +1482,7 @@ anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANL
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
 gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
 gedaechtnisspiel|Tal/MemoryBoard.cs|Tal/MemoryChecks.cs|Gedaechtnisspiel|OK ERINNERUNGEN FENSTER ·|MemoryChecks
+jury|TalCore/JuryVerdicts.cs|TalTests/JuryTests.cs|Jurykern|OK JURYURTEILE ·|Run
+juryspiel|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Juryspiel|OK URTEILE DER JURY 3D ·|JuryChecks
+dorfnachrichten|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Dorfnachrichtenkern|OK DORFNACHRICHTEN ·|Run
+dorfnachrichtenspiel|Tal/Operations.cs|Tal/NewsChecks.cs|Dorfnachrichtenspiel|OK DORFNACHRICHTEN IM TALBOTEN ·|NewsChecks

@@ -1,5 +1,52 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Nachrichten aus dem Dorf im Talboten
+
+[Spielcode c93e320d3bc8](https://github.com/themakina/Bloom-Prosper/commit/c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f) · [Prüfstand 5c8472fb889f](https://github.com/themakina/Bloom-Prosper/commit/5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfnachrichten-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfnachrichten-Linux.txt 'Nachrichten aus dem Dorf im Talboten (BP-087.01): 158 Sätze für Dorf und Umland nach Ort, Jahreszeit, Spieljahr und Wetter, feste Folge je Hof und Jahreszeit, nur in einer freien Zeile des Talboten, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-087.01 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Café-Anlässe ohne fertige Terrasse](#café-anlässe-ohne-fertige-terrasse). Er hat 1387 OK-Zeilen, zwei mehr als der Lauf davor mit 1385. Neu sind `OK DORFNACHRICHTEN` und `OK DORFNACHRICHTEN IM TALBOTEN`. Die übrigen Proben bleiben grün.
+
+- **Tabelle und Folge.** `OK DORFNACHRICHTEN` liest 158 Sätze an acht Orten. Jede Jahreszeit hat in jedem Jahr mindestens 31 Sätze ohne Wetter, jedes Jahr bringt eigene dazu, und jeder Satz erscheint auf 24 Höfen in den ersten drei Jahren. Kein Satz nennt Dorfleute, Termine des Dorfkalenders, Dorfschau, Dorfprojekte oder Zahlen. Innerhalb einer Jahreszeit wiederholt sich kein Satz ohne Wetter, Sätze des laufenden Jahres kommen früher. Bei Regen, Nebel und Schnee steht an 40 bis 60 % der Tage ein Satz zum Wetter, bei Sonne und Wolken nie.
+- **Talbote.** Dieselbe Probe spielt einen neuen Hof 80 Morgen lang. Die Nachricht steht genau dann unter Wetterlage, Jahreszeit und Termin, wenn eine Zeile frei ist, und keine Meldung zu Preis, Hofküche, Ernte oder Wetter fehlt. Sie stand an 32 von 80 Morgen. Lesen verbraucht keinen Zufallszug und ändert den Spielstand nicht, nach dem Laden stehen dieselbe Nachricht und dieselbe Ausgabe. Ein Hof ohne Dorfplatz bekommt keine Nachricht.
+- **Bedienung.** `OK DORFNACHRICHTEN IM TALBOTEN` öffnet den Talboten an einem Morgen mit Nachricht. Sie steht in zwei Zeilen ohne Überlagerung, die Anzeige bucht nichts, nach dem Laden steht dieselbe Nachricht, und jeder der 158 Sätze passt mit Ort in zwei Zeilen der Spalte.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Café-Anlässe ohne fertige Terrasse
+
+[Spielcode 98482ed25679](https://github.com/themakina/Bloom-Prosper/commit/98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5) · [Prüfstand ae18f1912f5b](https://github.com/themakina/Bloom-Prosper/commit/ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464) · [Vollständiger Prüflauf unter Linux](Tests31/Cafeanlaesse-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Cafeanlaesse-Linux.txt 'Anlässe der Anfragen (BP-065.30): das Wiesencafé erzählt im zweiten Jahr von Ausflüglern statt von einer fertigen Terrasse, weil die Terrasse ein Dorfprojekt ist, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-065.30 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Urteile der Jury bei der Dorfschau](#urteile-der-jury-bei-der-dorfschau). Er hat 1385 OK-Zeilen, so viele wie der Lauf davor mit 1385. Neue Prüfzeilen gibt es nicht.
+
+- **Sätze des Cafés.** Acht Anlässe des Wiesencafés im zweiten Jahr sprachen von der neuen Terrasse. Seit die Terrasse am Café als Dorfprojekt geplant ist ([PR 266](https://github.com/themakina/Bloom-Prosper/pull/266)), erzählen sie von Ausflüglern am Wochenende, etwa „Ausflügler bestellen im Café gern einen Obstteller.“ Waren, Jahreszeiten, Jahre und Gewichte bleiben gleich.
+- **Proben.** `OK ANLÄSSE DER ANFRAGEN` findet weiterhin 167 erreichbare Anlässe mit mindestens drei Sätzen je Ware und Jahreszeit, `OK ANLÄSSE IM DORFHANDEL` alle 167 in einer Zeile der Karte.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Urteile der Jury bei der Dorfschau
+
+[Spielcode 48cd9b31b7ad](https://github.com/themakina/Bloom-Prosper/commit/48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5) · [Prüfstand 0651aa2749ef](https://github.com/themakina/Bloom-Prosper/commit/0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746) · [Vollständiger Prüflauf unter Linux](Tests31/Jury-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Jury-Linux.txt 'Urteile der Jury bei der Dorfschau (BP-094.20): 262 Sätze für Befund und Urteil je Ware, Klasse und Wertung, feste Wahl je Schautag und Klasse, Anzeige auf der Schauseite nach dem Einreichen, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.20 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Anlässe der Anfragen](#anlässe-der-anfragen). Er hat 1385 OK-Zeilen, zwei mehr als der Lauf davor mit 1383. Neu sind `OK JURYURTEILE` und `OK URTEILE DER JURY 3D`. Die übrigen Proben bleiben grün.
+
+- **Tabelle und Wahl.** `OK JURYURTEILE` liest 262 Sätze, 207 Befunde und 55 Urteile. Für jede der 124 Waren der sieben Schauklassen rechnet die Probe jede erreichbare Wertung durch: Güte B bis Premium, Frische von 1 bis 100 %, Saison, wenn die Ware eine hat, und benannte Sorte. Je Ware und Wertung stehen mindestens drei Befunde, davon einer zu Ware oder Klasse, und drei Urteile zur Wahl, jede Zeile kommt vor. Ein Satz mit Medaille und Hebel hält sein Versprechen: Wäre nur dieser Teil besser, gäbe es die nächste Medaille. Die Wahl trifft jeden Satz genau so oft wie sein Gewicht.
+- **Erste Wertung.** Dieselbe Probe reicht frische Radieschen in Premium ein und liest das Urteil. Der Spielstand bleibt bytegleich, nach dem Laden steht derselbe Absatz. Über 400 Schautage erscheint jeder passende Befund und jedes passende Urteil.
+- **Bedienung.** `OK URTEILE DER JURY 3D` reicht am ersten Schautag in allen sieben Klassen über die Seite ein und findet unter jeder Wertung den Absatz des Kerns. Blättern bucht nichts, nach dem Laden steht derselbe Absatz, und jeder mögliche Absatz passt in drei Zeilen. Die Schauproben mit Gasthausbrief bleiben grün, der Brief steht jetzt unter dem Urteil.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 25 mit Erinnerungen im Tal, Kurzhilfe im Fenster, eigenem Haus und Hoftor der Nachbarhöfe
 
 [Spielcode b9ebca15fb47](https://github.com/themakina/Bloom-Prosper/commit/b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07) · [Prüfstand 364db268c6f1](https://github.com/themakina/Bloom-Prosper/commit/364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung25-Linux.txt)

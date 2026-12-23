@@ -1,0 +1,197 @@
+# Nachrichten aus dem Dorf im Talboten (BP-087.01). Felder durch | getrennt, Kommentare mit #.
+# Ort|Jahreszeiten|ab Jahr|Wetter|Nachricht
+# Ort: Dorfplatz, Gasthof, Wiesencafé, Mühle, Wochenmarkt, Talbach, Talwald oder Talhang. Er steht im Talboten vor „ · “,
+#   der Satz nennt ihn deshalb nicht noch einmal.
+# Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt, * für alle.
+# ab Jahr: 1, 2 oder 3. Ab diesem Jahr kann die Nachricht kommen, frühere Nachrichten bleiben im Spiel. Nachrichten des
+#   laufenden Jahres kommen in jeder Jahreszeit früher an die Reihe, ab dem vierten Jahr die des dritten. Sätze ab dem
+#   zweiten Jahr gelten auch in allen späteren Jahren und nennen deshalb nichts als neu.
+# Wetter: * für jedes Wetter oder rain, mist, snow. Regen gibt es nicht im Winter, Schnee nur im Winter. An etwa jedem
+#   zweiten Tag mit passendem Wetter kommt eine Wetternachricht.
+# Nachricht: ein ganzer Satz von 24 bis 62 Zeichen ohne Namen der Dorfleute, ohne Preise und ohne Verkäufe.
+# Die Sätze folgen dem Tagesablauf im Dorf (BP-058.18), den Funden im Umland (BP-093) und den Anlässen der Anfragen
+# (BP-065.30): im zweiten Jahr Mühlenladen, Saal, zweiter Stand und Ausflügler im Café, im dritten Gäste von auswärts.
+# Feste, Markttag und Wanderhändler des Dorfkalenders, Dorfprojekte, Nachbarhöfe und die Dorfschau kommen hier nicht vor,
+# sie haben eigene Zeilen. Jede Jahreszeit braucht in jedem Jahr mindestens 28 Nachrichten ohne Wetter, das prüft
+# Tal.Tests --dorfnachrichten.
+
+# Dorfplatz: das Leben im Dorf nach Jahreszeit.
+Dorfplatz|0|1|*|Nach dem Winter sitzen die Nachbarn abends wieder draußen.
+Dorfplatz|0|1|*|Im Dorf wird gekehrt und gelüftet, der Frühjahrsputz ist da.
+Dorfplatz|0|1|*|Alle reden über die ersten Saaten im Tal.
+Dorfplatz|0|1|*|In vielen Fenstern hängen bunt bemalte Eier.
+Dorfplatz|1|1|*|An warmen Abenden bleibt das halbe Dorf lange draußen.
+Dorfplatz|1|1|*|Mittags ist es still, wer kann, sucht den Schatten.
+Dorfplatz|1|1|*|Ferienkinder aus der Stadt besuchen ihre Großeltern im Dorf.
+Dorfplatz|1|1|*|Es riecht nach frisch gemähtem Gras von den Wiesen.
+Dorfplatz|2|1|*|Der Wind treibt das erste Laub über den Platz.
+Dorfplatz|2|1|*|Im Dorf riecht es nach Holzfeuer und frischem Apfelmost.
+Dorfplatz|2|1|*|Die Nachbarn helfen einander beim Einlagern der Vorräte.
+Dorfplatz|2|1|*|Alle reden über die Ernte des Jahres.
+Dorfplatz|3|1|*|Im Dorf wird Holz gehackt und gestapelt, die Öfen brennen.
+Dorfplatz|3|1|*|In den Fenstern hängen Sterne aus Stroh und Papier.
+Dorfplatz|3|1|*|An den langen Abenden tauschen die Nachbarn Rezepte aus.
+Dorfplatz|3|1|*|Auf den Wegen wird gestreut, damit niemand ausrutscht.
+Dorfplatz|3|1|*|Wer kann, bleibt drinnen, die Straßen sind früh leer.
+Dorfplatz|*|1|*|Im Dorf grüßt man sich, auch Neue sind schnell bekannt.
+Dorfplatz|*|1|*|Man erzählt sich, was gestern im Tal los war.
+Dorfplatz|*|1|*|Die Nachbarn fragen, wie es draußen auf dem Hof läuft.
+Dorfplatz|*|2|*|Am Mühlenladen und im Saal ist am Wochenende viel los.
+Dorfplatz|*|3|*|Immer öfter fragen Gäste von auswärts nach dem Weg.
+
+# Gasthof: im ersten Jahr Küche und Stammtisch, im zweiten der Saal, im dritten Gäste von auswärts. Mittags bedient der
+# Gasthof vor der Tür, abends auch, nur bei Regen und Schnee bleiben die Abendgäste drinnen.
+Gasthof|0|1|*|Die Küche kocht wieder mit Bärlauch aus dem Talwald.
+Gasthof|0|1|*|Mittags gibt es Löwenzahnsalat vom Südhang.
+Gasthof|0 1|1|*|Auf der Karte steht Forelle aus dem Talbach.
+Gasthof|1|1|*|Abends wird vor der Tür gegrillt, die Tische sind voll.
+Gasthof|1|1|*|Abends tagt der Stammtisch draußen vor der Tür.
+Gasthof|2|1|*|Auf der Karte stehen Pilze aus dem Talwald mit Knödeln.
+Gasthof|2|1|*|In der Gaststube wird wieder eingeheizt, die Abende sind kühl.
+Gasthof|2 3|1|*|In der Schonzeit kommt Barsch statt Forelle auf den Tisch.
+Gasthof|3|1|*|Mittags gibt es kräftige Eintöpfe gegen die Kälte.
+Gasthof|3|1|*|Am Stammtisch wird beim Kartenspiel übers Wetter gestritten.
+Gasthof|*|1|*|Jeden Morgen holt sich die Küche frische Ware am Marktstand.
+Gasthof|*|1|*|Die Tageskarte wird jeden Abend für morgen neu geschrieben.
+Gasthof|*|1|*|Morgens bringt die Mühle das Mehl für die Küche.
+Gasthof|*|2|*|Der Saal ist auf Wochen hinaus gebucht.
+Gasthof|*|2|*|Im Saal trifft sich einmal die Woche der Kegelverein.
+Gasthof|0|2|*|Im Saal feiert eine Familie aus dem Dorf eine Taufe.
+Gasthof|1|2|*|Wenn es draußen zu heiß ist, wird im kühlen Saal gefeiert.
+Gasthof|2|2|*|Im Saal probt jetzt eine Tanzgruppe aus dem Dorf.
+Gasthof|3|2|*|Im Saal bullert der Kachelofen, gefeiert wird bis spät.
+Gasthof|*|3|*|Ein Reiseführer empfiehlt die Küche des Hauses.
+Gasthof|*|3|*|Für Gäste von auswärts steht ein Tal-Menü auf der Karte.
+Gasthof|0|3|*|Wanderer aus der Stadt kehren mittags ein.
+Gasthof|1|3|*|Eine Reisegruppe hat für jede Sommerwoche Tische bestellt.
+Gasthof|2|3|*|Herbstwanderer füllen mittags die Tische vor der Tür.
+Gasthof|3|3|*|Gäste aus der Stadt wärmen sich nach dem Spaziergang auf.
+
+# Wiesencafé: im ersten Jahr Kuchen und Frühstück, im zweiten Ausflügler am Wochenende, im dritten Feiern für das Tal.
+# Bei trockenem Wetter bedient das Café vor der Tür, im Winter und bei Regen oder Schnee drinnen.
+Wiesencafé|0|1|*|Die ersten Erdbeerschnitten stehen auf der Kuchentheke.
+Wiesencafé|0|1|*|Die Tische stehen wieder draußen, wenn das Wetter hält.
+Wiesencafé|1|1|*|Mit Heidelbeeren aus dem Talwald werden Muffins gebacken.
+Wiesencafé|1|1|*|Bei Hitze sind Eiskaffee und Limonade am meisten gefragt.
+Wiesencafé|2|1|*|Auf der Kuchentheke stehen Apfel- und Zwetschgenkuchen.
+Wiesencafé|2|1|*|Es gibt Kuchen mit Holunderbeeren vom Talhang.
+Wiesencafé|3|1|*|In der warmen Stube gibt es heiße Schokolade und Stollen.
+Wiesencafé|3|1|*|Gebacken werden Plätzchen nach alten Rezepten aus dem Dorf.
+Wiesencafé|3|1|*|Durch die beschlagenen Scheiben leuchtet die Kuchentheke.
+Wiesencafé|*|1|*|Die neue Wochenkarte hängt im Fenster.
+Wiesencafé|*|1|*|Morgens bringt die Mühle das Mehl für die Kuchen.
+Wiesencafé|*|2|*|Am Wochenende backt das Café die doppelte Menge Kuchen.
+Wiesencafé|*|2|*|Am Wochenende kommen Ausflügler mit dem Rad vorbei.
+Wiesencafé|0|2|*|Das Frühstück für Gruppen ist bis in den Sommer ausgebucht.
+Wiesencafé|1|2|*|Ausflügler lassen sich hier die Wege im Tal erklären.
+Wiesencafé|2|2|*|Zum Honigkuchen gibt es jetzt heißen Tee.
+Wiesencafé|3|2|*|An kalten Tagen ist in der warmen Stube kaum ein Platz frei.
+Wiesencafé|*|3|*|Hochzeitspaare aus dem ganzen Tal feiern jetzt hier.
+Wiesencafé|1|3|*|Zum Jahrestag des Cafés bekommt jeder Gast ein Stück Kuchen.
+Wiesencafé|0|3|*|Gebacken wird jetzt auch für den Kindergarten im Nachbardorf.
+Wiesencafé|1|3|*|Kinder lernen hier, wie man Kräuterlimonade ansetzt.
+Wiesencafé|2|3|*|Für eine goldene Hochzeit wird eine lange Kaffeetafel gedeckt.
+Wiesencafé|3|3|*|Torten für Feiern im ganzen Tal kommen jetzt von hier.
+
+# Mühle: im ersten Jahr Mahlen und Körbe für Gäste, im Winter steht das Rad still, das Mehl kommt dann aus dem Vorrat.
+# Im zweiten der Mühlenladen, im dritten Backtag und Führungen.
+Mühle|0|1|*|Das Mühlrad dreht sich wieder, nach dem Winter wird gemahlen.
+Mühle|0|1|*|Der Mühlgraben ist frei geräumt, das Rad läuft ruhig.
+Mühle|1|1|*|Wanderer machen Rast und füllen ihre Flaschen auf.
+Mühle|1|1|*|Im Sommer läuft das Mühlrad schon am frühen Morgen.
+Mühle|2|1|*|Das neue Korn wird gemahlen, die Säcke stapeln sich.
+Mühle|2|1|*|Im Keller wird der Wintervorrat eingelagert.
+Mühle|3|1|*|Das Mühlrad ruht, in der Werkstatt entstehen Holzlöffel.
+Mühle|3|1|*|Über den Winter wird das Mühlrad nachgesehen und geschmiert.
+Mühle|*|1|*|Jeden Morgen geht Mehl zu Gasthof, Café und Marktstand.
+Mühle|*|1|*|Für Gäste werden Körbe mit Brot und Ware aus dem Tal gepackt.
+Mühle|*|2|*|Im Mühlenladen gibt es Mehl, Brot und Gläser aus dem Tal.
+Mühle|*|2|*|Am Wochenende hat der Mühlenladen bis zum Abend auf.
+Mühle|0|2|*|Am Mühlenladen machen die ersten Radfahrer des Jahres Rast.
+Mühle|1|2|*|Vor dem Mühlenladen stehen Bänke für Radfahrer im Schatten.
+Mühle|2|2|*|Im Mühlenladen gibt es Kisten mit Gemüse für die Woche.
+Mühle|3|2|*|Über den Winter gibt es im Mühlenladen Mehl aus dem Vorrat.
+Mühle|*|3|*|Zum Backtag duftet es im ganzen Dorf nach frischem Brot.
+Mühle|*|3|*|Aus dem Steinofen kommt jetzt Brot für das ganze Dorf.
+Mühle|0|3|*|Schulklassen sehen hier, wie aus Korn Mehl wird.
+Mühle|1|3|*|Bei Führungen wird Gästen das alte Mahlwerk erklärt.
+Mühle|2|3|*|Zum Backtag bringen Nachbarn ihren eigenen Teig mit.
+Mühle|3|3|*|Zum Jahresende werden Körbe für die Stammkunden gepackt.
+
+# Wochenmarkt: im ersten Jahr der Stand am Vormittag, im Winter und bei Schnee später auf und früher zu, bei Regen früher
+# zu. Im zweiten ein zweiter Stand, im dritten Kundschaft von auswärts.
+Wochenmarkt|0|1|*|Es gibt die ersten Kräuter und frischen Salat.
+Wochenmarkt|0|1|*|Der Stand ist früh aufgebaut, der Frühling lockt Kundschaft.
+Wochenmarkt|1|1|*|Im Sommer baut der Stand früh auf, bevor es heiß wird.
+Wochenmarkt|1|1|*|Am Stand duftet es nach Lavendel und Kräutern.
+Wochenmarkt|2|1|*|Kürbisse und Äpfel liegen in großen Kisten.
+Wochenmarkt|2|1|*|Pilze aus dem Talwald gibt es, solange sie reichen.
+Wochenmarkt|3|1|*|Im Winter öffnet der Stand später und schließt früher.
+Wochenmarkt|3|1|*|Es gibt Schlehen und Hagebutten aus dem Tal.
+Wochenmarkt|*|1|*|Wer früh kommt, findet die schönste Ware.
+Wochenmarkt|*|1|*|Jeden Morgen wird die Auslage neu sortiert.
+Wochenmarkt|*|2|*|Am zweiten Stand gibt es Blumen und Gläser aus dem Tal.
+Wochenmarkt|*|2|*|Am zweiten Stand trifft sich einmal die Woche die Strickrunde.
+Wochenmarkt|0|2|*|Am zweiten Stand gibt es die ersten Sträuße der Saison.
+Wochenmarkt|1|2|*|Am Imkertisch stehen Waben und frischer Honig.
+Wochenmarkt|2|2|*|Am zweiten Stand gibt es Eingemachtes für den Winter.
+Wochenmarkt|3|2|*|Am zweiten Stand gibt es im Winter Kerzen und Wollsocken.
+Wochenmarkt|*|3|*|Inzwischen kommen Kunden aus den Nachbardörfern.
+Wochenmarkt|*|3|*|Ware aus dem Tal hat in der Stadt einen guten Namen.
+Wochenmarkt|0|3|*|Kisten mit Frühlingsware gehen jetzt bis in die Stadt.
+Wochenmarkt|1|3|*|Radwanderer halten am Stand für eine Brotzeit.
+Wochenmarkt|2|3|*|Zur Erntezeit kommen Busse mit Gästen aus der Stadt.
+Wochenmarkt|3|3|*|Auch im Winter kommen Kunden aus den Nachbardörfern.
+
+# Talbach: Bachforellen im Frühling und Sommer, Schonzeit im Herbst und Winter, Flussbarsche das ganze Jahr.
+Talbach|0|1|*|Die Bachforellen stehen wieder im flachen Wasser am Ufer.
+Talbach|0|1|*|Das Schmelzwasser ist abgelaufen, das Wasser ist wieder klar.
+Talbach|1|1|*|Kinder bauen kleine Dämme aus Kieseln.
+Talbach|1|1|*|Am Wasser ist es auch an heißen Tagen angenehm kühl.
+Talbach|2|1|*|Für die Forellen beginnt die Schonzeit, Barsche beißen weiter.
+Talbach|2|1|*|Am Ufer färben sich die Erlen gelb.
+Talbach|3|1|*|Am Ufer bildet sich nachts dünnes Eis.
+Talbach|3|1|*|Auch im Winter beißen die Barsche, nur seltener.
+
+# Talwald: Bärlauch im Frühling, Heidelbeeren im Sommer, Maronenpilze im Herbst, Schlehen im Winter.
+Talwald|0|1|*|Es riecht nach Bärlauch, die ersten Blätter sind da.
+Talwald|0|1|*|Die Buchen treiben aus, der Wald wird grün.
+Talwald|1|1|*|Die Heidelbeersträucher hängen voller Beeren.
+Talwald|1|1|*|Im Schatten der Bäume bleibt es auch mittags kühl.
+Talwald|2|1|*|Es ist Pilzzeit, am Fichtenrand stehen Maronen.
+Talwald|2|1|*|Das Laub fällt, die Wege sind bunt bedeckt.
+Talwald|3|1|*|Nach dem ersten Frost schmecken die Schlehen milder.
+Talwald|3|1|*|Morgens sieht man die Spuren der Rehe.
+
+# Talhang: Löwenzahn im Frühling, Holunderblüten im Sommer, Holunderbeeren im Herbst, Hagebutten im Winter.
+Talhang|0|1|*|Der Löwenzahn blüht, der ganze Hang leuchtet gelb.
+Talhang|0|1|*|Die ersten Bienen summen über den Blüten.
+Talhang|1|1|*|Der Holunder blüht, die Dolden duften weit.
+Talhang|1|1|*|An warmen Abenden zirpen die Grillen.
+Talhang|2|1|*|Die Holunderbeeren hängen schwer und dunkel.
+Talhang|2|1|*|Die Drachen der Kinder steigen im Herbstwind.
+Talhang|3|1|*|Die Hagebutten leuchten rot an den Wildrosen.
+Talhang|3|1|*|Vom kahlen Hang sieht man jetzt weit ins Tal hinein.
+
+# Wetter: Regen verkürzt den Stand und holt Abendgäste und Café nach drinnen, im Winter fällt Schnee, Nebel zu jeder
+# Jahreszeit. Nach Regen und bei Nebel stehen mehr Pilze, nasse Heidelbeeren erreichen keine Premiumgüte (BP-093).
+Wiesencafé|0 1 2|1|rain|Bei Regen rücken die Gäste drinnen zusammen.
+Wochenmarkt|0 1 2|1|rain|Wegen des Regens baut der Stand heute früher ab.
+Gasthof|0 1 2|1|rain|Bei Regen bleiben die Abendgäste in der Gaststube.
+Dorfplatz|0 1|1|rain|Im Regen eilen alle mit Schirm und Korb über den Platz.
+Mühle|0 1 2|1|rain|Der Regen füllt den Mühlgraben, das Rad läuft kräftig.
+Talwald|1|1|rain|Nach dem Regen sind die Heidelbeeren nass und weich.
+Talwald|2|1|rain|Nach dem Regen stehen am Fichtenrand mehr Pilze.
+Talbach|0 2|1|rain|Bei diesem Regen ist am Ufer kaum jemand unterwegs.
+Dorfplatz|2|1|rain|Herbstregen prasselt aufs Pflaster, überall brennt Licht.
+Dorfplatz|3|1|snow|Frischer Schnee, die Kinder bauen Schneemänner.
+Talhang|3|1|snow|Bei Neuschnee wird am Hang gerodelt.
+Wochenmarkt|3|1|snow|Bei Schnee steht der Stand nur kurz, die Auslage ist klein.
+Gasthof|3|1|snow|Bei Schnee sitzen die Abendgäste am Kachelofen.
+Mühle|3|1|snow|Das stille Mühlrad trägt eine dicke Haube aus Schnee.
+Talwald|3|1|snow|Der Wald liegt still unter einer Decke aus Schnee.
+Talbach|*|1|mist|Morgennebel liegt über dem Wasser, bis die Sonne durchkommt.
+Dorfplatz|*|1|mist|Im Morgennebel sieht man kaum die andere Seite des Platzes.
+Talwald|0 1|1|mist|Im Nebel hört man nur die Vögel.
+Talwald|2|1|mist|Bei Nebel stehen am Fichtenrand mehr Pilze als sonst.
+Wochenmarkt|*|1|mist|Im Nebel brennt morgens eine Laterne am Stand.
