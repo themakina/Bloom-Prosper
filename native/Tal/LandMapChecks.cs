@@ -112,6 +112,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Landkarte.
         Must(Ui.HasAction("Landkarte"),"Verweis im Umland");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Unten im Fenster.
         Hit("Landkarte");yield return 0;yield return 0;  // ↳ Zur Landkarte.
         Must(Panel=="karte","Umland führt zur Landkarte");  // ↳ Großes Fenster.
+        // Unter der Landkarte steht wie unter jedem großen Fenster der ruhige Hilfestreifen. Bisher lag das Hinweisband über dem Fensterkopf.
+        Must(Ui.WindowCard() is {} map&&Ui.ActionArea("Kontexthilfe").Position.Y>=map.End.Y,"Hilfestreifen unter der Landkarte · "+Ui.ActionArea("Kontexthilfe"));  // ↳ Die Hilfe beginnt unterhalb der Fensterkarte.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Menü, Zoom, Wahl und Verweise legen nichts an.
 

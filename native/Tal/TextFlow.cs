@@ -20,6 +20,18 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         (char.IsAsciiDigit(before[^1])&&word is "×"||before[^1]=='×'&&char.IsAsciiDigit(word[0]));  // ↳ Zahl vor dem Malzeichen oder Zahl dahinter.
     // Eine Einheit hängt an der vorigen Zahl, wenn diese mit einer Ziffer endet: „+12 %“, „(21 °C“, „1.200 €“. Dazu kommen Maße mit Malzeichen.
     internal static bool Glued(string before,string word)=>before.Length>0&&char.IsAsciiDigit(before[^1])&&UnitWord(word)||Times(before,word);  // ↳ Nur direkt aufeinanderfolgende Wörter.
+    // Versalzeilen wie die Ortszeile großer Fenster und die Kopfzeile der Seitenfenster stehen in Großbuchstaben. Ein Einheitenzeichen
+    // hinter einer Zahl behält seine Schreibweise: „Beet 294 / 4 m²“ wird „BEET 294 / 4 m²“ statt „4 M²“, „12 kg“ nicht „12 KG“.
+    // Wörter wie „Uhr“, „Stück“, „Min“ und „Std“ werden groß wie jedes andere Wort.
+    internal static string Caps(string text)=>string.Create(text.Length,text,static (caps,source)=>{  // ↳ Ein neuer Text wie bisher bei ToUpperInvariant und gleich lang.
+        source.AsSpan().ToUpperInvariant(caps);  // ↳ Zuerst alles in Großbuchstaben.
+        for(int i=2;i<source.Length;i++){  // ↳ Sucht Wörter direkt hinter einer Ziffer und einem Leerzeichen.
+            if(source[i-1]!=' '||source[i]==' '||!char.IsAsciiDigit(source[i-2]))continue;  // ↳ Andere Stellen bleiben groß.
+            int end=source.IndexOf(' ',i);  // ↳ Ende des Worts oder -1 am Textende.
+            var word=source.AsSpan(i,(end<0?source.Length:end)-i);  // ↳ Das Wort samt Satzzeichen wie in UnitWord.
+            if(UnitWord(word)&&word.TrimEnd(".,;:!?)»«“”\"…") is not ("Uhr" or "Stück" or "Min" or "Std"))word.CopyTo(caps[i..]);  // ↳ Zeichen wie m², kg, l und °C stehen wie im Ausgangstext.
+        }  // ↳ Ende der Suche nach Einheiten.
+    });  // ↳ Ende von Caps
     // Teilt Text an Leerzeichen und fügt jede Einheit an ihre Zahl. Mit keepEmpty bleiben doppelte Leerzeichen erhalten,
     // etwa vor und nach „·“. Ohne Einheit hinter einer Zahl liefert die Teilung das unveränderte Feld.
     internal static string[] Words(string text,bool keepEmpty=false){  // ↳ Liefert die Wörter für den Umbruch.

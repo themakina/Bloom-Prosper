@@ -192,6 +192,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);  // ↳ Bietet „Zurücksetzen“ als Aktion an
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);  // ↳ Zeichnet den Text „„Tor ausrichten“ setzt den Zugang an die alte Stelle.“
     }  // ↳ Ende von StoreOptions
+    internal List<Vector2[]>? DrawnForms;  // ↳ Nur während einer Probe: wo jeder Umriss aus MarkForm im Bild liegt.
     void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised,float? drawHeight=null){  // ↳ Den feinen Bodenstrich direkt unter der Maus zeichnen.
         if(form.Rim.Count<3)return;  // ↳ Ein noch offener Strich hat keine füllbare Beetfläche.
         var points=new Vector2[form.Rim.Count+1];  // ↳ Initialisiert points mit new Vector2[form.Rim.Count+1]
@@ -208,6 +209,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 DrawColoredPolygon(polygon,new Color(tint,opacity*StylePrefs.Overlay*.01f));  // ↳ Nutzt auch für Einbuchtungen genau den geprüften Außenrand.
         }  // ↳ Ende der Flächenfüllung.
         DrawPolyline(points,tint,stroke,true);  // ↳ Ruft DrawPolyline auf
+        DrawnForms?.Add(Array.ConvertAll(points,p=>DrawOrigin+p*DrawScale));  // ↳ Hält die Lage im Bild fest, auch unter dem Versatz eines Fensters, aber nur, solange eine Probe zusieht.
     }  // ↳ Ende von MarkForm
     void Outline(Site b,Color c,float opacity,float stroke=2){  // ↳ Definiert die Aktion Outline
         if(b.Form is {} shapeForm){MarkForm(shapeForm,c,opacity,stroke,b.Raised);return;}  // ↳ Führt den Zweig aus, wenn b.Form is {} shapeForm

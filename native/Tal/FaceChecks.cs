@@ -121,7 +121,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von PaneFloor
     const float SideHeadBand=94;  // ↳ Kopf eines Seitenfensters von der Oberkante bei 116 bis zur Linie unter dem Titel bei 210.
     // Das Fenster einer Ansicht: die größte Karte unterhalb der Abdunklung der Welt.
-    Rect2? WindowCard(){  // ↳ Definiert WindowCard mit Rückgabetyp Rect2?
+    internal Rect2? WindowCard(){  // ↳ Karte des offenen großen Fensters, auch für Proben wie die Lage des Hilfestreifens.
         Rect2? best=null;float area=0,screen=ScreenSize.X*ScreenSize.Y*.97f;  // ↳ Initialisiert best mit null
         foreach(var d in dead){  // ↳ Verarbeitet jedes d aus dead
             float a=d.Size.X*d.Size.Y;  // ↳ Initialisiert a mit d.Size.X*d.Size.Y

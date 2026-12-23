@@ -199,7 +199,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void GuideRibbon(){  // ↳ Definiert die Aktion GuideRibbon
         if(App.MustChoose||App.Field.Visible||App.Photo)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
         var h=V.HelpState;  // ↳ Initialisiert h mit V.HelpState
-        if(App.Panel is "nature" or "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){  // ↳ Im Pflanzenverlauf liegt der Lernschritt wie in den anderen großen Fenstern unterhalb der Reiter.
+        // Großes Fenster ist jedes offene Fenster außer den Seitenfenstern (Layout.IsSide) und dem Weltmenü, wie in den Regeln
+        // von LintFaces. Bisher stand hier eine eigene Liste ohne die Landkarte: Über ihrem Kopf lag das Hinweisband.
+        if(App.Panel is not ("" or "context")&&!InPanel){  // ↳ Unter jedem großen Fenster, auch unter Landkarte und Pflanzenverlauf, steht der ruhige Streifen statt des Bands über dem Fensterkopf.
             var k=ContextTopic();  // ↳ Initialisiert k mit ContextTopic()
             // Unter einem Fenster steht ein einziger ruhiger Streifen statt einzelner Platten: links die
             // Hilfe, in der Mitte der nächste Schritt, rechts Wissen und Hofrat. Feine Striche trennen sie.

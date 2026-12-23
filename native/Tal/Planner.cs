@@ -366,7 +366,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SideHead(string top){  // ↳ Definiert SideHead mit Rückgabetyp string
         if(heads.TryGetValue(top,out var fit))return fit;  // ↳ Liefert fit, falls heads.TryGetValue(top,out var fit)
         if(heads.Count>96)heads.Clear();  // ↳ Leert heads, falls heads.Count>96
-        fit=top.ToUpperInvariant();  // ↳ Setzt fit auf top.ToUpperInvariant()
+        fit=Caps(top);  // ↳ Kopfzeile in Großbuchstaben, ein Einheitenzeichen hinter einer Zahl wie in „4 m²“ bleibt klein.
         while(Body.GetStringSize(fit,fontSize:13).X>179){  // ↳ Wiederholt den Block, solange Body.GetStringSize(fit,fontSize:13).X>179
             int cut=Math.Max(fit.LastIndexOf('/'),fit.LastIndexOf('·'));  // ↳ Initialisiert cut mit den größeren Wert aus (fit.LastIndexOf('/'),fit.LastIndexOf('·')…
             if(cut<=0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls cut<=0
