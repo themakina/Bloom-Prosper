@@ -150,7 +150,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int TrustBonus(int id)=>ChainRules?Trust(id):0;  // ↳ TrustBonus liefert je nach ChainRules entweder Trust(id) oder 0
     public static string TrustName(int trust)=>trust switch{  // ↳ TrustName liefert den passenden Fall für trust
         <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"eng verbunden"};  // ↳ Für <=-5 gilt "verstimmt"
-    public int StandCeiling(int buyer,string good)=>StandPricing.AgreementCap(Favorite(buyer,good))+LoyaltyBound(buyer)+SealBound(good)+FocusBound(good);  // ↳ StandCeiling liefert StandPricing.AgreementCap(Favorite(buyer…
+    public int StandCeiling(int buyer,string good)=>TasteCeiling(buyer,good)+MemoryBound;  // ↳ Höchste gültige Gebotsgrenze, mit festem Spielraum für Erinnerungen, damit Zusagen über Mitternacht gültig bleiben (BP-083.05).
+    internal int TasteCeiling(int buyer,string good)=>StandPricing.AgreementCap(Favorite(buyer,good))+LoyaltyBound(buyer)+SealBound(good)+FocusBound(good);  // ↳ Bisherige Grenze, bis zu der der Geschmack einer eigenen Linie das Gebot hebt.
     // Stufe und Treueaufschlag aus dem Kundenbuch der Hofchronik, leer bei Laufkundschaft.
     string Patronage(int id)=>PatronOf(id)?.Tier(F.Day) is int tier and >0?$", {Patron.Names[tier]} +{Loyalty(id)} %":"";  // ↳ Patronage liefert je nach PatronOf(id)?.Tier(F.Day)… entweder $", {Patron.Names… oder ""
     // Stimmung eines Haushalts am heutigen Tag. Sie erklärt, wohin sich das Vertrauen bewegt.

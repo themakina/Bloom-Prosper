@@ -423,6 +423,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             advice:$"20 % schneller in {Valley.FieldName(courseField)}. Der Stundenlohn steigt einmalig um {Euro.Show(Valley.FocusPremium)}.");  // ↳ Übergibt $"20 % schneller in {Valley.FieldName…
         RiskButton(1302,380,143,36,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",  // ↳ Ruft RiskButton auf
             advice:V.Severance(w)>0?$"Abfindung {Euro.Show(V.Severance(w))}. Du bestätigst im nächsten Schritt.":"Aushilfen gehen ohne weitere Kosten. Du bestätigst im nächsten Schritt.");  // ↳ Übergibt V.Severance(w)>0?$"Abfindung {Euro.Show(V…
+        CrewMemory(key);  // ↳ Haltung, Wirkung und die stärksten Erinnerungen darunter (BP-083.05).
     }  // ↳ Ende von TeamGrowth
 
     // Who can do which open job, from when until when and for which share of the wage.

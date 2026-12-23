@@ -166,6 +166,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DirectorBook? Director;  // ↳ Vorschläge, Wahl und Verlauf der Spielleitung, fehlt, solange sie nicht plant (BP-088.03).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FriendLedger? Friends;  // ↳ Freundschaften im Dorf, fehlt bis zum ersten Gespräch oder Geschenk (BP-058.01).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MemoryBook? Memory;  // ↳ Erinnerungen der Menschen im Tal an Geschäfte mit dem Hof, fehlt bis zur ersten Erinnerung (BP-083.05).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RainGauges? Gauges;  // ↳ Zwei Regenmesser mit Rückschau, fehlt bei Höfen ohne Regenmesser (BP-103.14).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HoseCart? Hose;  // ↳ Schlauchwagen am Brunnen, fehlt bei Höfen ohne Wagen (BP-042.09).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BentoniteSoil? Bentonite;  // ↳ Sandfelder mit Bentonit, fehlt bei Höfen ohne Gabe (BP-040.07).

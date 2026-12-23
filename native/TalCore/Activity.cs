@@ -420,6 +420,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if((confirmedFreight?.Actor==a.Id||Trip?.Actor==a.Id)&&!CheckFreightStep())return;  // ↳ Beim Stopp nur die tatsächlich vereinbarten Empfänger freigeben.
         if(StopCollection(a))return;  // ↳ Beendet den Aufruf, falls StopCollection(a)
         if(Trip is {} f&&f.Actor==a.Id){  // ↳ Führt den Zweig aus, wenn Trip is {} f&&f.Actor==a.Id
+            if(chosen)MemorizeCancelledRound(f);  // ↳ Wer im Dorf noch auf die Dorfrunde wartet, merkt sich die Absage, Mitternacht und verlorene Wege zählen nicht (BP-083.05).
             StopFreight(f);Say(f.Loaded?"Restladung wird zum Abholort zurückgetragen.":"Ladung freigegeben.");return;  // ↳ Ruft StopFreight mit f auf
         }  // ↳ Ende von Bedingung Trip is {} f&&f.Actor==a.Id
         if(a.Jobs.FirstOrDefault()?.Tool is "deliver" or "return" or "vase_return"){  // ↳ Führt den Zweig aus, wenn a.Jobs.FirstOrDefault()?.Tool is…
@@ -432,6 +433,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             EndSale(a,job,false);  // ↳ Gibt bei Abbruch auch die ursprüngliche Gesprächszusage frei.
             var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;  // ↳ Initialisiert b mit S.People[job.Buyer]
             // The household was already called to the counter. A request is a business matter.
+            if(chosen&&job.Request==0)MemorizeHome(job.Buyer,"abgesagt",job.K);  // ↳ Der gerufene Haushalt merkt sich die Absage mit der Ware, sie verblasst mit der Zeit (BP-083.05).
             if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";  // ↳ Setzt letdown auf $" {b.Name} merkt sich die Absage.", falls chosen&&job.Request==0&&S.Chronicle?…
             if(staff&&Shift)S.Trips--;  // ↳ Verringert S.Trips um eins, falls staff&&Shift
         }  // ↳ Ende von Schleife über a.Jobs.Where(j=>j.Tool=…
@@ -603,6 +605,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Die Übergabe wurde abgebrochen.");  // ↳ Meldet die Ablehnung „Die Übergabe wurde abgebrochen.“
         if(job.RegionalPrice!=meeting.RegionalPrice)return No("Die Preiszusage stimmt nicht überein.");  // ↳ Verhindert eine einseitige Änderung der Preisart während der Übergabe.
         decimal sum=BasePrice(job);  // ↳ Initialisiert sum mit BasePrice(job)
+        decimal worth=sum;  // ↳ Marktwert der Ladung vor der Buchung, Vergleichswert für die Erinnerung an den Preis (BP-083.05).
         decimal bonus=shop.Kind=="stand"?Bonus(job,sum):0;  // ↳ Initialisiert bonus mit je nach shop.Kind=="stand" entweder Bonus(job,sum) oder 0
         if(job.UnitPrice!=0){  // ↳ Führt den Zweig aus, wenn job.UnitPrice!=0
             decimal total=job.UnitPrice*job.Units;  // ↳ Initialisiert total mit job.UnitPrice*job.Units
@@ -618,6 +621,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung bonus>0
         Spend(buyer,sum+bonus);buyer.Visits++;buyer.Shopping=new(job.K,job.Units);  // ↳ Ruft Spend auf
         SaleReceipt(seller,job,sum+bonus);  // ↳ Ruft SaleReceipt auf
+        if(shop.Kind=="stand")MemorizePrice(buyer.Id,job.K,worth,sum+bonus);  // ↳ Nur am Hofstand verhandelt der Haushalt selbst, ein fairer oder sehr hoher Preis bleibt in Erinnerung.
         Consume(seller.Dispatch);  // ↳ Ruft Consume mit seller.Dispatch auf
         seller.Dispatch=null;  // ↳ Setzt seller.Dispatch auf null
         return Yes($"{buyer.Name}   ·   {job.Units} × {Valley.Content.Goods[job.K].Name}   ·   {Euro.Show(sum+bonus,true)}");  // ↳ Ruft Yes auf
@@ -944,6 +948,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SettleFilm();  // ↳ Den Film vor dem Wechsel der morgendlichen Schneedecke einmal bis Mitternacht fortschreiben.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
+        MemoryNight();  // ↳ Nach allen Geschäften des Tages schwache Erinnerungen vergessen und Abwendungen melden (BP-083.05).
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
         var report=Game.Finish(false,ActiveBatches(),seeds);  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
         if(Diary.Bank is {} stock)foreach(var line in stock.Lines)line.Storage+=(28/F.Options.Length)*(long)line.Seeds;  // ↳ Nur gelagerte Portionen altern, exakt ein Jahr nach vier Spieljahreszeiten.

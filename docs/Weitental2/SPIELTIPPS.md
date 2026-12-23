@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
@@ -1606,7 +1606,7 @@ Fehlt jemand mit festem Vertrag heute oder morgen, weil die Person krank, im Url
 - **Am selben Tag** · Läuft die Schicht schon, gilt der Vorschlag für den Rest ab jetzt, wenn noch mindestens zwei Stunden bleiben.
 - **Schon besetzt** · Ist für diese Zeit schon eine Aushilfe gebucht, zeigt das Fenster, wer vertritt, und schlägt niemanden zusätzlich vor.
 - **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
-- **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
+- **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit. In Entwicklung auf main lehnt ab, wer [zuletzt oft länger geblieben](#was-merken-sich-haushalte-betriebe-und-angestellte) ist.
 - **Vorschlag der Hofpost** · In der letzten halben Stunde prüft der Hof, ob noch freie Arbeit ab der Stufe **Hoch** für diese Person wartet. Ist die Verlängerung erlaubt und bezahlbar, bekommst du einmal am Tag einen Hinweis mit Preis und neuer Endzeit. Öffne **Personal → Team**, um sie zu buchen.
 
 ### Vorrang der Arbeit
@@ -1687,7 +1687,7 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **Ein Stück an die Haustür liefern** · Wähle im Haushaltsbuch einen Haushalt und klicke rechts auf eine Ware. Mit den Pfeilen neben der Chargennummer vergleichst du freie Posten. Wähle links einen anderen Haushalt, um sein Angebot für dieselbe Ernte zu prüfen. Eine Lieblingsware ist keine Bestellung. Das Gasthaus zeigt bei der gewünschten Erbsenlinie die Frist der Einladung oder des Folgewunsches. **1 Stück planen** übernimmt die angezeigte Charge aus dem Haus oder der Kühlzelle. Fehlt freie Ware, siehst du nur einen Beispielpreis. Erst **Dorfrunde starten** erteilt den Auftrag. Für eine gemischte Ladung gehst du über **Zurück zur Nachfrage** zur Haushaltsübersicht.
 
-**Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware.
+**Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. In Entwicklung auf main kannst du auch um eine Aussprache bitten, wenn ein Haushalt nach [schlechten Erfahrungen](#was-merken-sich-haushalte-betriebe-und-angestellte) skeptisch oder schlechter gestimmt ist.
 
 ### Wenn das Dorf weniger kaufen kann
 
@@ -1745,7 +1745,7 @@ Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlung
 
 **Welche Zahlung passt?** Suche im gewählten Betrieb nach „bezahlt mit Strafe“, um trotz einer Teilzahlung die fällige Vertragsstrafe zu sehen. „Vollständig ohne Bonus“ grenzt die Suche auf volle Lieferungen ohne Abschlussbonus ein. Für einen bestimmten Termin ergänze etwa „Tag 4“. Bei einem Haushalt kannst du nach „Äpfel nicht abgelehnt“ oder „Äpfel ohne Erlös“ suchen. Die Suche prüft jeweils die gespeicherten Belege. Unbekannte Suchwörter oder widersprüchliche Angaben können zu einer leeren Liste führen. Kürze in diesem Fall die Frage.
 
-Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
+Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. In Entwicklung auf main vergisst er damit auch [Ärger und Dank](#was-merken-sich-haushalte-betriebe-und-angestellte) aus früheren Lieferungen. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
 
 ### Abholtermine im Liefervertrag
 
@@ -1921,9 +1921,36 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
 
-Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
+Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**. In Entwicklung auf main merken sich Haushalte und Betriebe zusätzlich, [was mit deinem Hof gut oder schlecht lief](#was-merken-sich-haushalte-betriebe-und-angestellte).
 
 **Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Was merken sich Haushalte, Betriebe und Angestellte?
+
+> **In Entwicklung auf main** · Die Erinnerungen fehlen in Windows 1.6.0.0 noch. Es gibt sie nur auf einem neuen Hof mit dem neuen Dorfplatz. Auf Höfen aus älteren Spielständen bleibt alles wie bisher.
+
+**Wer erinnert sich woran?** · Die vier Haushalte, die vier Betriebe für [Lieferverträge](#abholtermine-im-liefervertrag) und deine [Angestellten](#personal-einstellen-und-einplanen) merken sich, wie es mit deinem Hof lief. Jeder weiß nur, was ihn selbst betrifft.
+
+- **Haushalte** freuen sich über Premiumgüte am Hofstand, auf dem Markt oder in der Dorfrunde und über einen fairen Preis am Hofstand, also höchstens den Marktwert. Sie ärgern sich über einen Preis ab dem Anderthalbfachen des Marktwerts, über eine abgesagte Übergabe und über Ware, die sie mit höchstens einem Frischetag gekauft haben und die ihnen dann verdirbt.
+- **Betriebe** merken sich jeden Abholabend: wie vereinbart geliefert, zu wenig geliefert oder ausgefallen. Dazu kommen ein ganz erfüllter und ein vorzeitig gekündigter Vertrag. Ein Abend, an dem die Buchungsgrenze die Abholung verhindert, zählt nicht.
+- **Angestellte** freuen sich über Prämie, Lohnerhöhung, Fortbildung und einen freien Wunschtag. Sie ärgern sich über ausgebliebenen Lohn und einen abgelehnten oder verfallenen Wunschtag. Jede Überstunde bleibt einige Tage als Last.
+
+**Wie lange hält eine Erinnerung?** · Eine Erinnerung wirkt ab dem nächsten Morgen und verblasst danach. Nach ihrer Halbwertszeit wirkt sie nur noch halb so stark: ein fairer Preis nach 10 Tagen, eine ausgefallene Lieferung nach 28 und ein ganz erfüllter Vertrag nach 42 Tagen. Zusammen ergeben die Erinnerungen einer Person ihre **Haltung** von −50 bis +50 Punkten. In Worten reicht sie von **verärgert** über **enttäuscht**, **skeptisch**, **neutral**, **zufrieden** und **dankbar** bis **begeistert**. Je Person bleiben höchstens zwölf Erinnerungen, an einem Tag kommen höchstens sechs neue dazu.
+
+**Was folgt daraus?**
+
+- Je 6 Punkte Haltung bietet ein Haushalt am Hofstand einen Prozentpunkt mehr oder weniger und zahlt an der Haustür ebenso viel mehr oder weniger. Erinnerungen an eine bestimmte Ware wirken bei dieser Ware zusätzlich. Zusammen sind es höchstens 6 Prozentpunkte in jede Richtung. In der Preisaufschlüsselung steht der Anteil als **Erinnerung**.
+- Ein **verärgerter** Haushalt kauft eine Portion weniger. Ab 20 Punkten nimmt ein Haushalt neuen Ärger nur halb so schwer.
+- Ein Betrieb unter −20 Punkten schließt keinen neuen Liefervertrag. Er nennt dir den Grund und den Tag, ab dem er wieder verhandelt. Laufende Verträge bleiben.
+- Angestellte werden ab 15 Punkten jede Nacht einen Punkt zufriedener. Ab −15 Punkten werden sie jede Nacht einen Punkt unzufriedener und machen keine **Überstunde**. Wer zuletzt oft länger geblieben ist, lehnt eine weitere ab, bis ein paar ruhige Tage vergangen sind.
+
+**Wo sehe ich das?** · Öffne **J → Hofchronik → Stammkunden** und wähle links **Erinnerungen im Tal**. Acht Karten zeigen die vier Haushalte und die vier Betriebe mit Haltung, Wirkung und der stärksten Erinnerung. **Treue der Haushalte** schaltet zurück. Die Hofsuche findet die Seite unter „Erinnerungen“. Unter [Freunde im Dorf](#mit-dem-dorf-freundschaft-schließen) steht die Haltung neben der Freundschaftsstufe. Im Fenster **Personal → Team → Lohn und Entwicklung** zeigt **Erinnert sich**, was eine angestellte Person behält. Wird ein Haushalt verärgert oder wendet sich ein Betrieb ab, meldet die Hofpost das unter **Handel und Fristen**. **Zur Hofchronik** führt zu den Karten.
+
+**Wie mache ich Ärger wieder gut?** · Liefere zuverlässig und zu fairen Preisen, dann überwiegen bald die guten Erinnerungen. Ist ein Haushalt **skeptisch** oder schlechter gestimmt, kannst du ihn [um eine Aussprache bitten](#im-dorf-handeln). Nimmt er an, hebt sie die Hälfte seiner schlechten Haltung auf. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) erfährt das Modell dabei nur die Haltung und die stärkste Erinnerung dieses einen Haushalts.
+
+**Wie lösche ich Erinnerungen?** · Öffne **Esc → Bloom Intelligence → Gespräche** und wähle einen Haushalt mit **Gespräche vergessen** oder einen Betrieb mit **Betrieb vergessen**. Dann vergisst nur dieser Haushalt oder Betrieb, eine Vertragssperre endet. Verkäufe, Verträge und Belege bleiben. Verlässt dich eine angestellte Person, vergisst sie alles über den Hof.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -2006,7 +2033,7 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 > | Enge Freundschaft | 600 | Plaudern senkt deine Müdigkeit um 3 Prozentpunkte |
 > | Herzensfreundschaft | 900 | Zu jeder Jahreszeit zwei Saatportionen, dazu die letzten sieben Kapitel |
 >
-> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Vorher erfährst du einen Geburtstag erst am Tag selbst, wenn du bei der Person bist. Nach einem Gespräch oder Geschenk an diesem Tag zeigt das Fenster ihn für den Rest des Tages auch aus der Ferne. Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
+> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Vorher erfährst du einen Geburtstag erst am Tag selbst, wenn du bei der Person bist. Nach einem Gespräch oder Geschenk an diesem Tag zeigt das Fenster ihn für den Rest des Tages auch aus der Ferne. Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da und, in Entwicklung auf main, die [Erinnerungen der Haushalte](#was-merken-sich-haushalte-betriebe-und-angestellte).
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

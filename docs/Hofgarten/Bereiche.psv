@@ -589,3 +589,7 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
+083 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
+083 066 025|Kerntest|native/TalTests|MemoryTests
+083 090 105 058 025|Client|native/Tal|MemoryBoard
+083 105|Clienttest|native/Tal|MemoryChecks

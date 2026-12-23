@@ -268,6 +268,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ledger.Sales+=units;ledger.Turnover+=total;  // ↳ Ergänzt ledger.Sales um units
             annals.Handover(F.Day,total);  // ↳ Ruft annals.Handover auf
             if(purpose!="Anfrage")annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);  // ↳ Ruft annals.Serve auf, falls purpose!="Anfrage"
+            MemorizeQuality(purpose,buyer,items);  // ↳ Premiumgüte an Hofstand, Markt und Dorfrunde bleibt dem Haushalt in Erinnerung (BP-083.05).
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Receipt
     void SaleReceipt(Agent seller,TaskOrder job,decimal price){  // ↳ Definiert die Aktion SaleReceipt
