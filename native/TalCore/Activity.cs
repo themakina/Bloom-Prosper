@@ -9,6 +9,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Chair {get;init;}  // ↳ Nur eine einmalige Sitzwahl gehört in den Auftrag. Ältere Pausen folgen dem gespeicherten Pausenplatz.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? GardenSeat {get;init;}  // ↳ Nur bei einer Pause auf der Wiese die Kennung des tatsächlich gewählten Stuhls festhalten.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Piece {get;init;}  // ↳ Stück im Eigenheim, an dem Schlaf, Mahlzeit, Trinken oder Pause stattfinden (BP-021.41), sonst 0.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Climb {get;init;}  // ↳ Laufmeter vom Antritt im Erdgeschoss bis zum Stück im Obergeschoss (BP-021.31), sonst 0.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SaplingSpot? TreeSpot {get;init;}  // ↳ Nur freie Pflanzaufträge benötigen einen eigenen Stammort.
     internal Site SaplingSite(int id)=>new(id,"apple",TreeSpot?.At??Goal.Offset(0,-1),0,0){Cultivar=K==""?null:K,Pivot=TreeSpot?.Pivot};  // ↳ Bei alten Aufträgen liegt der Stamm genau ein Feld nördlich des Zugangs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?

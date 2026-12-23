@@ -81,20 +81,20 @@ public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, ei
     public RoomMood Mood(int room)=>(moods??=Enumerable.Range(0,rooms.Count).Select(MoodOf).ToArray())[room];  // ↳ Wirkung eines Raums.
     [JsonIgnore] public IReadOnlyList<RoomUsage> Usages=>usages??=FindUsages();  // ↳ Alle Nutzungen in Raumreihenfolge.
     public IEnumerable<RoomUsage> UsesIn(int room)=>Usages.Where(u=>u.Room==room);  // ↳ Nutzungen eines Raums.
-    IEnumerable<HouseItem> ItemsIn(int room)=>Furniture.Where(i=>RoomAt(i.At)==room);  // ↳ Hängendes zählt im Raum vor seiner Wand.
-    public int Bonus(HouseItem item)=>HomeLife.Comfort(item.Kind)+Mood(RoomAt(item.At)).Percent;  // ↳ Komfort und Raumwirkung zusammen in Prozent.
+    IEnumerable<HouseItem> ItemsIn(int room)=>Furniture.Where(i=>RoomAt(i.At,i.Level)==room);  // ↳ Hängendes zählt im Raum vor seiner Wand, jedes Stück in seinem Geschoss (BP-021.31).
+    public int Bonus(HouseItem item)=>HomeLife.Comfort(item.Kind)+Mood(RoomAt(item.At,item.Level)).Percent;  // ↳ Komfort und Raumwirkung zusammen in Prozent, im Raum des eigenen Geschosses.
 
     RoomMood MoodOf(int room){  // ↳ Punkte für Größe, Licht, Beläge und Wohnschmuck.
-        var cells=rooms[room];int area=cells.Length;int windows=RoomSides(room).Count(s=>OpeningAt(s.Wall)==HouseOpening.Window);  // ↳ Fläche und Fenster in den Wänden des Raums.
+        var cells=rooms[room];int area=cells.Length,level=roomLevel[room];int windows=RoomSides(room).Count(s=>OpeningAt(s.Wall,level)==HouseOpening.Window);  // ↳ Fläche und Fenster in den Wänden des Raums in seinem Geschoss.
         int size=area<4?-2:area<6?-1:area<12?0:area<20?1:2;  // ↳ Eng unter 4 m², geräumig ab 12 m², weit ab 20 m².
         int light=windows==0?-2:windows*4>=area?2:windows*8>=area?1:0;  // ↳ Ohne Fenster dunkel, hell ab einem Fenster je 8 m², sehr hell je 4 m².
         var (floor,wall)=FinishParts(room);int decor=Math.Min(3,System.Numerics.BitOperations.PopCount((uint)DecorMask(room)));  // ↳ Beläge und höchstens drei Punkte Wohnschmuck.
         return new(room,area,windows,size,light,floor+wall,decor);  // ↳ Wirkung mit allen Teilen für die Anzeige.
     }  // ↳ Ende von MoodOf
     (int Floor,int Wall) FinishParts(int room){  // ↳ Belagpunkte getrennt nach Boden und Wänden, für Wirkung und Tipps.
-        var sides=RoomSides(room).ToArray();  // ↳ Innenseiten des Raums.
-        decimal floor=rooms[room].Average(c=>HouseCatalog.Find(HouseCatalog.Floors,FloorAt(c))?.Price??0);  // ↳ Mittlerer Bodenpreis je m².
-        decimal wall=sides.Length==0?0:sides.Average(s=>HouseCatalog.Find(HouseCatalog.Coverings,SideAt(s))?.Price??0);  // ↳ Mittlerer Wandbelag, Grundputz kostet nichts.
+        var sides=RoomSides(room).ToArray();int level=roomLevel[room];  // ↳ Innenseiten und Geschoss des Raums.
+        decimal floor=rooms[room].Average(c=>HouseCatalog.Find(HouseCatalog.Floors,FloorAt(c,level))?.Price??0);  // ↳ Mittlerer Bodenpreis je m².
+        decimal wall=sides.Length==0?0:sides.Average(s=>HouseCatalog.Find(HouseCatalog.Coverings,SideAt(s,level))?.Price??0);  // ↳ Mittlerer Wandbelag, Grundputz kostet nichts.
         return (floor>=6?1:floor<=3?-1:0,wall>=1.5m?1:0);  // ↳ Fliesen heben, Estrich senkt, Farbputz, Tapete oder Holz an den Wänden heben.
     }  // ↳ Ende von FinishParts
     // Wohnschmuck eines Raums als Bits: 1 Teppich, 2 Pflanze, 4 Bild, Spiegel oder anderer Schmuck, 8 Leuchte.
@@ -129,7 +129,7 @@ public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, ei
     public IEnumerable<HouseItem> DiningSeats(int room){  // ↳ Essplätze eines Raums in Kennungsreihenfolge.
         var tables=ItemsIn(room).Where(i=>HomeLife.Role(i.Kind)==PieceRole.Table).ToArray();  // ↳ Esstische im Raum.
         return ItemsIn(room).Where(i=>HomeLife.Role(i.Kind)==PieceRole.Chair&&Reachable(i)&&  // ↳ Erreichbare Stühle.
-            Neighbours(i.At).Any(n=>tables.Any(t=>t.Covers(n))&&!HasWall(WallKey.Between(i.At,n)))).OrderBy(i=>i.Id);  // ↳ Direkt am Tisch.
+            Neighbours(i.At).Any(n=>tables.Any(t=>t.Covers(n))&&!HasWall(WallKey.Between(i.At,n),i.Level))).OrderBy(i=>i.Id);  // ↳ Direkt am Tisch im selben Geschoss.
     }  // ↳ Ende von DiningSeats
     [JsonIgnore] public HouseItem? DiningSeat=>Enumerable.Range(0,rooms.Count).SelectMany(DiningSeats).OrderByDescending(Bonus).ThenBy(i=>i.Id).FirstOrDefault();  // ↳ Bester Essplatz im Haus.
     [JsonIgnore] public HouseItem? Kitchen=>Usages.Where(u=>u.Use==RoomUse.Cook&&u.Ready).Select(u=>u.Piece).FirstOrDefault();  // ↳ Herd der ersten fertigen Küche.
@@ -140,8 +140,8 @@ public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, ei
         _=>Fixture(HomeLife.RoleFor(tool))};  // ↳ Bett, Dusche, Wanne oder Waschmaschine.
     // Ob ein Stück zu einer Tätigkeit passt, für die Prüfung gespeicherter Aufträge.
     public bool Serves(string tool,HouseItem item)=>tool switch{  // ↳ Auch ein anderes passendes Stück als das beste bleibt gültig.
-        "dine"=>DiningSeats(RoomAt(item.At)).Contains(item),  // ↳ Stuhl an einem Esstisch.
-        "meal"=>Usages.Any(u=>u.Use==RoomUse.Cook&&u.Ready&&u.Room==RoomAt(item.At))&&HomeLife.Role(item.Kind)==PieceRole.Stove&&Reachable(item),  // ↳ Herd einer fertigen Küche.
+        "dine"=>DiningSeats(RoomAt(item.At,item.Level)).Contains(item),  // ↳ Stuhl an einem Esstisch.
+        "meal"=>Usages.Any(u=>u.Use==RoomUse.Cook&&u.Ready&&u.Room==RoomAt(item.At,item.Level))&&HomeLife.Role(item.Kind)==PieceRole.Stove&&Reachable(item),  // ↳ Herd einer fertigen Küche.
         "drink"=>HomeLife.Role(item.Kind) is PieceRole.Sink or PieceRole.Basin&&Reachable(item),  // ↳ Spüle oder Waschbecken.
         "read"=>HomeLife.Role(item.Kind)==PieceRole.Lounge&&Reachable(item)&&Bookshelf!=null,  // ↳ Sessel oder Sofa, solange ein Bücherregal erreichbar steht.
         _=>HomeLife.Role(item.Kind)==HomeLife.RoleFor(tool)&&Reachable(item)  // ↳ Bett, Sessel, Dusche, Wanne oder Waschmaschine.
@@ -181,8 +181,9 @@ public sealed partial class HousePlan  // ↳ Nutzung und Wirkung der Räume, ei
 public sealed partial class Valley  // ↳ Wohnort, Schlaf am Bett und Pausen im Eigenheim.
 {  // ↳ Beginn des Wohnteils von Valley
     // Wo die Hofperson schläft: am besten erreichbaren Bett des Eigenheims nach dem Umzug, sonst wie bisher vor dem Landhaus.
-    internal (Site Site,Cell Door,int Piece) RestPlace=>S.MovedIn&&OwnHouse is {House:{} plan} home&&plan.Fixture(PieceRole.Bed) is {} bed&&plan.UseSpot(bed) is Cell spot?  // ↳ Bett mit freiem Platz daneben.
-        (home,spot,bed.Id):(Home,Home.Door,0);  // ↳ Ohne Umzug oder Bett das Landhaus.
+    // Steht das Bett oben, endet der Weg am Antritt der Treppe im Erdgeschoss, der Gang hinauf gehört zur Nacht (BP-021.31).
+    internal (Site Site,Cell Door,int Piece) RestPlace=>S.MovedIn&&OwnHouse is {House:{} plan} home&&plan.Fixture(PieceRole.Bed) is {} bed&&plan.Approach(bed) is {} way?  // ↳ Bett mit freiem Platz daneben.
+        (home,way.Goal,bed.Id):(Home,Home.Door,0);  // ↳ Ohne Umzug oder Bett das Landhaus.
     public bool LivesInHome=>RestPlace.Piece!=0;  // ↳ Schlaf und Morgen im Eigenheim.
     public HouseItem? HomeBed=>RestPlace.Piece is int id and not 0?OwnHouse!.House!.Item(id):null;  // ↳ Bett, in dem die Hofperson schläft.
     // Erholung im Schlaf: am Bett des Eigenheims mit Komfort und Raumwirkung, sonst unverändert.
@@ -230,21 +231,22 @@ public sealed partial class Valley  // ↳ Wohnort, Schlaf am Bett und Pausen im
         var plan=OwnHouse!.House!;var piece=plan.PlaceFor(tool)!;  // ↳ Haus und bestes Stück.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Kein Weg wird still abgebrochen.
         if(tool=="laundry"?Player.SoilMarks==0&&Player.StoredMarks==0:S.Body.Fatigue<1)return tool=="laundry"?"Die Kleidung ist sauber.":"Du bist ausgeruht.";  // ↳ Wirkung nur mit Bedarf.
-        if(plan.UseSpot(piece) is not Cell spot||Player.At!=spot&&Map.Find(Player.Next??Player.At,spot)==null)return "Kein Zugang.";  // ↳ Weg zum Platz an der Bedienseite.
+        if(plan.Approach(piece) is not {} way||Player.At!=way.Goal&&Map.Find(Player.Next??Player.At,way.Goal)==null)return "Kein Zugang.";  // ↳ Weg zum Platz an der Bedienseite, oben bis zum Antritt der Treppe.
         return null;  // ↳ Bereit.
     }  // ↳ Ende von HomeBreakBlock
     public Result HomeBreak(string tool){  // ↳ Merkt die Pause am besten Stück vor.
         if(HomeBreakBlock(tool) is {} why)return No(why);  // ↳ Nennt den Grund.
         var home=OwnHouse!;var piece=home.House!.PlaceFor(tool)!;  // ↳ Haus und Stück.
-        Player.Jobs.Add(new(tool,home.House.UseSpot(piece)!.Value,home.Id){Piece=piece.Id});  // ↳ Ziel ist der Platz an der Bedienseite, das Stück steht im Auftrag.
+        var way=home.House.Approach(piece)!.Value;  // ↳ Platz an der Bedienseite oder Antritt mit dem Weg hinauf.
+        Player.Jobs.Add(new(tool,way.Goal,home.Id){Piece=piece.Id,Climb=way.Climb});  // ↳ Ziel im Wegnetz, das Stück und die Laufmeter im Haus stehen im Auftrag.
         Revision++;  // ↳ Karten zeigen den Weg.
         return Yes(Label(tool)+" vorgemerkt");  // ↳ Wie die Pause am Gartentisch.
     }  // ↳ Ende von HomeBreak
     // Ob ein gespeicherter oder laufender Auftrag an einem Stück des Eigenheims noch passt.
     internal bool ValidHomeOrder(TaskOrder j)=>OwnHouse is {House:{} plan} home&&j.Id==home.Id&&plan.Item(j.Piece) is {} piece&&  // ↳ Stück des gebauten Hauses.
-        plan.Serves(j.Tool,piece)&&plan.UseSpot(piece)==j.Goal;  // ↳ Passendes Stück, Ziel am ersten freien Platz davor.
+        plan.Serves(j.Tool,piece)&&plan.Approach(piece)==(j.Goal,j.Climb);  // ↳ Passendes Stück, Ziel am ersten freien Platz davor oder am Antritt mit passendem Weg hinauf.
     internal bool ValidHomeBreak(TaskOrder j)=>Player.Jobs.Count==1&&HomeLife.Break(j.Tool)&&ValidHomeOrder(j)&&  // ↳ Nur eine eigene Pause zur Zeit.
-        j==new TaskOrder(j.Tool,j.Goal,j.Id){Piece=j.Piece};  // ↳ Keine fremden Felder im Auftrag.
+        j==new TaskOrder(j.Tool,j.Goal,j.Id){Piece=j.Piece,Climb=j.Climb};  // ↳ Keine fremden Felder im Auftrag.
     Result FinishHomeBreak(TaskOrder j){  // ↳ Wirkung erst nach der ganzen Pause.
         if(!ValidHomeBreak(j))return No("Der Platz im Eigenheim steht nicht mehr bereit.");  // ↳ Umgestellt oder verkauft.
         var plan=OwnHouse!.House!;var piece=plan.Item(j.Piece)!;  // ↳ Stück und Grundriss.
@@ -266,9 +268,10 @@ public sealed partial class Valley  // ↳ Wohnort, Schlaf am Bett und Pausen im
     // Vorschau einer Pause im Haus für Weltmenü und Fenster.
     public string HomeBreakEffect(string tool){  // ↳ Wirkung mit Stück, Komfort und Raum.
         if(OwnHouse?.House is not {} plan||plan.PlaceFor(tool) is not {} piece)return "";  // ↳ Ohne Stück keine Vorschau.
-        string where=$"{piece.Label} · {plan.Mood(plan.RoomAt(piece.At)).Name}";  // ↳ Stück und Raumwirkung.
-        if(tool=="laundry")return $"Kleidung wieder sauber nach {HomeLife.LaundryMinutes} Minuten · {where}";  // ↳ Wäsche ohne Erholung.
+        string where=$"{piece.Label} · {plan.Mood(plan.RoomAt(piece.At,piece.Level)).Name}"+(piece.Level>0?" · "+HouseCatalog.InStorey(piece.Level):"");  // ↳ Stück, Raumwirkung und oben das Geschoss.
+        int minutes=HomeLife.Minutes(tool)+(int)Math.Round(2*(plan.Approach(piece)?.Climb??0)/WayMap.Walking*ClockRate);  // ↳ Dauer samt Weg die Treppe hinauf und zurück wie in Valley.Length (BP-021.31).
+        if(tool=="laundry")return $"Kleidung wieder sauber nach {minutes} Minuten · {where}";  // ↳ Wäsche ohne Erholung.
         double gain=Math.Min(S.Body.Fatigue,HomeLife.Relief(tool)*(1+plan.Bonus(piece)/100.0));  // ↳ Gleiche Rechnung wie beim Abschluss.
-        return $"Müdigkeit {Percent(S.Body.Fatigue)} → {Percent(S.Body.Fatigue-gain)} % nach {HomeLife.Minutes(tool)} Minuten · {where}";  // ↳ Vorher, nachher und Dauer.
+        return $"Müdigkeit {Percent(S.Body.Fatigue)} → {Percent(S.Body.Fatigue-gain)} % nach {minutes} Minuten · {where}";  // ↳ Vorher, nachher und Dauer samt Treppe.
     }  // ↳ Ende von HomeBreakEffect
 }  // ↳ Ende des Wohnteils von Valley

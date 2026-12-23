@@ -104,6 +104,7 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
         if(OwnHouse?.House?.Item(id) is not {} item)return No("Dieses Stück steht noch nicht im Haus. Übernimm zuerst die Einrichtung.");  // ↳ Nur gebaute Einrichtung.
         if(item.Kind.Access==FurnitureAccess.None)return No(item.Label+" wird nicht von einem Platz aus benutzt.");  // ↳ Bilder, Teppiche und Leuchten.
         if(OwnHouse!.House!.UseSpot(item) is not {} spot)return No(item.Label+" ist nicht erreichbar. Drehe das Stück oder stelle den Platz davor frei.");  // ↳ Zur Wand gedreht oder zugestellt.
+        if(item.Level>0)return No($"{item.Label} steht {HouseCatalog.InStorey(item.Level)}. Hinauf geht es für eine Tätigkeit im Haus, etwa Schlafen, Lesen oder Baden.");  // ↳ Oben ist die Hofperson nur während einer Tätigkeit, der Weg endet sonst am Antritt (BP-021.31).
         return Order("walk",spot);  // ↳ Derselbe Weg wie ein Klick in den Raum.
     }  // ↳ Ende von VisitPiece
     static string Rooms(int n)=>n==1?"1 Raum":$"{n} Räume";  // ↳ Einzahl und Mehrzahl.

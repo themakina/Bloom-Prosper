@@ -88,7 +88,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public double Elevation(double x,double z) => S.Terrain?.Sample(x,z)??0;  // ↳ Elevation liefert S.Terrain?.Sample(x… oder ersatzweise 0
     bool Level(Site site) => S.Terrain?.Flat(site)??true;  // ↳ Level liefert S.Terrain?.Flat(site… oder ersatzweise true
-    public static double Length(TaskOrder j)=>j.Tool switch{  // ↳ Length liefert den passenden Fall für j.Tool
+    public static double Length(TaskOrder j)=>AtGoal(j)+2*j.Climb/WayMap.Walking;  // ↳ Dauer am Ziel, im Eigenheim samt Weg die Treppe hinauf und zurück (BP-021.31).
+    static double AtGoal(TaskOrder j)=>j.Tool switch{  // ↳ Dauer der Tätigkeit selbst je Werkzeug.
         "mow" when j.Cut!=0=>.64+.295*(MowingPixels(j)/100.0),  // ↳ Die Arbeitszeit folgt der gemähten Fläche, ganze Meter ergeben bitgenau die bisherige Dauer.
         "take_pack" or "give_back"=>.6+.14*j.Units,  // ↳ Für "take_pack" or "give_back" gilt .6+.14*j.Units
         "mount" or "unbolt"=>AssemblySeconds(j),  // ↳ Für "mount" or "unbolt" gilt AssemblySeconds(j)
@@ -99,7 +100,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Outskirts.Tool=>ForayLength(j),  // ↳ Hin, vor Ort und zurück zum Wanderweg, fest je Ort (BP-093.01), bei einem Gebiet der Landkarte nach Entfernung vom Ausgang (BP-012.01).
         FestTasks.Tool=>FestLength(j),  // ↳ Minuten der Festaufgabe aus Festbeitraege.psv (BP-088.06).
         _=>Duration(j.Tool)  // ↳ Für _ gilt Duration(j.Tool)
-    };  // ↳ Ende von Length
+    };  // ↳ Ende von AtGoal
     public EarthDraft Survey(EarthPlan plan)  // ↳ Definiert Survey mit Rückgabetyp EarthDraft
     {  // ↳ Beginn von Survey
         var (mode,a,b,step)=plan;  // ↳ Setzt var (mode,a,b,step) auf plan

@@ -783,6 +783,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             case Key.Space:Paused=!Paused;break;  // ↳ Behandelt den Wert Key.Space
             case Key.R:  // ↳ Behandelt den Wert Key.R
                 if(Tool==HouseTool&&HouseFurnish)TurnFurnish();  // ↳ Beim Einrichten dreht R das Stück am Zeiger oder das gewählte Stück.
+                else if(Tool==HouseTool&&!HouseLiving&&HouseMode=="treppe")TurnStair();  // ↳ Beim Treppenwerkzeug dreht R die Treppe am Zeiger (BP-021.31).
                 else if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
                 else if(StraightPath&&PrecisePath)TurnLane();  // ↳ Dreht eine frei gesetzte Gerade um die Mitte des Entwurfs.
                 else if(InkBed&&ActivePhase() is {} ink)ShiftPlan(ink.Anchor,1);  // ↳ Die Vorlage dreht sich samt Aussparungen.

@@ -33,7 +33,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         Hit("Eigenheim");yield return 0;yield return 0;  // ↳ Öffnet den Hausbau.
         Must(Panel==HouseTool&&Tool==HouseTool&&HouseDraft.WallKeys.Count==0&&HouseMode=="raum","Hausbau offen");  // ↳ Fenster und Werkzeug.
         Must(Ui.Locked("Haus bauen")&&Ui.TipFor("Haus bauen")=="Ziehe zuerst einen Raum auf."&&Ui.Locked("Rückgängig")&&Ui.Locked("Verwerfen")&&Ui.HasAction("Zum Bauen"),"Leerer Entwurf · "+Ui.TipFor("Haus bauen"));  // ↳ Sperrgründe.
-        foreach(var mode in HouseModes)Must(Ui.HasAction(mode switch{"raum"=>"Raum","wand"=>"Wand","abriss"=>"Abriss","tuer"=>"Tür","fenster"=>"Fenster","boden"=>"Boden","wandbelag"=>"Wandbelag","fassade"=>"Fassade",_=>"Dach"}),"Werkzeug "+mode);  // ↳ Neun Werkzeuge.
+        foreach(var mode in HouseModes)Must(Ui.HasAction(mode switch{"raum"=>"Raum","wand"=>"Wand","abriss"=>"Abriss","tuer"=>"Tür","fenster"=>"Fenster","boden"=>"Boden","wandbelag"=>"Wandbelag","fassade"=>"Fassade","treppe"=>"Treppe",_=>"Dach"}),"Werkzeug "+mode);  // ↳ Zehn Werkzeuge samt Treppe (BP-021.31).
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das leere Fenster.
 
         // Kamera steil über dem Bauplatz, das Haus links vom Fenster.

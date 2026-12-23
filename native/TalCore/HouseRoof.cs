@@ -7,6 +7,8 @@ namespace Tal;  // ↳ Ordnet die Dachformen dem Tal zu.
 // Rechnung den Grundriss hinter jeder Giebelseite um einen Streifen: Dort fällt das Dach nicht ab, und die Außenwand wächst
 // bis unter die Deckung. Krüppelwalm, Mansarde und Bogen formen dieselben Abstände anders, das Pultdach ist eine schiefe
 // Ebene, das Flachdach liegt ohne Überstand hinter einer Attika. Voranschlag, Regenschatten und 3D-Modell lesen dasselbe Feld.
+// Mit Obergeschossen (BP-021.31) liegt das gewählte Dach auf dem obersten Geschoss mit Räumen, um dessen Boden angehoben (Base).
+// Frei liegende Decken der Geschosse darunter tragen Flachdächer mit Attika (Terrace), HousePlan.Roofs führt alle zusammen.
 
 /// <summary>Welche Richtung sich bei einer Dachform wählen lässt.</summary>
 public enum RoofTurn{None,Ridge,High}  // ↳ Keine Wahl, Firstrichtung oder hohe Seite eines Pultdachs.
@@ -34,7 +36,7 @@ public static class RoofCatalog  // ↳ Eine Quelle für Kern, Werkzeug, Proben 
         new("bogen","Bogendach",RoofTurn.Ridge,["flach","mittel","hoch"],[.25f,.35f,.5f],[1.15m,1.2m,1.3m],"Gewölbte Dachfläche mit Bogengiebeln."),  // ↳ Stufen nennen den Stich des Bogens.
         new("pult","Pultdach",RoofTurn.High,["6°","10°","15°"],[.105f,.176f,.268f],[.85m,.9m,.95m],"Eine Fläche, die zur hohen Seite ansteigt."),  // ↳ Flache Neigungen, weil die Fläche über die ganze Tiefe steigt.
         new("flach","Flachdach",RoofTurn.None,[],[],[1m],"Flach hinter einer Attika, mit Kies, Gründach oder Dachbahn.")];  // ↳ Ohne Neigung und ohne Überstand.
-    public const string Default="walm";public const int Middle=1;  // ↳ Vorgaben: Walmdach in mittlerer Neigung.
+    public const string Default="walm",FlatId="flach";public const int Middle=1;  // ↳ Vorgaben: Walmdach in mittlerer Neigung, dazu die Kennung des Flachdachs für Terrassen (BP-021.31).
     public static readonly string[] Ridges=["auto","ow","ns"],RidgeNames=["First automatisch","First Ost–West","First Nord–Süd"];  // ↳ Giebel an den Schmalseiten, an West und Ost oder an Nord und Süd.
     public static readonly string[] Highs=["s","w","n","o"],HighNames=["Hohe Seite Süd","Hohe Seite West","Hohe Seite Nord","Hohe Seite Ost"];  // ↳ Seite, zu der das Pultdach ansteigt.
     public const decimal GablePrice=4.6m;  // ↳ Je m² Giebelmauer mit Grundputz, wie 12 € je Meter Wand bei 2,60 m Höhe.
@@ -62,19 +64,23 @@ public sealed class HouseRoof  // ↳ Dachfläche, Giebel und Regenschutz eines 
     public IReadOnlyDictionary<WallSide,float[]> Gables=>gables;  // ↳ Außenseiten, über denen die Wand bis unter das Dach reicht.
     public decimal GableArea {get;}  // ↳ Summe aller Giebelflächen in m².
     public decimal GableAt(WallSide side)=>gables.TryGetValue(side,out var p)?Area(p):0;  // ↳ Giebelfläche über einer Außenseite in m².
-    public static float EaveHeight=>RoofCatalog.Wall+RoofCatalog.Crown;  // ↳ Höhe der Traufe über dem Hausboden.
+    public static float EaveHeight=>RoofCatalog.Wall+RoofCatalog.Crown;  // ↳ Höhe der Traufe über dem eigenen Geschossboden.
+    public float Base {get;}  // ↳ Höhe des Geschossbodens unter diesem Dach über dem Hausboden, im Erdgeschoss 0, je Geschoss 2,90 m (BP-021.31).
 
-    public HouseRoof(HousePlan plan)  // ↳ Rechnet das Feld einmal je Grundriss.
+    public HouseRoof(HousePlan plan):this(plan.CellsOn(plan.TopLevel),plan.FacadeSides(plan.TopLevel),plan.RoofKind,plan.RoofStep,plan.RoofRidge,plan.TopLevel*HouseCatalog.Storey){}  // ↳ Dach über dem obersten Geschoss mit Räumen, beim einstöckigen Haus wie bisher über dem Erdgeschoss (BP-021.31).
+    public static HouseRoof Terrace(IReadOnlyList<Cell> cells,float lift)=>new(cells,[],RoofCatalog.Of(RoofCatalog.FlatId),RoofCatalog.Middle,"",lift);  // ↳ Flachdach mit Attika über der frei liegenden Decke eines unteren Geschosses.
+    HouseRoof(IReadOnlyList<Cell> cells,IEnumerable<WallSide> facade,RoofForm form,int step,string ridge,float lift)  // ↳ Rechnet das Feld einmal je Grundriss und Dachfläche.
     {  // ↳ Beginn des Konstruktors
-        Form=plan.RoofKind;Pitch=Form.Flat?0:Form.Pitch[Math.Clamp(plan.RoofStep,0,Form.Pitch.Length-1)];Overhang=Form.Flat?0:RoofCatalog.Eave;  // ↳ Form, Steigung und Überstand, auch bei einem ungültigen Spielstand ohne Fehler.
-        if(Form.Turn==RoofTurn.High)high=plan.RoofRidge;  // ↳ Richtung des Pultdachs aus dem Grundriss.
-        if(plan.Cells.Count==0)return;  // ↳ Leerer Entwurf ohne Dach.
-        x0=plan.Anchor.X-Margin;z0=plan.Anchor.Z-Margin;wide=plan.Width+2*Margin;deep=plan.Depth+2*Margin;  // ↳ Grundriss mit acht Metern Rand.
+        Form=form;Pitch=Form.Flat?0:Form.Pitch[Math.Clamp(step,0,Form.Pitch.Length-1)];Overhang=Form.Flat?0:RoofCatalog.Eave;Base=lift;  // ↳ Form, Steigung, Überstand und Geschossboden, auch bei einem ungültigen Spielstand ohne Fehler.
+        if(Form.Turn==RoofTurn.High)high=ridge;  // ↳ Richtung des Pultdachs aus dem Grundriss.
+        if(cells.Count==0)return;  // ↳ Leerer Entwurf ohne Dach.
+        int ax=cells.Min(c=>c.X),az=cells.Min(c=>c.Z),width=cells.Max(c=>c.X)-ax+1,depth=cells.Max(c=>c.Z)-az+1;  // ↳ Umgebendes Rechteck der überdachten Fläche, beim Erdgeschoss gleich Anchor, Width und Depth.
+        x0=ax-Margin;z0=az-Margin;wide=width+2*Margin;deep=depth+2*Margin;  // ↳ Grundriss mit acht Metern Rand.
         nx=wide*4+1;nz=deep*4+1;  // ↳ Viertelmeterpunkte bis zum Rand.
-        lowX=plan.Anchor.X;lowZ=plan.Anchor.Z;highX=plan.Anchor.X+plan.Width;highZ=plan.Anchor.Z+plan.Depth;  // ↳ Wandlinien des umgebenden Rechtecks.
-        var inside=new bool[wide,deep];foreach(var c in plan.Cells)inside[c.X-x0,c.Z-z0]=true;  // ↳ Wohnmeter ohne Suche im Satz.
+        lowX=ax;lowZ=az;highX=ax+width;highZ=az+depth;  // ↳ Wandlinien des umgebenden Rechtecks.
+        var inside=new bool[wide,deep];foreach(var c in cells)inside[c.X-x0,c.Z-z0]=true;  // ↳ Wohnmeter ohne Suche im Satz.
         signed=Field(inside);  // ↳ Abstand zum wirklichen Rand für Walm, Überstand und Mauerwerk.
-        var extended=Form.Gables&&Form.Turn==RoofTurn.Ridge?Field(Extend(inside,plan.RoofRidge)):signed;  // ↳ Mit Giebelstreifen verlängerter Grundriss.
+        var extended=Form.Gables&&Form.Turn==RoofTurn.Ridge?Field(Extend(inside,ridge)):signed;  // ↳ Mit Giebelstreifen verlängerter Grundriss.
         rise=new float[nx*nz];float top=0;  // ↳ Höhen und bisher höchster Punkt.
         for(int j=0;j<nz;j++)for(int i=0;i<nx;i++){  // ↳ Jeder Rasterpunkt.
             int k=j*nx+i;rise[k]=Shape(signed[k],extended[k],x0+i*Step,z0+j*Step);  // ↳ Höhe nach Dachform.
@@ -82,7 +88,7 @@ public sealed class HouseRoof  // ↳ Dachfläche, Giebel und Regenschutz eines 
         }  // ↳ Ende der Rasterpunkte.
         Top=Form.Flat?RoofCatalog.Parapet:top;  // ↳ Höchster Punkt für Regenschatten und Modell.
         decimal area=0;  // ↳ Summe der Giebel.
-        foreach(var side in plan.FacadeSides()){  // ↳ Jede Außenseite.
+        foreach(var side in facade){  // ↳ Jede Außenseite unter diesem Dach.
             var w=side.Wall;var profile=new float[5];bool any=false;  // ↳ Fünf Punkte vom Anfang bis zum Ende des Stücks.
             for(int u=0;u<5;u++){float r=Rise(w.AlongX?w.X+u*Step:w.X,w.AlongX?w.Z:w.Z+u*Step);profile[u]=Math.Max(0,r);any|=r>.005f;}  // ↳ Höhe der Deckung über der Wandlinie.
             if(!any)continue;  // ↳ Traufseiten tragen keinen Giebel.
@@ -201,7 +207,7 @@ public sealed class HouseRoof  // ↳ Dachfläche, Giebel und Regenschutz eines 
     public float Rise(float x,float z)=>Empty?0:Sample(rise,x,z);  // ↳ Höhe der Deckung über der Traufe an einem Hofpunkt.
     public float Signed(float x,float z)=>Empty?-1e9f:Sample(signed,x,z);  // ↳ Abstand zum Rand der Wohnfläche, innen positiv.
     public bool Covers(float x,float z)=>!Empty&&Signed(x,z)>=-Overhang-.001f;  // ↳ Liegt der Punkt unter dem Dach samt Überstand?
-    public float Height(float x,float z)=>EaveHeight+Rise(x,z);  // ↳ Höhe der Deckung über dem Hausboden.
+    public float Height(float x,float z)=>Base+EaveHeight+Rise(x,z);  // ↳ Höhe der Deckung über dem Hausboden, über einem Obergeschoss um dessen Boden höher.
     float Body(float x,float z)=>Height(x,z)+(Form.Flat?RoofCatalog.Parapet:0);  // ↳ Oberkante des Hauskörpers, beim Flachdach mit der Attika, deren Mulde keinen Regen durchlässt.
 
     // Hält das Dach oder das Haus einen Regentropfen auf dem Weg zum Hofpunkt (x,z) in y Metern über dem Hausboden ab?
@@ -211,7 +217,7 @@ public sealed class HouseRoof  // ↳ Dachfläche, Giebel und Regenschutz eines 
     public bool Blocks(float x,float z,float y,float ux,float uz,float rise)  // ↳ Rechnet in Hofmetern.
     {  // ↳ Beginn von Blocks
         if(Empty)return false;  // ↳ Ohne Dach kein Schutz.
-        float top=EaveHeight+Top;if(y>=top)return false;  // ↳ Über dem höchsten Punkt hält nichts ab.
+        float top=Base+EaveHeight+Top;if(y>=top)return false;  // ↳ Über dem höchsten Punkt hält nichts ab, über einem Obergeschoss samt dessen Boden.
         if(!float.IsFinite(rise))return Covers(x,z)&&y<Body(x,z);  // ↳ Senkrechter Regen: geschützt ist nur, was unter dem Dach liegt.
         float a=0,b=(top-y)/rise;bool wasCovered=false,wasUnder=false;  // ↳ Weiter als bis zur Firsthöhe zählt die Bahn nicht.
         if(!Clip(x,ux,lowX-Overhang,highX+Overhang,ref a,ref b)||!Clip(z,uz,lowZ-Overhang,highZ+Overhang,ref a,ref b))return false;  // ↳ Die Bahn führt nie über das Haus.

@@ -17,7 +17,7 @@ public readonly record struct Cell(int X, int Z)  // ↳ Definiert den Datensatz
 public sealed class WayMap  // ↳ Definiert die Klasse WayMap
 {  // ↳ Beginn von WayMap
     const byte Ground = 0, Path = 1, Solid = 2, Brick=3;  // ↳ Legt Ground, Path, Solid, Brick vom Typ byte an
-    const double Walking = 1.5, Paved = 2.45, Fast=2.85;  // ↳ Legt Walking, Paved, Fast vom Typ double an
+    internal const double Walking = 1.5, Paved = 2.45, Fast=2.85;  // ↳ Gehtempo in m/s auf Boden, Pflaster und schnellen Wegen, Walking gilt auch für Treppen im Eigenheim (BP-021.31).
     static readonly double Diagonal = Math.Sqrt(2);  // ↳ Initialisiert Diagonal mit Math.Sqrt(2)
     static readonly (int dx, int dz)[] Steps =  // ↳ Initialisiert Steps mit [(0,-1), (1,0), (0,1), (-1,0), (1,-1), (1…
         [(0,-1), (1,0), (0,1), (-1,0), (1,-1), (1,1), (-1,1), (-1,-1)];  // ↳ Ergänzt das Feld Steps

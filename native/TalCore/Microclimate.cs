@@ -135,7 +135,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 if(!c.Inside)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !c.Inside
                 int i=c.Index;  // ↳ Initialisiert i mit c.Index
                 if(h>0||owner[i]<=0||top[i]<=baseHeight[i]){  // ↳ Eine Fläche ohne eigene Klimahöhe darf in einer Randzelle keinen bereits erfassten Baum oder Baukörper löschen.
-                    float lift=site.House is {Cells.Count:>0} home?home.RoofModel.Height(c.X+.5f,c.Z+.5f):h;  // ↳ Das Eigenheim ist je Meter so hoch wie sein Dach über der Feldmitte, Mansarde und Pultdach also höher als ein flaches Dach.
+                    float lift=site.House is {Cells.Count:>0} home?home.RoofHeight(c.X+.5f,c.Z+.5f):h;  // ↳ Das Eigenheim ist je Meter so hoch wie sein Dach über der Feldmitte, Mansarde, Pultdach und Obergeschoss also höher als ein flaches Dach.
                     top[i]=baseHeight[i]+lift;owner[i]=site.Id;dense[i]=density;  // ↳ Höhe, Zuordnung und Winddichte gehören immer zur gleichen Quelle.
                 }  // ↳ Wasser und versiegelter Boden wirken unabhängig vom Schatten weiter.
                 if(site.Kind is "lake" or "pond")water[i]=1;  // ↳ Setzt water[i] auf 1, falls site.Kind is "lake" or "pond"

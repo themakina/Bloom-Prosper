@@ -33,6 +33,7 @@ public sealed record FurniturePiece(string Id,string Group,string Name,int Width
 /// <summary>Ein aufgestelltes Stück im Grundriss. X und Z sind die nordwestliche Zelle, Facing die Bedienseite: 0 Süd, 1 Ost, 2 Nord, 3 West.</summary>
 public sealed record HouseItem(int Id,string Piece,int X,int Z,int Facing,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? Name=null)  // ↳ Wand- und Fensterstücke hängen an der Rückseite ihrer Zelle.
 {  // ↳ Beginn von HouseItem
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Level {get;init;}  // ↳ Geschoss des Stücks, 0 ist das Erdgeschoss und steht nicht im Spielstand (BP-021.31).
     [JsonIgnore] public FurniturePiece Kind=>FurnitureCatalog.Find(Piece[..Math.Max(0,Piece.IndexOf('.'))])!;  // ↳ Katalogeintrag, im Grundriss schon geprüft.
     [JsonIgnore] public string Shade=>Piece[(Piece.IndexOf('.')+1)..];  // ↳ Kennung der Variante.
     [JsonIgnore] public Cell At=>new(X,Z);  // ↳ Nordwestliche Zelle.

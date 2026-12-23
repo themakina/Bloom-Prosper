@@ -330,6 +330,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
             Require(a.Jobs.All(j=>j.Tool=="sit"?i==0&&v.ValidPause(j):j.Chair==null&&j.GardenSeat==null),"Pause am Sitzplatz");  // ↳ Nur eine eigene Pause darf eine Sitznummer oder den Standort eines Gartenstuhls enthalten.
             Require(a.Jobs.All(j=>j.Piece==0||i==0&&(j.Tool is "rest" or "meal" or "drink"||HomeLife.Break(j.Tool))),"Stück im Eigenheim");  // ↳ Nur Schlaf, Mahlzeit, Trinken und Pausen der Hofleitung nennen ein Möbelstück (BP-021.41).
+            Require(a.Jobs.All(j=>j.Climb==0||i==0&&j.Piece!=0&&j.Tool!="rest"&&j.Climb>0),"Treppenweg im Eigenheim");  // ↳ Laufmeter hinauf nur bei Tätigkeiten an einem Stück im Obergeschoss, die genaue Länge prüft ValidHomeOrder (BP-021.31).
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>j.SeedPoints==null&&j.SpotCount==0||i==0&&v.ValidPointOrder(j)),"Punktsaat im Auftrag");  // ↳ Auch vor Sonderfällen wie Lieferung oder Besuch sind fremde Pflanzpunkte unzulässig.
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“

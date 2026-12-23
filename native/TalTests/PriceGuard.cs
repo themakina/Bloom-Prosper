@@ -926,6 +926,44 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         p.Say($"{where} · Wohnen · Umzug 0 € · Kochen {start - fed} € · Trinken, Lesen, Duschen, Baden und Wäsche 0 € · Brunnen {well - z.S.Water.Well} l");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
     }  // ↳ Ende von Lived.
 
+    // Obergeschosse (BP-021.31): Die Aufstockung samt Decke, Treppe und Dach bucht genau den Voranschlag, auf zwei geladenen
+    // Kopien gleich, ein Voranschlag vom Vorabend oder für einen anderen Entwurf baut nicht. Dieselbe Aufstockung bucht kein
+    // zweites Mal, das Baden oben kostet nichts, der Rückbau zum Erdgeschoss bucht genau das neue Dach abzüglich Möbelrückkauf,
+    // und Decke und Treppe bringen beim Abbau nichts zurück.
+    static void Storeyed(Probe p, Valley v, string where)  // ↳ Verfolgt Aufstockung, Bad oben, Rückbau und Abbau des Hauses mit Obergeschoss.
+    {  // ↳ Beginn von Storeyed.
+        var y = Load(Save(v)); y.F.Money = 5000;  // ↳ Eigene Kopie mit genug Geld für zwei Geschosse.
+        if (StoreyTests.Lot(y) is not { } lot) { p.Note("P2 Kein Bauplatz für das Haus mit Obergeschoss", where); return; }  // ↳ Freie, ebene Lage auf eigenem Land.
+        var ground = StoreyTests.Ground(lot); var raised = StoreyTests.Furnished(lot); var shell = StoreyTests.Shell(lot);  // ↳ Erdgeschoss, Aufstockung mit Bett und Wanne oben, Aufstockung ohne Möbel.
+        if (!y.BuildHome(ground, y.QuoteHome(ground)).Ok) { p.Note("P2 Erdgeschoss nicht baubar", where); return; }  // ↳ Zuerst das einstöckige Haus.
+        Previewed(p, y, where + " Obergeschoss", [("Aufstockung", x => x.QuoteHome(raised))]);  // ↳ Der Voranschlag ändert nichts und bleibt gleich.
+        Reloaded(p, y, where + " Obergeschoss", [("Aufstockung", x => x.BuildHome(raised, x.QuoteHome(raised)))]);  // ↳ Der Bau verläuft auf zwei geladenen Kopien gleich.
+        Overnight(p, y, where + " Obergeschoss", [("Aufstockung", x => x.QuoteHome(raised), (x, q) => x.BuildHome(raised, (HomeQuote)q!))]);  // ↳ Ein Voranschlag vom Vorabend baut nicht.
+        var x = Load(Save(y)); decimal start = x.F.Money;  // ↳ Unabhängige Hofkopie und Kasse vor der Aufstockung.
+        var bare = x.QuoteHome(shell); string before = State(x);  // ↳ Voranschlag ohne Möbel und Hofzustand davor.
+        if (x.BuildHome(raised, bare).Ok) p.Note("P0 Voranschlag ohne Möbel baut die eingerichtete Aufstockung", where);  // ↳ Ein Voranschlag gilt nur für seinen Entwurf.
+        else if (State(x) != before) p.Note("P1 Abgelehnte Aufstockung bucht", where);  // ↳ Die Ablehnung lässt den Hof unverändert.
+        var quote = x.QuoteHome(raised); var built = x.BuildHome(raised, quote);  // ↳ Baut Decke, Obergeschoss, Treppe und Dach samt Möbeln.
+        p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+        if (!built.Ok) { p.Note("P2 Aufstockung nicht ausführbar", $"{where} · {built.Message}"); return; }  // ↳ Meldet eine gesperrte Aufstockung.
+        if (start - x.F.Money != quote.Cost || quote.Cost != StoreyTests.RaisePrice + StoreyTests.SetPrice)  // ↳ Genau der Voranschlag, gleich auf jedem Hof.
+            p.Note("P0 Aufstockung bucht anderen Betrag", $"{where} · zugesagt {quote.Cost} €, gebucht {start - x.F.Money} €");  // ↳ Meldet die Abweichung.
+        decimal paid = x.F.Money;  // ↳ Kasse nach der Aufstockung.
+        if (x.BuildHome(raised, x.QuoteHome(raised)).Ok || x.F.Money != paid) p.Note("P0 Dieselbe Aufstockung bucht zweimal", where);  // ↳ Gebaut ist gebaut.
+        x.S.Body = new(70, 70, 70); var bath = x.HomeBreak("bathe"); Drain(x);  // ↳ Müde ins Bad im Obergeschoss.
+        if (!bath.Ok) p.Note("P2 Baden im Obergeschoss nicht ausführbar", $"{where} · {bath.Message}");  // ↳ Die Wanne ist über die Treppe erreichbar.
+        else if (x.F.Money != paid) p.Note("P0 Baden im Obergeschoss bucht Geld", $"{where} · {x.F.Money - paid} €");  // ↳ Pausen kosten nichts, auch mit Treppe.
+        var down = x.QuoteHome(ground); var lowered = x.BuildHome(ground, down);  // ↳ Zurück zum Erdgeschoss: neues Dach unten, Möbel zurückverkauft.
+        if (!lowered.Ok) p.Note("P2 Rückbau zum Erdgeschoss nicht ausführbar", $"{where} · {lowered.Message}");  // ↳ Der Rückbau bleibt möglich.
+        else if (paid - x.F.Money != down.Bill.Net || down.Cost != down.Bill.RoofCost || down.Bill.Refund != StoreyTests.SetPrice / 2)  // ↳ Nur das neue Dach kostet, die Möbel bringen den halben Preis zurück.
+            p.Note("P0 Rückbau zum Erdgeschoss bucht anderen Betrag", $"{where} · zugesagt {down.Bill.Net} €, gebucht {paid - x.F.Money} €");  // ↳ Decke und Treppe bringen nichts zurück.
+        decimal lowMoney = x.F.Money; var gone = x.Dismantle(x.OwnHouse!.Id);  // ↳ Baut das Haus ab.
+        p.Say($"{where} · Obergeschoss · Aufstockung {quote.Cost} € · Bad oben 0 € · Rückbau {down.Bill.Net} € · {(gone.Ok ? "Abbau ohne Erlös" : gone.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (!gone.Ok) p.Note("P2 Abbau des Hauses mit Obergeschoss nicht ausführbar", $"{where} · {gone.Message}");  // ↳ Das Haus bleibt abbaubar.
+        else if (x.F.Money != lowMoney) p.Note("P0 Abbau ohne Möbel bucht Geld", $"{where} · {x.F.Money - lowMoney} €");  // ↳ Abriss bringt nichts zurück.
+        if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Aufstockung und Rückbau bringen Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
+    }  // ↳ Ende von Storeyed.
+
     // ---------------------------------------------------------------------------------------------------------------
     // Vorgang 8 · Tageswechsel während einer Transaktion. Ein Angebot von 23:55 Uhr wird nach Mitternacht abgelehnt oder gilt
     // unverändert, und ein Verkauf, der über Mitternacht läuft, bringt genau den zugesagten Betrag. Der Verkaufsvergleich
@@ -1658,6 +1696,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         int homes = 0;  // ↳ Höfe, auf denen das Eigenheim ohne Befund gebaut und abgebaut wurde.
         int furnished = 0;  // ↳ Höfe, auf denen die Einrichtung ohne Befund gekauft, umgestellt, umgefärbt und entfernt wurde.
         int lived = 0;  // ↳ Höfe, auf denen Umzug, Kochen und Pausen im Eigenheim ohne Befund blieben.
+        int storeyed = 0;  // ↳ Höfe, auf denen Aufstockung, Bad oben, Rückbau und Abbau ohne Befund blieben (BP-021.31).
         foreach (var (seed, day) in new (uint, int)[] { (263, 1), (11, 1), (offerSeed, offerDay) })  // ↳ Vergleicht zwei Starthöfe und einen Hof am Angebotstag.
         {  // ↳ Beginn von Schleife.
             var v = Farm(seed, day: day);  // ↳ Bereitet den aktuellen Prüfhof vor.
@@ -1676,6 +1715,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Eigenheim", () => { int notes = p.Notes.Count; Housed(p, v, where); if (p.Notes.Count == notes) homes++; });  // ↳ Hausbau nach eigenem Grundriss auf jedem Prüfhof (BP-021.25 bis 021.27), ohne Befund gezählt.
             Step(where + " Einrichtung", () => { int notes = p.Notes.Count; Furnished(p, v, where); if (p.Notes.Count == notes) furnished++; });  // ↳ Möbel im Eigenheim auf jedem Prüfhof (BP-021.36, 021.28), ohne Befund gezählt.
             Step(where + " Wohnen", () => { int notes = p.Notes.Count; Lived(p, v, where); if (p.Notes.Count == notes) lived++; });  // ↳ Wohnen im Eigenheim auf jedem Prüfhof (BP-021.41), ohne Befund gezählt.
+            Step(where + " Obergeschoss", () => { int notes = p.Notes.Count; Storeyed(p, v, where); if (p.Notes.Count == notes) storeyed++; });  // ↳ Obergeschoss mit Treppe auf jedem Prüfhof (BP-021.31), ohne Befund gezählt.
         }  // ↳ Ende von Schleife.
         if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
             Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Satteldach mit 45° genau zum Voranschlag, Voranschlag einer anderen Neigung abgelehnt, zurück zum Walmdach ohne Erlös für Giebel, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
@@ -1683,6 +1723,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Console.WriteLine($"OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für {Euro.Show(FurnishTests.SetPrice)} in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Einlagern und Aufstellen aus dem Lager kostenlos, Verkauf dreimal ohne Wirkung im Voranschlag, auf zwei geladenen Kopien gleich, vom Vorabend abgelehnt, genau zum halben Katalogpreis und kein zweites Mal, verkauftes Stück kostet beim Wiederaufstellen den vollen Preis, Abbau mit Rückkauf der übrigen Möbel ohne Gewinn");  // ↳ Nachweis im Kernlauf.
         if (lived == 3)  // ↳ Eigene Zeile für das Wohnen, nur wenn alle drei Höfe ohne Befund bleiben.
             Console.WriteLine($"OK WOHNEN IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit vier Räumen und 13 Stücken · Handgriffe am Eigenheim, Vorschau einer Pause und Umzugsprüfung dreimal ohne Wirkung, Umzug, Kochen, Trinken, Lesen, Baden und Wäsche auf zwei geladenen Kopien gleich, Umzug und Auszug kostenlos, Kochen genau {Euro.Show(Valley.MealPrice)} über Verpflegung, Trinken, Lesen, Duschen, Baden und Wäsche ohne Kosten, kein Brunnenwasser an der Spüle, kein Gewinn");  // ↳ Nachweis im Kernlauf.
+        if (storeyed == 3)  // ↳ Eigene Zeile für die Obergeschosse, nur wenn alle drei Höfe ohne Befund bleiben.
+            Console.WriteLine($"OK GESCHOSSE IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, Aufstockung eines Erdgeschosses von 8 × 6 m um Schlafzimmer und Bad über einer geraden Treppe für {Euro.Show(StoreyTests.RaisePrice + StoreyTests.SetPrice)} · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und für den Entwurf ohne Möbel abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Aufstockung kein zweites Mal, Baden oben ohne Kosten, Rückbau zum Erdgeschoss genau zum neuen Dach mit halbem Möbelpreis zurück, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.

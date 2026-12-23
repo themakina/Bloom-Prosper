@@ -71,9 +71,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else return No("Unbekannte Verpflegung.");  // ↳ Ende von Bedingung action is "meal" or "snack"
         var lot=action=="snack"?Snack():null;  // ↳ Initialisiert lot mit je nach action=="snack" entweder Snack() oder null
         if(action=="snack"&&lot==null)return No("Kein frisches Obst oder Gemüse im Lager.");  // ↳ Meldet die Ablehnung „Kein frisches Obst oder Gemüse im Lager.“, falls action=="snack"&&lot==null
-        var goal=home?OwnHouse!.House!.UseSpot(piece!)!.Value:target.Door;  // ↳ Platz vor Herd oder Spüle, sonst die Tür von Landhaus oder Brunnen.
+        var (goal,climb)=home?OwnHouse!.House!.Approach(piece!)!.Value:(target.Door,0);  // ↳ Platz vor Herd oder Spüle, oben der Antritt mit dem Weg hinauf (BP-021.31), sonst die Tür von Landhaus oder Brunnen.
         if(Map.Find(Player.Next??Player.At,goal)==null)return No("Kein Zugang.");  // ↳ Meldet die Ablehnung „Kein Zugang.“ ohne Weg zum Ziel.
-        Player.Jobs.Add(new(action,goal,home?OwnHouse!.Id:target.Id,lot?.K??"",lot?.Q??0){Piece=home?piece!.Id:0});  // ↳ Im Eigenheim steht das Stück im Auftrag.
+        Player.Jobs.Add(new(action,goal,home?OwnHouse!.Id:target.Id,lot?.K??"",lot?.Q??0){Piece=home?piece!.Id:0,Climb=climb});  // ↳ Im Eigenheim stehen Stück und Laufmeter hinauf im Auftrag.
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes((home&&action=="meal"?"Kochen":Label(action))+" vorgemerkt");  // ↳ Im Eigenheim wird gekocht.
     }  // ↳ Ende von Refresh
@@ -82,7 +82,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="rest")return j==RestOrder(RestPlace,j.WakeDay,j.Units)&&  // ↳ Landhaus oder Bett im Eigenheim, ohne fremde Felder im Auftrag.
             j.WakeDay>=F.Day&&j.WakeDay<=F.Day+1&&j.Units is >=0 and <1440&&j.Units%5==0&&  // ↳ Verknüpft die Teilausdrücke mit >=
             Remaining>0&&Player.Work==0&&Helper.Jobs.Count==0&&Helper.Next==null;  // ↳ Verknüpft die Teilausdrücke mit >
-        if(j.Tool is "drink" or "meal"&&j.Piece!=0)return ValidHomeOrder(j)&&j==new TaskOrder(j.Tool,j.Goal,j.Id){Piece=j.Piece};  // ↳ Spüle, Waschbecken oder Herd im Eigenheim.
+        if(j.Tool is "drink" or "meal"&&j.Piece!=0)return ValidHomeOrder(j)&&j==new TaskOrder(j.Tool,j.Goal,j.Id){Piece=j.Piece,Climb=j.Climb};  // ↳ Spüle, Waschbecken oder Herd im Eigenheim, auch oben.
         if(j.Tool=="drink")return j==new TaskOrder("drink",Well.Door,Well.Id);  // ↳ Liefert j==new TaskOrder("drink",Well.Door,Well.Id…, falls j.Tool=="drink"
         if(j.Tool=="meal")return j==new TaskOrder("meal",Home.Door,Home.Id);  // ↳ Liefert j==new TaskOrder("meal",Home.Door,Home.Id), falls j.Tool=="meal"
         return j.Tool=="snack"&&j.Goal==Home.Door&&j.Id==Home.Id&&j.Units==0&&j.Q is >=0 and <=2&&  // ↳ Liefert j.Tool=="snack"&&j.Goal==Home.Door&&j.Id=…
@@ -109,8 +109,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             UseLots(j.K,j.Q,1);  // ↳ Ruft UseLots auf
         }  // ↳ Ende von Alternativzweig
         S.Body=body with{Hunger=Math.Max(0,body.Hunger-(j.Tool=="meal"?65:40))};  // ↳ Setzt S.Body auf eine Kopie von body mit angepassten Werten
-        if(j.Tool=="meal"&&j.Piece!=0&&OwnHouse!.House!.DiningSeat is {} seat&&OwnHouse.House.UseSpot(seat) is Cell chair)  // ↳ Mit Essplatz geht es vom Herd an den Tisch.
-            Player.Jobs.Add(new("dine",chair,OwnHouse.Id){Piece=seat.Id});  // ↳ Der Kochauftrag fällt danach weg, das Essen am Tisch bleibt als einzige Pause.
+        if(j.Tool=="meal"&&j.Piece!=0&&OwnHouse!.House!.DiningSeat is {} seat&&OwnHouse.House.Approach(seat) is {} chair)  // ↳ Mit Essplatz geht es vom Herd an den Tisch.
+            Player.Jobs.Add(new("dine",chair.Goal,OwnHouse.Id){Piece=seat.Id,Climb=chair.Climb});  // ↳ Der Kochauftrag fällt danach weg, das Essen am Tisch bleibt als einzige Pause, oben mit dem Weg hinauf.
         return Yes(j.Tool=="meal"?j.Piece!=0?"Gekocht   ·   −3,00 €":"Mahlzeit   ·   −3,00 €":$"Gegessen   ·   1 × {Content.Goods[j.K].Name}");  // ↳ Im Eigenheim gekocht, sonst die Mahlzeit am Landhaus.
     }  // ↳ Ende von CompleteBreak
 }  // ↳ Ende von Valley

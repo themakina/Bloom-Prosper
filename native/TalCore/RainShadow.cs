@@ -108,7 +108,7 @@ public sealed partial class ClimateGrid  // ↳ Ergänzt das Hofklima um den Reg
     List<(HouseRoof Roof,float Base)>? homes;  // ↳ Dächer der Eigenheime nach eigenem Grundriss (BP-021.33), gilt wie roofs solange die Karte gilt.
     internal IReadOnlyList<(HouseRoof Roof,float Base)> Homes=>homes??=[..farm.S.Sites  // ↳ Eigenheime mit Dach.
         .Where(s=>s.Kind==Valley.HouseKind&&s.BuildAs==null&&s.House is {Cells.Count:>0})  // ↳ Nur gebaute Häuser mit Wohnfläche.
-        .Select(s=>(s.House!.RoofModel,(float)farm.Elevation(s.House!.Anchor.X+.5,s.House!.Anchor.Z+.5)))];  // ↳ Das Haus steht auf eingeebnetem Grund, die erste Wohnzelle gibt die Bodenhöhe.
+        .SelectMany(s=>s.House!.Roofs.Select(r=>(r,(float)farm.Elevation(s.House!.Anchor.X+.5,s.House!.Anchor.Z+.5))))];  // ↳ Dach und Flachdächer über Obergeschossen (BP-021.31), das Haus steht auf eingeebnetem Grund, die erste Wohnzelle gibt die Bodenhöhe.
 
     // Anteil des heutigen Regens, der am Punkt (x,z) in lift Metern über dem Boden ankommt, zwischen 0 und 1.
     public float RainShare(double x,double z,float lift=0)=>RainShare(x,z,lift,TodayWinds());  // ↳ Mit den Winden des Tages.

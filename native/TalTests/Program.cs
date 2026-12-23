@@ -170,6 +170,7 @@ if(args.Contains("--hausbau")){HouseTests.Run();RoofTests.Run();return;}  // ↳
 if(args.Contains("--dachformen")){RoofTests.Run();return;}  // ↳ Kurzlauf nur für Dachformen, Neigung und Giebel (BP-021.33).
 if(args.Contains("--einrichten")){FurnishTests.Run();return;}  // ↳ Kurzlauf für Möbelkatalog und Einrichtung des Eigenheims (BP-021.36, 021.28).
 if(args.Contains("--wohnen")){LivingTests.Run();return;}  // ↳ Kurzlauf für Wohnort, Raumnutzung und Raumwirkung im Eigenheim (BP-021.41, 021.29, 021.38).
+if(args.Contains("--geschosse")){StoreyTests.Run();return;}  // ↳ Kurzlauf für Obergeschosse, Treppen und Wege nach oben im Eigenheim (BP-021.31).
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
 if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
@@ -304,6 +305,7 @@ HouseTests.Run();  // ↳ Eigenheim nach eigenem Grundriss im Gesamtlauf (BP-021
 RoofTests.Run();  // ↳ Dachformen, Neigung und Giebel des Eigenheims im Gesamtlauf (BP-021.33).
 FurnishTests.Run();  // ↳ Möbelkatalog und Einrichtung des Eigenheims im Gesamtlauf (BP-021.36, 021.28).
 LivingTests.Run();  // ↳ Wohnen im Eigenheim im Gesamtlauf (BP-021.41, 021.29, 021.38).
+StoreyTests.Run();  // ↳ Obergeschosse mit Treppen im Gesamtlauf (BP-021.31).
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
