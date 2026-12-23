@@ -103,6 +103,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 "pack"=>Panel=="shop"&&Ui.SeedOfferMatches(entry.Id,new BasketLine(entry.Id,1)),  // ↳ Der Fachmarkt erhält das Gebinde als Entwurf.
                 "rezept"=>Panel=="preserves"&&Selected==V.S.Workshops.Single().Id,  // ↳ Öffnet die vorhandene Küche.
                 "schaden"=>Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="blossom",  // ↳ Das richtige Kettenglied bleibt auch ohne betroffenen Baum erreichbar.
+                "rasse"=>Plan==(Valley.Library.Breeds[Valley.Library.Cards[entry.Id].Key].Species=="huhn"?"coop":Pasture.Kind),  // ↳ Der Prüfhof hat keinen Stall, die Rasse plant den passenden (BP-051.03).
                 _=>Panel=="freight"&&Ui.AtlasFreightPage==(entry.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1})};  // ↳ Komposter, Kühltechnik und Fahrt gehören zur Logistik.
             Must(target&&saved.SequenceEqual(ValleyStore.Encode(V)),"Ziel ohne Buchung "+entry.Id);actions++;  // ↳ Die Vorschau allein darf nichts abbuchen.
         }  // ↳ Ende der belegten Einzelwege.

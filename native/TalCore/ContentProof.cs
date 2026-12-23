@@ -25,6 +25,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Apiary="native/TalTests/ApiaryTests.cs";  // ↳ Bienenstand mit Volk, Honig, Wachs und Kerzen der Imkerei (BP-052.01).
     public const string Flowers="native/TalTests/CutFlowerTests.cs";  // ↳ Wiesenblumen und Wiesenstrauß von der eigenen Wiese (BP-035.04).
     public const string Smoke="native/TalTests/SmokeryTests.cs";  // ↳ Räucherkammer mit den vier Räucherfischen aus Teich, Dorfsee und Talbach (BP-047.13).
+    public const string Breeds="native/TalTests/BreedTests.cs";  // ↳ Tierrassen aus rasse.json im Hühnerstall und im Offenstall (BP-051.03).
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -80,6 +81,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
         foreach(var id in new[]{"ware.meadow","ware.bund"})yield return (id,Flowers,"Wiesenstrauß von der eigenen Wiese");  // ↳ Schnitt, Binden, Verkauf am Hofstand und Laden.
         yield return ("bau."+Smokery.Kind,Smoke,"Räucherkammer bauen und räuchern");  // ↳ Planung, Bau, erster Gang und Laden (BP-047.13).
         foreach(var g in Smokery.Goods)yield return ("ware."+g.Key,Smoke,"Räuchern "+g.Name);  // ↳ Fisch einlagern, räuchern, Frist, Verkauf und Laden je Räucherware.
+        foreach(var b in db.Breeds.Values)yield return (b.Card,Breeds,"Rasse "+b.Name);  // ↳ Kauf, Versorgung, Erzeugnis, Wesen, Nachzucht oder Wintermilch und Laden je Rasse.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

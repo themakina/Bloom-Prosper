@@ -1,0 +1,307 @@
+# BP-094.20 · Urteile der Jury bei der Dorfschau
+# Teil|Waren oder Schauklassen|Bedingung|Satz
+# Zu jeder Wertung wählt die Jury einen Befund über das Stück und ein Urteil über die Wertung. Die Wahl folgt fest aus
+# Startwert, Schautag und Klasse und ändert weder Punkte noch Medaille.
+# Waren oder Schauklassen: Warenschlüssel oder Klassen der Dorfschau (wurzel blatt frucht kraut obst tier glas), durch
+#   Leerzeichen getrennt, oder * für jede Klasse.
+# Bedingung beim Befund: pracht (Güte Premium ab 85 % Frische), gut, einfach (Güte B ab 50 % Frische), alt (unter 50 %
+#   Frische) oder * für jeden Zustand.
+# Bedingung beim Urteil: hundert (volle Punktzahl), gold, silber, bronze, teilnahme. Unter Gold auch mit Hebel :guete,
+#   :frische oder :saison, das ist der Teil mit den meisten fehlenden Punkten. *:hebel gilt für jede Wertung unter Gold.
+#   Saison ist nur bei Silber der Hebel. Eine benannte Sorte bringt höchstens fünf Punkte und ist nie der Hebel.
+# Platzhalter nur im Urteil unter Gold: {naechste} für die nächste Medaille, {punkte} für den Abstand dorthin.
+# Gewicht: Ware 4, Klasse 2, jede Klasse 1, mal 2 für einen genannten Zustand, mal 3 für Wertung mit Hebel, mal 2 für
+#   Wertung oder Hebel allein.
+# Sätze mit 18 bis 72 Zeichen, ohne Anführungszeichen. Die Dorfschau hat keine Mitbewerber: kein Satz vergleicht mit
+#   anderen Höfen. Ein Satz zu einer Wertung muss für jede Wertung stimmen, die er treffen kann.
+# Tal.Tests --jury prüft, dass jede Zeile erreichbar ist und jede Wertung genug Sätze hat.
+
+# Befund für jede Klasse
+befund|*|pracht|An diesem Stück findet die Jury beim besten Willen keinen Makel.
+befund|*|pracht|Die Jury reicht das Stück zweimal herum, so schön ist es.
+befund|*|pracht|Ein Stück wie aus dem Bilderbuch, frisch und makellos.
+befund|*|gut|Ein ordentliches Stück, sauber vorbereitet und gut ausgewählt.
+befund|*|gut|Die Jury prüft das Stück von allen Seiten und nickt zufrieden.
+befund|*|gut|Sauber, gepflegt und ohne grobe Fehler.
+befund|*|einfach|Ein einfaches Stück, ehrlich, aber ohne Glanz.
+befund|*|einfach|Die Jury sieht kleine Fehler, die bei der Güte zählen.
+befund|*|einfach|Für den Alltag gut, für die Schau etwas zu schlicht.
+befund|*|alt|Man sieht dem Stück an, dass es schon eine Weile gelagert hat.
+befund|*|alt|Das Stück hat seine beste Zeit schon hinter sich.
+befund|*|alt|Die Jury hätte sich ein frischeres Stück gewünscht.
+
+# Befund je Schauklasse
+befund|wurzel|pracht|Fest, glatt und sauber gewaschen, ohne einen einzigen Riss.
+befund|wurzel|pracht|Prall und schwer liegt das Stück in der Hand der Jury.
+befund|wurzel|pracht|Die Schale glänzt, und beim Anschnitt duftet es nach frischer Erde.
+befund|wurzel|gut|Fest und gut gewachsen, die Schale ist nur wenig gezeichnet.
+befund|wurzel|gut|Sauber geputzt, gleichmäßig gewachsen und angenehm fest.
+befund|wurzel|gut|Die Jury drückt prüfend mit dem Daumen: fest, wie es sein soll.
+befund|wurzel|einfach|Etwas klein geraten und nicht ganz gleichmäßig gewachsen.
+befund|wurzel|einfach|Die Schale zeigt Schorfstellen und kleine Fraßspuren.
+befund|wurzel|einfach|Ein paar Risse in der Schale fallen der Jury sofort auf.
+befund|wurzel|alt|Das Stück gibt unter dem Daumen schon etwas nach.
+befund|wurzel|alt|Die Schale ist matt geworden und beginnt zu schrumpeln.
+befund|wurzel|alt|Am Ansatz zeigt sich, dass die Ernte schon länger her ist.
+befund|blatt|pracht|Knackig und saftig, kein einziges Blatt lässt den Kopf hängen.
+befund|blatt|pracht|So frisch, dass noch Tau daran zu hängen scheint.
+befund|blatt|pracht|Sauber geputzt, voll und ohne eine welke Stelle.
+befund|blatt|gut|Frisch und ordentlich geputzt, die äußeren Blätter sind sauber.
+befund|blatt|gut|Ein kräftiges Stück mit gesunder Farbe.
+befund|blatt|gut|Die Jury bricht ein Blatt ab und hört es leise knacken.
+befund|blatt|einfach|Ein paar Fraßlöcher und gelbe Ränder an den äußeren Blättern.
+befund|blatt|einfach|Die Blätter sind etwas dünn geraten und ungleich gewachsen.
+befund|blatt|einfach|Zwischen den Blättern sitzt noch etwas Erde.
+befund|blatt|alt|Die Blätter hängen schon etwas, die Ränder werden weich.
+befund|blatt|alt|Das Blattwerk hat seine Spannung verloren und wirkt müde.
+befund|blatt|alt|An den Schnittstellen zeigt sich schon eine bräunliche Färbung.
+befund|frucht|pracht|Prall, glänzend und fest, genau so muss es aussehen.
+befund|frucht|pracht|Die Jury hält das Stück gegen das Licht und findet keinen Fleck.
+befund|frucht|pracht|Makellos gewachsen und so frisch, dass es noch duftet.
+befund|frucht|gut|Gut gewachsen und gleichmäßig in Form und Farbe.
+befund|frucht|gut|Ein ordentliches Stück mit fester Haut und guter Farbe.
+befund|frucht|gut|Die Jury lobt die gleichmäßige Form.
+befund|frucht|einfach|Die Form ist etwas unregelmäßig, die Farbe nicht ganz durchgehend.
+befund|frucht|einfach|Kleine Flecken und eine Druckstelle fallen der Jury auf.
+befund|frucht|einfach|Ein eher kleines Stück, das noch etwas Zeit gebraucht hätte.
+befund|frucht|alt|Die Haut ist weich geworden und zeigt erste Falten.
+befund|frucht|alt|Das Stück hat schon an Spannung verloren.
+befund|frucht|alt|Man merkt, dass die Ernte nicht mehr ganz frisch ist.
+befund|kraut|pracht|Der Duft erreicht die Jury, bevor das Stück auf dem Tisch liegt.
+befund|kraut|pracht|Kräftige Farbe, straffe Stiele und kein welkes Blatt.
+befund|kraut|pracht|Die Jury würde das Stück am liebsten selbst mit nach Hause nehmen.
+befund|kraut|gut|Frisch geschnitten, sauber gebunden und mit gutem Duft.
+befund|kraut|gut|Die Stiele sind kräftig, die Farbe ist klar.
+befund|kraut|gut|Ein angenehmer Duft und kaum eine braune Stelle.
+befund|kraut|einfach|Die Stiele sind dünn und die Farbe etwas blass.
+befund|kraut|einfach|Ein paar braune Spitzen trüben den Eindruck.
+befund|kraut|einfach|Der Duft ist da, aber schwächer als erhofft.
+befund|kraut|alt|Die Stiele werden weich, die ersten Blätter rollen sich ein.
+befund|kraut|alt|Der Duft ist schon fast verflogen.
+befund|kraut|alt|Hier und da lässt der Schnitt schon den Kopf hängen.
+befund|obst|pracht|Reif, duftend und ohne eine einzige Druckstelle.
+befund|obst|pracht|Die Jury probiert und schweigt einen Moment vor lauter Genuss.
+befund|obst|pracht|Leuchtende Farbe und ein Duft, der den ganzen Tisch erfüllt.
+befund|obst|gut|Schön ausgereift, mit kräftiger Farbe und gutem Biss.
+befund|obst|gut|Die Jury lobt die gleichmäßige Reife.
+befund|obst|gut|Saftig und aromatisch, mit nur kleinen Schönheitsfehlern.
+befund|obst|einfach|Ein paar Druckstellen und ungleich ausgereifte Stellen.
+befund|obst|einfach|Etwas klein geraten, im Geschmack aber ehrlich.
+befund|obst|einfach|Die Schale zeigt Flecken, die bei der Güte zählen.
+befund|obst|alt|Die Schale wird schon weich und verliert ihren Glanz.
+befund|obst|alt|Erste Druckstellen werden dunkel.
+befund|obst|alt|Das Obst ist über den besten Punkt der Reife hinaus.
+befund|tier|pracht|Tadellos sauber und so frisch, wie es nur ein eigener Hof schafft.
+befund|tier|pracht|Die Jury erkennt sofort, dass hier mit Sorgfalt gearbeitet wurde.
+befund|tier|pracht|Feiner Geruch, saubere Verarbeitung und kein Makel.
+befund|tier|gut|Sauber verarbeitet und ordentlich angerichtet.
+befund|tier|gut|Die Jury prüft Geruch und Aussehen und hat wenig zu bemängeln.
+befund|tier|gut|Eine gute Probe aus Stall, Teich oder Bienenstand.
+befund|tier|einfach|Die Probe ist in Ordnung, aber nicht mehr als das.
+befund|tier|einfach|Kleine Unsauberkeiten bei der Verarbeitung fallen der Jury auf.
+befund|tier|einfach|Ein einfaches Erzeugnis ohne besondere Feinheit.
+befund|tier|alt|Man merkt der Probe die lange Lagerung an.
+befund|tier|alt|Die Probe hat lange gelegen und wirkt nicht mehr frisch.
+befund|tier|alt|Die beste Zeit dieser Probe liegt schon eine Weile zurück.
+befund|glas|pracht|Klar, sauber verschlossen und mit einem Duft, der Hunger macht.
+befund|glas|pracht|Die Jury öffnet das Glas, probiert und greift gleich noch einmal zu.
+befund|glas|pracht|Ein Glas, so ordentlich gefüllt, als wäre es für ein Fest gedacht.
+befund|glas|gut|Sauber abgefüllt und fest verschlossen.
+befund|glas|gut|Farbe und Geschmack stimmen, der Rand ist sauber.
+befund|glas|gut|Ein Glas, wie man es gern im eigenen Vorrat hätte.
+befund|glas|einfach|Der Inhalt ist etwas ungleichmäßig geraten.
+befund|glas|einfach|Geschmacklich in Ordnung, aber ohne besondere Note.
+befund|glas|einfach|Am Glasrand klebt noch etwas vom Einfüllen.
+befund|glas|alt|Das Glas hat schon lange im Regal gestanden.
+befund|glas|alt|Die Farbe ist nachgedunkelt, wie bei lange gelagerten Gläsern.
+befund|glas|alt|Noch gut, aber nicht mehr so frisch wie am ersten Tag.
+
+# Befund je Ware: Wurzeln und Knollen
+befund|radish|pracht gut|Die Radieschen leuchten rot und knacken beim ersten Biss.
+befund|radish|pracht|Prall und scharf, mit frischem Grün, die Radieschen begeistern.
+befund|radish|alt|Die Radieschen sind schon etwas pelzig geworden.
+befund|carrot|pracht gut|Die Möhre ist gerade gewachsen und bricht mit hellem Knacken.
+befund|carrot|pracht|Eine Möhre in leuchtendem Orange, süß wie ein Bonbon.
+befund|carrot|alt|Die Möhre biegt sich schon, statt zu brechen.
+befund|potato|pracht gut|Die Kartoffel ist glattschalig und ohne grüne Stelle.
+befund|potato|einfach|Auf der Kartoffelschale zeigen sich ein paar Schorfflecken.
+befund|potato|alt|Die Kartoffel treibt schon erste Keime.
+befund|beet|pracht gut|Die Rote Bete färbt beim Anschnitt die Finger tiefrot.
+befund|kohlrabi|pracht gut|Der Kohlrabi ist zart und ohne holzige Stelle.
+befund|kohlrabi|alt|Der Kohlrabi wird schon holzig und zäh.
+befund|onion|pracht gut|Die Zwiebel hat eine feste, goldbraune Schale.
+befund|garlic|pracht gut|Der Knoblauch ist prall, die Zehen sitzen fest.
+befund|celery|pracht gut|Der Sellerie riecht kräftig würzig und ist fest.
+befund|fennel|pracht gut|Die Fenchelknolle ist weiß, fest und duftet nach Anis.
+befund|parsnip|pracht gut|Die Pastinake duftet süßlich und ist fest bis in die Spitze.
+befund|scorzonera|pracht gut|Die Schwarzwurzel ist lang, gerade und unverletzt.
+
+# Befund je Ware: Blattgemüse
+befund|lettuce|pracht gut|Der Kopfsalat hat ein festes, hellgelbes Herz.
+befund|lettuce|alt|Der Salat lässt die äußeren Blätter hängen.
+befund|spinach|pracht gut|Die Spinatblätter sind dunkelgrün und glänzen.
+befund|chard|pracht gut|Die Mangoldstiele leuchten, die Blätter sind straff.
+befund|kale|pracht gut|Der Grünkohl ist schön kraus und kräftig im Geschmack.
+befund|leek|pracht gut|Der Lauch hat einen langen, weißen Schaft.
+befund|broccoli|pracht gut|Die Brokkoliröschen sind fest geschlossen und tiefgrün.
+befund|broccoli|alt|Die ersten Brokkoliröschen werden schon gelb.
+befund|lambslettuce|pracht gut|Die Feldsalatrosetten sind klein, zart und sauber.
+befund|radicchio|pracht gut|Der Radicchio leuchtet weinrot und schmeckt angenehm bitter.
+befund|romanesco|pracht gut|Die Türmchen des Romanesco sind fest und gleichmäßig.
+befund|oilradish|pracht gut|Der Ölrettich steht kräftig im Laub und ist sauber geputzt.
+
+# Befund je Ware: Fruchtgemüse und Hülsen
+befund|tomato|pracht|Die Tomate ist prall, tiefrot und ohne einen Riss.
+befund|tomato|gut|Die Tomate ist schön rot, nur am Stielansatz etwas blasser.
+befund|tomato|alt|Die Tomate gibt schon nach und verliert ihren Glanz.
+befund|pumpkin|pracht gut|Der Kürbis klingt beim Klopfen hohl, genau wie er soll.
+befund|zucchini|pracht gut|Die Zucchini ist jung geerntet, glatt und fest.
+befund|zucchini|alt|Die Zucchini wird an der Spitze schon weich.
+befund|pea|pracht gut|Die Erbsenschoten sind prall und knacken beim Öffnen.
+befund|pea|alt|Die Erbsen sind schon mehlig geworden.
+befund|bean|pracht gut|Die Bohnen brechen glatt und sind ohne Fäden.
+befund|cucumber|pracht gut|Die Gurke ist fest, dunkelgrün und angenehm kühl.
+befund|paprika|pracht gut|Die Paprika glänzt, als wäre sie lackiert.
+befund|chili|pracht gut|Die Chilischoten leuchten, und die Jury probiert lieber nicht.
+befund|aubergine|pracht gut|Die Aubergine glänzt tief violett und federt beim Druck.
+befund|broadbean|pracht gut|Die Ackerbohnen sitzen dick und grün in ihren Hülsen.
+befund|marone|pracht gut|Die Maronenpilze sind fest, sauber geputzt und ohne Madenfraß.
+befund|marone|alt|Die Hüte der Maronenpilze werden schon weich.
+
+# Befund je Ware: Kräuter und Blüten
+befund|lavender|pracht gut|Der Lavendel duftet so stark, dass die Jury lächeln muss.
+befund|sunflower|pracht gut|Die Sonnenblume trägt einen großen, sauberen Blütenkorb.
+befund|basil|pracht|Das Basilikum duftet süß, kein Blatt ist dunkel geworden.
+befund|basil|alt|Das Basilikum ist an den Rändern schon schwarz geworden.
+befund|chive|pracht gut|Der Schnittlauch ist straff, saftig und schön gleichmäßig.
+befund|parsley|pracht gut|Die Petersilie ist kräftig grün und duftet frisch.
+befund|mint|pracht gut|Die Pfefferminze duftet kühl und kräftig.
+befund|rose|pracht|Die Rose öffnet sich gerade, die Blütenblätter sind ohne Makel.
+befund|rose|alt|Die Rose lässt schon die äußeren Blütenblätter fallen.
+befund|meadow|pracht gut|Die Wiesenblumen leuchten bunt wie ein Sommertag.
+befund|lily|pracht gut|Die Lilie duftet schwer und süß, die Blüten sind voll geöffnet.
+befund|zinnia cosmos|pracht gut|Die Blüten stehen aufrecht und leuchten in klaren Farben.
+befund|phacelia|pracht gut|Die Phacelia blüht violett, die Bienen hätten ihre Freude.
+befund|baerlauch|pracht gut|Der Bärlauch duftet kräftig nach Knoblauch und Wald.
+befund|loewenzahn|pracht gut|Der Löwenzahn ist jung und zart gepflückt.
+befund|holunderbluete|pracht gut|Die Holunderblüten duften süß und sind voll aufgeblüht.
+
+# Befund je Ware: Obst und Beeren
+befund|apple|pracht gut|Der Apfel ist knackig und saftig, die Schale glänzt.
+befund|apple|alt|Die Apfelschale wird schon runzlig.
+befund|berry|pracht|Die Erdbeeren sind durch und durch rot und duften süß.
+befund|berry|alt|Die Erdbeeren werden schon weich und dunkel.
+befund|cherry|pracht gut|Die Kirschen glänzen dunkelrot und haben noch ihre Stiele.
+befund|plum|pracht gut|Die Zwetschgen tragen noch ihren zarten, bläulichen Reif.
+befund|pear|pracht gut|Die Birne ist saftig und schmilzt fast auf der Zunge.
+befund|watermelon|pracht gut|Die Wassermelone klingt beim Klopfen tief und voll.
+befund|quince|pracht gut|Die Quitte duftet so stark, dass es der ganze Saal merkt.
+befund|peach apricot|pracht gut|Die Haut ist samtig, das Fruchtfleisch saftig und süß.
+befund|heidelbeere|pracht gut|Die Heidelbeeren sind prall, blau und tragen noch ihren Reif.
+befund|pomegranate|pracht gut|Der Granatapfel ist schwer und voller leuchtender Kerne.
+befund|schlehe hagebutte holunderbeere|pracht gut|Die Wildfrüchte sind sauber gelesen und gut ausgereift.
+
+# Befund je Ware: Stall, Teich und Bienen
+befund|egg|pracht gut|Die Eier sind sauber, die Schalen fest und ohne Riss.
+befund|egg|alt|Die Luftkammer der Eier ist schon gewachsen.
+befund|honig|pracht gut|Der Honig ist klar, goldgelb und duftet nach Blüten.
+befund|honig|alt|Der Honig ist fest geworden und schimmert matt.
+befund|wachs|pracht gut|Das Bienenwachs ist hell, sauber und duftet nach Honig.
+befund|kerze|pracht gut|Die Stabkerze ist gerade gezogen und brennt ruhig.
+befund|milch|pracht gut|Die Ziegenmilch ist kühl, sauber und mild im Geschmack.
+befund|milch|alt|Die Ziegenmilch schmeckt schon leicht säuerlich.
+befund|kaese|pracht gut|Der Ziegenfrischkäse ist cremig und angenehm frisch.
+befund|joghurt|pracht gut|Der Ziegenjoghurt ist fest, cremig und mild.
+befund|wolle|pracht gut|Die Schurwolle ist sauber, weich und gut gewaschen.
+befund|wolle|alt|Die Schurwolle hat lange gelegen und ist etwas verfilzt.
+befund|garn|pracht gut|Das Wollgarn ist gleichmäßig gesponnen und fest gezwirnt.
+befund|carp tench forelle barsch|pracht|Die Augen sind klar und die Kiemen leuchtend rot.
+befund|carp tench forelle barsch|alt|Die Augen sind trüb geworden, der Fisch ist nicht mehr frisch.
+befund|forelle|pracht gut|Die Bachforelle glänzt mit ihren roten Punkten.
+befund|carp tench|pracht gut|Der Teichfisch ist kräftig gebaut und sauber versorgt.
+befund|raeucherkarpfen raeucherschleie raeucherforelle raeucherbarsch|pracht gut|Der Räucherfisch ist goldbraun und duftet würzig nach Rauch.
+
+# Befund je Ware: Eingemachtes
+befund|sauce|pracht gut|Die Tomatensoße ist dick, leuchtend rot und kräftig gewürzt.
+befund|jam|pracht gut|Die Erdbeerkonfitüre ist klar und voller ganzer Früchte.
+befund|apfelmus|pracht gut|Das Apfelmus ist fein und schmeckt nach frischen Äpfeln.
+befund|peasoup|pracht gut|Die Erbsensuppe ist sämig und kräftig im Geschmack.
+befund|pesto baerlauchpesto|pracht gut|Das Pesto leuchtet grün und duftet nach frischen Kräutern.
+befund|cucjar|pracht gut|Die Gewürzgurken sind knackig und schön säuerlich.
+befund|apfelsaft|pracht gut|Der Apfelsaft ist klar, goldgelb und fruchtig.
+befund|quittengelee apfelgelee|pracht gut|Das Gelee ist klar wie Bernstein.
+befund|kirschkonfituere pflaumenkonfituere aprikosenkonfituere heidelbeerkonfituere|pracht gut|Die Konfitüre ist glänzend und voller Fruchtstücke.
+befund|trockenpilze trockenpflaumen|pracht gut|Gleichmäßig getrocknet und mit kräftigem Duft.
+befund|holunderbluetensirup|pracht gut|Der Holunderblütensirup ist klar und duftet nach Sommer.
+befund|mintsyrup|pracht gut|Der Minzsirup ist klar und erfrischend kühl.
+befund|loewenzahnhonig|pracht gut|Der Löwenzahnhonig ist goldgelb und mild.
+befund|broth aspic forellencreme saurerbarsch|pracht gut|Fein gewürzt und sauber angesetzt, wie es sich für Fisch gehört.
+befund|paprikaspice chiliflakes|pracht gut|Das Gewürz ist leuchtend rot und duftet kräftig.
+befund|pflaumenmus zwetschgenroester aprikosenmus apfelkraut|pracht gut|Das Mus ist dick, glatt gerührt und kräftig im Geschmack.
+befund|pfirsichkompott birnenkompott|pracht gut|Das Kompott ist hell, die Früchte sind fest und ganz.
+befund|potsalad celerysalad|pracht gut|Der Salat ist gut durchgezogen und angenehm würzig.
+
+# Urteil bei voller Punktzahl
+urteil|*|hundert|Hundert von hundert Punkten, mehr kann die Jury nicht geben.
+urteil|*|hundert|Volle Punktzahl, die Jury erhebt sich und applaudiert.
+urteil|*|hundert|Ein vollkommenes Stück, Gold mit voller Punktzahl.
+
+# Urteil bei Gold
+urteil|*|gold|Gold, und die Jury ist sich ohne Gegenstimme einig.
+urteil|*|gold|Die Jury vergibt Gold und notiert den Namen deines Hofes.
+urteil|*|gold|Gold! Davon wird im Dorf noch eine Weile gesprochen.
+urteil|*|gold|Glückwunsch zur Goldmedaille, sie ist redlich verdient.
+urteil|*|gold|So sieht Gold aus, die Jury hat nichts hinzuzufügen.
+urteil|*|gold|Gold für den Hof, und die Jury gratuliert herzlich.
+urteil|wurzel|gold|Gold für eine Ernte, auf die jeder Gemüsegärtner stolz wäre.
+urteil|wurzel|gold|Gold, die Jury lobt die sorgfältige Pflege bis zur Ernte.
+urteil|blatt|gold|Gold für Blattgemüse, wie es im Lehrbuch steht.
+urteil|blatt|gold|Gold, die Jury lobt das saubere Putzen und die Farbe.
+urteil|frucht|gold|Gold, so eine Ernte zeigt man gern auf der Schau.
+urteil|frucht|gold|Gold, die Jury lobt Form, Farbe und Reife.
+urteil|kraut|gold|Gold für Duft und Farbe, die Jury ist beeindruckt.
+urteil|kraut|gold|Gold, ein Stück, das die Jury nicht so schnell vergisst.
+urteil|obst|gold|Gold für Obst, das jedem Kuchen Ehre machen würde.
+urteil|obst|gold|Gold, die Jury lobt Reife und Geschmack.
+urteil|tier|gold|Gold für eine Probe, die von guter Tierhaltung erzählt.
+urteil|tier|gold|Gold, die Jury lobt die saubere Arbeit am Hof.
+urteil|glas|gold|Gold für ein Glas, das in jede Speisekammer gehört.
+urteil|glas|gold|Gold, die Jury lobt die sorgfältige Zubereitung.
+
+# Urteil je Wertung unter Gold
+urteil|*|silber|Silber, bis Gold fehlten {punkte}.
+urteil|*|silber|Ein starkes Silber, Gold ist in Reichweite.
+urteil|*|silber|Silber für ein sehr gutes Stück.
+urteil|*|bronze|Bronze, bis Silber fehlten {punkte}.
+urteil|*|bronze|Eine verdiente Bronzemedaille für den Hof.
+urteil|*|bronze|Bronze, die Richtung stimmt.
+urteil|*|teilnahme|Für eine Medaille fehlten diesmal {punkte}.
+urteil|*|teilnahme|Die Jury dankt für die Teilnahme und hofft auf das nächste Mal.
+urteil|*|teilnahme|Ohne Medaille, aber die Jury hat sich das Stück genau angesehen.
+
+# Urteil nach dem Teil mit den meisten fehlenden Punkten
+urteil|*|*:guete|Für {naechste} fehlte vor allem die Güte.
+urteil|*|*:guete|Die meisten Punkte hat die Güte gekostet.
+urteil|*|*:guete|Bessere Güte bringt bei der Jury die meisten Punkte.
+urteil|wurzel blatt frucht kraut obst|*:guete|Sorgfältige Pflege bis zur Ernte zahlt sich bei der Güte aus.
+urteil|tier|*:guete|Gute Pflege der Tiere zeigt sich in der Güte.
+urteil|glas|*:guete|Zutaten höherer Güte ergeben ein besseres Glas.
+urteil|*|*:frische|Für {naechste} fehlte vor allem die Frische.
+urteil|*|*:frische|Die meisten Punkte hat die Frische gekostet.
+urteil|*|*:frische|Je frischer das Stück, desto mehr Punkte gibt es.
+urteil|wurzel blatt frucht kraut obst egg milch kaese joghurt carp tench forelle barsch raeucherkarpfen raeucherschleie raeucherforelle raeucherbarsch|*:frische|Kühlung hält Ware länger frisch, das bringt Punkte.
+urteil|wurzel blatt frucht kraut obst|*:frische|Am besten erntest du kurz vor der Schau.
+urteil|tier|*:frische|Frisch aus Stall, Teich oder Bienenstand bringt mehr Punkte.
+urteil|glas|*:frische|Je frischer eingemacht, desto mehr Frischepunkte gibt es.
+urteil|*|*:saison|Für {naechste} fehlte vor allem die Saison.
+urteil|*|*:saison|Außerhalb der Saison fehlen die zehn Punkte für Saisonware.
+urteil|*|*:saison|Zur passenden Jahreszeit bringt dieses Erzeugnis zehn Punkte mehr.
+
+# Urteil mit Wertung und Hebel: Der Satz stimmt für jede Wertung, die er treffen kann (siehe OK JURYURTEILE).
+urteil|*|silber:guete|Mit einer Gütestufe mehr hätte es für Gold gereicht.
+urteil|*|bronze:guete|Mit einer Gütestufe mehr hätte es für Silber gereicht.
+urteil|*|teilnahme:guete|Mit Ware der Güte Premium hätte es für eine Medaille gereicht.
+urteil|*|silber:frische|Mit einem ganz frischen Stück wäre es Gold geworden.
+urteil|*|bronze:frische|Mit einem ganz frischen Stück wäre es Silber geworden.
+urteil|*|teilnahme:frische|Mit einem ganz frischen Stück hätte es für Bronze gereicht.
+urteil|*|silber:saison|Als Saisonware wäre dieses Stück Gold geworden.

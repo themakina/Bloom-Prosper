@@ -10,24 +10,25 @@
 # Jede Zeile muss für mindestens eine Ware, Jahreszeit und ein Jahr erreichbar sein, das prüft Tal.Tests --anlaesse.
 # Anlass: ein Satz von 16 bis 58 Zeichen ohne Namen der Dorfleute, er steht in einer Zeile unter der Anfrage.
 
-# Wiesencafé: im ersten Jahr Kuchen und Frühstück, im zweiten die neue Terrasse, im dritten Feiern für das ganze Dorf.
+# Wiesencafé: im ersten Jahr Kuchen und Frühstück, im zweiten Ausflügler am Wochenende, im dritten Feiern für das ganze Dorf.
+# Die Terrasse am Café ist ein Dorfprojekt (BP-088.05), die Anlässe setzen sie deshalb nicht voraus.
 cafe|*|*|1|Das Wiesencafé braucht Nachschub für die Wochenkarte.
 cafe|*|*|1|Im Wiesencafé geht der Vorrat schneller aus als gedacht.
 cafe|*|*|1|Das Wiesencafé stellt die Karte für die neue Woche um.
 cafe|*|*|2|Seit dem Umbau hat das Wiesencafé mehr Plätze für Gäste.
 cafe|*|3|2|Im Winter ist die warme Stube des Cafés gut besucht.
-cafe|*|0 1 2|2|Auf der neuen Terrasse des Cafés ist jeder Tisch besetzt.
+cafe|*|0 1 2|2|Am Wochenende ist im Wiesencafé jeder Tisch besetzt.
 cafe|*|*|3|Das Wiesencafé richtet eine Hochzeit im Dorf aus.
 cafe|*|*|3|Das Café beliefert jetzt auch Feiern im ganzen Tal.
 cafe|*|*|3|Das Wiesencafé feiert sein Jubiläum mit allen Gästen.
 cafe|obst|*|1|Das Wiesencafé stellt eine neue Obstkarte zusammen.
 cafe|obst|*|1|Für den Obstteller am Nachmittag fehlt frische Ware.
-cafe|obst|0 1 2|2|Auf der Terrasse bestellen viele Gäste einen Obstteller.
+cafe|obst|0 1 2|2|Ausflügler bestellen im Café gern einen Obstteller.
 cafe|obst|*|3|Das Wiesencafé plant ein Gartenfest mit Obstbuffet.
 cafe|berry|0|1|Zum Muttertag backt das Wiesencafé Erdbeerschnitten.
 cafe|berry|0 1|1|Am Sonntag gibt es im Wiesencafé Erdbeertorte.
 cafe|berry|*|1|Für die Kuchentheke fehlen noch frische Erdbeeren.
-cafe|berry|0 1|2|Auf der Terrasse ist das Erdbeereis der Renner.
+cafe|berry|0 1|2|Das Erdbeereis im Café ist bei Ausflüglern der Renner.
 cafe|berry|*|3|Für die Hochzeitstorte braucht das Café Erdbeeren.
 cafe|heidelbeere|*|1|Im Café gibt es diese Woche Heidelbeermuffins.
 cafe|holunderbeere hagebutte|*|1|Das Café kocht eine Grütze aus Wildfrüchten.
@@ -37,9 +38,9 @@ cafe|jam heidelbeerkonfituere holunderbluetensirup pesto mintsyrup apfelgelee qu
 cafe|jam heidelbeerkonfituere holunderbluetensirup pesto mintsyrup apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere quittenbrot|*|2|Das Café verkauft Eingemachtes jetzt auch zum Mitnehmen.
 cafe|jam heidelbeerkonfituere holunderbluetensirup mintsyrup apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|3|Für Geschenkkörbe zur Hochzeit braucht das Café Gläser.
 cafe|jam heidelbeerkonfituere apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|1|Zum Sonntagsfrühstück gehören drei Sorten Aufstrich.
-cafe|jam heidelbeerkonfituere apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|2|Das Café füllt Törtchen mit Konfitüre für die Terrasse.
+cafe|jam heidelbeerkonfituere apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|2|Das Café füllt Törtchen mit Konfitüre zum Mitnehmen.
 cafe|holunderbluetensirup mintsyrup|*|1|Das Café mischt Limonade aus Sirup für die Gäste.
-cafe|holunderbluetensirup mintsyrup|0 1|2|Auf der Terrasse ist Limonade mit Sirup gefragt.
+cafe|holunderbluetensirup mintsyrup|0 1|2|Bei Ausflüglern ist im Café Limonade mit Sirup gefragt.
 cafe|pesto potsalad|*|1|Zum Mittagstisch im Café gibt es heute Herzhaftes.
 cafe|quittenbrot|*|1|Zum Kaffee reicht das Café Quittenbrot als Konfekt.
 cafe|egg milch|*|1|Das Wiesencafé backt für das Wochenende einen Hefezopf.
@@ -50,14 +51,14 @@ cafe|egg|0|2|Das Café färbt Eier für den Ostertisch.
 cafe|honig|*|1|Zum Tee reicht das Café einen Löffel Honig.
 cafe|honig|*|2|Das Café backt Honigkuchen nach einem alten Rezept.
 cafe|milch joghurt|*|1|Das Café rührt eine Joghurtcreme für die Torten an.
-cafe|milch joghurt|0 1 2|2|Auf der Terrasse gibt es jetzt kalte Milchgetränke.
+cafe|milch joghurt|0 1 2|2|Das Café hat jetzt kalte Milchgetränke auf der Karte.
 cafe|kraut|*|1|Das Café garniert seine Teller mit frischen Kräutern.
-cafe|kraut|0 1 2|2|Auf der Terrasse gibt es Brot mit Kräuterquark.
+cafe|kraut|0 1 2|2|Zur Brotzeit gibt es im Café jetzt Kräuterquark.
 cafe|kraut|*|3|Das Café gibt einen Kurs für Kräuterlimonade.
 cafe|mint|*|1|Im Café gibt es frischen Pfefferminztee.
 cafe|holunderbluete|*|1|Das Café backt Holunderblüten im Teig aus.
 cafe|blatt|*|1|Das Café bietet mittags einen bunten Salatteller an.
-cafe|blatt|0 1 2|2|Auf der Terrasse ist der Salatteller oft ausverkauft.
+cafe|blatt|0 1 2|2|Im Café ist der Salatteller am Wochenende ausverkauft.
 cafe|blatt|*|3|Für das Gartenfest braucht das Café Salat für viele.
 
 # Mühle: im ersten Jahr Körbe für Gäste und Mittagstisch, im zweiten der Mühlenladen, im dritten Backtag und Führungen.

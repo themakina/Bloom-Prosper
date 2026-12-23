@@ -6,15 +6,15 @@ kapitel|2|Gute Nachbarschaft|ida|Hallo {spieler}, seit dein Hof läuft, ist im D
 anliegen|fuer_das_cafe|2|ida|haushalt|6|Für das Café|Verkaufe {n} Stück an {name}.|Mit deiner Ware backe ich am liebsten. Die Gäste merken den Unterschied.
 anliegen|erste_anfrage|2|leon|anfragen|1|Eine Dorfanfrage|Erfülle eine Dorfanfrage.|Auf dich kann man sich verlassen. So etwas spricht sich auf dem Wochenmarkt schnell herum.
 anliegen|polster|2|mira|umsatz|300|Ein Polster für die Kasse|Nimm {n} durch Verkäufe ein.|Die Kasse sieht gut aus. Jetzt können wir auch einmal etwas Größeres planen.
-kapitel|3|Die erste Dorfschau|leon|Hallo {spieler}, am letzten Tag jeder Jahreszeit ist in {dorf} Dorfschau. Jeder Hof darf ein Stück aus dem eigenen Lager einreichen, die Jury vergibt Punkte für Güte und Frische. Mitmachen zählt mehr als gewinnen. Ich würde mich freuen, dich dort zu sehen.
+kapitel|3|Die erste Dorfschau|leon|Hallo {spieler}, am letzten Tag jeder Jahreszeit ist in {dorf} Dorfschau. Jeder Hof reicht ein Stück aus seinem Lager ein, die Jury bewertet Güte und Frische. Mitmachen zählt mehr als gewinnen. Ich würde mich freuen, dich dort zu sehen.
 anliegen|mitmachen|3|leon|teilnahme|1|Mitmachen zählt|Reiche bei einer Dorfschau ein Stück ein.|Schön, dass du dabei warst! Die Jury redet noch heute über deinen Hof.
 anliegen|beste_guete|3|hanna|premium|15|Beste Güte|Ernte {n} Stück in Güte Premium.|Das ist Ware, die ich meinen Gästen mit Stolz serviere.
 anliegen|voller_markttag|3|jonas|verkauft|40|Ein voller Markttag|Verkaufe {n} Stück.|An der Mühle fragen die Gäste nach deinem Gemüse. Das hätte ich nicht gedacht.
-kapitel|4|Pläne am Küchentisch|mira|Hallo {spieler}, ich habe mir Gedanken gemacht, wie es mit dem Hof weitergeht. Ein Hofstand würde uns viele Wege sparen, und die Leute könnten direkt bei uns einkaufen. Und wenn die Beete mehr tragen, bleibt auch etwas für schlechtere Wochen.
+kapitel|4|Pläne am Küchentisch|mira|Hallo {spieler}, ich habe nachgedacht, wie es mit dem Hof weitergeht. Ein Hofstand würde uns viele Wege sparen, und die Leute kämen direkt zu uns. Und wenn die Beete mehr tragen, bleibt etwas für schlechtere Wochen.
 anliegen|hofstand|4|mira|anlage:stand|1|Ein eigener Hofstand|Stelle einen Hofstand auf.|Jetzt kommen die Leute zu uns. Das spart Wege und bringt Kundschaft.
 anliegen|reiche_ernte|4|jonas|geerntet|30|Reiche Ernte|Ernte {n} Stück.|So viel Ernte von einem jungen Hof! Mein Vater hätte gestaunt.
 anliegen|vorsorge|4|mira|umsatz|400|Für schlechte Wochen|Nimm {n} durch Verkäufe ein.|Mit diesem Polster schlafe ich ruhiger. Danke, dass du so gut wirtschaftest.
-kapitel|5|Mehr Land unter dem Pflug|jonas|Hallo {spieler}, am Rand deines Hofs liegt Land, das lange niemand bestellt hat. Mein Großvater hat dort Rüben gezogen. Es wäre schön, wenn dort wieder etwas wächst. Und an der Mühle könnten wir mehr von deiner Ernte gebrauchen.
+kapitel|5|Mehr Land unter dem Pflug|jonas|Hallo {spieler}, am Rand deines Hofs liegt Land, das lange niemand bestellt hat. Mein Großvater zog dort Rüben. Schön, wenn dort wieder etwas wächst. Und an der Mühle könnten wir mehr von deiner Ernte gebrauchen.
 anliegen|neues_land|5|jonas|land|1|Ein Stück mehr Land|Kaufe ein weiteres Flurstück.|Da wächst bald wieder etwas! Mein Großvater wäre froh.
 anliegen|neue_karte|5|hanna|erzeugnisse|2|Neues auf der Karte|Ernte {n} Erzeugnisse, die dein Hof noch nie geerntet hat.|Zwei neue Gerichte auf meiner Karte, und beide mit deiner Ernte.
 anliegen|koerbe_muehle|5|jonas|haushalt|8|Körbe für die Mühle|Verkaufe {n} Stück an {name}.|Die Gäste der Mühle nehmen deine Körbe gern mit nach Hause.
@@ -30,7 +30,7 @@ kapitel|8|Eine helfende Hand|mira|Hallo {spieler}, der Hof ist gewachsen, und eh
 anliegen|helfende_hand|8|mira|einstellung|1|Eine helfende Hand|Stelle eine Arbeitskraft ein.|Endlich Verstärkung! Jetzt bleibt auch einmal Zeit für eine Pause.
 anliegen|stammkundschaft|8|leon|stamm|1|Erste Stammkundschaft|Gewinne einen Haushalt als Stammkunden.|Wer einmal bei dir kauft, kommt wieder. Das sieht man auf dem Markt.
 anliegen|gutes_jahr|8|mira|umsatz|450|Ein gutes Jahr|Nimm {n} durch Verkäufe ein.|So eine Kasse hatte der Hof noch nie. Darauf können wir aufbauen.
-kapitel|9|Am Mühlbach|jonas|Hallo {spieler}, die Mühle hat ihr Saatgut früher selbst gezogen: die besten Pflanzen stehen lassen, die Samen trocknen und im Frühjahr wieder säen. So entstehen Sorten, die zum Tal passen. Wenn du magst, versuch es selbst. Und am Wasser beißen gerade die Fische.
+kapitel|9|Am Mühlbach|jonas|Hallo {spieler}, die Mühle hat ihr Saatgut früher selbst gezogen: die besten Pflanzen stehen lassen, Samen trocknen, im Frühjahr säen. So entstehen Sorten, die zum Tal passen. Versuch es doch selbst. Am Wasser beißen gerade die Fische.
 anliegen|eigene_saat|9|jonas|saat|5|Eigenes Saatgut|Gewinne {n} Portionen eigenes Saatgut.|Saat vom eigenen Hof, so hat es mein Großvater auch gemacht.
 anliegen|erste_kreuzung|9|jonas|kreuzung|1|Eine erste Kreuzung|Kreuze am Blühtag zwei Linien.|Aus zwei guten Linien wird vielleicht eine bessere. Ich bin gespannt.
 anliegen|fisch_fuer_gaeste|9|hanna|fische|3|Fisch für die Gaststube|Fange {n} Fische.|Frischer Fisch aus dem Tal! Heute Abend steht er auf der Karte.

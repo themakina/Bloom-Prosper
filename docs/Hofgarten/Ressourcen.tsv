@@ -649,10 +649,16 @@ Pilze	8	0	0,0 %	0	0,0 %	FL-227	Morchel	1	Katalogisiert	ohne Spielfunktion, Funkt
 Pilze	8	0	0,0 %	0	0,0 %	FL-228	Frühjahrslorchel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Pilze	8	0	0,0 %	0	0,0 %	FL-229	Mairitterling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Pilze	8	0	0,0 %	0	0,0 %	FL-230	Fliegenpilz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Tierrassen	4	0	0,0 %	0	0,0 %	rasse.hoehe	Rotes Höhenvieh	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Tierrassen	4	0	0,0 %	0	0,0 %	rasse.sundheim	Sundheimer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Tierrassen	4	0	0,0 %	0	0,0 %	rasse.vorwerk	Vorwerkhuhn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Tierrassen	4	0	0,0 %	0	0,0 %	rasse.wald	Thüringer Waldziege	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.edel	Bunte Deutsche Edelziege	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Bunte Deutsche Edelziege
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.heide	Graue Gehörnte Heidschnucke	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Graue Gehörnte Heidschnucke
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.hoehe	Rotes Höhenvieh	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.kennhuhn	Bielefelder Kennhuhn	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Bielefelder Kennhuhn
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.merino	Merinolandschaf	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Merinolandschaf
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.rhoen	Rhönschaf	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Rhönschaf
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.sundheim	Sundheimer	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Sundheimer
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.totleger	Westfälischer Totleger	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Westfälischer Totleger
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.vorwerk	Vorwerkhuhn	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Vorwerkhuhn
+Tierrassen	10	9	90,0 %	9	90,0 %	rasse.wald	Thüringer Waldziege	8	Vollständig integriert				Rasse im Stall ansehen	native/TalTests/BreedTests.cs · Rasse Thüringer Waldziege
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.alp	Alpental	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.huegel	Mitteleuropäisches Hügelland	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.insel	Subtropische Insel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
