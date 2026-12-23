@@ -299,7 +299,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 ()=>$"Honig bis Tag {F.Day+Apiary.RipeDays} in Güte {Content.Quality[2]}"){Lead=lead};  // ↳ Wirkung der Durchsicht.
             if(checkFirst)yield return Check(true);  // ↳ Erst durchsehen.
             yield return new("bee_harvest",Label("bee_harvest"),()=>Beekeeping(b.Id,"bee_harvest"),  // ↳ Honig ernten.
-                ()=>$"+{harvest.Units} Gläser"+(harvest.Plates>0?$" · +{harvest.Plates} Wachsplatten":"")+$" · Güte {Content.Quality[harvest.Grade]}"){  // ↳ Ertrag der Ernte.
+                ()=>$"+{Measures.Count(harvest.Units,"Glas","Gläser")}"+(harvest.Plates>0?$" · +{Measures.Count(harvest.Plates,"Wachsplatte","Wachsplatten")}":"")+$" · Güte {Content.Quality[harvest.Grade]}"){  // ↳ Ertrag der Ernte, ein Glas und eine Platte in der Einzahl.
                 Needs=harvest.Cost>0?Euro.Show(harvest.Cost):"",Money=harvest.Cost,Lead=true};  // ↳ Gläser zahlt die Ernte.
             if(!checkFirst)yield return Check(false);  // ↳ Sonst steht die Durchsicht hinter der Ernte.
             yield return new("bee_feed",Label("bee_feed"),()=>Beekeeping(b.Id,"bee_feed"),  // ↳ Winterfutter.
@@ -309,7 +309,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         if(F.Stock("wachs",1)==0&&(S.Apiary?.Drip??0)<Apiary.CandleGrams)yield break;  // ↳ Kerzen erscheinen erst, wenn Wachs im Haus oder im Ziehtopf ist.
         var candle=PreviewBees(b.Id,"bee_candle");  // ↳ Kerzen, Platten und Dochtkosten des nächsten Gangs.
         yield return new("bee_candle",Label("bee_candle"),()=>Beekeeping(b.Id,"bee_candle"),  // ↳ Kerzen ziehen, auch an leerer Beute.
-            ()=>$"+{candle.Units} Kerzen"+(candle.Plates>0?$" · −{candle.Plates} Wachsplatten":"")){  // ↳ Ertrag und Verbrauch des Gangs.
+            ()=>$"+{Measures.Count(candle.Units,"Kerze","Kerzen")}"+(candle.Plates>0?$" · −{Measures.Count(candle.Plates,"Wachsplatte","Wachsplatten")}":"")){  // ↳ Ertrag und Verbrauch des Gangs, eine Kerze und eine Platte in der Einzahl.
             Needs=candle.Cost>0?Euro.Show(candle.Cost):"",Money=candle.Cost,Lead=F.Season==3};  // ↳ Im Winter ist Kerzenziehen die Hauptarbeit am Stand.
     }  // ↳ Ende von BeeHandles
 
@@ -347,7 +347,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 if(plates>0){HiveLot("wachs",1,plates,j.Id);a.Wax-=plates*Apiary.PlateGrams;a.Plates+=plates;}  // ↳ Platten aus dem Wachsrest früherer Ernten, eine eigene Ware und kein Teil des Honigs.
                 a.Wax=Math.Min(Apiary.WaxLimit,a.Wax+units*Apiary.JarGrams*Apiary.WaxPerKilo/1000);  // ↳ Das Entdeckelungswachs dieser Ernte gehört zur nächsten Platte, der Wachsklotz fasst höchstens 50 kg.
                 Revision++;  // ↳ Fenster und Lager aktualisieren.
-                return Yes($"{units} Gläser {Content.Goods["honig"].Name}"+(plates>0?$" und {plates} × {Content.Goods["wachs"].Name}":"")+  // ↳ Rückmeldung zur Ernte.
+                return Yes($"{Measures.Count(units,"Glas","Gläser")} {Content.Goods["honig"].Name}"+(plates>0?$" und {plates} × {Content.Goods["wachs"].Name}":"")+  // ↳ Rückmeldung zur Ernte, etwa „1 Glas Blütenhonig“.
                     $"   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Mit Güte und Glaskosten.
             case "bee_candle":  // ↳ Kerzen ziehen.
                 Pay("Imkereibedarf",cost);  // ↳ Die Dochte dieses Gangs, die neue Kerzencharge trägt sie wie der Honig seine Gläser.
@@ -358,7 +358,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 }  // ↳ Ende der Platten.
                 a.Drip+=plates*Apiary.PlateGrams-units*Apiary.CandleGrams;  // ↳ Was nicht in die Kerzen geht, bleibt im Ziehtopf und nie wieder als Platte im Lager.
                 HiveLot("kerze",grade,units,j.Id,false);a.Candles+=units;Revision++;  // ↳ Die Kerzen sind eine eigene Charge mit dem Stand als Quelle, keine Ernte.
-                return Yes($"{units} × {Content.Goods["kerze"].Name} gezogen"+(plates>0?$"   ·   {plates} Wachsplatten geschmolzen":"")+$"   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Platten und Dochtkosten.
+                return Yes($"{units} × {Content.Goods["kerze"].Name} gezogen"+(plates>0?$"   ·   {Measures.Count(plates,"Wachsplatte","Wachsplatten")} geschmolzen":"")+$"   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Platten und Dochtkosten, eine Platte in der Einzahl.
             default:return No("Unbekannte Arbeit am Bienenstand.");  // ↳ Fremde Kürzel ablehnen.
         }  // ↳ Ende der Fallunterscheidung.
     }  // ↳ Ende von DoBees

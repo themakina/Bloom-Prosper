@@ -116,7 +116,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Die Person, um die es geht: wer heute fehlt, sonst wer im Dienst ohne Arbeit ist, während Aufträge warten.
         var who=crew.FirstOrDefault(w=>Absent(w,F.Day))??(waiting>0?crew.FirstOrDefault(w=>w.OnDuty&&w.Body.Jobs.Count==0):null);  // ↳ Initialisiert who mit crew.FirstOrDefault… oder ersatzweise (waiting>0?crew…
         lines.Add(new("staff","Personal",crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {away} abwesend",  // ↳ Ergänzt new("staff","Personal",crew… in lines
-            away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} fehlen heute.":  // ↳ Übergibt away>0?1:0
+            away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} {(away==1?"fehlt":"fehlen")} heute.":  // ↳ Abwesende des Tages, eine Person mit „fehlt“.
                 duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {(waiting==1?"1 Auftrag wartet":$"{waiting} Aufträge warten")}.":"Alle Angestellten sind verfügbar.","staff"){Person=who?.Key??""});  // ↳ Verknüpft die Teilausdrücke mit &&
 
         var stuck=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted);  // ↳ Initialisiert stuck mit den ersten Treffer oder den Standardwert aus open

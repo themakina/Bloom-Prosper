@@ -43,6 +43,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel=="help"&&waterBook&&waterPage is 0 or 5)return FilterQuote().Price;  // ↳ Auch die Hilfe zeigt den bestätigungsfähigen Endbetrag mit Netzstrom.
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
+    // Tragkraft mit freien Lagerplätzen und Transportprognose im Hofrat. Ein freier Platz und eine einzelne Ladung stehen in
+    // der Einzahl (BP-105.06), die Proben lesen dieselben Sätze.
+    internal static string CarryNote(int load,int free)=>$"Tragkraft {load} Stück · {Many(free,"Lagerplatz","Lagerplätze")} frei.";  // ↳ Etwa „Tragkraft 12 Stück · 1 Lagerplatz frei.“
+    internal static string HaulNote(HaulEstimate q)=>$"Transportprognose · {Many(q.Loads.Length,"Ladung","Ladungen")}, {q.Metres:F0} m, etwa {q.Minutes:F1} Spielminuten. "+  // ↳ Wege und Zeit der Abholung.
+        $"Je Weg höchstens {q.Capacity} Stück, {q.Kg} kg und {q.Litres} l. Verfügbar nach Entladung.";  // ↳ Tragkraft je Weg.
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)return "Aufspannen und Zuklappen sind kostenlos. „Gestalten“ zeigt vor dem Farbauftrag einen eigenen Preis.";  // ↳ Falten verbraucht weder Farbe noch Geld.
         if(key=="stuhl"&&App.GardenMove?.Number>=ChairFinish.Table)return "Kostenlos versetzen. Die Bepflanzung oder die Vase bleibt beim Stück.";  // ↳ Die Zuordnung bleibt auch beim Laden erhalten.
@@ -59,7 +64,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "bank" or "history"=>FinanceContext(),  // ↳ Für "bank" or "history" gilt FinanceContext()
             "garden" or "harvest" or "weed" or "water" or "feed" or "sow"=>  // ↳ Für "garden" or "harvest" or… gilt $"Grundzeit je Arbeitsgang {Valley…
                 $"Grundzeit je Arbeitsgang {Valley.Duration(key=="garden"?"hoe":key)*Valley.ClockRate:0.##} Spielminuten ohne Wege und Werkzeugbonus. "+  // ↳ Verknüpft die Teilausdrücke mit +
-                (key=="sow"?SeedContext():key=="feed"?$"Kompost am Hof · {F.Items.GetValueOrDefault("compost")}.":$"Tragkraft {V.LoadLimit} Stück · {V.Capacity-V.Stock} Lagerplätze frei."),  // ↳ Vervollständigt den Rückgabewert von CurrentCosts
+                (key=="sow"?SeedContext():key=="feed"?$"Kompost am Hof · {F.Items.GetValueOrDefault("compost")}.":CarryNote(V.LoadLimit,V.Capacity-V.Stock)),  // ↳ Saat, Kompost oder Tragkraft mit freien Lagerplätzen.
             "probe" or "soil" or "balance" or "mixture"=>TermContext("mixture"),  // ↳ Für "probe" or "soil" or… gilt TermContext("mixture")
             "plans" or "routes" or "slips" or "buyers" or "dispatch"=>TermContext("basket"),  // ↳ Für "plans" or "routes" or… gilt TermContext("basket")
             "zones" or "work"=>$"{Many(F.Tiles.Count,"Beet","Beete")}, {Many(S.Zones.Count,"Zone","Zonen")} und {Many(V.Player.Jobs.Count,"eigener Auftrag","eigene Aufträge")}. Die Planung ist kostenlos.",  // ↳ Zählt Beete, Zonen und eigene Aufträge mit passender Einzahl (BP-105.06).
@@ -96,7 +101,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung key is "stock" or "cool" or…
         if(key is "shopping_walk" or "supplies" or "checkout" or "pickup" or "receipt"){  // ↳ Führt den Zweig aus, wenn key is "shopping_walk" or "supplies" or…
             var q=App.Panel=="shop"&&shopping?haul:V.EstimateHaul(V.PendingPurchase==null?V.TillQuote():null,false);  // ↳ Initialisiert q mit je nach App.Panel=="shop"&&shoppi… entweder haul oder V.EstimateHaul(V…
-            if(q!=null&&q.Loads.Length>0)return $"Transportprognose · {q.Loads.Length} Ladungen, {q.Metres:F0} m, etwa {q.Minutes:F1} Spielminuten. Je Weg höchstens {q.Capacity} Stück, {q.Kg} kg und {q.Litres} l. Verfügbar nach Entladung.";  // ↳ Liefert $"Transportprognose · {q.Loads.Length}…, falls q!=null&&q.Loads.Length>0
+            if(q!=null&&q.Loads.Length>0)return HaulNote(q);  // ↳ Transportprognose, sobald eine Ladung geplant ist.
             return TermContext("pickup");  // ↳ Liefert TermContext("pickup")
         }  // ↳ Ende von Bedingung key is "shopping_walk" or…
         if(key is "water" or "soil" or "probe" or "balance" or "mixture"){  // ↳ Führt den Zweig aus, wenn key is "water" or "soil" or "probe" or…

@@ -92,6 +92,9 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.
             : x)  // ↳ Alle anderen Texte und Direktziele müssen unverändert übereinstimmen.
+        .Select(x => x.Key == "feed"  // ↳ Der Kompostvorrat nennt eine Portion seit dem 23.12. in der Einzahl (BP-105.06).
+            ? x with { Detail = x.Detail.Replace("Vorrat am Hof · 1 Portion.", "Vorrat am Hof · 1 Portionen.", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Mehrzahl für den Textabgleich her.
+            : x)  // ↳ Mehrere Portionen standen schon immer in der Mehrzahl.
         .ToArray();  // ↳ Nutzt dieselbe Reihenfolge für beide Vergleiche.
     Verify(morning[name], known.Take(47).Select(x=>x.Go==Destination.Morning?x with{Go=(Destination)43}:x), "73aa4f0");  // ↳ Prüft „73aa4f0“
     Verify(previous[name], known.Where(x=>x.Key!="morning"), "0.2.0.26");  // ↳ Prüft „0.2.0.26“

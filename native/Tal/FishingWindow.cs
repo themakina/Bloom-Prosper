@@ -127,7 +127,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Task("fish_filter","Pflanzfilter anlegen",4);  // ↳ Dauerhafte Uferzone
             if(fishingTask=="fish_feed"){  // ↳ Zufutter mit wählbarer Gabe
                 RangeField("fishing.feed","Gabe",right+4,503,476,dose*10,10,100,n=>feedTenths=Math.Clamp(n/10,1,10),"%",10,true,  // ↳ 10 bis 100 % der Ration in Zehnteln
-                    $"100 % sind {pool.Ration} Portion(en) zu je {Euro.Show(PondCare.Portion)}. Was die Fische nicht fressen, belastet das Wasser stärker als gefressenes Futter.");  // ↳ Erklärt die Gabe im Hinweis des Reglers
+                    RationTip(pool.Ration));  // ↳ Erklärt die Gabe im Hinweis des Reglers, eine Portion in der Einzahl.
                 Hint(FeedOutlook(site,pool,feedQ),right+4,563,476,V.FeedForecast(site.Id,feedQ)==null?Sub:Milk,16,20);  // ↳ Folge der Gabe nach der heutigen Messung
             }else Hint(fishingTask switch{  // ↳ Ruft Hint auf
                 "fish_clean"=>"Einmal am Tag bis zu 28 Punkte Wasserqualität zurückgewinnen. Das kostet Arbeitszeit.",  // ↳ Für "fish_clean" gilt "Einmal am Tag bis zu 28 Punkte…
@@ -138,7 +138,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 right+4,525,473,Milk,17,23);  // ↳ Höchstens drei Zeilen über der Wegangabe
         }else if(releaseFish){  // ↳ Ende von Bedingung fishingTask is "fish_clean" or…
             T("Alle Fische abgeben?",right+4,330,481,27,Milk,false,true);  // ↳ Zeichnet den Text „Alle Fische abgeben?“
-            Hint($"Die Teichwirtschaft übernimmt alle {pool.Total} Tiere ohne Bezahlung. Die Abgabe beider Arten wird am Ufer ausgeführt. Danach kannst du den Teich versetzen oder abbauen.",  // ↳ Ruft Hint auf
+            Hint(ReleaseNote(pool.Total),  // ↳ Hinweis vor der Abgabe, ein einzelnes Tier in der Einzahl.
                 right+4,398,474,Sub,19,29);  // ↳ Übergibt right+4
         }else{  // ↳ Ende von Bedingung releaseFish
             if(lake)T("Tageskarte und Fang",right+4,251,477,26,Milk,false,true);  // ↳ Zeichnet den Text „Tageskarte und Fang“, falls lake
@@ -190,13 +190,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return (pool.Probed>0?$"Letzte Messung an Tag {pool.Probed}: {PondCare.Tenths(pool.Probe)} °C. ":"")+  // ↳ Ältere Messungen gelten nicht mehr für heute.
             "Das Thermometer am Steg zeigt die Wassertemperatur. Kaltes Wasser senkt die Fresslust, warmes zehrt nachts mehr Sauerstoff.";  // ↳ Erklärt den Nutzen der Messung.
     }  // ↳ Ende von ProbeNote
+    // Hinweis am Regler, Abgabe an die Teichwirtschaft und Belastung der Nacht. Eine einzelne Portion, ein einzelnes Tier
+    // und ein einzelner Punkt stehen in der Einzahl (BP-105.06), die Proben lesen dieselben Sätze.
+    internal static string RationTip(int ration)=>$"100 % entsprechen {Many(ration,"Portion","Portionen")} zu je {Euro.Show(PondCare.Portion)}. Was die Fische nicht fressen, belastet das Wasser stärker als gefressenes Futter.";  // ↳ Vorher „Portion(en)“.
+    internal static string ReleaseNote(int total)=>(total==1?"Die Teichwirtschaft übernimmt das einzige Tier ohne Bezahlung. Die Abgabe wird am Ufer ausgeführt.":  // ↳ Ein Fisch im Teich.
+        $"Die Teichwirtschaft übernimmt alle {total} Tiere ohne Bezahlung. Die Abgabe beider Arten wird am Ufer ausgeführt.")+" Danach kannst du den Teich versetzen oder abbauen.";  // ↳ Sonst alle Tiere beider Arten.
+    internal static string LoadNote(int load)=>$"Wasserqualität −{Many(load,"Punkt","Punkte")}.";  // ↳ Belastung des Wassers in der Nacht.
     // Folge der gewählten Gabe. Ohne Messung von heute bleibt die Fresslust offen.
     string FeedOutlook(Site site,Pool pool,int q){  // ↳ Liefert den Hinweis unter dem Regler
         if(V.FeedForecast(site.Id,q) is not {} f)return pool.Total==pool.Adults?"Zufutter hilft nur beim Wachstum der Jungfische.":  // ↳ Ohne Jungfische lohnt keine Gabe.
             "Fresslust unbekannt. Miss zuerst das Wasser, dann ist die passende Gabe vorgewählt.";  // ↳ Führt zum Messen.
         int appetite=(int)Math.Round(PondCare.Appetite(pool.Probe/10.0)*100);  // ↳ Fresslust aus der heutigen Messung
         return $"Fresslust {appetite} %. "+(f.Waste>0?$"{PondCare.Tenths(f.Waste)} Portionen bleiben übrig. ":"Alles wird gefressen. ")+  // ↳ Reste der Gabe
-            (f.Fed?"":"Die Jungfische werden nicht satt. ")+$"Wasserqualität −{f.Load} Punkte.";  // ↳ Sättigung und Belastung der Nacht
+            (f.Fed?"":"Die Jungfische werden nicht satt. ")+LoadNote(f.Load);  // ↳ Sättigung und Belastung der Nacht, ein Punkt in der Einzahl.
     }  // ↳ Ende von FeedOutlook
     // Reiter Technik: Belüfter und Eisfreihalter kaufen, schalten und die heutige Nacht vorausrechnen (BP-047.09, 047.10).
     // Erst das Gerät wählen, dann kaufen oder schalten. So bleibt je Karte höchstens ein Kauf als Haupthandlung.

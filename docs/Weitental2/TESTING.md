@@ -1,5 +1,41 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit Zähltexten bei einem Stück
+
+[Spielcode b6c020cfbaa5](https://github.com/themakina/Bloom-Prosper/commit/b6c020cfbaa5bc88d2903f7400118efb1965d48ef4760b673cb24896a3991dc3) · [Prüfstand c63bfe2cf262](https://github.com/themakina/Bloom-Prosper/commit/c63bfe2cf2622e9188fd031fb1e3d77c339d84c3f6bb8fffc3d38c954f10b5d5) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik21-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik21-Linux.txt 'Spiellogik beim Durchspielen: Imkerei, Teich, Beetprognose, Pflegerunde, Sprechstunde, Hofrat, Zuchtbuch, Dorfschau, Obstbau, Gebinderegal, Kompostecke, Hühnerstall, Futterautomat, Offenstall, Morgenrunde, Saatbedarf, Wegweiser zur Aussaat, Routenplanung, Betriebsübersicht und Küche nennen ein einzelnes Stück in der Einzahl, und das Verb folgt derselben Zahl (BP-105.06). Kernlauf, Clientlauf, alle Hilfeziele und die Wegprobe.' --wege
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, alle Hilfeziele und die Wegprobe. Er hat 1480 OK-Zeilen, drei mehr als die [Sammellandung 33 mit Dorfkalender, Mitbewerbern der Dorfschau, wechselnden Warnungen, Sanierung, Dachformen und Fensteroptik 15 und 16](#sammellandung-33-mit-dorfkalender-mitbewerbern-der-dorfschau-wechselnden-warnungen-sanierung-dachformen-und-fensteroptik-15-und-16) mit 1477. Neu sind `OK ZÄHLTEXTE AM HOF` und `OK ZÄHLTEXTE IM SPIEL`. `OK FLASCHENBÜRSTE`, `OK Hühner`, `OK Futterautomat`, `OK BETRIEBSÜBERSICHT` und `OK Baumobst in der Hofküche` verlangen die Einzahl. Windows und die persönliche Abnahme stehen aus.
+
+### Ein einzelnes Stück stand in der Mehrzahl
+
+Viele Meldungen setzten die Zahl vor ein festes Wort in der Mehrzahl. Bei genau einem Stück las man dann etwa „+1 Gläser · +1 Wachsplatten“ nach der Honigernte, „Geplant sind 1 Ladungen“ im Hofrat, „1 Äpfel sind vom Baum gefallen“ im Tagesabschluss, „Noch 1 Portionen Futter nötig“ im Hühnerstall, „Noch zu besorgen · 1 Portionen“ im Saatbedarf oder „1 von 1 fehlen heute.“ in der Betriebsübersicht. Ein einzelnes Stück ist gerade am Anfang häufig: das erste Beet, das erste Glas Honig, der erste Fisch, die erste eigene Linie. Ein Apfel, der nach Blütenfrost übrig bleibt, ist sogar der schlimmste Fall der Spätfrostkette.
+
+- **Spielkern (BP-105.06).** Imkerei, Teich, Beetprognose, Pflegerunde, Sprechstunde, Hofrat, Zuchtbuch unter **Möglichkeiten am Hof**, Dorfschau, Obstbau und Gebinderegal zählen mit `Measures.Count(n, Einzahl, Mehrzahl)`. Wo ein Verb folgt, richtet es sich nach derselben Zahl: „Geplant ist 1 Ladung“, „Für diese Linie ist 1 Saatportion frei.“, „Im Gebinderegal fehlt 1 Platz für saubere Flaschen.“, „1 Apfel ist vom Baum gefallen und liegt darunter.“
+- **Fenster (BP-105.06).** Kompostecke („1 Rest gesichert · 1 Portion gesiebt“, „Es fehlt noch 1 Rest.“, Rückbau „mit dem übrigen Rest“ oder ganz ohne Reste), Hühnerstall („Noch 1 Portion Futter nötig“, „Brut läuft · noch 1 Nacht“, „Es fehlt 1 Portion Futter.“), Offenstall („Scheren · 1 Portion“), Teich („100 % entsprechen 1 Portion“ statt „Portion(en)“, „das einzige Tier“, „Wasserqualität −1 Punkt.“), Zuchtbuch („1 Linie · 1 Hofsorte“, „1 Kreuzung“, „1 Mutation“), Hofrat („1 Lagerplatz frei“, „Transportprognose · 1 Ladung“) und Morgenrunde („1 Lagerplatz“) zählen mit `Many`.
+- **Saat und Routenplanung (BP-105.06).** Der Saatbedarf im Fachmarkt nennt „1 Bereich · 1 Portion benötigt“, „Noch zu besorgen · 1 Portion“, „2 vorbestellt · 1 fehlt“, „1 Portion bleibt offen.“ und „Für diesen Plan fehlt noch 1 freies Beet.“, der Wegweiser zur Aussaat „Es fehlt 1.“. Katalog und Offenstall zeigen „1 Portion frei“, die Kompostecke „1 Portion Kompost“, die Routenplanung „1 Portion Saatgut“, „1 Gartenauftrag“ und „1 Stück passt nicht ins Lager“.
+- **Stall, Betrieb und Küche (BP-105.06).** Hühnerstall und Futterautomat melden „Es fehlt 1 Portion Hühnerfutter.“ über `Flock.FeedLack`, **Möglichkeiten am Hof** „Vorrat am Hof · 1 Portion.“ beim Kompost, die Betriebsübersicht „1 von 1 fehlt heute.“ und die Hofküche „Es fehlt 1 × … in dieser Güte am Haus.“.
+
+Regeln, Preise, Buchungen und Spielstände bleiben unverändert. Bei null und bei mehreren Stücken bleibt die Mehrzahl. Das lokale Modell wählt die ganze Pflegerunde weiter über die Kennung `all`, nur ihr Name heißt bei einem Beet „Runde · 1 Beet“.
+
+### So prüfen die Proben die Einzahl
+
+Die Betriebsprobe des Kerns legt ein Radieschenbeet an und liest Beetprognose, Pflegerunde, Sprechstunde und den einen freien Lagerplatz, plant eine Ladung Erbsensaat, erntet ein Glas Honig mit einer Wachsplatte, zieht eine Kerze, gibt einen Karpfen ab, legt eine Linie mit Hofsorte und einer Saatportion für die Dorfschau an und lässt einen Apfelbaum nach Blütenfrost einen einzigen Apfel tragen und fallen. Die Lesbarkeitsprobe des Clients liest die Sätze von Kompostecke, Hühnerstall, Offenstall, Teich, Zuchtbuch, Hofrat und Morgenrunde bei einem und bei mehreren Stücken, die Transportprognose aus einer echten Planung ohne Kauf, dazu Saatbedarf, Wegweiser zur Aussaat, Katalog, Kompostvorrat und Routenplanung. Die Betriebsprobe liest außerdem den Kompostvorrat unter **Möglichkeiten am Hof** bei einer Portion. Die Stallproben füttern von Hand und mit dem Futterautomaten, wenn genau eine Portion fehlt, die Probe der Betriebsübersicht lässt die einzige Kraft fehlen, und die Küchenprobe legt für jedes Rezept aus eigener Baumfrucht eine Frucht zu wenig ins Haus. Die Abfüllprobe verlangt „Im Gebinderegal fehlt 1 Platz für saubere Flaschen.“, die Probe der Betriebsübersicht „1 von 1 fehlt heute.“. Beide hatten vorher die Mehrzahl bei einem Stück festgeschrieben. Die Wegprobe vergleicht die Einträge unter **Möglichkeiten am Hof** gespeicherter Höfe mit den Prüfsummen der Stände 73aa4f0 und 0.2.0.26. Wie schon beim Beetvergleich stellt sie für den Kompostvorrat nur die frühere Mehrzahl „Vorrat am Hof · 1 Portionen.“ her, alle anderen Texte und Ziele müssen unverändert übereinstimmen.
+
+Für die Gegenproben wurde jede der 54 Stellen einzeln auf den alten Wortlaut zurückgesetzt, 26 im Spielkern und 28 im Client, und die zugehörige Probe neu gestartet. Alle 54 scheitern, etwa an „Betriebsrechnung · Bienenstand · +1 Gläser · +1 Wachsplatte“, „Abfüllen · volles Regal · Im Gebinderegal fehlen 1 Plätze“, „Betriebsübersicht · Fehlende Person: tomke · 1 von 1 fehlen heute.“ oder „Zur Ansicht · Kompostecke · 1 Reste gesichert“. Die gemeinsame Hilfe `Measures.Count` ohne Einzahl lässt schon die erste Zählprobe scheitern. Die 35 Stellen des ersten Teils liefen vor dem Übertrag auf `main` nach Sammellandung 33, die 19 des zweiten Teils danach. Die Stellen sind in beiden Ständen gleich.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --enterprise
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --abfuellen
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --stallpflege
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --uebersicht
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --content
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lesbar
+dotnet run --project native/Tools/Wegprobe -c Release
+```
 ## Klare Morgenluft wie im Zielbild
 
 [Spielcode 6bc32101eab0](https://github.com/themakina/Bloom-Prosper/commit/6bc32101eab035d6875683195caf3318908e33082b650424cf3be5dd6588feba) · [Prüfstand 613dc979f1d1](https://github.com/themakina/Bloom-Prosper/commit/613dc979f1d106a0ee1ccff4f5320b91d0fec460a602fac169e2467a67b820a5) · [Vollständiger Prüflauf unter Linux mit Grafikprobe](Tests31/Klareluft-Linux.txt)

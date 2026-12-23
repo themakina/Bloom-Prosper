@@ -67,6 +67,7 @@ public static class CoopGearTests  // ↳ Definiert die Klasse CoopGearTests
         Check(f.Need == 1 && f.Feeder == null && v.F.Items["wheat"] == 0 && new[] { "feeder", "drinker", "litter", "nest" }.All(k => !plain.Contains($"\"{k}\"")),  // ↳ Ältere Stände bleiben unverändert
             "Stall ohne Ausstattung");  // ↳ Übergibt "Stall ohne Ausstattung"
         No(v.Poultry(id, "feed", "+1000"), "Es fehlen 2 Portionen Hühnerfutter.");  // ↳ Ein Kilogramm braucht zwei Portionen
+        No(v.Poultry(id, "feed", "+500"), "Es fehlt 1 Portion Hühnerfutter.");  // ↳ Ein halbes Kilogramm braucht eine Portion, Verb und Portion in der Einzahl (BP-105.06).
         foreach (var bad in new[] { "+0", "+1001", "+6050", "+0100", "1000", "+1e3", "-0", "+ 100", "+10000", "feed" })  // ↳ Verarbeitet jede ungültige Schreibweise
             No(v.Poultry(id, "feed", bad), "Ungültiger Stallauftrag.");  // ↳ Nur ganze 50-Gramm-Schritte mit Vorzeichen
         Ok(v.Game.Buy("wheat", 4));  // ↳ Vier Portionen zu je 750 g
