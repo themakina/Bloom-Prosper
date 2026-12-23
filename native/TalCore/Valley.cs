@@ -175,6 +175,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public OutskirtsBook? Outskirts;  // ↳ Streifzüge ins Umland, fehlt bis zum ersten Streifzug (BP-093.01).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SurveyBook? Survey;  // ↳ Erkundete Gebiete der Landkarte, fehlt bis zur ersten Erkundung (BP-012.01).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TownBook? Towns;  // ↳ Handelsgänge in Nachbardörfer und Kleinstadt, fehlt bis zum ersten Aufbruch (BP-012.03).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public OutfieldBook? Outfields;  // ↳ Gekaufte Außenflächen weit draußen, fehlt bis zum ersten Kauf (BP-012.05).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

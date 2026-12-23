@@ -971,6 +971,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Ripen(wasteAtHome,season);  // ↳ Ruft Ripen auf
         NewMorning();  // ↳ Ruft NewMorning auf
         NewcomersMorning();  // ↳ Meldet am ersten Morgen einer Jahreszeit neue und zurückkehrende Bewerbungen (BP-025.18).
+        OutfieldMorning();  // ↳ Am ersten Morgen einer Jahreszeit zahlen Pächter von Schafweide und Acker (BP-012.05).
         FundHouseholds(report);  // ↳ Ruft FundHouseholds mit report auf
         CloseHall();  // ↳ Ruft CloseHall auf
         RestockRetail();  // ↳ Ruft RestockRetail auf

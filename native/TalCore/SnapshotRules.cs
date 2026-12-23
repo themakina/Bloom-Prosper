@@ -155,6 +155,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Outskirts==null||s.Outskirts.Valid(s.Farm),"Streifzüge ins Umland");  // ↳ Orte, Waren, Vorräte und Besuchstage des Umlands (BP-093.01).
         Require(valley.ValidSurvey(),"Landkarte mit erkundeten Gebieten");  // ↳ Erkundung am Rand des Bekannten, Tage, Besuche, Vorräte und Funde (BP-012.01).
         Require(valley.ValidTowns(),"Handel mit Nachbarorten");  // ↳ Besuchte Orte, Erlöse, Nachwirkung und ein laufender Handelsgang mit gebundener Ware (BP-012.03).
+        Require(valley.ValidOutfields(),"Außenflächen");  // ↳ Gekaufte Flächen, Preise der Kauffolge, Wege, Pacht, Vorräte und ein laufender Gang zur Fläche (BP-012.05).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate

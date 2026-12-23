@@ -305,7 +305,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
     public string TractThere(Tract t)=>S.Survey?.Explored.ContainsKey(t.Id)==true?"im Gebiet "+Countryside.NameAt(S.Seed,t):"im unerkundeten Gebiet";  // ↳ Der Flurname gehört zur Entdeckung.
     // Kurzer Name des Ziels eines Streifzugs: Ort des Umlands, Flurname, „Unerkundetes Gebiet“ oder beim Handelsgang der Ort.
     public string ForayName(string key)=>Outskirts.Place(key)?.Short??(Tract.FromKey(key) is {} t?(S.Survey?.Explored.ContainsKey(t.Id)==true?Countryside.NameAt(S.Seed,t):"Unerkundetes Gebiet"):  // ↳ Für Fenster, Wegweiser und Meldungen.
-        Townships.FromKey(key) is {} at&&TownIn(at) is {} town?town.Name:key);  // ↳ Handelsgang nach Dorf oder Stadt (BP-012.03).
+        Townships.FromKey(key) is {} at&&TownIn(at) is {} town?town.Name:  // ↳ Handelsgang nach Dorf oder Stadt (BP-012.03).
+        Outfields.FromKey(key) is {} plot&&OutfieldIn(plot) is {} holding?OutfieldName(holding):key);  // ↳ Gang zur eigenen Außenfläche (BP-012.05).
 
     // Vorschau eines Gangs in ein Gebiet. Aufruf aus PreviewForay, wenn der Ort ein Gebiet ist.
     ForayQuote PreviewTract(Tract t){  // ↳ Dieselbe Form wie das Angebot an einem Ort des Umlands.

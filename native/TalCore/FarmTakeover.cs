@@ -92,6 +92,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int colonies=S.Apiary?.Hives.Count(h=>!h.Empty)??0;  // ↳ Nur Beuten mit Volk, eine leere Beute zählt beim Bau.
         var parts=new List<string>{$"{parcels} {(parcels==1?"Flurstück":"Flurstücke")} mit {parcels*ParcelArea} m²"};  // ↳ Die Fläche in denselben Metermaßen wie beim Landkauf.
         void Add(int n,string one,string many){if(n>0)parts.Add($"{n} {(n==1?one:many)}");}  // ↳ Nennt nur Vorhandenes.
+        Add(OutfieldsOwned,"Außenfläche","Außenflächen");  // ↳ Gekaufte Flächen weit draußen bleiben beim Hof (BP-012.05).
         Add(beds,"Beet","Beete");Add(built,"Bau","Bauten");Add(S.Trees.Count,"Obstbaum","Obstbäume");  // ↳ Beete, Bauten und Bäume.
         Add(birds,"Huhn","Hühner");Add(sheep,"Schaf","Schafe");Add(goats,"Ziege","Ziegen");Add(colonies,"Bienenvolk","Bienenvölker");  // ↳ Tiere in Stall, Offenstall und Beute.
         Add(fish,"Teichfisch","Teichfische");Add(Stock,"Stück Ware","Stück Ware");  // ↳ Fische und Lager.
