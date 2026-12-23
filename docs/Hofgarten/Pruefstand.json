@@ -2587,62 +2587,78 @@
           "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "a80a081b96e38a423348cf717d64ed203b2674f0d649fe36129acf985367e443",
+      "results": "a84152c66d816ca5b45ed49d461be20bade22b2fc391a72864685a8a39408c35",
+      "supplement": [
+        "Bedienung-Figur-Beet-Linux.txt",
+        "Cafeanlaesse-Linux.txt",
+        "Dorfnachrichten-Linux.txt",
+        "Jury-Linux.txt",
+        "Kapitelfolge-Linux.txt",
+        "Tierrassen-Linux.txt",
+        "Tierrassen2-Linux.txt",
+        "Wetterlage-Linux.txt",
+        "Sammlung26-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Figur-Beet-Linux.txt": {
+          "platform": "Linux",
+          "code": "ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286",
+          "results": "c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea"
+        },
+        "Cafeanlaesse-Linux.txt": {
+          "platform": "Linux",
+          "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
+          "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464"
+        },
+        "Dorfnachrichten-Linux.txt": {
+          "platform": "Linux",
+          "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
+          "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458"
+        },
+        "Jury-Linux.txt": {
+          "platform": "Linux",
+          "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
+          "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746"
+        },
+        "Kapitelfolge-Linux.txt": {
+          "platform": "Linux",
+          "code": "423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b",
+          "results": "d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f"
+        },
+        "Tierrassen-Linux.txt": {
+          "platform": "Linux",
+          "code": "ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1",
+          "results": "0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2"
+        },
+        "Tierrassen2-Linux.txt": {
+          "platform": "Linux",
+          "code": "c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3",
+          "results": "b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff"
+        },
+        "Wetterlage-Linux.txt": {
+          "platform": "Linux",
+          "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
+          "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "a80a081b96e38a423348cf717d64ed203b2674f0d649fe36129acf985367e443",
-  "results": "a84152c66d816ca5b45ed49d461be20bade22b2fc391a72864685a8a39408c35",
+  "code": "d1db4fe99d49a8775e99941ad181927357f378d6328b58488d9f38b18bac8601",
+  "results": "f5cc1fb10d94cd7ac45cc35e2c616feabdb7a168ecd442e109124b1d8ca433d5",
   "supplement": [
-    "Bedienung-Figur-Beet-Linux.txt",
-    "Cafeanlaesse-Linux.txt",
-    "Dorfnachrichten-Linux.txt",
-    "Jury-Linux.txt",
-    "Kapitelfolge-Linux.txt",
-    "Tierrassen-Linux.txt",
-    "Tierrassen2-Linux.txt",
-    "Wetterlage-Linux.txt",
-    "Sammlung26-Linux.txt"
+    "Tierrassen3-Linux.txt",
+    "Tierrassen4-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Figur-Beet-Linux.txt": {
+    "Tierrassen3-Linux.txt": {
       "platform": "Linux",
-      "code": "ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286",
-      "results": "c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea"
-    },
-    "Cafeanlaesse-Linux.txt": {
-      "platform": "Linux",
-      "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
-      "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464"
-    },
-    "Dorfnachrichten-Linux.txt": {
-      "platform": "Linux",
-      "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
-      "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458"
-    },
-    "Jury-Linux.txt": {
-      "platform": "Linux",
-      "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
-      "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746"
-    },
-    "Kapitelfolge-Linux.txt": {
-      "platform": "Linux",
-      "code": "423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b",
-      "results": "d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f"
-    },
-    "Tierrassen-Linux.txt": {
-      "platform": "Linux",
-      "code": "ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1",
-      "results": "0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2"
-    },
-    "Tierrassen2-Linux.txt": {
-      "platform": "Linux",
-      "code": "c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3",
-      "results": "b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff"
-    },
-    "Wetterlage-Linux.txt": {
-      "platform": "Linux",
-      "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
-      "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000"
+      "code": "afbf8ec9469d8e1937a0aa73d92e9d346eeca2aa0925a9206ab3759d513e973a",
+      "results": "8b37a5c9d0e7c220adfdf39cf3af6a6459f51ea995daa7868c3bd603b1d46259"
     }
   }
 }
