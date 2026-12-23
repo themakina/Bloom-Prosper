@@ -2562,6 +2562,21 @@ PROBE_TYPES.update(Wohnkern="Kern", Wohnspiel="Spiel")  # ↳ Trennt Regeln, Buc
 EVIDENCE.update(Wohnkern="Raumnutzung aus der erreichbaren Einrichtung in vier Räumen mit Wanne vor Dusche, fehlender Kühlschrank, Arbeitsfläche, Herd, Spüle, Stuhl, Bücherregal, Dusche und Wanne je mit Grund und Anschluss, Trinken am Waschbecken und Lesen ohne Spüle, zur Wand gedrehter Sessel nicht erreichbar, Raumnamen mit Nummer für gleiche und leere Räume, Raumwirkung in sechs Stufen von trist mit −12 % bis prächtig mit +18 % aus Größe, Licht, Belägen und Wohnschmuck samt Tipps, Umzug erst mit Bett, Schlaf am Bett mit +8 % statt vor dem Landhaus, Laden im Schlaf, Morgen am Bett, Kochen für 3,00 € über Verpflegung mit Essen am Tisch, Trinken an der Spüle ohne Brunnenwasser, Lesen, Duschen, Baden und Wäsche, Weltmenü am Eigenheim, Umbau ohne Bett und Abbau gesperrt, vier verdorbene Spielstände abgelehnt und Preisschutz auf drei Höfen ohne Gewinn im Linux-Kern",
                 Wohnspiel="Hofsuche „Wohnen“ ohne Haus, Rohbau mit Grund je Handgriff und gesperrtem Umzug, Reiter „Wohnen“ am Eigenheim auch bei 120 % Schrift, Räume mit Wirkung auf zwei Seiten, Wahl in Liste und Karte, Esc, Hier wohnen mit Doppelbett +8 %, Ruhefenster mit Weg zum Bett und Leitungswasser bei leerem Brunnen, Kochen am Herd, Essen auf dem Stuhl und Lesen im Ohrensessel mit Sitzhöhe vor und nach dem Laden, Dusche ohne sichtbare Figur, Wäsche, F1 und Auszug zurück zu Landhaus und Brunnen im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt beide Nachweise.
 
+# BP-086.05: Meldungen der Nachbarhöfe mit wechselndem Wortlaut. 64 Sätze aus TalCore/Nachbarmeldungen.psv in acht Arten,
+# Partie k eines Betriebs nimmt die Stelle k seiner Folge je Art. Die Proben der Preiswirkung, der Nachbarhöfe am Markt und
+# des Betriebsbuchs erkennen eine Meldung seither an Betrieb und Partie, darum stehen sie mit auf dem Lauf Nachbarmeldungen-Linux.
+# Die Ankündigung in den Weltentscheidungen gehört zum Verbund unter Windows und bleibt dort.
+LOG.update(Nachbarmeldungenkern="Nachbarmeldungen-Linux", Nachbarmeldungenspiel="Nachbarmeldungen-Linux",  # ↳ Neue Arten aus einem Lauf.
+           Nachbarwirkung="Nachbarmeldungen-Linux", Konkurrenzkern="Nachbarmeldungen-Linux", Betriebskern="Nachbarmeldungen-Linux")  # ↳ Proben mit geänderter Erkennung der Meldungen.
+PROBE_TYPES.update(Nachbarmeldungenkern="Kern", Nachbarmeldungenspiel="Spiel")  # ↳ Trennt Tabelle, Folge und Angaben im Kern von der Liste unter Meldungen im Fenster.
+EVIDENCE.update(Nachbarmeldungenkern="64 Sätze in acht Arten mit dem bisherigen Satz an erster Stelle, 15 fehlerhafte Tabellen abgewiesen, fünf Höfe mit Börse über zwei Jahre "
+                "und Bloom World mit beweglichen und festen Preisen, 897 Meldungen mit Betrieb, Menge, Ware, Ort, Preisgrenze und Stückpreisen wie gebucht, jede genau ein Satz "
+                "der Folge ihres Betriebs, keine Wiederholung vor dem Ende der Folge, häufigster Satz im ersten Jahr 17-mal statt 120-mal, gleich nach dem Laden, "
+                "ohne Zufallszug, Buchung und Spielstandsfeld im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Nachbarmeldungenspiel="Alle 64 Sätze mit breitestem Betrieb und breitester Ware unter Meldungen in höchstens so vielen Zeilen wie der bisherige Satz ihrer Art, "
+                "längste Meldung ungekürzt im Fenster „Meldung“, zwei Lieferungen eines Nachbarhofs mit verschiedenen Sätzen im Filter Handel, gleich nach dem Laden, "
+                "Bedienregeln im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

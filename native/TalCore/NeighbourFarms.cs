@@ -180,21 +180,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(farm.Plan==null&&rest==null)continue;  // ↳ Weder Anbau noch Lagerrest.
             var plan=farm.Plan is {} field?(field.Crop,field.Units,field.Due,field.OwnPrice):(Crop:rest!.Crop,Units:rest.Units,Due:rest.Harvest,OwnPrice:true);  // ↳ Den selben Abnahmeweg für die gelagerte Menge nutzen.
             string good=Content.Goods[plan.Crop].Name;  // ↳ Die Meldung nennt stets die tatsächlich angebotene Ware.
-            string door=rest==null&&farm.Firm is {Closed:0}&&RivalsOn?"am Hoftor und ":"";  // ↳ Mit Betriebsbuch an der Börse geht ein Teil der Ernte ans Hoftor (BP-086.03).
-            if(plan.Due==F.Day+1)MarketNotice(plan.OwnPrice?$"Morgen bietet {EstateName(farm.Id)} {plan.Units} × {good} {door}am Regionalmarkt an.":  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht.
-                $"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",plan.Crop);  // ↳ Bereits vereinbarte Lieferungen bleiben unverändert, neu nur zu eigener Ware (BP-137.01).
+            int lot=farm.Deliveries;string Batch(int units)=>$"{units} × {good}";  // ↳ Partie k des Betriebs nimmt Satz k seiner Folge (BP-086.05), Menge und Ware wie „4 × Möhre“.
+            string door=rest==null&&farm.Firm is {Closed:0}&&RivalsOn?"am Hoftor und am Regionalmarkt":"am Regionalmarkt";  // ↳ Mit Betriebsbuch an der Börse geht ein Teil der Ernte ans Hoftor (BP-086.03).
+            if(plan.Due==F.Day+1)MarketNotice(plan.OwnPrice?NeighbourNote(farm,lot,"angebot",("partie",Batch(plan.Units)),("ort",door)):  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht, Wortlaut wechselt je Partie (BP-086.05).
+                NeighbourNote(farm,lot,"zusage",("partie",Batch(plan.Units))),plan.Crop);  // ↳ Feste Lieferung ohne Preisgrenze, neu nur zu eigener Ware (BP-137.01).
             if(plan.Due>F.Day)continue;  // ↳ Noch kein Marktangebot.
             int lost=rest==null?RivalShortfall(farm,plan.Crop,plan.Units):0;  // ↳ Ernteausfall nach der heutigen Knappheit, nur bei der Ernte aus dem Feld (BP-086.03).
             plan.Units-=lost;string missing=lost switch{0=>"",1=>" Wegen der Witterung fehlt ein Stück der Ernte.",_=>$" Wegen der Witterung fehlen {lost} Stück der Ernte."};  // ↳ Nur die tatsächlich geerntete Menge kommt an den Markt.
             int gate=rest==null?RivalGate(farm,plan.Crop,plan.Units):0;plan.Units-=gate;  // ↳ Bis zur Hälfte der frischen Ernte geht vorher am Hoftor an Haushalte (BP-086.03).
-            missing+=gate switch{0=>"",1=>" Ein Stück ging vorher am Hoftor an einen Haushalt.",_=>$" {gate} Stück gingen vorher am Hoftor an Haushalte im Dorf."};  // ↳ Die Meldung nennt auch den Hofverkauf.
+            missing+=gate switch{0=>"",1=>" "+NeighbourNote(farm,lot,"hoftor1"),_=>" "+NeighbourNote(farm,lot,"hoftor",("stück",$"{gate} Stück"))};  // ↳ Die Meldung nennt auch den Hofverkauf, mit wechselndem Satz (BP-086.05).
             decimal before=Game.Price(plan.Crop);  // ↳ Unveränderter öffentlicher Kurs vor der Lieferung.
             var offer=plan.OwnPrice?NeighbourPrice(farm,plan.Crop,plan.Units,rest):null;  // ↳ Den bisherigen Zuschlag erst nach geprüfter Zahlung ersetzen.
             if(offer is {Sold:false} rejected){  // ↳ Ein zurückgewiesenes Angebot ist noch keine Abnahme.
                 farm.Answer=offer;  // ↳ Nur die offene oder verdorbene Partie für den nächsten Morgen behalten.
                 farm.Plan=null;  // ↳ Bis zur Klärung sperrt der Restbestand den nächsten Anbau.
                 MarketNotice(rejected.Lost?$"{EstateName(farm.Id)} · {plan.Units} × {good} nach der Pause verdorben.":  // ↳ Überlagerte Ernte ohne Lieferung abschließen.
-                    $"{EstateName(farm.Id)} lagert {plan.Units} × {good}. Marktgebot unter {Euro.Show(rejected.Ask)} je Stück.{missing}",plan.Crop);  // ↳ Sichtbare Begründung für fehlenden Zufluss, neu nur zu eigener Ware (BP-137.01), mit Ernteausfall.
+                    NeighbourNote(farm,lot,rest==null?"lager":"lagertag",("partie",Batch(plan.Units)),("gebot",Euro.Show(rejected.Ask)))+missing,plan.Crop);  // ↳ Sichtbare Begründung für fehlenden Zufluss, an einem weiteren Morgen mit eigenem Satz (BP-086.05), neu nur zu eigener Ware (BP-137.01), mit Ernteausfall.
                 continue;  // ↳ Keine Preiswirkung auf den Regionalmarkt.
             }  // ↳ Ein angenommenes Gebot nutzt den normalen Buchungsweg.
             decimal value=offer?.Offered??Math.Min(plan.Units*500m,Game.Value(plan.Crop,1,plan.Units));  // ↳ Einmaliger tatsächlich abgenommener Gesamtbetrag.
@@ -207,8 +208,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             farm.Plan=null;farm.Deliveries++;farm.Units+=plan.Units;farm.Last=plan.Crop;farm.LastDay=F.Day;  // ↳ Setzt farm.Plan auf null
             farm.Earned+=value;  // ↳ Der geprüfte Eingang erhöht ausschließlich das Nachbarkonto.
             decimal after=Game.Price(plan.Crop);  // ↳ Die tatsächliche Änderung auf den Cent prüfen, auch an der Preisuntergrenze.
-            string effect=before==after?$"unverändert {Euro.Show(after)}":$"von {Euro.Show(before)} auf {Euro.Show(after)}";  // ↳ Nur die Wirkung dieser Lieferung nennen, nicht die Änderung zum Vortag.
-            MarketNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Stückpreis für Güte {Content.Quality[1]} {effect}.{missing}",plan.Crop);  // ↳ Bei festen Preisen keinen Preisrückgang melden. Neu nur zu eigener Ware (BP-137.01), mit Ernteausfall (BP-086.03).
+            string grade=Content.Quality[1];  // ↳ Nur die Wirkung dieser Lieferung nennen, nicht die Änderung zum Vortag, für die Güte des Regionalmarkts.
+            MarketNotice((before==after?NeighbourNote(farm,lot,"gleich",("partie",Batch(plan.Units)),("güte",grade),("preis",Euro.Show(after))):  // ↳ Bei festen Preisen keinen Preisrückgang melden, jeder Satz sagt unverändert.
+                NeighbourNote(farm,lot,"lieferung",("partie",Batch(plan.Units)),("güte",grade),("vorher",Euro.Show(before)),("nachher",Euro.Show(after))))+missing,plan.Crop);  // ↳ Beide Stückpreise mit wechselndem Satz (BP-086.05). Neu nur zu eigener Ware (BP-137.01), mit Ernteausfall (BP-086.03).
         }  // ↳ Ende von Schleife über farms
     }  // ↳ Ende von NeighbourDawn
 }  // ↳ Ende von Valley
