@@ -1994,6 +1994,11 @@ EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden
 EVIDENCE.update(Betriebkern="Betriebsrechnung mit Kosten von Bienenstand, Offenstall und Räucherkammer in Honig, Kerzen, Wolle, Milch, Garn, Käse, Joghurt und Räucherfisch im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik10-Linux vollständig.
 EVIDENCE.update(Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten von Fang und Spänen auf dem Räucherfisch, Schleie, Forelle und Barsch über das Weltmenü, Verkauf aller vier Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der fünf Karten und Preisschutz im Linux-Kern")  # ↳ Berichtigt den Nachweis aus Spiellogik10-Linux.
 
+# Spiellogik beim Durchspielen, Paket 11: Betriebsregeln, die selbst handeln, lassen Löhne, Kühlstrom, Police, Rate und Steuern
+# des Abends in der Kasse, sonst wird der Auftrag ein Vorschlag (BP-079.01, BP-071.10).
+LOG.update(Regelkern="Spiellogik11-Linux")  # ↳ Betriebsregeln mit dem Geld des Abends aus einem Lauf.
+EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends in der Kasse lassen, im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik11-Linux vollständig.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

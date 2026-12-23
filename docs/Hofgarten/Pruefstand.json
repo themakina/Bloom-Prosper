@@ -2413,12 +2413,20 @@
       "supplement": [
         "Spiellogik9-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5b3f7772742c767e535b78791ec06b3455f443b3ddbb55f677a1eb649dc60f90",
+      "results": "bbe4ca2900e8a44b0e85189345f28d752184809bcacd2533d3d17258dc342088",
+      "supplement": [
+        "Spiellogik10-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5b3f7772742c767e535b78791ec06b3455f443b3ddbb55f677a1eb649dc60f90",
-  "results": "bbe4ca2900e8a44b0e85189345f28d752184809bcacd2533d3d17258dc342088",
+  "code": "468e75e96a69ea23695bc43be1631cb9b2393751af30f12a923ab2176ade41a3",
+  "results": "9f00dcd1f7bee4bb9b274f2be311391efa01ffc0f2000e084e8a96068651c731",
   "supplement": [
-    "Spiellogik10-Linux.txt"
+    "Spiellogik11-Linux.txt"
   ]
 }
