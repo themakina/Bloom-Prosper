@@ -2070,6 +2070,11 @@ EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abe
 LOG.update(Lesbarspiel="Sammlung24-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Titeln im Inspektor.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die langen Titel im Inspektor.
 
+# Laub behält im Morgenlicht sein Grün (BP-103.06): Probe der Farbabstimmung aus der Grafikprobe im eigenen Lauf.
+LOG.update(Laubgruen="Laubgruen-Linux")  # ↳ Die Laubprobe steht auf diesem Lauf.
+PROBE_TYPES.update(Laubgruen="Spiel")  # ↳ Sie läuft im Client zu Beginn der Grafikprobe.
+EVIDENCE.update(Laubgruen="Blauanteil sonnigen Grüns nach der Farbabstimmung, Lage im Shader, Gelb, Grau, Heu, Nacht und Wolken im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Laubprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

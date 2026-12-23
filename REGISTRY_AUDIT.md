@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 713 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14486 |
+| Roslyn-Einträge | 4231 | 14491 |
 | Eigene Unterfunktions-IDs | 168 | 786 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10395, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10400, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Laub behält im Morgenlicht sein Grün](https://github.com/themakina/Bloom-Prosper/blob/cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109/docs/Weitental2/Tests31/Laubgruen-Linux.txt) · [Spielcode 9a46ddbe9853](https://github.com/themakina/Bloom-Prosper/commit/9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259). Lage der Blaugrenze in der Farbabstimmung und ihre Rechnung für Morgenrasen, Schaugarten, Gelb, Grau, Heu, Nacht und Wolken im Linux-Client ohne Bildausgabe. Das Bild selbst prüft die Probe nicht, die Farben stammen aus einem Bildvergleich mit Softwaredarstellung. Die Sichtprüfung auf einer Grafikkarte unter Windows steht aus.
 - [Lange Titel im Inspektor in zwei Zeilen](https://github.com/themakina/Bloom-Prosper/blob/669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7/docs/Weitental2/Tests31/Sammlung24-Linux.txt) · [Spielcode cf5080790815](https://github.com/themakina/Bloom-Prosper/commit/cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5). Titel im Inspektor und in Seitenfenstern werden höchstens bis 20 Punkte verkleinert, längere Namen stehen in zwei Zeilen. Von 301 möglichen Namen im Inspektor brauchen 21 zwei Zeilen, keiner mehr. Windows und persönliche Abnahme stehen aus.
 - [Pfützen spiegeln den Himmel](https://github.com/themakina/Bloom-Prosper/blob/669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7/docs/Weitental2/Tests31/Sammlung24-Linux.txt) · [Spielcode cf5080790815](https://github.com/themakina/Bloom-Prosper/commit/cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5). Goldanteil im Wiesenwasser aus Kamera und Sonnenstand des Schaugartens über den ganzen Vormittag und am Abend in drei Blickrichtungen, Ausdrücke des Geländeshaders je Spiegelungsstufe. Das Bild selbst prüft die Probe nicht, die Sichtprüfung unter Windows und mit Forward+ steht aus.
 - [Neue Bewerbungen über die Jahre](https://github.com/themakina/Bloom-Prosper/blob/669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7/docs/Weitental2/Tests31/Sammlung24-Linux.txt) · [Spielcode cf5080790815](https://github.com/themakina/Bloom-Prosper/commit/cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5). 26 Personen, sechs zu Spielbeginn und 20 mit Ankunft bis Jahr 5, Saisonkräfte und Wegzug, je Ankunft eine Meldung der Hofpost, Anlass im Urlaubswunsch, Laden und älterer Spielstand ohne neues Feld, im Fenster Personal drei Jahreszeiten mit allen Seiten in normaler und großer Schrift und einer Einstellung. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

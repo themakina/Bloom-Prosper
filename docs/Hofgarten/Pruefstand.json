@@ -2477,38 +2477,46 @@
           "results": "dcc05153e867bc8e7d3ea11686ce5c6a8a3d84dc40c3d50847d3dae94028e5f4"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5",
+      "results": "669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7",
+      "supplement": [
+        "Bewerbungen-Linux.txt",
+        "Dorfgeschichten-Sammlung22-Linux.txt",
+        "Fensteroptik10-Linux.txt",
+        "Pfuetzenhimmel-Linux.txt",
+        "Sammlung24-Linux.txt"
+      ],
+      "parallel": {
+        "Bewerbungen-Linux.txt": {
+          "platform": "Linux",
+          "code": "170c1f2aabbb0f53960d2ffc39a9832af21711335f74d67549b306aa8960b960",
+          "results": "c5e1edd643041e61d267d9435e1213c20119b1b664ee131bdba99db2abbc8a3a"
+        },
+        "Dorfgeschichten-Sammlung22-Linux.txt": {
+          "platform": "Linux",
+          "code": "d123e9fdecc08356c6331d23fe9460757092a9627c724cfcd2f2aa6a0a8a95fd",
+          "results": "720ccd227983b1ccfe003df0beb313bd733662b40daf4369d5c1ec2c90a407ad"
+        },
+        "Fensteroptik10-Linux.txt": {
+          "platform": "Linux",
+          "code": "d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7",
+          "results": "c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce"
+        },
+        "Pfuetzenhimmel-Linux.txt": {
+          "platform": "Linux",
+          "code": "7b35cebca0871a6e47759b6c53bc89e79272ccb68021ac06498a87437b92b190",
+          "results": "96817c7701d0baef28369c3d3a862e88e5a7fbeaea8735bb6792ba77e36c1f29"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "cf508079081570463158d4174c521c6381d839ca9c2d958939b32a617c9054b5",
-  "results": "669c1d3aaa85cce4755c4b5ee3d42758131dd7099b2f5fa68ffdc9664bb8aec7",
+  "code": "9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259",
+  "results": "cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109",
   "supplement": [
-    "Bewerbungen-Linux.txt",
-    "Dorfgeschichten-Sammlung22-Linux.txt",
-    "Fensteroptik10-Linux.txt",
-    "Pfuetzenhimmel-Linux.txt",
-    "Sammlung24-Linux.txt"
-  ],
-  "parallel": {
-    "Bewerbungen-Linux.txt": {
-      "platform": "Linux",
-      "code": "170c1f2aabbb0f53960d2ffc39a9832af21711335f74d67549b306aa8960b960",
-      "results": "c5e1edd643041e61d267d9435e1213c20119b1b664ee131bdba99db2abbc8a3a"
-    },
-    "Dorfgeschichten-Sammlung22-Linux.txt": {
-      "platform": "Linux",
-      "code": "d123e9fdecc08356c6331d23fe9460757092a9627c724cfcd2f2aa6a0a8a95fd",
-      "results": "720ccd227983b1ccfe003df0beb313bd733662b40daf4369d5c1ec2c90a407ad"
-    },
-    "Fensteroptik10-Linux.txt": {
-      "platform": "Linux",
-      "code": "d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7",
-      "results": "c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce"
-    },
-    "Pfuetzenhimmel-Linux.txt": {
-      "platform": "Linux",
-      "code": "7b35cebca0871a6e47759b6c53bc89e79272ccb68021ac06498a87437b92b190",
-      "results": "96817c7701d0baef28369c3d3a862e88e5a7fbeaea8735bb6792ba77e36c1f29"
-    }
-  }
+    "Laubgruen-Linux.txt"
+  ]
 }
