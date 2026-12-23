@@ -2555,6 +2555,20 @@ EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 215 Fas
                 Dorfgeschichtenspiel="Alle 522 Titel, Bitten und Ankündigungen in einer Zeile, alle 215 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
                 "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
 
+# Tagessätze im Wechsel mit dem Tagesplan (BP-058.18 mit BP-058.15). 44 eigene Sätze zu Arbeit, Winter und Ruhetag.
+# Kern und Fenster von Tagesablauf und Freundschaft stehen auf dem Lauf dieses Pakets.
+LOG.update(Tagesablaufkern="Tagessaetze-Linux", Tagesablaufspiel="Tagessaetze-Linux", Freundschaftkern="Tagessaetze-Linux", Freundschaftspiel="Tagessaetze-Linux")  # ↳ Tagesplan, eigene Sätze und Fenster aus einem Lauf.
+EVIDENCE.update(Tagesablaufkern="Vier Dörfer mit eigenem Plan je Person, Leon am Stand mit Hanna als Kundin, Mehlrunde mit Korb, Café mit Bedienung vor der Tür, Auskunft der Figuren gleich dem angezeigten Plan, Regen, Schnee, Winter, Ruhetag, "
+                "Markttag und Wanderhändler mit eigener Zeile, Vorrang der Dorfplanung, ältere Dörfer ohne Plan, Speichern alle zehn Minuten und gleiche Pläne nach dem Laden, "
+                "sechs Wochen Plan und eigene Sätze im Wechsel mit allen Sätzen zu Arbeit und Ruhetag, gleich nach dem Laden, mit Kurze Wege der Plan, zwei Winterwochen ohne Satz aus dem übrigen Jahr",  # ↳ Kernprobe mit den Tagessätzen.
+                Tagesablaufspiel="Leons Stand im Bild und nach Ladenschluss abgebaut, Jonas mit Korb, Zeile Jetzt in Freunde im Dorf, Tagesablauf in drei Hausansichten, nächster Weg auf der Personenkarte, Ruhetag ohne Stand, "
+                "Flächen ohne Überlagerung und Ansehen ohne Änderung am Spielstand",  # ↳ Clientprobe unverändert auf dem neuen Lauf.
+                Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 212 Sätzen in 21 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den neuen Sätzen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 212 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit den Sätzen zum eigenen Tag.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

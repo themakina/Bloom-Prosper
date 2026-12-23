@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16186 |
+| Roslyn-Einträge | 4231 | 16192 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12097, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12103, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1511 | 139 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2851 | 189 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2852 | 189 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 269 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Dorfbewohner erzählen von ihrem Tag](https://github.com/themakina/Bloom-Prosper/blob/234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5/docs/Weitental2/Tests31/Tagessaetze-Linux.txt) · [Spielcode 9fac669ab9c5](https://github.com/themakina/Bloom-Prosper/commit/9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe). Plan und 44 eigene Sätze zu Arbeit, Winter und Ruhetag im Wechsel über sechs Wochen, alle Sätze zu Arbeit und Ruhetag gehört, gleich nach dem Laden, mit Kurze Wege der Plan, zwei Winterwochen ohne Satz aus dem übrigen Jahr, alle 212 eigenen Sätze in drei Zeilen des Fensters. Nur Linux, Windows und persönliche Abnahme offen.
 - [Geschichten erzählen von Dorfprojekten](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). 7 Fassungen zu 6 eingeweihten Dorfprojekten hinter den Rückbezügen und mit der Bitte der Grundfassung, Leons Kapitel 6 vor und nach der Einweihung der Markthütten, unbekanntes Vorhaben und Bitte nach einem Dorfprojekt abgewiesen, alle 215 Texte in drei Zeilen des Fensters. Nur Linux, Windows und persönliche Abnahme offen.
 - [Verschieben in der Ego-Ansicht nennt den Weg zur Hofansicht](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). Ziehen mit gedrückter rechter Maustaste ohne Mausblick nennt in der Ego-Ansicht nach einem echten Zug einmal je Besuch den Weg zur Hofansicht, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Lokale Empfehlungen zeigen Verarbeitung und nennen ihren Sperrgrund](https://github.com/themakina/Bloom-Prosper/blob/edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef/docs/Weitental2/Tests31/Sammlung34-Linux.txt) · [Spielcode 64dece1a0a2f](https://github.com/themakina/Bloom-Prosper/commit/64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e). Sitzplatz und Morgenrunde zeigen während der lokalen Anfrage Verarbeitung. Die Empfehlung, der Start in „Heute“ und die veraltete Wasserlieferung nennen ihren Sperrgrund, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
