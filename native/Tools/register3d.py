@@ -2324,6 +2324,15 @@ LOG.update(Dorfgeschichtenkern="Sammlung29-Linux", Dorfgeschichtenspiel="Sammlun
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 161 Fassungen und 46 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, 24 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit Haltung.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle 161 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
 
+# Eigene Stimme beim Plaudern (BP-058.15). Geburtstag, Fest, Wetter, Jahreszeit, Hof, Einkauf und Dorfschau mit eigenen
+# Sätzen je Person. Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets.
+LOG.update(Freundschaftkern="Stimme-Plaudern-Linux", Freundschaftspiel="Stimme-Plaudern-Linux")  # ↳ Plaudern mit eigener Stimme und das Fenster der Freundschaft aus einem Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 168 Sätzen in 18 Anlässen, je Person und Anlass mindestens zwei im Wechsel von Tag zu Tag und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 168 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
