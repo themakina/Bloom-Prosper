@@ -144,9 +144,11 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         string list=SeedList();  // ↳ Initialisiert list mit SeedList()
         string stale=Stale();  // ↳ Initialisiert stale mit Stale()
         string room=Room();  // ↳ Initialisiert room mit Room()
-        string frost=Frost();  // ↳ Initialisiert frost mit Frost()
+        string frost=Frost(out var frostEve);  // ↳ Frostprobe, dazu ihr Ausgangsstand für die Probe des Abendgelds.
         Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall, Vertrag und Frost · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room} · {frost}");  // ↳ Gibt $"OK BETRIEBSREGELN · {v… aus
         Console.WriteLine(SevereFrost());  // ↳ Strenge Frostnacht: Vlies nur über Beete, die es rettet (Codeprüfung vom 20.12.).
+        Console.WriteLine(Evening(frostEve));  // ↳ Regeln, die selbst handeln, lassen das Geld des Abends in der Kasse (22.12.).
+        Console.WriteLine(Pickup());  // ↳ Eine Vertragsstrafe zählt nur vor weiteren Zahlungen des Abends (23.12.).
     }  // ↳ Ende von Run
 
     // Befund der Codeprüfung vom 20.12.: Bei strengem Spätfrost erfrieren wärmeliebende Beete auch unter Vlies. Die Regel
@@ -186,7 +188,7 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
     // unter klarem Himmel meldet die Regel die gefährdeten Beete und schlägt Vlies vor, dieselben Beete zum selben Preis wie
     // das Angebot der Wirkungskette Spätfrost. Selbst legt sie nur so viel, wie das Kostenlimit bezahlt, der Rest wird ein
     // Vorschlag. Liegt inzwischen Vlies von Hand, entfällt der Vorschlag, statt mehr Vlies als nötig zu legen.
-    static string Frost(){  // ↳ Definiert Frost mit Rückgabetyp string
+    static string Frost(out byte[] eve){  // ↳ eve ist die Frostnacht vor der ersten Regel, für Evening.
         var v=Valley.Create(263);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(263)
         Check(!v.AddRule("frost",0).Ok&&!v.AddRule("frost",51).Ok&&v.S.Rules==null,"Grenzen für Frost");  // ↳ Prüft „Grenzen für Frost“
         // Vier Freilandbeete wie in der Frostprobe im Hofbuch, ein Jahr mit Regen an jedem dritten Tag, sonst Wolken.
@@ -217,6 +219,7 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         int first=hand.Sites.First(id=>v.FrostThreat(v.F.Find(id)!));  // ↳ Initialisiert first mit hand.Sites.First(id=>v.FrostThreat(v.F…
         Check(need>=threat&&hand.Ok&&hand.Cost==need*FrostLedger.Fee,"Vlies von Hand möglich");  // ↳ Prüft „Vlies von Hand möglich“
         var before=Reload(v);  // ↳ Initialisiert before mit Reload(v)
+        eve=ValleyStore.Encode(before);  // ↳ Dieselbe Frostnacht ohne Regel für die Probe des Abendgelds.
         Check(v.AddRule("frost",threat+1,1,"ask").Ok&&v.CheckRules()==0&&v.RemoveRule(v.FarmRules[^1].Id).Ok,"Weniger gefährdete Beete als die Grenze");  // ↳ Prüft „Weniger gefährdete Beete als die Grenze“
         Check(v.AddRule("frost",1,1,"ask").Ok&&Valley.RuleTitle(v.FarmRules[^1])=="Frost bedroht ein Beet","Frostregel mit Vorschlag");  // ↳ Prüft „Frostregel mit Vorschlag“
         string id=v.FarmRules[^1].Id;  // ↳ Initialisiert id mit v.FarmRules[^1].Id
@@ -607,6 +610,126 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
 
     // Ausfall im Team: Tomke (Teilzeit) ist morgen krank. Die Regel schlägt die Aushilfe vor, die das Fenster Personal
     // vorschlägt, bucht sie bis zum Kostenlimit selbst und bucht nichts doppelt.
+    // Befund vom 22.12. (Spiellogik beim Durchspielen): Eine Regel, die selbst handelt, gab bis zu ihrem Kostenlimit aus,
+    // auch wenn danach Löhne, Police, Rate oder Steuern des Abends nicht mehr gedeckt waren. Jetzt zieht sie diese Beträge
+    // wie das Ruhefenster vorher ab. Fehlt danach Geld, wird der Auftrag ein Vorschlag mit Betrag, Posten und Fehlbetrag,
+    // den der Spieler trotzdem ausführen kann. Vlies kauft sie nur für so viele Beete, wie Kostenlimit und Kasse nach dem
+    // Abend bezahlen (BP-079.01, BP-071.10). eve ist die Frostnacht der Frostprobe.
+    static string Evening(byte[] eve){  // ↳ Wasserlieferung, Vertretung und Vlies, je einen Cent darunter und genau darauf.
+        // Wasserlieferung: eine Schicht heute Abend, ein versichertes Beet und die erste Rate eines kleinen Kredits.
+        var v=Valley.Create(1);v.F.Money=5_000;  // ↳ Genug Geld für Police, Aussaat und Kredit.
+        Check(v.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&v.TakeCover().Ok,"Police vor der Aussaat");  // ↳ Kreditregeln und Ernteversicherung.
+        Work(v,v.PrepareBeds([new(0,0),new(4,0),new(4,2),new(0,2)],PlotStyle.Polygon));var site=v.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Ein Beet im Freien.
+        if(v.F.Seeds["radish"]<2)Work(v,v.Buy("radish",2-v.F.Seeds["radish"]));Work(v,v.Order("sow",site.At,"radish"));  // ↳ Rettich für 8 m², versichert.
+        Check(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)).Ok,"Kleiner Kredit");  // ↳ Die erste Rate wäre erst in einer Woche fällig.
+        Check(v.Engage("enno",Contract.Aushilfe).Ok&&v.BookShift("enno",v.F.Day,1200,120).Ok,"Enno von 20 bis 22 Uhr");  // ↳ Der Lohn fällt heute Abend an.
+        var dry=v.S.Dry??=new DryLedger();dry.Rule=1;dry.Table=60;v.S.Water.Well=12m;  // ↳ Trockenzeit wie in der Probe der Handlungen: Dem Brunnen fehlen Liter.
+        Check(v.AddRule("well",70,1,"auto",RuleBook.MaxBudget).Ok,"Brunnenregel selbst bis 200 €");  // ↳ Das Kostenlimit hält nichts auf.
+        var start=ValleyStore.Encode(v);  // ↳ Ausgangsstand für den zweiten Versuch, gespeichert vor der vorgezogenen Rate.
+        decimal due=Valley.ShiftWage(v.Employee("enno")!.Rate,120)+v.CoverPremium(v.F.Find(site.Id)!)+Tonight(v);  // ↳ Lohn, Police und Rate des Abends.
+        var quote=v.WaterOffer(v.WaterOffer(1).Room);  // ↳ Lieferung bis zur Fehlmenge des Brunnens.
+        Check(quote.Ok&&quote.Cost>0&&v.TaxTonight==0&&Only(v,due),$"Lieferung für {quote.Cost}, Lohn, Police und Rate {due}");  // ↳ Sonst stimmen Betrag und Posten der Meldung nicht.
+        v.F.Money=due+quote.Cost-.01m;  // ↳ Ein Cent fehlt, sobald die Lieferung bezahlt ist.
+        string held=$"Selbst ging es nicht: Heute Abend braucht die Kasse {Euro.Show(due)} für Löhne, Police und Rate. Mit diesem Auftrag fehlten 0,01 €.";  // ↳ Grund in der Hofpost.
+        Check(v.NightBill(0)==null&&v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"delivery"} wet&&wet.Cost==quote.Cost&&  // ↳ Ohne Lieferung wäre der Abend gedeckt.
+            v.RuleLog.LastOrDefault()?.Act=="ask"&&v.Notices.Any(n=>n.Text.EndsWith(held,StringComparison.Ordinal))&&v.F.Money==due+quote.Cost-.01m&&v.S.Water.Well==12m,  // ↳ Nichts geliefert, nichts bezahlt.
+            "Lieferung wartet auf das Geld des Abends · "+(v.Notices.FirstOrDefault()?.Text??"keine Meldung"));  // ↳ Zeigt die Meldung, falls sie abweicht.
+        Check(v.ConfirmRuleOffer("delivery",0).Ok&&v.S.Water.Well>12m&&v.F.Money==due-.01m&&v.NightBill(0) is {} bill&&bill.Contains("fehlen 0,01 €",StringComparison.Ordinal),  // ↳ Der Spieler entscheidet selbst.
+            "Von Hand trotzdem geliefert, das Ruhefenster nennt den Cent");  // ↳ Wie die Kassenprognose.
+        v=ValleyStore.Decode(start);Tonight(v);v.F.Money=due+quote.Cost;  // ↳ Mit dem Cent reicht es genau.
+        Check(v.CheckRules()==1&&v.RuleLog.LastOrDefault() is {Act:"auto"} auto&&auto.Spent==quote.Cost&&v.F.Money==due&&v.NightBill(0)==null&&v.RuleOffers.Count==0,  // ↳ Das Geld des Abends bleibt genau.
+            "Selbst geliefert, Lohn, Police und Rate bleiben gedeckt");  // ↳ Übergibt den Prüfnamen.
+
+        // Vertretung: Tomke ist krank, Enno springt morgen ein. Den Lohn zahlt der Hof zu Schichtbeginn, also nach diesem Abend.
+        var c=Valley.Create(263);c.F.Money=500;  // ↳ Derselbe Hof wie in der Probe der Vertretung.
+        Check(c.Engage("tomke",Contract.Teilzeit).Ok,"Tomke eingestellt");c=Night(c);  // ↳ Tomke arbeitet ab morgen.
+        var tomke=c.Employee("tomke")!;tomke.Sick=3;  // ↳ Krank bis übermorgen.
+        Check(c.Engage("enno",Contract.Aushilfe).Ok&&c.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&c.AcceptFinance(c.FinancePlan(CreditAction.Borrow,20,2)).Ok&&  // ↳ Aushilfe und Kredit.
+            c.SetTaxRule(true).Ok,"Enno auf Abruf, ein Kredit und Steuerpflicht");  // ↳ Mit Steuerbuch.
+        Check(c.AddRule("absent",36,1,"auto",RuleBook.MaxBudget).Ok,"Ausfallregel selbst bis 200 €");  // ↳ Das Kostenlimit hält nichts auf.
+        var morning=ValleyStore.Encode(c);  // ↳ Ausgangsstand für den zweiten Versuch, gespeichert vor Rate und Steuern.
+        decimal bank=Tonight(c,40m);var plan=c.CoverFor(tomke)!;  // ↳ Rate und 40 € Steuern heute Abend, die Vertretung wie im Fenster Personal.
+        Check(plan.Cost>0&&c.TaxTonight==40m&&Only(c,bank),$"Vertretung für {plan.Cost}, Rate und Steuern {bank}");  // ↳ Heute Abend nur Rate und Steuern.
+        c.F.Money=bank+plan.Cost-.01m;  // ↳ Nach Rate und Steuern fehlte morgen früh ein Cent für den Lohn.
+        string short_=$"Selbst ging es nicht: Heute Abend braucht die Kasse {Euro.Show(bank)} für Rate und Steuern. Mit diesem Auftrag fehlten 0,01 €.";  // ↳ Zwei Posten.
+        Check(c.CheckRules()==1&&c.RuleOffers.SingleOrDefault() is {Action:"cover",Person:"tomke"}&&c.StandInBy(tomke)==null&&  // ↳ Noch niemand gebucht.
+            c.Notices.Any(n=>n.Text.EndsWith(short_,StringComparison.Ordinal)),"Vertretung wartet auf das Geld des Abends · "+(c.Notices.FirstOrDefault()?.Text??"keine Meldung"));  // ↳ Grund in der Hofpost.
+        Check(c.ConfirmRuleOffer("cover",0,"tomke").Ok&&c.StandInBy(tomke)?.Key=="enno"&&c.F.Money==bank+plan.Cost-.01m,"Von Hand trotzdem gebucht");  // ↳ Der Spieler entscheidet selbst.
+        c=ValleyStore.Decode(morning);Tonight(c,40m);c.F.Money=bank+plan.Cost;  // ↳ Mit dem Cent reicht es.
+        Check(c.CheckRules()==1&&c.RuleLog.LastOrDefault()?.Act=="auto"&&c.StandInBy(c.Employee("tomke")!)?.Key=="enno"&&c.RuleOffers.Count==0,"Selbst gebucht, Rate und Steuern bleiben gedeckt");  // ↳ Wie bisher.
+
+        // Vlies: Das Kostenlimit von 9 € reicht für drei Beete, die Kasse nach der Rate nur für eines.
+        var f=ValleyStore.Decode(eve);  // ↳ Die Frostnacht der Frostprobe.
+        Check(f.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&f.AcceptFinance(f.FinancePlan(CreditAction.Borrow,20,2)).Ok,"Kredit vor der Frostnacht");  // ↳ Kreditregeln und Kredit.
+        var loaned=ValleyStore.Encode(f);  // ↳ Ausgangsstand für beide Versuche, gespeichert vor der vorgezogenen Rate.
+        decimal frostRate=Tonight(f);  // ↳ Die erste Rate heute Abend.
+        Check(f.TaxTonight==0&&Only(f,frostRate),$"In der Frostnacht nur die Rate {frostRate}");  // ↳ Keine Löhne, Police, Kühlung oder Steuern.
+        f.F.Money=frostRate+FrostLedger.Fee+1;  // ↳ Nach der Rate blieben 4 €.
+        Check(f.AddRule("frost",1,1,"auto",9).Ok&&f.CheckRules()==1,"Frostregel selbst bis 9 €");  // ↳ Die Regel prüft sofort.
+        int more=f.RuleOffers.SingleOrDefault() is {Action:"fleece"} rest&&rest.Cost==rest.Units*FrostLedger.Fee?rest.Units:0;  // ↳ Beete im Vorschlag für den Rest.
+        Check(f.FleecePaid==FrostLedger.Fee&&f.F.Money==frostRate+1&&f.RuleLog.LastOrDefault()?.Act=="auto"&&more>=1,  // ↳ Ein Beet bezahlt, der Rest wird ein Vorschlag.
+            $"Vlies nur so weit, wie die Kasse nach der Rate reicht · {f.FleecePaid} € gelegt, {more} Beete als Vorschlag");  // ↳ Zeigt die Lage, falls sie abweicht.
+        var z=ValleyStore.Decode(loaned);Tonight(z);z.F.Money=frostRate+2;  // ↳ Nach der Rate blieben 2 €, kein Beet.
+        Check(z.AddRule("frost",1,1,"auto",5).Ok&&z.CheckRules()==1&&z.FleecePaid==0&&z.F.Money==frostRate+2&&  // ↳ Nichts gelegt, nichts bezahlt.
+            z.RuleOffers.SingleOrDefault() is {Action:"fleece"} all&&all.Units==more+1&&  // ↳ Der ganze Bedarf wird ein Vorschlag.
+            z.Notices.Any(n=>n.Text.EndsWith($"Selbst ging es nicht: Heute Abend braucht die Kasse {Euro.Show(frostRate)} für Rate. Mit diesem Auftrag fehlten {Euro.Show(all.Cost-2)}.",StringComparison.Ordinal)),  // ↳ Grund des Abends statt Kostenlimit.
+            "Ohne Geld für ein Beet der ganze Bedarf mit dem Grund des Abends · "+(z.Notices.FirstOrDefault()?.Text??"keine Meldung"));  // ↳ Zeigt die Meldung, falls sie abweicht.
+        return $"OK REGELABEND · Wasserlieferung für {Euro.Show(quote.Cost)} wartet als Vorschlag, solange danach Lohn, Police und Rate von {Euro.Show(due)} offen blieben, von Hand trotzdem ausführbar, "+  // ↳ Ergebnis der Probe.
+            $"mit einem Cent mehr selbst geliefert · Vertretung für {Euro.Show(plan.Cost)} erst mit Rate und Steuern von {Euro.Show(bank)} in der Kasse selbst gebucht · "+  // ↳ Fortsetzung.
+            $"Vlies selbst über 1 Beet, das die Kasse nach der Rate bezahlt, {more} weitere als Vorschlag, ohne Geld für ein Beet der ganze Bedarf mit dem Grund des Abends";  // ↳ Ende der Zeile.
+    }  // ↳ Ende von Evening
+    // Befund vom 23.12. (Spiellogik beim Durchspielen): Eine verpasste Vertragsabholung kostet am Abend nach Löhnen und
+    // Kühlstrom eine Strafe, soweit die Kasse reicht, erst danach folgen Police, Rate und Steuern (DealsAtDusk). Eine Regel,
+    // die selbst handelt, rechnet sie deshalb vor der Rate mit ein. Folgt nach der Strafe nichts mehr, hält sie kein Geld
+    // zurück, denn die Strafe nimmt nur, was da ist. Vor einem Kauf nennt der Kostenhinweis die Police nach Lohn und
+    // Kühlstrom (BP-079.01, BP-071.10, BP-131.01).
+    static string Pickup(){  // ↳ Wasserlieferung an zwei Abholabenden ohne Ware, ohne und mit Rate, dazu die Police vor einem Kauf.
+        var v=Valley.Create(263);  // ↳ Derselbe Hof wie in der Probe der Hofkasse.
+        Check(v.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,24m,2)).Ok,"Kredit, erste Rate an Tag 8");  // ↳ Ohne Sanierung.
+        Check(v.SignDeal(v.DealQuote("radish",new(2,4))).Ok,"Radieschen-Vertrag ohne Ware im Haus");int first=v.Deal!.Next;  // ↳ Erste Abholung vor der Rate.
+        while(v.F.Day<first)Check(v.Finish().Ok,"Tage bis zur ersten Abholung");  // ↳ Der erste Abholabend.
+        void Dry(Valley x){var dry=x.S.Dry??=new DryLedger();dry.Rule=1;dry.Table=60;x.S.Water.Well=12m;}  // ↳ Trockenzeit wie in der Abendprobe: Dem Brunnen fehlen Liter.
+        Dry(v);Check(v.AddRule("well",70,1,"auto",RuleBook.MaxBudget).Ok,"Brunnenregel selbst bis 200 €");var before=ValleyStore.Encode(v);  // ↳ Ausgangsstand für den Ratentag.
+        var early=v.WaterOffer(v.WaterOffer(1).Room);v.F.Money=early.Cost;  // ↳ Nach der Lieferung bliebe nichts für die Strafe.
+        Check(first<8&&v.RateOn(v.F.Day)==0&&v.EveningCosts(0).Penalty==early.Cost&&v.TaxTonight==0&&early.Cost>0&&  // ↳ Heute nur die Strafe, gedeckelt auf die Kasse.
+            v.CheckRules()==1&&v.RuleLog.LastOrDefault() is {Act:"auto"} free&&free.Spent==early.Cost&&v.F.Money==0&&v.RuleOffers.Count==0,  // ↳ Selbst geliefert, die Strafe geht leer aus.
+            $"Strafe allein hält die Regel nicht auf · Abholung an Tag {first} · "+(v.Notices.FirstOrDefault()?.Text??"keine Meldung"));  // ↳ Zeigt die Lage im Fehlerfall.
+        // Am Ratentag: Die Strafe geht vor der Rate ab. Fehlt nach Lieferung, Strafe und Rate ein Cent, wird die Lieferung ein Vorschlag.
+        v=ValleyStore.Decode(before);while(v.F.Day<8)Check(v.Finish().Ok,"Tage bis zur Rate");Dry(v);  // ↳ Zweiter Abholabend mit Rate.
+        decimal rate=v.RateOn(v.F.Day),fee=v.Deal!.Penalty;var quote=v.WaterOffer(v.WaterOffer(1).Room);var start=ValleyStore.Encode(v);  // ↳ Rate, volle Strafe und Lieferung.
+        Check(v.Deal.Next==8&&rate>0&&quote.Ok&&quote.Cost>0&&v.TaxTonight==0&&v.ForecastNight().Cost==0,$"Ratentag mit Abholung · Rate {rate} · Strafe {fee}");  // ↳ Ohne Steuern und Kühlstrom.
+        v.F.Money=fee+rate+quote.Cost-.01m;  // ↳ Ein Cent fehlt, sobald die Lieferung bezahlt ist.
+        string held=$"Selbst ging es nicht: Heute Abend braucht die Kasse {Euro.Show(fee+rate)} für Vertragsstrafe und Rate. Mit diesem Auftrag fehlten 0,01 €.";  // ↳ Grund in der Hofpost.
+        Check(v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"delivery"}&&v.Notices.Any(n=>n.Text.EndsWith(held,StringComparison.Ordinal))&&  // ↳ Die Lieferung wartet.
+            v.F.Money==fee+rate+quote.Cost-.01m&&v.S.Water.Well==12m,"Lieferung wartet auf Strafe und Rate · "+(v.Notices.FirstOrDefault()?.Text??"keine Meldung"));  // ↳ Nichts geliefert, nichts bezahlt.
+        v=ValleyStore.Decode(start);Dry(v);v.F.Money=fee+rate+quote.Cost;  // ↳ Mit dem Cent reicht es genau.
+        Check(v.CheckRules()==1&&v.RuleLog.LastOrDefault() is {Act:"auto"} auto&&auto.Spent==quote.Cost&&v.F.Money==fee+rate&&v.NightBill(0)==null,"Selbst geliefert, Strafe und Rate gedeckt");  // ↳ Das Geld des Abends bleibt genau.
+        // Police vor einem Kauf: Ohne Lohn und Kühlstrom nennt der Kostenhinweis zuerst die Police.
+        var p=Valley.Create(1);p.F.Money=5_000;Check(p.TakeCover().Ok,"Police vor der Aussaat");  // ↳ Ernteversicherung wie in der Abendprobe.
+        Work(p,p.PrepareBeds([new(0,0),new(4,0),new(4,2),new(0,2)],PlotStyle.Polygon));var site=p.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Ein Beet im Freien.
+        if(p.F.Seeds["radish"]<2)Work(p,p.Buy("radish",2-p.F.Seeds["radish"]));Work(p,p.Order("sow",site.At,"radish"));  // ↳ Rettich, versichert.
+        decimal premium=p.CoverPremium(p.F.Find(site.Id)!);p.F.Money=premium+10;  // ↳ Beitrag heute Nacht und 10 € frei.
+        Check(premium>0&&p.EveningCosts(0)==(0m,0m,0m,premium)&&p.ForecastNight().Cost==0&&p.SpendingRisk(10)=="Danach "+Euro.Show(premium)&&  // ↳ Bis zum Beitrag still.
+            p.SpendingRisk(10.01m)=="Police heute gefährdet","Kostenhinweis vor der Police · "+p.SpendingRisk(10.01m));  // ↳ Ein Cent darüber die Police.
+        return $"OK REGELABHOLUNG · Am ersten Abholabend ohne Ware liefert die Brunnenregel selbst für {Euro.Show(early.Cost)}, die Strafe nimmt nur, was bleibt · "+  // ↳ Ergebnis der Probe.
+            $"am Ratentag wartet die Lieferung als Vorschlag, solange danach Strafe {Euro.Show(fee)} und Rate {Euro.Show(rate)} offen blieben, mit einem Cent mehr selbst geliefert · "+  // ↳ Fortsetzung.
+            $"vor einem Kauf nennt der Kostenhinweis die Police von {Euro.Show(premium)}";  // ↳ Ende der Zeile.
+    }  // ↳ Ende von Pickup
+    // Zieht die erste Rate des Kredits auf heute Abend vor und legt auf Wunsch eine Abschlusszahlung des Finanzamts auf
+    // heute. Ein Spielstand mit dieser Rate wäre ungültig, deshalb speichern die Proben vorher und rufen Tonight nach jedem
+    // Laden erneut auf. Liefert Rate und Steuern des Abends.
+    static decimal Tonight(Valley v,decimal tax=0){  // ↳ Nur für Proben, wie in der Abendprobe der Steuern.
+        v.S.Finance=v.Bank with{Loan=v.Bank.Loan! with{Due=v.F.Day}};  // ↳ Die Rate ist heute fällig.
+        if(tax>0)v.S.Taxes!.Open.Add(new(v.F.Year,TaxClaim.Settlement,tax,v.F.Day));  // ↳ Eine Abschlusszahlung mit Frist heute.
+        return v.RateOn(v.F.Day)+v.TaxTonight;  // ↳ Wie die Bank und das Finanzamt am Abend buchen.
+    }  // ↳ Ende von Tonight
+    // Heute Abend ist genau due fällig: Mit due in der Kasse schweigt das Ruhefenster, mit einem Cent weniger nennt es den
+    // Fehlbetrag. Kühlstrom fällt nicht an, er stünde sonst in der Meldung der Regel, aber nicht in diesem Vergleich.
+    static bool Only(Valley v,decimal due){  // ↳ Prüft den Bedarf des Abends über das Ruhefenster.
+        decimal cash=v.F.Money;v.F.Money=due;bool enough=v.NightBill(0)==null;v.F.Money=due-.01m;bool short_=v.NightBill(0)!=null;v.F.Money=cash;  // ↳ Kasse danach zurück.
+        return enough&&short_&&v.ForecastNight().Cost==0;  // ↳ Ohne Kühlstrom.
+    }  // ↳ Ende von Only
+
     static string Cover()  // ↳ Definiert Cover mit Rückgabetyp string
     {  // ↳ Beginn von Cover
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)

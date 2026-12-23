@@ -181,7 +181,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
-            string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
+            string warning=V.SpendingRisk(amount);  // ↳ Zuerst fehlendes Guthaben, dann Löhne, Kühlstrom und Police von heute, dann die Steuern des Abends, dann die nächste Rate, sonst die Kasse danach (BP-131.01).
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
         }  // ↳ Ende von Bedingung App.Panel is "shop" or "hall" or…
         if(key=="cool"&&App.Panel=="freight"){  // ↳ Der nächste Schritt hängt vom gewählten Schuppen und der angezeigten Seite ab.
@@ -196,9 +196,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return HereStep(key);  // ↳ Erster Schritt, im offenen Fenster des Themas ohne den Weg dorthin (BP-136.01).
     }  // ↳ Ende von ShortContext
     // Bisher stand etwa in der offenen Hofchronik „Öffne das Hofbuch und wähle „Hofchronik““. In „Möglichkeiten am Hof“ und ohne Fenster bleibt der Weg (BP-136.01).
+    // Saatgut und Gießen nennen im gewählten Werkzeug ebenso den Schritt dort. Objekthilfe und Weltmenü eines Beets sowie der Schlauchwagen führen
+    // zum selben Thema, das Werkzeug ist dort aber noch nicht gewählt. Dort bleibt der Weg.
     string HereStep(string key){  // ↳ Erster Satz der Anleitung für Kurzhilfe und Hinweisband.
         var e=Explanation.All[key];  // ↳ Anleitung des Themas.
-        bool open=App.Panel switch{""=>false,"help"=>waterBook,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg.
+        bool open=App.Panel switch{""=>false,"help"=>waterBook,"info" or "context" or "hose"=>false,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg. Objekthilfe, Weltmenü und Schlauchwagen sind nicht das Werkzeug ihres Themas.
         bool here=e.Path!=""&&open&&ContextTopic()==key;  // ↳ Das Fenster des Themas ist offen, im Wasserbuch etwa die Seite „Boden“.
         return (here?e.Here:e.Steps).Split(". ")[0];  // ↳ Im Fenster der Schritt dort, sonst der Weg.
     }  // ↳ Ende von HereStep

@@ -10,6 +10,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // BP-012.02 · Verlassene Orte tragen ein Kistenzeichen, rechts stehen eine von drei Fassungen ihrer Geschichte und die
 // Behältnisse. Der Verweis „Fundstücke“ zeigt statt Legende und Gebiet die elf Sammlungen auf zwei Seiten zum Blättern,
 // auf der ersten darunter die Ausrüstung, jedes Stück in der Farbe seiner Seltenheit.
+// BP-012.03 · Nachbardörfer und die Kleinstadt tragen eine Ladenmarkise, rechts stehen Art, Markttag und „Ins Dorf“. Die
+// Dorfansicht mit Läden, Leuten und Handel steht in TownView.cs.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
 {  // ↳ Beginn von Hud
     // Kantenlängen des Ausschnitts in Gebieten, von nah bis zur ganzen Reichweite von 40 Gebieten in jede Richtung.
@@ -26,7 +28,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     // Öffnet die Landkarte. Ohne Vorgabe ist das schnellste unerkundete Gebiet am Nebelrand gewählt, der Hof liegt
     // in der Mitte. Liegt die Vorgabe außerhalb dieses Ausschnitts, rückt sie selbst in die Mitte.
     internal void OpenLandMap(Tract? pick=null,bool finds=false){  // ↳ Kartenmenü, Umland, Hofsuche und Schild am Hofrand.
-        int span=LandSpans[landZoom];landPick=pick??LandSuggest();landFinds=finds;landShelf=0;  // ↳ Ausschnitt, Wahl und rechte Seite ab der ersten Seite der Fundstücke.
+        int span=LandSpans[landZoom];landPick=pick??LandSuggest();landFinds=finds;landTown=false;landShelf=0;  // ↳ Ausschnitt, Wahl und rechte Seite ab der ersten Seite der Fundstücke, ohne Dorfansicht.
         landCentre=Math.Max(Math.Abs(landPick.X),Math.Abs(landPick.Z))<=span/2?default:ClampLand(landPick,span);  // ↳ Hof in der Mitte, wenn die Wahl hineinpasst.
         App.Open("karte");  // ↳ Großes Fenster.
     }  // ↳ Ende von OpenLandMap
@@ -99,12 +101,13 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         float back=LinkFit("Zum Umland",17);  // ↳ Breite des Verweises mit Pfeil.
         LinkButton(1328-back,135,back,44,"Zum Umland",()=>OpenOutskirts(),size:17,control:"Landkarte Umland",  // ↳ Flach in der Kopfzeile, rechts vor dem Schließen.
             advice:"Talwald, Talbach und Talhang am Wanderweg mit den Funden dieser Jahreszeit.",across:true);  // ↳ ↗ hinüber ins Seitenfenster.
-        string side=landFinds?"Gewähltes Gebiet":$"Fundstücke {V.RelicCount} / {Relics.Items.Length}";float wide=LinkFit(side,17);  // ↳ Verweis auf die andere rechte Seite.
-        LinkButton(1328-back-12-wide,135,wide,44,side,()=>landFinds=!landFinds,size:17,control:"Landkarte Fundstücke",  // ↳ Wechselt zwischen Gebiet und Fundstücken.
-            advice:landFinds?"Zurück zu Landschaft, Ort und Weg des gewählten Gebiets.":$"Gefundene Stücke in {Relics.Collections} Sammlungen und die Ausrüstung für Streifzüge.");  // ↳ Was die andere Seite zeigt.
+        bool aside=landFinds||landTown;string side=aside?"Gewähltes Gebiet":$"Fundstücke {V.RelicCount} / {Relics.Items.Length}";float wide=LinkFit(side,17);  // ↳ Verweis auf die andere rechte Seite.
+        LinkButton(1328-back-12-wide,135,wide,44,side,()=>{landFinds=!aside;landTown=false;},size:17,control:"Landkarte Fundstücke",  // ↳ Aus Fundstücken oder Dorf zurück zum Gebiet, sonst zu den Fundstücken.
+            advice:aside?"Zurück zu Landschaft, Ort und Weg des gewählten Gebiets.":$"Gefundene Stücke in {Relics.Collections} Sammlungen und die Ausrüstung für Streifzüge.");  // ↳ Was die andere Seite zeigt.
         int span=LandSpans[landZoom];landCentre=ClampLand(landCentre,span);  // ↳ Ausschnitt in Gebieten, nach dem Herauszoomen innerhalb der Reichweite.
         var grid=LandGrid(span);  // ↳ Ansicht je Gebiet.
         LandCanvas(span,grid);  // ↳ Karte links.
+        if(landTown){TownView();return;}  // ↳ Dorfansicht mit Läden und Handel über die ganze rechte Spalte (BP-012.03).
         LandControls(span);  // ↳ Zoom, Verschieben und Zustand rechts oben.
         if(landFinds){LandFinds();return;}  // ↳ Fundstücke statt Legende und Gebiet (BP-012.02).
         LandLegend();  // ↳ Farben und Zeichen.
@@ -115,13 +118,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     void LandCanvas(int span,(TractView View,Color Tint)[] grid){  // ↳ 556 × 556 Punkte auf dunkler Karte.
         Card(200,214,568,568,Pine,12);  // ↳ Dunkler Grund mit Rand.
         var map=new Rect2(206,220,556,556);var screen=ScreenRect(map);landArea=screen;  // ↳ Fläche im Fenster und im Bild.
-        float cell=map.Size.X/span;bool fine=cell>=13,signs=cell>=22,names=cell>=100;  // ↳ Fugen ab 13, Zeichen ab 22, Namen ab 100 Punkten.
+        float cell=map.Size.X/span;bool fine=cell>=13,signs=cell>=22,names=cell>=100;var rumour=CityRumour;  // ↳ Fugen ab 13, Zeichen ab 22, Namen ab 100 Punkten, Gebiet der Stadt aus den Erzählungen.
         Vector2 Corner(int k)=>map.Position+new Vector2(k%span,k/span)*cell;  // ↳ Linke obere Ecke eines Gebiets.
         for(int k=0;k<grid.Length;k++)DrawRect(new Rect2(Corner(k),cell,cell).Grow(fine?-.5f:0),grid[k].Tint);  // ↳ Flächen mit feiner Fuge.
         if(fine)for(int k=0;k<grid.Length;k++)if(grid[k].View.Level==TractLevel.Seen){var c=Corner(k);DrawLine(c+new Vector2(0,cell),c+new Vector2(cell,0),new Color(Haze,.45f),1);}  // ↳ Schräge Linie über Überblicktem, ergibt eine Schraffur.
         if(signs)for(int k=0;k<grid.Length;k++){  // ↳ Zeichen je Gebiet.
             var (v,tint)=grid[k];var c=Corner(k)+new Vector2(cell,cell)*.5f;  // ↳ Mitte des Gebiets.
             float lift=names?-10:0;  // ↳ Mit Namen rückt das Zeichen nach oben.
+            if(v.Level is TractLevel.Known or TractLevel.Seen&&V.TownIn(v.Tract) is {} near)TownSign(new(c.X,c.Y+lift),cell*.5f,near.Town,v.Level==TractLevel.Known?1:.55f,  // ↳ Nachbardorf oder Stadt, aus der Ferne blass (BP-012.03).
+                v.Level==TractLevel.Known&&V.OpenWish(near,F.Day)!=null);  // ↳ Goldener Punkt bei offenem Wunsch der Woche (BP-012.04).
+            else if(v.Level==TractLevel.Fog&&rumour==v.Tract)TownSign(new(c.X,c.Y+lift),cell*.5f,true,.55f);  // ↳ Die Stadt aus den Erzählungen im Dorf.
             switch(v.Level){  // ↳ Hof, Dorf, Ort des Umlands oder entdeckter Ort.
                 case TractLevel.Farm:Sign("home",c.X,c.Y+lift,cell*.5f,Ink);break;  // ↳ Haus.
                 case TractLevel.Village:Sign("pin",c.X,c.Y+lift,cell*.46f,Ink);break;  // ↳ Ortsmarke.
@@ -130,17 +136,17 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
                 case TractLevel.Known when v.Site!=null:LandRelic(c+new Vector2(cell*.3f,-cell*.3f),Math.Clamp(cell*.12f,3,9),V.RelicOpen(v.Tract)>0);break;  // ↳ Kiste oben rechts, golden mit offenen Behältnissen.
             }  // ↳ Ende von switch
             if(!names)continue;  // ↳ Namen nur in der nächsten Stufe.
-            string label=v.Level==TractLevel.Outskirts&&V.PlaceIn(v.Tract) is {} spot?spot.Short:v.Name;  // ↳ Kurzname der Orte des Umlands.
+            string label=v.Level==TractLevel.Outskirts&&V.PlaceIn(v.Tract) is {} spot?spot.Short:v.Level==TractLevel.Known&&V.TownIn(v.Tract) is {} named?named.Name:v.Name;  // ↳ Kurzname der Orte des Umlands, Name des Nachbarorts.
             if(label!=""&&SkyWidth(label,13)<=cell-10)T(label,c.X-cell*.5f+5,c.Y+cell*.5f-17,cell-10,14,Botanical.Luma(tint)>.5f?Ink:Milk,true);  // ↳ Nur ohne Kürzung, Farbe nach Helligkeit.
         }  // ↳ Ende der Zeichen
         int h=span/2;  // ↳ Halber Ausschnitt.
         Rect2? Area(Tract t)=>Math.Abs(t.X-landCentre.X)<=h&&Math.Abs(t.Z-landCentre.Z)<=h?new(map.Position+new Vector2(t.X-landCentre.X+h,t.Z-landCentre.Z+h)*cell,cell,cell):null;  // ↳ Fläche eines Gebiets, null außerhalb.
-        if(Foraying is {} job&&Tract.FromKey(job.K) is {} trip&&Area(trip) is {} going){  // ↳ Laufender Gang in ein Gebiet.
+        if(Foraying is {} job&&(Tract.FromKey(job.K)??Townships.FromKey(job.K)) is {} trip&&Area(trip) is {} going){  // ↳ Laufender Gang in ein Gebiet oder einen Nachbarort.
             float pulse=StylePrefs.Still?1:.55f+.45f*MathF.Sin(clock*Botanical.PulseRate);  // ↳ Ruhig bei reduzierter Bewegung.
             DrawRect(going.Grow(-1.5f),new Color(Ochre,pulse),false,3);  // ↳ Goldener Rahmen.
         }  // ↳ Ende des laufenden Gangs
         if(Area(landPick) is {} chosen){DrawRect(chosen.Grow(1),Pine,false,4);DrawRect(chosen,Colors.White,false,2);}  // ↳ Gewähltes Gebiet wie das Feld der Naturkarte.
-        hits.Add((map,()=>{landPick=LandTractAt(screen,GetLocalMousePosition(),landCentre,span);landFinds=false;},"Landkarte Gebiet"));  // ↳ Klick wählt das Gebiet und zeigt es rechts.
+        hits.Add((map,()=>{landPick=LandTractAt(screen,GetLocalMousePosition(),landCentre,span);landFinds=landTown=false;},"Landkarte Gebiet"));  // ↳ Klick wählt das Gebiet und zeigt es rechts, auch aus Fundstücken und Dorfansicht.
         if(Hot(map))valueAtPointer=LandHover(V.TractInfo(LandTractAt(screen,GetLocalMousePosition(),landCentre,span)));  // ↳ Name oder Wissensstand am Zeiger.
     }  // ↳ Ende von LandCanvas
     // Raute für einen entdeckten Ort, golden mit dunklem Rand.
@@ -155,7 +161,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         DrawLine(new(c.X-r,c.Y-r*.2f),new(c.X+r,c.Y-r*.2f),Pine,Math.Max(1,r*.25f));  // ↳ Deckel.
     }  // ↳ Ende von LandRelic
     // Zeile am Zeiger über der Karte.
-    string LandHover(TractView v)=>v.Level switch{  // ↳ Je Wissensstand.
+    string LandHover(TractView v)=>TownHover(v)??v.Level switch{  // ↳ Nachbarort oder je Wissensstand.
         TractLevel.Fog=>$"Im Nebel   ·   {LandRing(v.Tract)}",  // ↳ Nur der Abstand.
         TractLevel.Seen=>$"Unerkundet   ·   aus der Ferne {v.Form!.Name}",  // ↳ Landschaft ohne Namen.
         TractLevel.Known=>$"{v.Name}   ·   {v.Form!.Name}"+(v.Sight!=null?$"   ·   {v.Mark}":v.Site!=null?$"   ·   {Relics.SiteName(S.Seed,v.Tract,v.Site)}":""),  // ↳ Flurname, Landschaft und Ort oder verlassener Ort.
@@ -173,6 +179,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         string count=landExplored==0?"Noch kein Gebiet erkundet":$"{landExplored} {(landExplored==1?"Gebiet":"Gebiete")} erkundet   ·   {landSights} {(landSights==1?"Ort":"Orte")} entdeckt";  // ↳ Fortschritt.
         T(count,LandX,296,458,17,Ink,false,true);  // ↳ Erste Zeile.
         string state=Foraying is {} job&&Tract.FromKey(job.K) is {} trip?(V.Roaming?$"Unterwegs {V.TractThere(trip)}"+(V.ForayBack is {} home?$", zurück gegen {Valley.Clock(Math.Min(home,24*60-1))} Uhr":""):"Unterwegs zum Hofrand"):  // ↳ Laufender Gang.
+            Foraying is {} deal&&Townships.FromKey(deal.K)!=null?(V.Roaming?$"Unterwegs nach {V.ForayName(deal.K)}"+(V.ForayBack is {} back?$", zurück gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":""):"Unterwegs zum Hofrand"):  // ↳ Handelsgang in einen Nachbarort (BP-012.03).
             "Ein Gang je Gebiet und Tag. Weiter draußen dauert er länger.";  // ↳ Regel in einem Satz.
         T(state,LandX,322,458,15,Fade);  // ↳ Zweite Zeile.
         float cx=LandX+LandW-86;  // ↳ Linke Kante der mittleren Spalte des Kreuzes.
@@ -187,9 +194,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     // Legende in vier Spalten: acht Landschaften, Hof und Dorf, Unerkundetes, Nebel und entdeckter Ort.
     void LandLegend(){  // ↳ Unter der Steuerung.
         int i=0;  // ↳ Laufende Nummer des Eintrags.
-        void Chip(Color c,string name,bool hatch=false,bool sight=false,bool relic=false){  // ↳ Farbfeld mit Namen.
+        void Chip(Color c,string name,bool hatch=false,bool sight=false,bool relic=false,bool town=false,bool city=false){  // ↳ Farbfeld mit Namen.
             float x=LandX+i%4*151,y=388+i/4*24;i++;  // ↳ Zeilenweise in vier Spalten zu 151 Punkten.
-            if(sight)LandSight(new(x+8,y),5);  // ↳ Raute statt Farbfeld.
+            if(town||city)TownSign(new(x+8,y),16,city,1);  // ↳ Markise statt Farbfeld (BP-012.03).
+            else if(sight)LandSight(new(x+8,y),5);  // ↳ Raute statt Farbfeld.
             else if(relic)LandRelic(new(x+8,y),6,true);  // ↳ Kiste statt Farbfeld (BP-012.02).
             else{DrawRect(new(x,y-8,16,16),c);if(hatch)DrawLine(new(x,y+8),new(x+16,y-8),new Color(Haze,.6f),1);DrawRect(new(x,y-8,16,16),new Color(Ink,.35f),false,1);}  // ↳ Farbfeld mit Rand, Überblicktes schraffiert.
             T(name,x+24,y,124,15,Ink);  // ↳ Name, auch bei großer Schrift ohne Kürzung.
@@ -201,13 +209,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         Chip(Haze,"Nebel");  // ↳ Unbekannt.
         Chip(Ochre,"Entdeckter Ort",sight:true);  // ↳ Raute.
         Chip(Ochre,"Fundstelle",relic:true);  // ↳ Kiste eines verlassenen Orts (BP-012.02).
+        Chip(Ink,"Nachbardorf",town:true);Chip(Ochre,"Kleinstadt",city:true);  // ↳ Orte zum Handeln (BP-012.03).
         DrawLine(new(LandX,480),new(LandX+LandW,480),Line,1);  // ↳ Trennt Legende und Auswahl.
     }  // ↳ Ende von LandLegend
 
     // Rechts unten: das gewählte Gebiet mit Name, Landschaft, Ort, Funden, Weg und der passenden Handlung.
     void LandChoice(TractView v){  // ↳ Unter der Legende bis zum Fensterrand.
         var t=v.Tract;var place=v.Level==TractLevel.Outskirts?V.PlaceIn(t):null;  // ↳ Gebiet und Ort des Umlands.
-        string title=v.Level switch{TractLevel.Fog=>"Im Nebel",TractLevel.Seen=>"Unerkundetes Gebiet",_=>v.Name};  // ↳ Name erst nach dem Erkunden.
+        var town=V.TownIn(t);bool heard=town!=null&&(v.Level==TractLevel.Seen||town.Town&&v.Level==TractLevel.Fog);  // ↳ Nachbarort im Gebiet, aus der Ferne gesehen oder als Gerücht.
+        if(v.Level==TractLevel.Known&&town!=null){TownChoice(town);return;}  // ↳ Erkundeter Nachbarort mit „Ins Dorf“ (BP-012.03).
+        string title=heard?(town!.Town?$"Kleinstadt {town.Name}":"Dächer in der Ferne"):v.Level switch{TractLevel.Fog=>"Im Nebel",TractLevel.Seen=>"Unerkundetes Gebiet",_=>v.Name};  // ↳ Name erst nach dem Erkunden, die Stadt kennt man vom Hörensagen.
         string sub=v.Level switch{  // ↳ Zweite Zeile.
             TractLevel.Farm=>"Mitte der Karte   ·   72 × 72 m",  // ↳ Der Hof.
             TractLevel.Village=>"Dorf mit Fachmarkt und Wohnviertel",  // ↳ Das Dorf.
@@ -219,6 +230,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
             TractLevel.Farm=>"Von hier führen Feldwege in jede Richtung. Ein Gang beginnt am Hofrand, der dem Gebiet am nächsten liegt.",  // ↳ Ausgang.
             TractLevel.Village=>"Das Dorf erreichst du über die Straße. Auf dem Markt verkaufst du, im Fachmarkt kaufst du ein.",  // ↳ Anderer Weg.
             TractLevel.Outskirts=>place?.Note??"",  // ↳ Text des Orts.
+            _ when heard&&town!.Town=>$"Im Dorf erzählen sie von {town.Name}: ein großer Markt, der fast alles kauft und gut zahlt. Der Weg ist weit. Erkunde die Gebiete dorthin.",  // ↳ Gerücht von der Stadt (BP-012.03).
+            TractLevel.Seen when heard=>"Aus der Ferne siehst du Dächer und einen Kirchturm. Wer dort wohnt und was die Leute kaufen, zeigt der erste Gang.",  // ↳ Ein Dorf in der Ferne.
             TractLevel.Fog=>"Was hier liegt, zeigt sich, wenn du ein Gebiet daneben erkundest. Ein Aussichtspunkt überblickt "+(V.LookoutRange==Countryside.Lookout?"drei":"mit dem Fernglas fünf")+" Gebiete in jede Richtung.",  // ↳ Wie man den Nebel lichtet.
             _=>v.Form!.Note};  // ↳ Landschaft.
         T(title,LandX,504,LandW,24,Ink,false,true);T(sub,LandX,530,LandW,15,Green);Paragraph(note,LandX,554,LandW,Ink,2,15,20);  // ↳ Kopf und Erklärung.

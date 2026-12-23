@@ -45,7 +45,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die KI-Spielleitu
         var plan=V.DirectorPlanned(today.Key,today.Start);  // ↳ Eintrag im Verlauf.
         Must(plan!=null&&Ui.EventNote(today)=="Anlass: "+plan.Reason,"Termin nennt den Anlass · "+Ui.EventNote(today));  // ↳ Anlass aus dem Verlauf.
         foreach(var good in Valley.Content.Goods.Where(g=>MarketTape.Traded(g.Key)).Select(g=>g.Value.Name))  // ↳ Jeder Anlass mit jeder Ware passt höchstens um eine Schriftstufe kleiner.
-            foreach(string reason in new[]{$"{good} steht an der Börse bei −18,0 %",$"{good} liegt dann auf dem Hof",$"Viel {good} am Markt",$"Nachfrage nach {good} bei −18,0 %"})  // ↳ Alle Anlässe mit Ware, längster Kurs.
+            foreach(string reason in new[]{$"{good} an der Börse bei −18,0 %",$"Bis dahin {good} auf dem Hof",$"Überangebot bei {good}",$"Nachfrage nach {good} bei −18,0 %"})  // ↳ Alle Anlässe mit Ware, längster Kurs.
                 Must(Ui.MarketWidth("Anlass: "+reason,13)<=span,"Anlass passt nicht · "+reason);  // ↳ Write verkleinert bis 13 Punkt, erst dann wird gekürzt.
         Open("events");yield return 0;yield return 0;  // ↳ Kalender am Termintag.
         Must(Panel=="events"&&Ui.HasAction("Termin zeigen"),"Kalender zeigt den heutigen Termin");  // ↳ Mit Weg zum Ort.

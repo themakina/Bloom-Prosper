@@ -167,12 +167,14 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         Euro.Valid(S.Stats["revenue"] + value) && Euro.Valid(S.Stats["sold"] + units) &&  // ↳ Ruft Euro.Valid auf
         Euro.Valid(S.Log.Gain + value);  // ↳ Ruft Euro.Valid mit S.Log.Gain + value auf
 
-    internal Result BookSale(string k,int q,int n,decimal value){  // ↳ Definiert BookSale mit Rückgabetyp Result
+    // regional=false bucht einen Verkauf außerhalb des Tals, etwa in einem Nachbardorf (BP-012.03). Er erhöht das Angebot
+    // am Talmarkt nicht, alles andere läuft wie bei jedem Verkauf über denselben Weg.
+    internal Result BookSale(string k,int q,int n,decimal value,bool regional=true){  // ↳ Einziger Buchungsweg für verkaufte Ware.
         if(!Book.Goods.ContainsKey(k)||q is <0 or >2||  // ↳ Meldet die Ablehnung „Ungültige Abrechnung.“, falls !Book.Goods.ContainsKey(k)||q is <0 or…
             !CanCreditSale(value,n)||  // ↳ Ergänzt die Bedingung !Book.Goods.ContainsKey(k)||q is <0 or…
             S.Stock(k,q)<n)return No("Ungültige Abrechnung.");  // ↳ Verknüpft die Teilausdrücke mit <
         Take(k,q,n);  // ↳ Ruft Take auf
-        if(S.Options.Market)S.Market[k].Supply+=n;  // ↳ Ergänzt S.Market[k].Supply um n, falls S.Options.Market
+        if(regional&&S.Options.Market)S.Market[k].Supply+=n;  // ↳ Nur Verkäufe im Tal füllen den Talmarkt, ein Nachbardorf hat eigene Nachfrage.
         S.Stats["sold"]+=n;S.Stats["revenue"]+=value;  // ↳ Ergänzt S.Stats["sold"] um n
         Add(S.Log.Sales,k,n);BookMoney("Markt",value,k,n);  // ↳ Ruft Add auf
         return Yes($"+{value} Münzen");  // ↳ Ruft Yes mit $"+{value} Münzen" auf

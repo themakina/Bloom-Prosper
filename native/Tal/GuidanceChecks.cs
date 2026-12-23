@@ -189,6 +189,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.F1);yield return 0;  // ↳ F1 im geöffneten Fenster.
         Must(Panel=="mixed"&&Ui.GuideTopic=="mixed"&&Selected==V.F.Tiles.Single().Id,"Mischkultur aus der Hilfe · "+Ui.GuideTopic);  // ↳ Das Fenster gehört zum leeren Beet.
         windows++;expected++;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Zählt den Aufruf und schließt Hilfe und Fenster.
+        // Am leeren Beet führt die Objekthilfe zur Aussaat, am Schlauchwagen das Gießen. Das Werkzeug ist dort noch nicht gewählt, Kurzhilfe und Band nennen den Weg (BP-136.01).
+        Inspect(V.F.Tiles.Single().Id,false);yield return 0;  // ↳ Objekthilfe des frisch gegrabenen Beets.
+        Must(Panel=="info"&&Ui.ContextKey=="sow"&&Ui.ContextTip==Explanation.All["sow"].Path.TrimEnd('.'),"Objekthilfe am leeren Beet nennt den Weg zur Aussaat · "+Ui.ContextTip);  // ↳ Weg statt Schritt im Werkzeug.
+        // Mit dem leeren Beet wählt der Sprung aus der Hilfe das Saatwerkzeug. Dort nennt die Kurzhilfe den Schritt statt „Wähle „Saatgut““.
+        Ui.Explain("sow");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;  // ↳ Derselbe Weg wie bei jedem Thema.
+        Must(Panel=="seeds"&&Ui.ContextKey=="sow"&&Ui.ContextTip==Explanation.All["sow"].Here.Split(". ")[0],"Hinweis nennt im Saatwerkzeug den Weg dorthin · "+Ui.ContextTip);here.Add("sow");  // ↳ Auf beiden Höfen führt der Sprung ohne leeres Beet zur Beetplanung.
+        Open("hose");yield return 0;  // ↳ Fenster des Schlauchwagens am Brunnen.
+        Must(Panel=="hose"&&Ui.ContextKey=="water"&&Ui.ContextTip==Explanation.All["water"].Path.TrimEnd('.'),"Schlauchwagen nennt den Weg zum Gießen · "+Ui.ContextTip);  // ↳ Ebenso beim Gießen.
+        Open("");SwitchTool("look");yield return 0;  // ↳ Ohne Fenster und Werkzeug weiter.
         // Auf demselben Neustart öffnet der Eintrag der Bodenarten ab dem ersten Beet die Liste statt der Beetplanung.
         Ui.Explain("bodenart");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;yield return 0;  // ↳ Derselbe Weg wie bei jedem Thema.
         Must(Panel=="soil"&&Ui.HasAction($"Boden Fläche {V.F.Tiles.Single().Id}"),"Bodenarten aus der Hilfe mit dem neuen Beet");  // ↳ Die Liste zeigt das neue Beet, solange keine Hilfe darüber liegt.
@@ -270,7 +279,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(string issue in Ui.FaceIssues)GD.Print("PRÜFEN ",issue);  // ↳ Nennt jeden Befund vor dem Abbruch.
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund · ",  // ↳ Einstiege und Regeln wie bisher.
-            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in ",here.Count," offenen Fenstern nennt die Kurzhilfe den Schritt dort statt des Wegs, „Möglichkeiten am Hof“ den Weg");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen und der Fenster mit Kurzhilfe ohne Weg.
+            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in ",here.Count," offenen Fenstern und Werkzeugen nennt die Kurzhilfe den Schritt dort statt des Wegs, „Möglichkeiten am Hof“, Objekthilfe und Schlauchwagen den Weg");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen und der Fenster mit Kurzhilfe ohne Weg.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
         Must(kept==screens.Length&&same==7,"Rückweg aus der Hilfe in allen Fenstern");  // ↳ Alle Fenster und alle sieben Ziele geprüft (BP-136.03).
         Must(ego==2,"Ego-Ansicht aus der Hilfe auf beiden Höfen");  // ↳ Neustart und Schaugarten.
