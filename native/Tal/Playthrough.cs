@@ -202,6 +202,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-hausbau")){foreach(var frame in HouseChecks())yield return frame;yield break;}  // ↳ Prüft nur den Hausbau für das Eigenheim (BP-021.25 bis 021.27).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-dachformen")){foreach(var frame in RoofChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachform, Neigung und Giebel des Eigenheims (BP-021.33).
         if(OS.GetCmdlineUserArgs().Contains("--tal-einrichten")){foreach(var frame in FurnishChecks())yield return frame;yield break;}  // ↳ Prüft nur das Einrichten des Eigenheims (BP-021.28, BP-021.36).
         if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;foreach(var frame in RelicMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01) und die Fundstellen (BP-012.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-doerfer")){foreach(var frame in TownMapChecks())yield return frame;foreach(var frame in TownWishChecks())yield return frame;yield break;}  // ↳ Prüft nur Nachbardörfer, Kleinstadt, Handelsgang und Wunsch der Woche (BP-012.03, BP-012.04).
@@ -465,6 +466,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in TownWishChecks())yield return frame;  // ↳ Prüft den Wunsch der Woche in Karte und Dorfansicht (BP-012.04).
         foreach(var frame in OutfieldMapChecks())yield return frame;  // ↳ Prüft Kauf, Weg, Gang und Pacht der Außenflächen auf der Landkarte (BP-012.05).
         foreach(var frame in HouseChecks())yield return frame;  // ↳ Prüft den Hausbau nach der Landkarte (BP-021.25 bis 021.27).
+        foreach(var frame in RoofChecks())yield return frame;  // ↳ Prüft danach Dachform, Neigung und Giebel (BP-021.33).
         foreach(var frame in FurnishChecks())yield return frame;  // ↳ Prüft danach das Einrichten des Eigenheims (BP-021.28, BP-021.36).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()

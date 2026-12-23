@@ -827,7 +827,7 @@ BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	
 BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
 BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
 BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom Engine	Kein Modellauftrag	–
-BP-021.33	Dachformen und Dachneigung wählen	engine	Bloom Engine	Geplant	–
+BP-021.33	Dachformen und Dachneigung wählen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.34	Wandhöhe, Sockel und Stufen am Eigenheim	engine	Bloom Engine	Geplant	–
 BP-021.35	Keller unter dem Eigenheim	engine	Bloom Engine	Geplant	–
 BP-021.36	Einrichtung aus einem großen Katalog wählen	engine	Bloom Engine	Kein Modellauftrag	–
@@ -838,6 +838,14 @@ BP-021.40	Räume und ganzes Haus verschieben, drehen und kopieren	engine	Bloom E
 BP-021.41	Im Eigenheim wohnen	engine	Bloom Engine	Geplant	–
 BP-021.42	Landhaus als Grundriss umbauen	engine	Bloom Engine	Geplant	–
 BP-021.43	Tür- und Fensterformen mit Rahmenfarbe	engine	Bloom Engine	Geplant	–
+BP-021.44	Schornstein, Dachfenster und Dachzier setzen	engine	Bloom Engine	Geplant	–
+BP-021.45	Beläge, Farben und Möbel mit der Pipette übernehmen	engine	Bloom Engine	Geplant	–
+BP-021.46	Mehrere Stücke zugleich auswählen und bewegen	engine	Bloom Engine	Geplant	–
+BP-021.47	Möbel frei und in 45°-Schritten stellen	engine	Bloom Engine	Geplant	–
+BP-021.48	Fertige Räume aus Vorlagen setzen	engine	Bloom Engine	Geplant	–
+BP-021.49	Hauswert und Übersicht des Eigenheims	engine	Bloom Engine	Geplant	–
+BP-021.50	Abnutzung und Reparatur im Eigenheim	engine	Bloom Engine	Geplant	–
+BP-021.51	Zutritt je Tür festlegen	engine	Bloom Engine	Geplant	–
 BP-018.20	Säulen, Halbwände, Geländer und Zierleisten setzen	objects	Bloom Objects	Geplant	–
 BP-071.11	Laufende Kosten des Eigenheims	finance	Bloom Finance	Geplant	–
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–

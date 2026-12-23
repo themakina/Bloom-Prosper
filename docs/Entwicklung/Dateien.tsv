@@ -296,6 +296,7 @@ docs/Weitental2/Tests31/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Mes
 docs/Weitental2/Tests31/Cafeanlaesse-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Capsicum-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Chronik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Dachformen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dauerlauf-Ortsklima-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dauerlauf-Seitenfenster-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1384,6 +1385,8 @@ native/Tal/RivalBoard.cs	Quelle	Godot-Client	Client	BP-086 BP-066 BP-087	Quellte
 native/Tal/RivalBoard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RivalChecks.cs	Quelle	Godot-Client	Clienttest	BP-086 BP-087	Quelltext	–
 native/Tal/RivalChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RoofChecks.cs	Quelle	Godot-Client	Clienttest	BP-021 BP-017 BP-100 BP-101 BP-140	Quelltext	–
+native/Tal/RoofChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Roost.cs	Quelle	Godot-Client	Client	BP-050 BP-051 BP-053	Quelltext	–
 native/Tal/Roost.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RootSpaceChecks.cs	Quelle	Godot-Client	Clienttest	BP-031 BP-032	Quelltext	–
@@ -1965,6 +1968,7 @@ native/TalCore/HomeBuilding.cs	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-017 BP
 native/TalCore/HoseCart.cs	Quelle	Hofsimulation	Kern	BP-042 BP-022 BP-023 BP-024	Quelltext	–
 native/TalCore/HouseFinish.cs	Quelle	Hofsimulation	Kern	BP-018 BP-021	Quelltext	–
 native/TalCore/HousePlan.cs	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Quelltext	–
+native/TalCore/HouseRoof.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017 BP-103 BP-122	Quelltext	–
 native/TalCore/HouseholdBook.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
 native/TalCore/Households.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
 native/TalCore/Individuals.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
@@ -2262,6 +2266,7 @@ native/TalTests/RequestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/RivalFirmTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-086 BP-066	Quelltext	–
 native/TalTests/RivalHomeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-086 BP-066 BP-083	Quelltext	–
 native/TalTests/RivalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-086 BP-066	Quelltext	–
+native/TalTests/RoofTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-021 BP-017 BP-103 BP-122	Quelltext	–
 native/TalTests/RotationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040 BP-035 BP-036 BP-091	Quelltext	–
 native/TalTests/RouteTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060 BP-061	Quelltext	–
 native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079 BP-066	Quelltext	–
