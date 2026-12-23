@@ -151,6 +151,8 @@ native/Tal/FarmMusic.cs	Client	BP-104	25	–
 native/Tal/FarmPlaythrough.cs	Clienttest	BP-003 BP-010 BP-050 BP-065	8	–
 native/Tal/FarmReviewWindow.cs	Client	BP-071 BP-068 BP-066	7	–
 native/Tal/FarmWindow.cs	Client	BP-056	11	–
+native/Tal/FestChecks.cs	Clienttest	BP-088 BP-058 BP-105 BP-136	7	–
+native/Tal/FestWindow.cs	Client	BP-088 BP-058 BP-090 BP-105 BP-136	11	–
 native/Tal/FestivalDress.cs	Client	BP-088 BP-058 BP-087 BP-091	28	–
 native/Tal/FieldGuide.cs	Client	BP-138	5	–
 native/Tal/FieldMap.cs	Client	BP-106	8	–
@@ -486,6 +488,8 @@ native/TalCore/FarmReview.cs	Kern	BP-071 BP-005 BP-068 BP-066	26	–
 native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065 BP-066	95	–
 native/TalCore/FarmTakeover.cs	Kern	BP-072 BP-090	25	–
 native/TalCore/FenceTrace.cs	Kern	BP-015 BP-016	24	–
+native/TalCore/Festbeitraege.psv	Kern	BP-088 BP-058 BP-071 BP-087 BP-090	0	–
+native/TalCore/FestivalTasks.cs	Kern	BP-088 BP-058 BP-071 BP-087 BP-090	40	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
 native/TalCore/FieldBrush.cs	Kern	BP-030 BP-046	27	–
 native/TalCore/Filling.cs	Kern	BP-070 BP-073 BP-068 BP-024	35	–
@@ -735,6 +739,7 @@ native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066 B
 native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmFixtures.cs	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	4	–
 native/TalTests/FarmSeasons.cs	Kerntest	BP-117	3	–
+native/TalTests/FestivalTaskTests.cs	Kerntest	BP-088 BP-058 BP-090 BP-115	13	–
 native/TalTests/FillingTests.cs	Kerntest	BP-070 BP-073 BP-068 BP-122	19	–
 native/TalTests/FinanceTests.cs	Kerntest	BP-072 BP-007	10	–
 native/TalTests/FishingTests.cs	Kerntest	BP-047	21	–
@@ -792,7 +797,7 @@ native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PollinationTests.cs	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	25	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	85	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	86	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/ProjectTests.cs	Kerntest	BP-088 BP-058 BP-066 BP-094 BP-115	26	–

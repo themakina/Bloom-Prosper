@@ -2401,7 +2401,7 @@ EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, K�
 # Ware aus dem Hoflager, Freundschaft ohne Geld, Festbuch in der Hofchronik und eigenes Fenster. Dorfleben, Hilfe und
 # Fensterhilfe nennen die Aufgabe oder das Fenster mit, darum stehen ihre Arten auf demselben Lauf.
 LOG.update(Mitmachenkern="Mitmachen-Linux", Mitmachenspiel="Mitmachen-Linux", Dorflebenkern="Mitmachen-Linux", Dorflebenspiel="Mitmachen-Linux",  # ↳ Aufgabe, Hofpost am Vorabend, Verweis im Dorfkalender,
-           Fensterhilfespiel="Mitmachen-Linux", Hilfezielspiel="Mitmachen-Linux", Fensteroptikspiel="Mitmachen-Linux")  # ↳ F1 im Fenster und das neue Hilfethema aus demselben Lauf.
+           Fensterhilfespiel="Mitmachen-Linux", Hilfezielspiel="Mitmachen-Linux")  # ↳ F1 im Fenster und das neue Hilfethema aus demselben Lauf. Fensteroptikspiel liest dieselbe Zeile „OK HILFEZIELE“ und bleibt darum auf seinem älteren Lauf.
 PROBE_TYPES.update(Mitmachenkern="Kern", Mitmachenspiel="Spiel")  # ↳ Trennt Tabelle, Sperren, Buchung und Festbuch im Kern vom Fenster und den Einstiegen im Client.
 EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfplatz, Hofpost am Vorabend, Sperren vor Beginn, ohne Ware, am Rand mit Weg und nach dem Ende, "
                 "Wahl der besten Güte, Speichern und Laden mitten im Gang, Ware wie ein Geschenk ohne Geld, Freundschaft für alle vier Haushalte, Hofchronik, "

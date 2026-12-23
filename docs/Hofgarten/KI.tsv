@@ -89,7 +89,7 @@ BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloo
 BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-088.05	Dorfprojekte mit Beitrag des Hofs	dynamics	Bloom Dynamics	Kein Modellauftrag	–
-BP-088.06	Mitmachen beim Jahreszeitenfest	dynamics	Bloom Dynamics	Geplant	–
+BP-088.06	Mitmachen beim Jahreszeitenfest	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-088.07	Jahreszeitenfeste nach Verkauf und Wetter der Jahreszeit	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
