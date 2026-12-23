@@ -4693,6 +4693,7 @@
             "ware.honig",
             "ware.milch",
             "ware.joghurt",
+            "ware.kuhmilch",
             "ware.heidelbeere",
             "ware.holunderbluete",
             "ware.holunderbeere",
@@ -4776,6 +4777,7 @@
             "ware.carp",
             "ware.tench",
             "ware.kaese",
+            "ware.kuhmilch",
             "ware.baerlauch",
             "ware.marone",
             "ware.forelle",
@@ -13816,14 +13818,21 @@
           "source": "spiel",
           "description": "Verfügbares Wasser und Nachfüllrate begrenzen die Versorgung.",
           "category": "netz",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Pasture · pas_trough",
+          "dependencies": [
+            "bau.weidestall"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Hausrind an der Weidetränke",
+          "playable": true,
           "key": "trog"
         },
         {
@@ -14816,19 +14825,49 @@
           "section": "Rinder",
           "links": [
             "tier.rind",
+            "ware.kuhmilch",
             "region.huegel"
           ],
-          "source": "rind",
-          "description": "Einheimische Mittelgebirgsrasse als Vorbild für extensive Hänge und Grünlandpflege.",
+          "source": "hoehe",
+          "description": "Rotes Mittelgebirgsrind. Genügsamer und robuster als das Hausrind, gibt dafür weniger Milch.",
+          "breed": {
+            "short": "Höhenvieh",
+            "origin": "Anfang des 20. Jahrhunderts neun von zehn Rindern im deutschen Mittelgebirge",
+            "lineage": "Einst für Milch, Fleisch und Zug, 1985 aus den regionalen Schlägen vereint",
+            "temper": "Genügsam, langlebig und leichtkalbig, die Kühe sind gute Mütter",
+            "climate": "Mit dunklen, harten Klauen zurück auf den Bergweiden des Mittelgebirges",
+            "range": "Mittelgroß und kräftig, rot bis rotbraun, heute oft in der Landschaftspflege",
+            "price": 720,
+            "male": 0,
+            "ration": 11000,
+            "water": 40,
+            "dung": 11000,
+            "daily": 11000,
+            "lay": 0,
+            "rest": 0,
+            "winter": 90,
+            "calm": 0,
+            "hardy": 5,
+            "wet": 0
+          },
           "category": "rasse",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Pasture · hoehe",
+          "dependencies": [
+            "tier.rind",
+            "bau.weidestall",
+            "netz.trog"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Rasse Rotes Höhenvieh",
+          "playable": true,
           "key": "hoehe"
         },
         {
@@ -23744,19 +23783,28 @@
           "section": "Weide",
           "links": [
             "mittel.heu",
-            "bau.weidestall"
+            "bau.weidestall",
+            "netz.trog"
           ],
           "source": "rind",
           "description": "Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herdengröße.",
           "category": "tier",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Pasture · tier.rind",
+          "dependencies": [
+            "bau.weidestall",
+            "netz.trog"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/BreedTests.cs · Hausrind an der Weidetränke",
+          "playable": true,
           "key": "rind"
         },
         {
@@ -24219,6 +24267,32 @@
           "evidence": "native/TalTests/PastureTests.cs · Ziegenmilch",
           "playable": true,
           "key": "milch"
+        },
+        {
+          "id": "ware.kuhmilch",
+          "name": "Kuhmilch",
+          "section": "Kühlware",
+          "links": [
+            "tier.rind",
+            "innen.kuehlung"
+          ],
+          "source": "spiel",
+          "description": "Frisch gemolken vom eigenen Hausrind. Gekühlt hält sie länger, Café und Gasthaus fragen sie an.",
+          "category": "ware",
+          "visual": "Pasture · kuhmilch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BreedTests.cs · Hausrind an der Weidetränke",
+          "playable": true,
+          "key": "kuhmilch"
         },
         {
           "id": "ware.kaese",
@@ -29138,6 +29212,7 @@
     "rhoen": "https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/rhon-sheep/",
     "heide": "https://lfl.bayern.de/mam/cms07/itz/dateien/schafrassen_rassebeschr_graue_gehoernte_heidschnucke.pdf",
     "edel": "https://www.genres.de/fileadmin/SITE_MASTER/content/Bilder/Steckbriefe_IGW_2026/Steckbriefe_PDFs/Steckbrief_Bunte_Deutsche_Edelziege.pdf",
+    "hoehe": "https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/red-hohen-caddle/",
     "ziege": "https://tgrdeu.genres.de/fileadmin/SITE_MASTER/content/MSTR-TGRDEU/d_TGRDEU_ZP_Ziegen.pdf#page=10",
     "frosch": "https://www.bfn.de/artenportraits/hyla-arborea",
     "echse": "https://www.bfn.de/artenportraits/lacerta-agilis",

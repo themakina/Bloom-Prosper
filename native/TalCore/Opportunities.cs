@@ -11,7 +11,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowLandMap,  // ↳ Danach die Landkarte (BP-012.01).
     Ego,  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
-    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter dem zuerst gelandeten Hausbau.
+    ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
+    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -88,6 +89,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("bank",business,"Hofkasse","Auch ohne Kredit spielbar",  // ↳ Gibt new("bank",business,"Hofkasse","Auch ohne… als nächsten Wert aus
             "Vergleiche Kontostand, Fälligkeiten und Rückzahlung. Kredit und Sanierungsregeln kannst du freiwillig einstellen.",  // ↳ Übergibt "Vergleiche Kontostand, Fälligkeiten und…
             "","Hofkasse öffnen",Destination.Finance);  // ↳ Übergibt ""
+        // Die Steuerseite der Hofkasse hat ein eigenes Thema. Bis zum 23.12. erklärte F1 dort den Kredit (BP-071.10).
+        yield return new("tax",business,"Steuern auf den Hofgewinn","Freiwillige Regel in der Hofkasse",  // ↳ Anders benannt als der Treffer „Steuern“ der Hofsuche.
+            "Mit Steuerpflicht zählt jeder Tag zum Steuerjahr. Nach dem Jahresende gibst du die Erklärung ab, der Bescheid nennt Steuer, Nachzahlung oder Erstattung.",  // ↳ Was die Regel verlangt und bringt.
+            "","Steuern öffnen",Destination.ShowTaxes);  // ↳ Ohne Regel zeigt die Seite den Schalter, sie steht jedem Hof offen.
         yield return Morning(v,empty,hasSeed);  // ↳ Gibt Morning(v,empty,hasSeed) als nächsten Wert aus
         yield return new("nature",garden,"Vegetation und Standort","Auch auf unbestelltem Land",  // ↳ Gibt new("nature",garden,"Vegetation und… als nächsten Wert aus
             "Vergleiche Licht, Wärme und Wind vor der Aussaat. Beobachte Belastung und Erholung deiner Kulturen und entscheide über die Pflege.",  // ↳ Übergibt "Vergleiche Licht, Wärme und Wind vor der…

@@ -160,6 +160,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(By(id) is not {Kind:"bed",Owner:0,Form.Outer:{} outer} part)return No("Dieses Beet ist nicht unterteilt.");  // ↳ Meldet die Ablehnung „Dieses Beet ist nicht unterteilt.“, falls By(id) is not {Kind:"bed",Owner:0,Form…
         var group=S.Sites.Where(b=>b.BedNumber==part.BedNumber).ToArray();  // ↳ Initialisiert group mit ein Array aus S.Sites.Where(b=>b.BedNumber==part…
         if(Busy||group.Any(b=>SectionBusy(b.Id)))return No("Erst alle Bereiche leeren und Arbeiten abschließen.");  // ↳ Meldet die Ablehnung „Erst alle Bereiche leeren und Arbeiten abschließen.“, falls Busy||group.Any(b=>SectionBusy(b.Id))
+        KeepEstablished();  // ↳ Weniger Teilflächen stufen einen laufenden Hof nicht zurück (BP-136.09).
         var main=By(part.BedNumber)!;  // ↳ Initialisiert main mit By(part.BedNumber)!
         var t=F.Find(main.Id)!;  // ↳ Initialisiert t mit F.Find(main.Id)!
         decimal Mean(Func<Tile,decimal> read)=>group.Sum(b=>read(F.Find(b.Id)!)*Decimals.From(b.Area))/Decimals.From(outer.Area);  // ↳ Gewichtet jeden Messwert mit der Teilfläche, damit kleine Bereiche das Ergebnis nicht verzerren.

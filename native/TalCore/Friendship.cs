@@ -308,7 +308,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
                 return door.k==null?null:$"Tipp: Für {Name(door.k)} zahle ich an meiner Haustür {door.p} % Aufschlag.";  // ↳ Nennt Ware und Aufschlag
             case "markt":  // ↳ Gefragteste Ware am Markt
                 var top=F.Market.Where(q=>Content.Goods.ContainsKey(q.Key)&&Produce(q.Key)).OrderByDescending(q=>q.Value.Interest).ThenBy(q=>q.Key,StringComparer.Ordinal).Select(q=>q.Key).FirstOrDefault();  // ↳ Höchste Nachfrage aller Erzeugnisse
-                return top==null?null:$"Tipp: Am Markt ist {Name(top)} gerade am gefragtesten.";  // ↳ Nennt die Ware
+                return top==null?null:$"Tipp: Am Markt gerade am gefragtesten: {Name(top)}.";  // ↳ Nennt die Ware ohne Verb, so passt der Satz zu Möhre wie zu Heidelbeeren (bis zum 23.12. „Am Markt ist Heidelbeeren gerade am gefragtesten“).
             default:return null;  // ↳ Unbekannte Art gibt keinen Tipp
         }  // ↳ Ende der Tipparten
     }  // ↳ Ende von TipTalk

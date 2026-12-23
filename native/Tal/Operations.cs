@@ -267,7 +267,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(a.Jobs.Count>1?"Danach    "+Valley.Label(a.Jobs[1].Tool):$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left+14,y+83,Span-26,16,Sub);  // ↳ Ruft T auf
             }  // ↳ Ende von Alternativzweig
             if(j!=null)SwitchButton(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);  // ↳ Ruft SwitchButton auf, falls j!=null
-            else SwitchButton(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);  // ↳ Führt den Alternativzweig aus
+            else SwitchButton(Left+12,y+108,154,40,"Verfolgen",()=>View.FollowPerson(a),View.Tracking(a),true,true,16);  // ↳ Ohne Auftrag folgt die Kamera der Person, die eigene verlässt dafür die Ego-Ansicht (BP-100.07).
             bool can=j!=null&&(a.Jobs.Count>1||j.Tool is not ("deliver" or "return"));  // ↳ Initialisiert can mit j!=null&&(a.Jobs.Count>1||j.Tool is not…
             Button(Left+176,y+108,157,40,"Abbrechen",()=>V.Cancel(staff),  // ↳ Bietet „Abbrechen“ als Aktion an
                 blocked:(can)?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",dark:true,size:16);  // ↳ Übergibt (can)?null:"Hier gibt es keine abbrechbare…

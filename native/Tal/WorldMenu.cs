@@ -327,7 +327,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float y=132,half=(w-30)/2;  // ↳ Legt y, half vom Typ float an
         bool tracked=View.Tracking(a)&&View.Follow;  // ↳ Initialisiert tracked mit View.Tracking(a)&&View.Follow
         Button(12,y,half,38,tracked?"Kamera lösen":"Folgen",()=>{  // ↳ Bietet „Person folgen“ als Aktion an
-            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.Track(a);}  // ↳ Führt den Zweig aus, wenn tracked
+            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.FollowPerson(a);}  // ↳ Löst die Kamera oder folgt der Person, auch der eigenen aus der Ego-Ansicht (BP-100.07).
         },!tracked,size:16,control:"Person folgen",advice:"Die Kamera begleitet die Person. F löst die Verfolgung.");  // ↳ Ende von anonyme Funktion
         Button(18+half,y,half,38,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},size:16,control:"Person nah",  // ↳ Bietet „Nahansicht“ als Aktion an
             advice:"Aus der Nähe zusehen. Zurück über die Kamerataste.");  // ↳ Übergibt "Aus der Nähe zusehen. Zurück über die…
@@ -393,7 +393,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float y=156,half=(width-30)/2;  // ↳ Legt y, half vom Typ float an
         bool tracked=View.Tracking(a)&&View.Follow;  // ↳ Initialisiert tracked mit View.Tracking(a)&&View.Follow
         Button(12,y,half,38,tracked?"Kamera lösen":"Folgen",()=>{  // ↳ Bietet „Person folgen“ als Aktion an
-            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.Track(a);}  // ↳ Führt den Zweig aus, wenn tracked
+            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.FollowPerson(a);}  // ↳ Löst die Kamera oder folgt der Person, auch der eigenen aus der Ego-Ansicht (BP-100.07).
         },!tracked,size:16,control:"Person folgen",advice:$"Die Kamera begleitet {first} bis zum Schichtende. F löst die Verfolgung.");  // ↳ Ende von anonyme Funktion
         Button(18+half,y,half,38,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},size:16,control:"Person nah",  // ↳ Bietet „Nahansicht“ als Aktion an
             advice:"Aus der Nähe zusehen. Zurück über die Kamerataste.");  // ↳ Übergibt "Aus der Nähe zusehen. Zurück über die…

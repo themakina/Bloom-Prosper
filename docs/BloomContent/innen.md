@@ -24,7 +24,7 @@ innen.kuehlung · Kältetechnik · Katalogisiert
 
 Zeitlich begrenzte Präsentation empfindlicher Chargen. Verbrauch je Öffnungsdauer verfolgen.
 
-**Siehe auch** [Verbrauchszähler](netz.md#netz.zaehler) · [Kühlhaus](bau.md#bau.kuehl) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Ziegenmilch](ware.md#ware.milch)
+**Siehe auch** [Verbrauchszähler](netz.md#netz.zaehler) · [Kühlhaus](bau.md#bau.kuehl) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Ziegenmilch](ware.md#ware.milch) · [Kuhmilch](ware.md#ware.kuhmilch)
 
 **Belege** [spiel](Quellen.md#spiel)
 
