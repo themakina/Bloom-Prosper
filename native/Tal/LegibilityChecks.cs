@@ -122,6 +122,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Inspect(V.S.Trees.Single().Id,false);yield return 0;yield return 0;  // ↳ Inspektor des eigenen Baums ohne Kennzeichen.
         int[] titleInk=Ui.TitleInk();Open("");yield return 0;  // ↳ Schriftgrößen der gezeichneten Titelzeilen, danach Fenster zu.
         Must(titleInk is [>=20 and var upper,var lower]&&upper==lower,"Titel im Inspektor · "+string.Join(" / ",titleInk)+" Punkte");  // ↳ Vorher eine Zeile zu 15 Punkten.
+        // Hinweise im Kamerafenster unter „Steuerung & Touchpad“: Zoom, Fokus und Drehen stehen in drei gleich großen Zeilen zu mindestens
+        // 16 Punkten. Früher standen Zoom und Fokus in einer Zeile und schrumpften mit Pageup und Pagedown auf 13 Punkte (BP-105.06).
+        StartMenu("camera");yield return 0;yield return 0;Hit("Steuerung & Touchpad");yield return 0;yield return 0;  // ↳ Einstellungen der Kamera.
+        int[] cameraInk=Ui.CameraHintInk();Hit("Zur Ansicht");yield return 0;Open("");yield return 0;  // ↳ Schriftgrößen der Hinweise, danach zurück zur Ansicht und Fenster zu.
+        Must(cameraInk is [>=16 and var zoom,var focus,var turn]&&zoom==focus&&focus==turn,"Hinweise im Kamerafenster · "+string.Join(" / ",cameraInk)+" Punkte");  // ↳ Keine Zeile in 13 Punkten.
 
         // 3 · Erklärungen beim Zeigen: Mehr und Kartenansicht nennen eigene Sätze, kein Eintrag zeigt den allgemeinen Hinweis zur Auswahl.
         LoadWorld(Example());World.MorningView(V);Open("");yield return 0;yield return 0;  // ↳ Schaugarten am Landhaus, keine Fenster offen.
@@ -169,7 +174,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
             "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · "+  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
             "Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · "+  // ↳ Wasserquelle im Beetfenster und Witwenregel im Umbruch (BP-105.06).
             "lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten · "+  // ↳ Meldungen und Kopfleiste in gleichbleibender Größe (BP-105.06).
-            $"Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, {titleFolds} von {titleNames} Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu {titleInk[0]} Punkten");  // ↳ Lange Titel im Seitenfenster (BP-105.06).
+            $"Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, {titleFolds} von {titleNames} Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu {titleInk[0]} Punkten · "+  // ↳ Lange Titel im Seitenfenster (BP-105.06).
+            $"Hinweise im Kamerafenster in drei Zeilen zu {cameraInk[0]} Punkten, Regel Kleinstschrift ohne Befund");  // ↳ Zeilen in Fenstern ohne Kleinstschrift (BP-105.06).
 
         // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
         // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.
@@ -196,13 +202,15 @@ public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeig
     internal (string first,string? rest) BriefWrap(string text,float w,int size)=>Wrapped(text,w,size);  // ↳ Umbruch der Kurzangaben im Hinweis.
     internal (string first,string? rest) FoldOf(string text,float w,int size)=>Fold(text,w,size);  // ↳ Zeilen einer Meldung wie in Twofold bei Textgröße 100.
     internal (string first,string? rest) TitleOf(string title,float w,int size)=>Fold(title,w,size,true);  // ↳ Zeilen eines Titels wie in PanelTitle bei Textgröße 100.
-    // Schriftgrößen der Zeilen, die das Seitenfenster im letzten Bild in seine Titelzeile links vom Kennzeichen gezeichnet hat, von oben
-    // nach unten (BP-105.06). Es zählen nur Zeilen des Fensters, ohne Namen der Hofansicht dahinter und ohne Zeigerschicht.
-    internal int[] TitleInk(){  // ↳ Für die Lesbarkeitsprobe.
-        var band=Project(new Rect2(Left,160,208,46));  // ↳ Zwischen Kopfzeile und Trennlinie.
-        return [..inked.Take(Math.Min(inked.Count,overlayInk)).Skip(paneInk).Where(r=>band.HasPoint(r.GetCenter())).OrderBy(r=>r.Position.Y)  // ↳ Zeilen des Fensters in der Titelzeile.
+    // Schriftgrößen der Zeilen, die das Seitenfenster im letzten Bild in einem Bereich gezeichnet hat, von oben nach unten (BP-105.06).
+    // Es zählen nur Zeilen des Fensters, ohne Namen der Hofansicht dahinter und ohne Zeigerschicht.
+    internal int[] PanelInk(Rect2 area){  // ↳ Für die Lesbarkeitsprobe.
+        var band=Project(area);  // ↳ Bereich auf dem Bildschirm.
+        return [..inked.Take(Math.Min(inked.Count,overlayInk)).Skip(paneInk).Where(r=>band.HasPoint(r.GetCenter())).OrderBy(r=>r.Position.Y)  // ↳ Zeilen des Fensters im Bereich.
             .Select(r=>(int)Math.Round(r.Size.Y/(1.1f*panelScale)))];  // ↳ Schriftgröße aus der Höhe der Zeile.
-    }  // ↳ Ende von TitleInk
+    }  // ↳ Ende von PanelInk
+    internal int[] TitleInk()=>PanelInk(new(Left,160,208,46));  // ↳ Titelzeile links vom Kennzeichen, zwischen Kopfzeile und Trennlinie.
+    internal int[] CameraHintInk()=>PanelInk(new(Left,485,Span,65));  // ↳ Hinweiszeilen unter den Schaltern im Kamerafenster.
     // Wert der Spalte i der Kopfleiste wie im Spiel: Kasse, Vorrat, Gießkanne oder Brunnen (BP-105.06).
     internal static string HeadValue(int i,decimal value,int of=0)=>i switch{0=>Euro.Show(value),1=>StockText((int)value,of),2=>CanText(value,of),_=>Litres(value)};  // ↳ Dieselben Texte wie in Header.
     internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.

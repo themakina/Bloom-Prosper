@@ -201,7 +201,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         DrawLine(new(876,403),new(1407,403),Slate,2);  // ↳ Trennlinie.
         Icon("hand",900,443,40);  // ↳ Pflege.
         T("Pflege und Einstreu",937,431,205,19,Milk);  // ↳ Bezeichnung.
-        T(h.Cared?"Heute gepflegt":$"Wohlbefinden +8   ·   Mist {Pasture.Weight(h.Dung)}",937,456,205,16,h.Dirty?Ochre:Sub);  // ↳ Wirkung.
+        Twofold(h.Cared?"Heute gepflegt":$"Wohlbefinden +8   ·   Mist {Pasture.Weight(h.Dung)}",937,458,205,16,h.Dirty?Ochre:Sub);  // ↳ Wirkung von Pflege und Ausmisten, bei Enge in zwei Zeilen zu 15 Punkten statt in einer zu 13 (BP-105.06).
         Button(1150,421,124,45,h.Cared?"Gepflegt":"Pflegen",()=>Work(stall.Id,"pas_care"),blocked:Block(care),dark:true,size:16,control:"Weidetiere pflegen");  // ↳ Klauen, Fell und Euter pflegen.
         Button(1283,421,124,45,"Ausmisten",()=>Work(stall.Id,"pas_muck"),blocked:Block(muck),primary:lead=="Offenstall ausmisten",dark:true,size:16,control:"Offenstall ausmisten");  // ↳ Einstreu auf den Misthaufen.
         DrawLine(new(876,484),new(1407,484),Slate,2);  // ↳ Trennlinie.

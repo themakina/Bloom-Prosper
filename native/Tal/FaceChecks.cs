@@ -95,6 +95,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var (ink,text) in cutInk)  // ↳ Jede Zeile, die T in diesem Bild gekürzt hat.
                 if(ink>=firstInk&&ink<inks&&(pane.HasPoint(inked[ink].GetCenter())||ToastShown&&ToastRect.Intersects(inked[ink])))  // ↳ Im Fenster oder in seiner Meldung, vor der Zeigerschicht.
                     faceIssues.Add($"Zeile gekürzt · {view} · {text}");  // ↳ Nennt Ansicht und vollen Text (BP-105.05).
+            // Regel „Kleinstschrift“: Bei Textgröße 100 schrumpft keine Zeile ab 16 Punkten im Fenster oder in seiner Meldung auf 13 Punkte.
+            // Kleine Zeilen wie die Kopfzeile eines Seitenfensters dürfen bis 13 nachgeben. Bei Enge helfen schmalere Abstände, eine eigene
+            // Zeile je Angabe oder zwei Zeilen zu 15 Punkten mit Twofold (BP-105.06).
+            foreach(var (ink,text) in tinyInk)  // ↳ Jede Zeile ab 16 Punkten, die T in diesem Bild bis auf 13 Punkte verkleinert hat.
+                if(ink>=firstInk&&ink<inks&&(pane.HasPoint(inked[ink].GetCenter())||ToastShown&&ToastRect.Intersects(inked[ink])))  // ↳ Im Fenster oder in seiner Meldung, vor der Zeigerschicht.
+                    faceIssues.Add($"Kleinstschrift · {view} · {text}");  // ↳ Nennt Ansicht und Text.
         }  // ↳ Ende der Textregeln.
         foreach(var f in faces){  // ↳ Verarbeitet jedes f aus faces
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))  // ↳ Ergänzt $"Kleine Trefferfläche · {view}… in faceIssues, falls f.Hit>=0&&Math.Min(f.Bounds.Size.X,f…
