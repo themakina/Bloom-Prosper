@@ -57,6 +57,35 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }finally{one.Free();two.Free();other.Free();}  // ↳ Ende von geschützter Abschnitt
     }  // ↳ Ende von SceneryChecks
 
+    // Haltung der Haussperlinge (BP-103.05): Im Sitzen aufgerichtet wie im Zielbild, ohne den First zu
+    // durchdringen, im Flug waagerecht. Rechnet die Neigung aus dem Shader an jedem Punkt des Modells nach.
+    void SparrowPostureChecks()  // ↳ Braucht keinen Testhof und läuft deshalb in jedem Clientlauf.
+    {  // ↳ Beginn der Haltungsprobe.
+        string plumage=RidgeBirds.Plumage;  // ↳ Shader des Gefieders.
+        int lean=plumage.IndexOf("mat2 upright=spin(.436*(1.-fly));"),turn=plumage.IndexOf("VERTEX.yz=vec2(.05,.01)+upright*(VERTEX.yz-vec2(.05,.01));");  // ↳ Neigung und Drehpunkt wie unten nachgerechnet.
+        Must(lean>0&&turn>lean&&plumage.Contains("if(UV.x<1.5||UV.x>2.5){")&&turn<plumage.IndexOf("COLOR.rgb=mix("),"Sperling sitzt aufrecht");  // ↳ Ohne Beine, vor der Färbung.
+        static Vector3 Sit(Vector3 p,float bone,float fly){  // ↳ Dieselbe Drehung wie im Shader, um die Körpermitte über den Füßen.
+            if(bone is >1.5f and <2.5f)return p;  // ↳ Die Beine bleiben stehen.
+            float a=.436f*(1-fly),y=p.Y-.05f,z=p.Z-.01f;  // ↳ Neigung und Lage zum Drehpunkt.
+            return new(p.X,.05f+y*Mathf.Cos(a)-z*Mathf.Sin(a),.01f+y*Mathf.Sin(a)+z*Mathf.Cos(a));  // ↳ Kopf nach oben, Schwanz nach unten.
+        }  // ↳ Ende der Nachrechnung.
+        using var data=RidgeBirds.Sparrow.SurfaceGetArrays(0);  // ↳ Punkte des Modells, wie sie auf dem Dach stehen.
+        var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Lage jedes Punkts.
+        var bones=data[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Körperteil steht in UV.x: 0 Rumpf, 1 Kopf, 2 Beine, 3 Schwanz, 4 Flügel.
+        float low=float.MaxValue,top=0,before=0,ahead=0;int head=0;  // ↳ Tiefster Punkt, Scheitel vorher und nachher, Lage des Kopfs.
+        for(int i=0;i<points.Length;i++){  // ↳ Jeder Punkt des Modells.
+            var seated=Sit(points[i],bones[i].X,0);  // ↳ Im Sitzen.
+            Must(Sit(points[i],bones[i].X,1).DistanceTo(points[i])<1e-5f,"Sperling im Flug waagerecht");  // ↳ Beim Fliegen bleibt das Modell wie bisher.
+            if(bones[i].X is not (>1.5f and <2.5f))low=Math.Min(low,seated.Y);  // ↳ Rumpf, Kopf, Schwanz und Flügel über dem First.
+            if(bones[i].X is >.5f and <1.5f){top=Math.Max(top,seated.Y);before=Math.Max(before,points[i].Y);ahead+=seated.Z;head++;}  // ↳ Scheitel und Lage des Kopfs.
+        }  // ↳ Ende der Punkte.
+        ahead/=Math.Max(head,1);  // ↳ Mittlere Lage des Kopfs, negativ vor den Füßen.
+        Must(points.Length>500&&low>.002f,"Sperling durchdringt den First");  // ↳ Der Schwanz bleibt über der Firstkappe.
+        Must(top>before+.01f&&ahead<0,"Kopf aufgerichtet vor den Füßen");  // ↳ Aufrecht, aber nicht nach hinten gelehnt.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        GD.Print(string.Create(de,$"OK SPERLINGSHALTUNG · im Sitzen um 25° aufgerichtet, Scheitel {before*100:F1} → {top*100:F1} cm über den Füßen, Kopf {-ahead*100:F1} cm vor den Füßen, tiefster Punkt {low*100:F1} cm über dem First, im Flug waagerecht"));  // ↳ Nennt die nachgerechneten Maße.
+    }  // ↳ Ende der Haltungsprobe.
+
     IEnumerable<int> WeatherChecks()  // ↳ Definiert WeatherChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von WeatherChecks
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing

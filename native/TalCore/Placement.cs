@@ -46,7 +46,7 @@ public sealed partial record Site  // ↳ Verbindet die Konturen aus Bauplanung,
     public static bool FreePosition(string kind)=>Rotatable(kind)||kind is "lamp" or "pot" or "apple";  // ↳ Bei Obstbäumen ist nur der Pflanzort frei wählbar. Verwurzelte Bäume bleiben stehen.
     internal const double Passage=.25;  // ↳ Hält für die Figur einen halben Meter Durchgang frei.
     internal bool Closes(Cell cell)=>Fence!=null?FenceCloses(cell):Has(cell)&&(Pivot==null||Shape.Contains(cell.X+.5,cell.Z+.5,Passage));  // ↳ Eine freie Ecke im Randfeld kann begehbar bleiben.
-    internal IEnumerable<Cell> Obstacles()=>House!=null?[]:Pivot==null&&Fence==null?Cells():Cells().Where(Closes);  // ↳ Räume des Eigenheims bleiben begehbar, seine Wände sperren nur Kanten im Wegnetz.
+    internal IEnumerable<Cell> Obstacles()=>House!=null?House.Blocked:Pivot==null&&Fence==null?Cells():Cells().Where(Closes);  // ↳ Räume des Eigenheims bleiben begehbar bis auf stehende Möbel, seine Wände sperren nur Kanten im Wegnetz.
     internal bool BlocksEntrance(Site building){  // ↳ Schützt den Laufpunkt und den kurzen Weg von dort zur Tür.
         if(Kind=="path"||!building.Entrance)return false;  // ↳ Wege vor der Tür bleiben möglich.
         var door=building.Door;  // ↳ Nutzt denselben Zielpunkt wie Personal und Spieler.

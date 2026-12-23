@@ -2736,6 +2736,52 @@
     },
     {
       "platform": "Linux",
+      "code": "abd25c1a7edeeef0f22804a552399a4d11ea352e74ac3f0e015108cabac120d8",
+      "results": "65a795a4712cf03d24ca0d2fe1ff79eba0ba7a4a8789d0feacf5429caf14c0d3",
+      "supplement": [
+        "Fensteroptik11-Linux.txt",
+        "Fensteroptik12-Linux.txt",
+        "Fensteroptik13-Linux.txt",
+        "Laubgruen-Linux.txt",
+        "Sperlingshaltung-Linux.txt",
+        "Wiesenhorste-Linux.txt",
+        "Sammlung28-Linux.txt"
+      ],
+      "parallel": {
+        "Fensteroptik11-Linux.txt": {
+          "platform": "Linux",
+          "code": "f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2",
+          "results": "576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a"
+        },
+        "Fensteroptik12-Linux.txt": {
+          "platform": "Linux",
+          "code": "ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309",
+          "results": "ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0"
+        },
+        "Fensteroptik13-Linux.txt": {
+          "platform": "Linux",
+          "code": "db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2",
+          "results": "d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7"
+        },
+        "Laubgruen-Linux.txt": {
+          "platform": "Linux",
+          "code": "9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259",
+          "results": "cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109"
+        },
+        "Sperlingshaltung-Linux.txt": {
+          "platform": "Linux",
+          "code": "7e35e9c47252056b0712ec5c0d3b72152df368555a9b46ec4f5acbe92a9b4f24",
+          "results": "36a57a1de065dc0e99f6304986bb6e8b0ca83d0541557f0ea805265dc86c696b"
+        },
+        "Wiesenhorste-Linux.txt": {
+          "platform": "Linux",
+          "code": "34483c1cbe13eb6700bb48db698b15a092498d2ce8e7b8fa5ad0a6629618fd91",
+          "results": "c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c"
+        }
+      }
+    },
+    {
+      "platform": "Linux",
       "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
       "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5",
       "supplement": [
@@ -2755,12 +2801,64 @@
           "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
+      "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e",
+      "supplement": [
+        "Fischarten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
-  "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e",
+  "code": "0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117",
+  "results": "7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8",
   "supplement": [
-    "Fischarten-Linux.txt"
-  ]
+    "Anlassvielfalt-Linux.txt",
+    "Bedienung-Gamepad-Pinsel-Linux.txt",
+    "Einrichten-S27-Linux.txt",
+    "Haltung-Geschichten-Linux.txt",
+    "Hoftor-Erinnerung-Linux.txt",
+    "Spaetjahre-Linux.txt",
+    "Umlandnachrichten-Linux.txt",
+    "Sammlung29-Linux.txt"
+  ],
+  "parallel": {
+    "Anlassvielfalt-Linux.txt": {
+      "platform": "Linux",
+      "code": "c41c9476d2cda660e4a51881e8bbf27ddbb95f6360618d5286e8baa8fafd5ff2",
+      "results": "e6a701083575de318621c85aaf9580713410ddfd136073bb560706cd1907827e"
+    },
+    "Bedienung-Gamepad-Pinsel-Linux.txt": {
+      "platform": "Linux",
+      "code": "4823c55bc1677e32c6810324371a51be4bad435ba972e1c5c0d2f2737d3295d4",
+      "results": "1dbd4d937ba90f1043b1eff55e3e180927204573ccc4ddb12c42da44993c4f13"
+    },
+    "Einrichten-S27-Linux.txt": {
+      "platform": "Linux",
+      "code": "efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc",
+      "results": "812d68810f2d21f04b654f0c7da02f0f30791b86db98de1c62815c6970c6f56c"
+    },
+    "Haltung-Geschichten-Linux.txt": {
+      "platform": "Linux",
+      "code": "06455fb53916b608d1eca96d6327b96b72b26c05538254a339c0d5a1f6881c19",
+      "results": "1f14a4e5273f7c6fdc01b16323ce311834fbde10e589470a0356d13931f19146"
+    },
+    "Hoftor-Erinnerung-Linux.txt": {
+      "platform": "Linux",
+      "code": "bf97f4160dc46dd3e592984b5465648681e5c97d24c47fd292d774da2ae21d9d",
+      "results": "32e7c96cf5f1b47bffc4aeaf10200d2216219f11dc7354eb6d4dd82687c3b943"
+    },
+    "Spaetjahre-Linux.txt": {
+      "platform": "Linux",
+      "code": "794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004",
+      "results": "d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b"
+    },
+    "Umlandnachrichten-Linux.txt": {
+      "platform": "Linux",
+      "code": "e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d",
+      "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0"
+    }
+  }
 }

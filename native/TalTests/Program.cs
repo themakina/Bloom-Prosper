@@ -142,7 +142,7 @@ if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurs
 if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft nur das Weltmarkt-Modul: Lesung aus Eurostat-Daten, Schalter, Grundstimmung je Warengruppe und Spielstand (BP-066.12).
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
-if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03).
+if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung samt Erinnerungen, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03, BP-083.05).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--dorfgeschichten")){TaleTests.Run();return;}  // ↳ Prüft nur die Geschichten der Dorfbewohner mit Kapiteln und Bitten (BP-058.19).
@@ -159,6 +159,7 @@ if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--einbauten")){FittingTests.Run();return;}  // ↳ Kurzlauf für die Einbauten an Geräteschuppen und Regenstation (BP-021.32).
 if(args.Contains("--hausbau")){HouseTests.Run();return;}  // ↳ Kurzlauf für das Eigenheim nach eigenem Grundriss (BP-021.25 bis 021.27).
+if(args.Contains("--einrichten")){FurnishTests.Run();return;}  // ↳ Kurzlauf für Möbelkatalog und Einrichtung des Eigenheims (BP-021.36, 021.28).
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
 if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
@@ -283,6 +284,7 @@ BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den 
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 FittingTests.Run();  // ↳ Einbauten aus dem Baubuch im Gesamtlauf (BP-021.32).
 HouseTests.Run();  // ↳ Eigenheim nach eigenem Grundriss im Gesamtlauf (BP-021.25 bis 021.27).
+FurnishTests.Run();  // ↳ Möbelkatalog und Einrichtung des Eigenheims im Gesamtlauf (BP-021.36, 021.28).
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf

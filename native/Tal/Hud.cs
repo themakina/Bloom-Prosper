@@ -191,7 +191,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 Button(724,700,40,43,"−",()=>App.SetBrush(App.BrushRadius-1),blocked:App.BrushRadius>0?null:"Feinste Spitze erreicht.",dark:true,control:"Pinsel kleiner");  // ↳ Zeigt „−“ mit der zugehörigen Bedienaktion.
                 Button(770,700,40,43,"+",()=>App.SetBrush(App.BrushRadius+1),blocked:App.BrushRadius<FieldBrush.Limit?null:"Größte Spitze erreicht.",dark:true,control:"Pinsel größer");  // ↳ Zeigt „+“ mit der zugehörigen Bedienaktion.
                 T($"Ø {2*App.BrushRadius+1} m · "+(App.FineLawn?Valley.MownArea(App.LawnPixels):$"{App.RoadPreview.Count} m²"),815,710,179,16,Milk,true);  // ↳ Mähen, Abtragen und Säen nennen die tatsächlich überstrichene Fläche auf Hundertstel genau, andere Pinsel ganze Meter.
-                T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                T(App.Eraser?"Ziehen entfernt":App.PadAim?"X zurück":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl, mit dem Gamepad X statt Strg + Z (BP-100.08).
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
                 Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.
                 ChoiceButton(426,572,104,38,"Mähen",()=>App.SetTurf(""),App.TurfMode=="",dark:true,size:16,control:"Wiese mähen",advice:"Gras kürzen. Es wächst über Nacht nach.");  // ↳ Bisheriger Mähpinsel.
@@ -200,7 +200,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 ChoiceButton(798,572,150,38,"Schattenrasen",()=>App.SetTurf("schatten"),App.TurfMode=="schatten",dark:true,size:16,control:"Schattenrasen säen",advice:"0,45 € je m². Wächst langsamer, schließt im Halbschatten mehr Lücken.");  // ↳ Mischung für Flächen unter Kronen.
                 T(App.TurfMode switch{""=>"Wächst nach","strip"=>"Bleibt kahl",_=>"Nur Lücken"},958,584,201,15,Sub,true);  // ↳ Nennt die Folge der gewählten Arbeit.
                 if(App.TurfMode=="")SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
-                string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
+                string guide=App.Draft==null?App.PadAim?"A halten und mit dem Stick malen, ↑ ↓ ändern die Breite.":"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung, mit dem Gamepad A und Steuerkreuz statt Maus (BP-100.08).
                 if(App.Draft!=null&&App.RoadOK){  // ↳ Prüft die Bedingung (App.Draft!=null&&App.RoadOK)
                     int left=V.NestCount(App.Spared),hit=V.NestCount(App.RoadPreview);  // ↳ Unterscheidet betroffene und durch den Blühsaum erhaltene Nistplätze.
                     if(App.Spared.Count>0)guide+=$" · {App.Spared.Count} m² Saum";  // ↳ Prüft die Bedingung (App.Spared.Count>0)guide+=$" ·…
@@ -232,7 +232,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             int missing=MissingCare,due=DueToday;  // ↳ Legt missing, due vom Typ int an
             string tip=App.Tool switch{  // ↳ Initialisiert tip mit den passenden Fall für App.Tool
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",  // ↳ Für "terrain" gilt "Fläche ziehen · Vorschau prüfen · Auftrag…
-                Main.HouseTool=>"Ziehen oder klicken   ·   Strg + Z zurück   ·   Enter baut   ·   Esc schließt",  // ↳ Bedienung des Hausbaus in einer Zeile.
+                Main.HouseTool=>App.HouseFurnish?"Stück wählen und klicken   ·   R dreht   ·   Entf lagert ein   ·   Esc legt ab":"Ziehen oder klicken   ·   Strg + Z zurück   ·   Enter baut   ·   Esc schließt",  // ↳ Bedienung des Hausbaus in einer Zeile, beim Einrichten mit Drehen und Entfernen.
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",  // ↳ Für "zones" gilt "Beete anklicken oder Auswahl ziehen.…
                 "hoe"=>"Malen mit linker Taste   ·   Umschalt entfernt   ·   Enter bestätigt",  // ↳ Erklärt Malen, Korrigieren und Bestätigen.
                 "sow"=>Held(ref sowTip,App.Crop,static c=>Valley.Content.Goods[c].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen"),  // ↳ Für "sow" gilt Held(ref sowTip,App.Crop,static c=>Valley…
@@ -280,7 +280,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }  // ↳ Ende von Bedingung Explaining
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(App.Panel is "" or "context"||InPanel){  // ↳ Führt den Zweig aus, wenn App.Panel is "" or "context"||InPanel
-            Marks();StartMarks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Ruft Marks auf
+            Marks();StartMarks();DrawSeatAccess();DrawSplitPreview();DrawPanelForms();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Weltmarken samt Sitzplatzzugang, Vorschau der Mischkultur, Umrissen aus Seitenfenstern, Gartenrunde und Weg zum Fachmarkt, dann Kopfleiste und Legende, alles unter den Fenstern.
             float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
             BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);  // ↳ Ruft BeginBlock auf
             Status();PhaseTray();  // ↳ Ruft Status auf
@@ -326,7 +326,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.

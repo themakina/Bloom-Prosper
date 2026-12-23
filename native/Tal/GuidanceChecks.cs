@@ -213,7 +213,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // F1, ein Querverweis, „Voriges Thema“ und Esc lassen jedes Fenster unverändert: Auswahl, Seite, Eintrag, Kamera und Hof (BP-136.03).
         string[] screens=["seeds","shop","camera","find","graphics","options","build","nature","jobs","zones","supply","garden","waterplan","soil","staff","day","village","land","terrain",  // ↳ Fenster mit Kontexthilfe, die sich direkt öffnen.
             "catalog","flora","seedbank","preserves","ledger","freight","inbox","paper","story","events","friends","boerse","rivals","umland","mixed","retreat","sky","rain","settlement","farm","karte","help","profiles"];  // ↳ Dazu die Fenster mit eigenem Thema, die Hilfe selbst und die Spielstände.
-        var noise=new HashSet<string>{"Main.phase","Hud.lastLabel","Hud.hitPoint","Hud.pressOnHud","Hud.hitStart"};  // ↳ Schrittname und letzter Klick der Probe sowie die Zählung der Trefferflächen beim Zeichnen.
+        var noise=new HashSet<string>{"Main.phase","Hud.lastLabel","Hud.hitPoint","Hud.pressOnHud","Hud.hitStart","Hud.DrawBytes"};  // ↳ Schrittname und letzter Klick der Probe, die Zählung der Trefferflächen beim Zeichnen und der Speicher je Bild. Der schwankt im Lauf um einzelne Objekte, ohne dass sich am Fenster etwas ändert.
         int kept=0,same=0;  // ↳ Fenster, die nach der Hilfe unverändert sind, und Sprünge ins schon offene Ziel.
         void Write(string id,string text){var field=Ui.Widget<LineEdit>(id);field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);}  // ↳ Tippt einen Suchbegriff wie über die Tastatur.
         foreach(var screen in screens){  // ↳ Jedes Fenster einzeln.

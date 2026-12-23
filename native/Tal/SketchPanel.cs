@@ -207,7 +207,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             $"{nBeds*4} m² · {nBeds} Saatportionen · {plan?.Skipped.Count??0} ausgelassen",Left+12,580,323,15,Milk);  // ↳ Ergänzt die Argumente von T
         T(BedTradeoff(App.RaisedBeds),Left+12,605,323,15,Sub);  // ↳ Ruft T auf
         bool stop=plan is {Hint.Length:>0}&&(App.InkBed||App.PaintBed||nBeds==0);  // ↳ Auch ein ganz gesperrtes Rechteck nennt den tatsächlichen Grund an der Schaltfläche.
-        Hint(App.InkBed?InkHint():App.FineBed&&App.FinePreview.Count==0?"Ziehe mit der linken Maustaste über die Wiese. 50 Pixel ergeben 0,50 m².":App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        Hint(App.InkBed?InkHint():App.PaintBed&&App.PadAim&&!stop?PadPaintHint("Mit A und Stick malen, ↑ ↓ ändern die Breite."):App.FineBed&&App.FinePreview.Count==0?"Ziehe mit der linken Maustaste über die Wiese. 50 Pixel ergeben 0,50 m².":App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl, mit dem Gamepad bei Beeten mit Pinsel die Knöpfe statt Maus und Rad (BP-100.08).
             App.Brush?"Ziehen ergänzt. Klick auf Markierung oder Umschalt + Ziehen entfernt. Strg + Z macht rückgängig.":  // ↳ Ergänzt die Argumente von Hint
             App.Nodes?"Nur ganze Beete passen in den Umriss. Entf löscht die gewählte Ecke.":  // ↳ Ergänzt die Argumente von Hint
             App.Draft!=null?"Abstände bis zur Bestätigung anpassen. Aussaat separat unter Saatgut.":  // ↳ Verknüpft die Teilausdrücke mit !=
@@ -319,7 +319,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var plan=App.BedPreview;  // ↳ Initialisiert plan mit App.BedPreview
             int blocked=plan?.Skipped.Count??0;  // ↳ Initialisiert blocked mit plan?.Skipped.Count oder ersatzweise 0
             issue=blocked>0||(App.InkBed||App.FineBed)&&plan is {Hint.Length:>0};  // ↳ Eine zu kleine Feinspur ist auch ohne fertige Kontur gesperrt.
-            hint=App.InkBed?InkHint():App.PaintBed?(plan?.Hint is {Length:>0} why?why:App.Draft==null?"Ziehe mit der linken Maustaste. Mehrere Striche sind möglich.":"Weiterzeichnen oder mit Enter anlegen. Umschalt radiert.") : issue?$"{blocked} ausgelassen   ·   {plan!.Hint}":"Die Figur legt die Beete von Hand an. Orange zeigt offene Arbeiten.";  // ↳ Setzt hint auf App.PaintBed?(plan?.Hint is…
+            hint=App.InkBed?InkHint():App.PaintBed?(plan?.Hint is {Length:>0} why?why:App.PadAim?PadPaintHint("Mit A und Stick malen, ↑ ↓ ändern die Breite."):App.Draft==null?"Ziehe mit der linken Maustaste. Mehrere Striche sind möglich.":"Weiterzeichnen oder mit Enter anlegen. Umschalt radiert.") : issue?$"{blocked} ausgelassen   ·   {plan!.Hint}":"Die Figur legt die Beete von Hand an. Orange zeigt offene Arbeiten.";  // ↳ Hinweis der unteren Leiste, bei Beeten mit Pinsel und Gamepad dieselben Knöpfe wie im Fenster (BP-100.08).
             detail=App.InkBed?InkDetail():App.FineBed?$"{10+20*App.FineRadius} cm breit   ·   {App.FinePreview.Count} Pixel   ·   {FineArea()}":  // ↳ Neben der Spur stehen die gewählte Breite und die tatsächliche Fläche.
                 plan==null?"Boden auswählen":$"{plan.Ready.Count} "+(plan.Ready.Count==1?"Beet":"Beete")+$"   ·   {plan.Area:0.##} m²";  // ↳ Setzt detail auf je nach plan==null entweder "Boden auswählen" oder $"{plan.Ready…
         }  // ↳ Ende von Alternativzweig
@@ -378,6 +378,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         splitKey=null;  // ↳ Setzt splitKey auf null
         App.Focus(site);  // ↳ Ruft App.Focus mit site auf
     }  // ↳ Ende von OpenMixedBed
+    // Teile der geplanten Teilung, neu berechnet nur bei anderem Beet, anderer Richtung oder anderer Trennlinie.
+    BedOutline[] SplitPieces(Site b){  // ↳ Gemeinsame Quelle für die Vorschau auf dem Beet und die Flächen im Fenster.
+        if(splitKey!=(b,crossCut,cutPosition)){  // ↳ Führt den Zweig aus, wenn sich Beet, Richtung oder Trennlinie geändert haben.
+            splitKey=(b,crossCut,cutPosition);  // ↳ Merkt die Wahl, zu der die Teile gehören.
+            pieces=b.Field().Divide(b.BedNumber,crossCut,cutPosition);  // ↳ Teilt die Beetfläche, ungültig mit weniger als zwei Teilen.
+        }  // ↳ Ende der Neuberechnung.
+        return pieces;  // ↳ Liefert die Teile.
+    }  // ↳ Ende von SplitPieces
+    // Die Vorschau der Teilung gehört zu den Weltmarken wie der Zugang zum Sitzplatz. Sie liegt unter dem Seitenfenster und bleibt
+    // auf dem Beet, auch wenn das Fenster vergrößert oder links angedockt ist. Bisher zeichnete das Fenster sie selbst über seine Karte.
+    void DrawSplitPreview(){  // ↳ Grün und Gold auf den beiden Teilen des Beets.
+        if(App.Panel!="mixed"||App.Target is not {Kind:"bed"} b||SplitPieces(b) is not [var green,var gold])return;  // ↳ Nur bei offener Mischkultur mit gültiger Teilung.
+        MarkForm(green,Mint,.36f,3,b.Raised);MarkForm(gold,Ochre,.36f,3,b.Raised);  // ↳ Zeichnet beide Teile mit den Weltmarken, also unter dem Fenster.
+    }  // ↳ Ende von DrawSplitPreview
     void MixedBedPanel(){  // ↳ Definiert die Aktion MixedBedPanel
         if(App.Target is not {Kind:"bed"} b)return;  // ↳ Beendet den Aufruf, falls App.Target is not {Kind:"bed"} b
         Side($"Beet {b.BedNumber}   /   {b.Area:0.##} m²","Mischkultur",580);  // ↳ Ruft Side auf
@@ -390,13 +404,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int extent=crossCut?b.D:b.W;  // ↳ Initialisiert extent mit je nach crossCut entweder b.D oder b.W
         if(extent>2)RangeField("mixed.cut","Teilen bei",Left,350,Span,cutPosition,1,extent-1,value=>cutPosition=value,"m");  // ↳ Ruft RangeField auf, falls extent>2
         else T(extent==2?"In der Mitte teilen · 1 m":"Hier ist keine weitere Teilung möglich.",Left,369,Span,16,Fade);  // ↳ Führt den Alternativzweig aus
-        if(splitKey!=(b,crossCut,cutPosition)){  // ↳ Führt den Zweig aus, wenn splitKey!=(b,crossCut,cutPosition)
-            splitKey=(b,crossCut,cutPosition);  // ↳ Setzt splitKey auf (b,crossCut,cutPosition)
-            pieces=b.Field().Divide(b.BedNumber,crossCut,cutPosition);  // ↳ Setzt pieces auf b.Field().Divide(b.BedNumber,crossCut…
-        }  // ↳ Ende von Bedingung splitKey!=(b,crossCut…
-        bool valid=pieces.Length==2;  // ↳ Initialisiert valid mit pieces.Length==2
+        bool valid=SplitPieces(b).Length==2;  // ↳ Zwei Teile mit der gewählten Richtung und Trennlinie, ihre Vorschau zeichnet DrawSplitPreview.
         if(valid){  // ↳ Führt den Zweig aus, wenn valid
-            MarkForm(pieces[0],Mint,.36f,3,b.Raised);MarkForm(pieces[1],Ochre,.36f,3,b.Raised);  // ↳ Ruft MarkForm auf
             Box(Left,400,Span,48,Pine,10);  // ↳ Ruft Box auf
             T($"Grün    {pieces[0].Area:0.##} m²",Left+12,424,154,17,Mint);  // ↳ Ruft T auf
             T($"Gold    {pieces[1].Area:0.##} m²",Left+180,424,154,17,Ochre);  // ↳ Ruft T auf

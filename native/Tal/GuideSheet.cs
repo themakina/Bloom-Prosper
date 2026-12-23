@@ -180,6 +180,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
         if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
+        if(key==Main.HouseTool&&App.HouseFurnish)return "Wähle ein Stück in der Liste und klicke in einen Raum";  // ↳ Im Reiter „Einrichten“ der erste Schritt mit Möbeln statt mit Räumen.
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
             string warning=V.SpendingRisk(amount);  // ↳ Zuerst fehlendes Guthaben, dann Löhne, Kühlstrom und Police von heute, dann die Steuern des Abends, dann die nächste Rate, sonst die Kasse danach (BP-131.01).
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
@@ -208,7 +209,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void GuideRibbon(){  // ↳ Definiert die Aktion GuideRibbon
         if(App.MustChoose||App.Field.Visible||App.Photo)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
         var h=V.HelpState;  // ↳ Initialisiert h mit V.HelpState
-        if(App.Panel is "nature" or "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){  // ↳ Im Pflanzenverlauf liegt der Lernschritt wie in den anderen großen Fenstern unterhalb der Reiter.
+        // Großes Fenster ist jedes offene Fenster außer den Seitenfenstern (Layout.IsSide) und dem Weltmenü, wie in den Regeln
+        // von LintFaces. Bisher stand hier eine eigene Liste ohne die Landkarte: Über ihrem Kopf lag das Hinweisband.
+        if(App.Panel is not ("" or "context")&&!InPanel){  // ↳ Unter jedem großen Fenster, auch unter Landkarte und Pflanzenverlauf, steht der ruhige Streifen statt des Bands über dem Fensterkopf.
             var k=ContextTopic();  // ↳ Initialisiert k mit ContextTopic()
             // Unter einem Fenster steht ein einziger ruhiger Streifen statt einzelner Platten: links die
             // Hilfe, in der Mitte der nächste Schritt, rechts Wissen und Hofrat. Feine Striche trennen sie.
@@ -226,7 +229,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.NoteTime<=0&&V.Lesson is {} step)Strip(227,635,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),"Lernschritt",15);  // ↳ Ruft Strip auf, falls App.NoteTime<=0&&V.Lesson is {} step
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Panel is "graphics" or…
-        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;  // ↳ Beendet den Aufruf, falls App.NoteTime>0&&View…
+        // Neben einem links angedockten Seitenfenster rückt die Navigation hinter das Fenster (FarmHud). Das Band über dem Hof rückt
+        // dann mit und beginnt hinter ihr. Bisher lag es über der Navigation, etwa über „Hof“ (BP-105.05).
+        float dx=Math.Max(0,navArea.End.X+10-577);  // ↳ Verschiebung im Bild, 0 bei Fenster rechts, ohne Fenster oder mit schmaler Navigation.
+        if(dx>0){BeginBlock(new(dx,0));SideRibbon(h);EndBlock();}else SideRibbon(h);  // ↳ Treffer und Flächen des Bands liegen danach an der verschobenen Stelle.
+    }  // ↳ Ende von GuideRibbon
+    void SideRibbon(GuidanceOptions h){  // ↳ Band über dem Hof und neben Seitenfenstern, in den Koordinaten des Bands.
+        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(ScreenRect(new Rect2(576,116,553,51))))return;  // ↳ Ohne Band, wenn das Seitenfenster die Stelle des Bands im Bild deckt.
         if(App.Panel=="context")return;  // ↳ Beendet den Aufruf, falls App.Panel=="context"
         // Morgengruß und Erfolgskarte stehen an derselben Stelle wie das Band.
         if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;  // ↳ Beendet den Aufruf, falls App.WakeTime>0&&App.Panel==""&&App.Tool=…
@@ -269,7 +278,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(h.Pinned!="")Prefs(h with{Pinned=""});  // ↳ Sonst gilt die Bedingung h.Pinned!=""
             else Explain(key,3);  // ↳ Führt den Alternativzweig aus
         },false,true,true,19,"Hinweis bearbeiten");  // ↳ Ende von anonyme Funktion
-    }  // ↳ Ende von GuideRibbon
+    }  // ↳ Ende von SideRibbon
     bool AllowAdvice(string key){  // ↳ Definiert AllowAdvice mit Rückgabetyp bool
         var shelf=V.HelpState.Library;  // ↳ Initialisiert shelf mit V.HelpState.Library
         return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{  // ↳ Liefert shelf==null||!shelf.Understood.Contains…

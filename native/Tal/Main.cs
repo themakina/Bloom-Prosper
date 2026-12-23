@@ -683,8 +683,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(EgoPadButton(e))return;  // ↳ A und X des Gamepads wirken am Fadenkreuz, in der Hofansicht A erst nach Sticks oder Triggern (BP-100.08).
+        if(PadWidthButton(e))return;  // ↳ Steuerkreuz hoch und runter ändern im Pinselwerkzeug die Breite, statt die Leiste zu wählen (BP-100.08).
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
-            using var command=new InputEventKey{Pressed=true,Keycode=key,CtrlPressed=pad.ButtonIndex==JoyButton.X};  // ↳ Tastendruck wie auf der Tastatur. Nur X kommt mit Strg, als Strg + Z im Werkzeug.
+            using var command=new InputEventKey{Pressed=true,Keycode=key,CtrlPressed=pad.ButtonIndex is JoyButton.X or JoyButton.RightStick};  // ↳ Tastendruck wie auf der Tastatur. X und der rechte Stick kommen mit Strg, als Strg + Z und Strg + Y im Werkzeug.
             if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport().SetInputAsHandled auf
         }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…
@@ -692,7 +693,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(RoundBrush&&e is InputEventMouseButton {CtrlPressed:true,ButtonIndex:MouseButton.WheelUp or MouseButton.WheelDown} wheel&&!Ui.Covered(wheel.Position)){  // ↳ Prüft die Bedingung (RoundBrush&&e is InputEventMouseButton…
             if(wheel.Pressed&&!pressWorld){  // ↳ Strg und Rad ändern ausschließlich die nächste Spitze.
                 int delta=wheel.ButtonIndex==MouseButton.WheelUp?1:-1;  // ↳ Dieselbe Richtung für beide Raster.
-                if(InkBed)SetInkWidth(InkWidth+delta);else if(FineBed)SetFineRadius(FineRadius+delta);else SetBrush(BrushRadius+delta);  // ↳ Die Mähbreite bleibt unabhängig vom Feinraster.
+                StepBrush(delta);  // ↳ Frei gemalte Beete in Zentimetern, die übrigen Pinsel in ihren Stufen.
             }  // ↳ Ende der Breitenwahl.
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport auf.
         }  // ↳ Ende von SwitchPhoto
@@ -744,7 +745,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
-            if(Tool==HouseTool&&CancelHouseDrag())return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, dann schließt es das Fenster.
+            if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, legt beim Einrichten das Stück ab oder hebt die Wahl auf, dann schließt es das Fenster.
             if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.
             if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"
             return;  // ↳ Beendet den Aufruf
@@ -753,6 +754,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Ui.PickingCare&&k.CtrlPressed&&k.Keycode==Key.Z){Ui.UndoCarePoint();return;}  // ↳ Nur den letzten markierten Pflegebereich entfernen.
         if(PointSeedsActive&&k.CtrlPressed&&k.Keycode==Key.Z){UndoPointSeed();return;}  // ↳ Entfernt nur den letzten Punkt der offenen Aussaat.
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
+        if(Tool==HouseTool&&HouseFurnish&&k.Keycode==Key.Delete){if(FurnishHand==null)StowFurnish();return;}  // ↳ Entf lagert das gewählte Stück kostenlos ein, nicht während eines Umsetzens (BP-021.37).
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if(Tool==HouseTool&&(k.CtrlPressed&&k.Keycode is Key.Z or Key.Y||k.Keycode==Key.Enter)){  // ↳ Hausbau: Strg + Z, Strg + Y und Enter wirken auf den Entwurf.
             if(!pressWorld){if(k.Keycode==Key.Enter)ConfirmHouse();else if(k.Keycode==Key.Z)UndoHouse();else RedoHouse();}  // ↳ Nicht mitten im Zug.
@@ -780,7 +782,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             case Key.F1:Ui.Explain();break;  // ↳ Behandelt den Wert Key.F1
             case Key.Space:Paused=!Paused;break;  // ↳ Behandelt den Wert Key.Space
             case Key.R:  // ↳ Behandelt den Wert Key.R
-                if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
+                if(Tool==HouseTool&&HouseFurnish)TurnFurnish();  // ↳ Beim Einrichten dreht R das Stück am Zeiger oder das gewählte Stück.
+                else if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
                 else if(StraightPath&&PrecisePath)TurnLane();  // ↳ Dreht eine frei gesetzte Gerade um die Mitte des Entwurfs.
                 else if(InkBed&&ActivePhase() is {} ink)ShiftPlan(ink.Anchor,1);  // ↳ Die Vorlage dreht sich samt Aussparungen.
                 else if(SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);  // ↳ Prüft die Bedingung (SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);
@@ -799,7 +802,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.PlanningSeed){pressWorld=false;Drag=null;return;}  // ↳ Auch ein vor dem Öffnen begonnener Weltgriff darf nicht zur Saat werden.
             if(Tool==HouseTool){  // ↳ Hausbau: Loslassen führt den Schritt aus, über einem Fenster verfällt der Zug.
                 bool held=pressWorld;pressWorld=false;Drag=null;  // ↳ Nur ein Druck auf der Karte zählt.
-                if(held&&!Ui.Covered(m.Position))HouseRelease(m.Position);else CancelHouseDrag();  // ↳ Schritt oder Abbruch.
+                if(held&&!Ui.Covered(m.Position))HouseRelease(m.Position,m.ShiftPressed);else CancelHouseDrag();  // ↳ Schritt oder Abbruch, Umschalt behält beim Einrichten das Stück in der Hand.
                 return;  // ↳ Keine weitere Werkzeugaktion.
             }  // ↳ Ende des Hausbaus.
             if(Ui.PickingCare&&pressWorld){  // ↳ Der Entwurf bleibt von den Direktwerkzeugen getrennt.
@@ -835,7 +838,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
                 if(GardenMove!=null){BackToPiece();return;}  // ↳ Rechtsklick verwirft nur den noch offenen Standort.
-                if(Tool==HouseTool&&CancelHouseDrag())return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab.
+                if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab oder legt das Stück ab.
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
                 if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Rechtsklick verwirft den Vorschlag ohne Gespräch oder Weltauftrag.
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
