@@ -76,7 +76,8 @@ public static class LivingTests  // ↳ Bündelt die Proben des Wohnens.
         Check(Missing(p.WithoutItem(Fridge),RoomUse.Cook)=="Es fehlt ein Kühlschrank oder Vorratsschrank für die Zutaten."&&p.WithoutItem(Fridge).Kitchen==null,"Ohne Kühlschrank");  // ↳ Ohne Zutaten kein Kochen.
         Check(Missing(p.WithoutItem(Counter),RoomUse.Cook)=="Es fehlt eine Arbeitsfläche: Unterschrank, Schubladenschrank oder Kochinsel.","Ohne Arbeitsfläche");  // ↳ Zum Vorbereiten.
         Check(Missing(p.WithoutItem(Stove),RoomUse.Cook)=="Es fehlt ein Herd: Elektroherd mit Strom oder Holzherd mit Abzug durch die Außenwand.","Ohne Herd");  // ↳ Mit Anschluss.
-        Check(Missing(p.WithoutItem(Sink),RoomUse.Cook)=="Es fehlt eine Spüle mit Wasser an der Rückwand."&&p.WithoutItem(Sink).Tap?.Id==2,"Ohne Spüle trinkt man am Waschbecken");  // ↳ Wasser aus der Wand.
+        Check(Missing(p.WithoutItem(Sink),RoomUse.Cook)=="Es fehlt eine Spüle mit Wasser an der Rückwand."&&p.WithoutItem(Sink).Tap?.Id==2&&p.WithoutItem(Sink).PlaceFor("read")!=null,  // ↳ Wasser aus der Wand, getrunken wird am Waschbecken.
+            "Ohne Spüle trinkt man am Waschbecken und liest weiter");  // ↳ Nur das Kochen ist gesperrt, der Leseplatz bleibt bereit.
         Check(Missing(p.WithoutItem(Chair),RoomUse.Dine)=="Am Esstisch fehlt ein erreichbarer Stuhl."&&p.WithoutItem(Chair).DiningSeat==null,"Ohne Stuhl");  // ↳ Essen im Sitzen.
         var noBooks=p.WithoutItem(Books);  // ↳ Sessel ohne Bücher.
         Check(Missing(noBooks,RoomUse.Read)=="Zum Lesen fehlt ein erreichbares Bücherregal im Haus."&&noBooks.PlaceFor("read")==null&&noBooks.Fixture(PieceRole.Lounge)?.Id==Armchair,"Ohne Bücherregal");  // ↳ Das Buch kommt aus dem Regal.

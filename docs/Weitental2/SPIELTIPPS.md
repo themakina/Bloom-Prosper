@@ -9,7 +9,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Wer ist wann wo im Dorf in Entwicklung](#wer-ist-wann-wo-im-dorf) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühnerrassen in Entwicklung](#welche-hühnerrasse-passt-zu-deinem-stall) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Schaf- und Ziegenrassen in Entwicklung](#welche-schaf--oder-ziegenrasse-passt-zu-deinem-offenstall) · [Rinder in Entwicklung](#wie-halte-ich-rinder) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
-| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Haus einrichten](#wie-richte-ich-mein-haus-ein) · [Gelände](#gelände-verändern) |
+| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Haus einrichten](#wie-richte-ich-mein-haus-ein) · [Im Haus wohnen](#wie-wohne-ich-im-eigenen-haus) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Nachbardörfer in Entwicklung](#wie-verkaufe-ich-in-nachbardörfern) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
@@ -1482,7 +1482,43 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 >
 > **Was kostet das Einrichten?** · Jedes neue Stück kostet seinen Katalogpreis, vom Kräutertopf für 2 € bis zum Klavier für 150 €. Umfärben kostet so viel wie ein neues Stück. Umstellen, Drehen, Einlagern und Umbenennen kosten nichts. Unten im Fenster steht, wie viele Stücke neu, umgestellt, eingelagert und verkauft sind und was der Verkauf bringt. **Einrichten** bucht den Betrag unter **Hofausbau** und den Verkauf als Einnahme **Möbelverkauf**, und die Möbel stehen sofort. Unter **J → Betrieb → Anlagen** stehen sie als **Einrichtung** neben dem Eigenheim und verlieren über acht Spieljahre an Wert. Änderst du zugleich Wände oder Beläge, heißt die Schaltfläche **Umbauen** und bucht beides in einem Zug. Steht gerade jemand auf dem Platz eines neuen Möbels, wartest du einen Augenblick. Baust du das Eigenheim ab, kauft der Möbelhandel alle Möbel samt Lager zum halben Preis zurück.
 >
-> Solange deine Figur im Eigenheim steht, hebt die Ansicht Dach und Decke ab, damit du hineinsiehst. Der Katalog nennt bei Lampen und Geräten Strom, Licht zum Einschalten gibt es noch nicht. Das Wohnen im Eigenheim folgt in den nächsten Stufen, siehe [Wie baue ich mein eigenes Haus?](../../ROADMAP.md#wie-baue-ich-mein-eigenes-haus) in der Roadmap.
+> Solange deine Figur im Eigenheim steht, hebt die Ansicht Dach und Decke ab, damit du hineinsiehst. Der Katalog nennt bei Lampen und Geräten Strom, Licht zum Einschalten gibt es noch nicht. Wie du einziehst und deine Räume nutzt, steht unter [Wie wohne ich im eigenen Haus?](#wie-wohne-ich-im-eigenen-haus).
+
+## Wie wohne ich im eigenen Haus?
+
+> **In Entwicklung auf main** · Das Wohnen im Eigenheim fehlt in Windows 1.6.0.0 noch.
+>
+> Sobald dein [Eigenheim](#wie-baue-ich-ein-eigenes-haus) steht und [eingerichtet](#wie-richte-ich-mein-haus-ein) ist, klickst du es an und wählst **Wohnen**. Im Hausbau führt der Reiter **Wohnen** neben **Bauen** und **Einrichten** dorthin, ebenso die Hofsuche nach „Wohnen“.
+>
+> **Einziehen** · Mit **Hier wohnen** ziehst du ein. Dafür braucht das Haus ein Bett mit einem freien Platz daneben, sonst nennt die Schaltfläche, was fehlt. Der Umzug kostet nichts. Ab jetzt schläfst du im Eigenheim: **Ausruhen** schickt deine Figur ins Bett, und dort beginnt der Morgen. Dein Landhaus bleibt Hauslager und Verkaufsort. **Ins Landhaus ziehen** bringt dich jederzeit zurück, Haus und Möbel bleiben stehen.
+>
+> **Was kann ich im Haus tun?** · Unter **Im Haus** stehen sechs Handgriffe. Dieselben findest du per Rechtsklick auf dein Eigenheim.
+>
+> | Handgriff | Was du brauchst | Wirkung |
+> | --- | --- | --- |
+> | **Kochen** | Herd, Spüle, Kühlschrank oder Vorratsschrank und eine Arbeitsfläche in einem Raum | Wie die Mahlzeit am Landhaus für 3 € Zutaten, danach isst du 15 Minuten am Esstisch, wenn ein Stuhl daran steht |
+> | **Trinken** | Spüle oder Waschbecken | Leitungswasser, das Wasser im Brunnen bleibt für den Garten |
+> | **Lesen** | Sessel oder Sofa und ein Bücherregal im Haus | Müdigkeit −10 % in 30 Minuten |
+> | **Duschen** | Dusche | Müdigkeit −6 % in 15 Minuten |
+> | **Baden** | Badewanne | Müdigkeit −16 % in 40 Minuten |
+> | **Wäsche** | Waschmaschine | Die Arbeitsspuren deiner Kleidung verschwinden in 10 Minuten |
+>
+> In einem gemütlichen Raum und auf einem guten Stück erholst du dich mehr. Fehlt ein Stück, nennt die Schaltfläche, was du aufstellen sollst. Die Mahlzeit am Landhaus und das Trinken am Brunnen kannst du weiter wählen.
+>
+> **Wozu dienen meine Räume?** · Jeder Raum bekommt seine Nutzung aus dem, was darin steht und von der Haustür aus erreichbar ist. Mit Bett wird er zum Schlafzimmer, mit Herd zur Küche, mit Dusche oder Wanne zum Bad und mit Sessel und Bücherregal zum Wohnzimmer. Ein Raum kann mehreres zugleich sein, etwa eine Wohnküche. Klicke einen Raum in der Liste oder auf dem Hof an. Die Raumkarte nennt jede Nutzung mit dem Stück, das sie trägt, oder was noch fehlt, etwa „Es fehlt eine Spüle mit Wasser an der Rückwand.“ Gesperrte Nutzungen stehen in Koralle.
+>
+> **Wie wird ein Raum gemütlich?** · Jeder Raum hat eine Wirkung von **trist** über **karg**, **schlicht**, **wohnlich** und **gemütlich** bis **prächtig**. Sie zählt beim Schlafen und bei jeder Pause im Haus, von 12 % weniger bis 18 % mehr Erholung. Punkte gibt es für:
+>
+> - **Größe** · Unter 6 m² ist ein Raum eng, ab 12 m² geräumig und ab 20 m² weit.
+> - **Licht** · Ohne Fenster ist er dunkel. Ein Fenster je 8 m² macht ihn hell, eines je 4 m² sehr hell.
+> - **Beläge** · Fliesen heben, Estrich senkt. Farbputz, Tapete oder Holz an den Wänden heben ebenfalls.
+> - **Wohnschmuck** · Teppich, Pflanze, Bild und Leuchte zählen je einen Punkt, zusammen höchstens drei.
+>
+> Dazu kommt der Komfort des Stücks. Ab 35 € ist ein Bett oder Sessel gut, ab 60 € edel, und Ohrensessel, Schaukelstuhl und Chaiselongue zählen zum Lesen noch mehr. Ein Doppelbett in einem schlichten Schlafzimmer bringt so 8 % mehr Erholung, mit Tapete, Fell, Hängepflanze, Hängelampe und Bild sind es 20 %. Die Raumkarte zeigt die Punkte und unter **Heben**, was noch fehlt. Das Ruhefenster nennt dein Bett, den Weg dorthin und die Wirkung der Nacht.
+>
+> Solange du im Eigenheim wohnst, baust du es nur so um, dass ein Bett erreichbar bleibt, und abbauen kannst du es erst nach dem Umzug ins Landhaus. Kochen aus eigener Ernte, Musik, Handwerk, Körperpflege und Besuch folgen in den nächsten Stufen, siehe [Wie baue ich mein eigenes Haus?](../../ROADMAP.md#wie-baue-ich-mein-eigenes-haus) in der Roadmap.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Gelände verändern
 

@@ -1471,6 +1471,9 @@ einrichtenspiel31|Tal/FurnishTool.cs|Tal/FurnishChecks.cs|Einrichtungsspiel|OK E
 eigenheimlager31|TalCore/HousePlan.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK MÖBELLAGER IM EIGENHEIM ·|Storage
 dachformen31|TalCore/HouseRoof.cs|TalTests/RoofTests.cs|Hausbaukern|OK DACHFORMEN ·|Run
 dachformenspiel31|Tal/HouseTool.cs|Tal/RoofChecks.cs|Hausbauspiel|OK DACHFORMEN IM SPIEL ·|RoofChecks
+wohnen31|TalCore/HomeLife.cs|TalTests/LivingTests.cs|Wohnkern|OK WOHNEN ·|Run
+wohnenschutz|TalCore/HomeLife.cs|TalTests/PriceGuard.cs|Wohnkern|OK WOHNEN IM PREISSCHUTZ ·|Check
+wohnenspiel31|Tal/LivingTool.cs|Tal/LivingChecks.cs|Wohnspiel|OK WOHNEN IM SPIEL ·|LivingChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
