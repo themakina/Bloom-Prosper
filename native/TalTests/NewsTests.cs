@@ -56,7 +56,7 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         var (told,share)=Situations();  // ↳ Auswahl und Anteil der Wetterlagen
         string harvest=Harvest();  // ↳ Erntezeile nach einer echten Ernte
         var paper=Paper(harvest);  // ↳ Platz im Talboten auf einem neuen Hof
-        Console.WriteLine($"OK DORFNACHRICHTEN · {rows} Nachrichten an {NewsBook.Places.Length} Orten, neue bis ins {NewsBook.LastYear}. Jahr, je Jahreszeit und Jahr mindestens {fewest} ohne Wetter und keine Wiederholung "+  // ↳ Marker der Kernprobe, mit dem letzten Jahr neuer Nachrichten
+        Console.WriteLine($"OK DORFNACHRICHTEN · {rows} Nachrichten an {NewsBook.Places.Length} Orten, an jedem Ort neue bis ins {NewsBook.LastYear}. Jahr, je Jahreszeit und Jahr mindestens {fewest} ohne Wetter und keine Wiederholung "+  // ↳ Marker der Kernprobe, mit dem letzten Jahr neuer Nachrichten an jedem Ort
             $"in einer Jahreszeit, jede Zeile erreichbar, an {paper.Shown} von {paper.Days} Tagen im Talboten ohne verdrängte Meldung, erste: „{paper.First}“, "+  // ↳ Mit Belegen aus dem Lauf
             "gleich nach dem Laden, ohne Zufallszug und Buchung");  // ↳ Ende des Markers
         Console.WriteLine($"OK DORFNACHRICHTEN ZUR WETTERLAGE · {told} Nachrichten zu {NewsBook.Situations.Length} Wetterlagen, an {share} % der Tage einer Lage, "+  // ↳ Marker der Wetterlagen (BP-087.02)
@@ -71,6 +71,8 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         var all=NewsBook.All;  // ↳ Geprüfte Tabelle
         Check(all.Count>=150,$"zu wenige Nachrichten: {all.Count}");  // ↳ Mindestumfang des Pakets
         foreach(string place in NewsBook.Places)Check(all.Count(r=>r.Place==place)>=8,"zu wenige Nachrichten für "+place);  // ↳ Jeder Ort erzählt in jeder Jahreszeit
+        foreach(string place in NewsBook.Places)for(int year=1;year<=NewsBook.LastYear;year++)for(int season=0;season<4;season++)  // ↳ Jeder Ort in jedem Jahr mit neuen Sätzen und jeder Jahreszeit
+            Check(all.Any(r=>r.Place==place&&r.Weather=="*"&&r.From==year&&r.Seasons.Contains(season)),$"keine eigene Nachricht für {place} im Jahr {year}, Jahreszeit {season}");  // ↳ Sonst erzählt ein Ort wie der Talbach nach dem ersten Jahr nur Bekanntes
         foreach(var r in all){  // ↳ Jede Zeile
             string? why=Forbidden(r.Text);Check(why==null,why+": "+r.Text);  // ↳ Keine Namen, Feste, Bauten, gesperrten Wörter oder Zahlen
             Check(r.Line==r.Place+" · "+r.Text&&!r.Text.StartsWith(r.Place,StringComparison.Ordinal),"Ort doppelt: "+r.Text);  // ↳ Der Ort steht nur im Kopf
