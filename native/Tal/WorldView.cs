@@ -623,7 +623,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf und nicht auf dem Streifzug im Umland (BP-093.01), niemand im Haus.
-            person.Place(this,person.WorkPosition(v,a));  // ↳ Ruft person.Place auf
+            person.Place(this,person.BesideSmallBed(v,a,person.WorkPosition(v,a),Eye.GlobalPosition,paused?0:dt,Ego&&a==v.Player));  // ↳ Ort aus dem Kern, ohne Auftrag auf einem kleinen Beet am Rand. Die Ego-Ansicht bleibt an der Zelle (BP-136.07).
             var companion=v.Companion(a);  // ↳ Initialisiert companion mit v.Companion(a)
             // A household in the garden centre looks at its rack, at the till or at the customer ahead.
             var guest=a.Id>=2?v.GuestOf(a.Id):null;  // ↳ Initialisiert guest mit je nach a.Id>=2 entweder v.GuestOf(a.Id) oder null
@@ -651,6 +651,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;  // ↳ Sonst gilt die Bedingung a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b
             else if(companion!=null)direction=Locate(companion)-Locate(a);  // ↳ Sonst gilt die Bedingung companion!=null
             else if(Ego&&a==v.Player&&a.Jobs.Count==0)direction=EgoFacing;  // ↳ In der Ego-Ansicht dreht sich die stehende Figur mit dem Blick, Hände bleiben vor dem Auge (BP-100.05).
+            else if(person.BedHeading.LengthSquared()>1e-8f)direction=person.BedHeading;  // ↳ Beim Schritt vom kleinen Beet blickt die Figur in Schrittrichtung (BP-136.07).
+            else if(person.BedLook.LengthSquared()>.04f)direction=person.BedLook;  // ↳ Am Rand des kleinen Beets schaut die Figur auf seine Mitte (BP-136.07).
             person.Prepare(v,a,direction,dt,paused);  // ↳ Ruft person.Prepare auf
             string pose=companion!=null?"greet":a.Action switch {  // ↳ Initialisiert pose mit je nach companion!=null entweder "greet" oder a.Action switch {…
                 "aisle" when a.Jobs[0] is {} visit&&v.By(visit.Id) is {} house=>Math.Abs(a.Work-Valley.AisleDistance(house,visit.Units))>1e-6?"walk":"idle",  // ↳ Der Wegzähler treibt die Schritte an. Am gewählten Punkt ruhen die Füße.
@@ -666,6 +668,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             var incoming=mine?v.InBasket:null;  // ↳ Initialisiert incoming mit je nach mine entweder v.InBasket oder null
             var order=v.PendingPurchase;  // ↳ Initialisiert order mit v.PendingPurchase
             bool carrying=order is {OnBoard:>0}&&order.Carrier==a.Id;  // ↳ Initialisiert carrying mit order is {OnBoard:>0}&&order.Carrier==a.Id
+            if(pose=="idle"&&person.BedHeading.LengthSquared()>1e-8f)pose="walk";  // ↳ Den Schritt an den Rand des kleinen Beets geht die Figur, mit Last trägt sie (BP-136.07).
             if(carrying&&pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls carrying&&pose=="walk"
             if(carrying&&pose=="idle")pose="holding";  // ↳ Setzt pose auf "holding", falls carrying&&pose=="idle"
             if(pose=="return")pose="deliver";  // ↳ Setzt pose auf "deliver", falls pose=="return"
