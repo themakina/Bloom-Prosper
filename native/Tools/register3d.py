@@ -2057,6 +2057,11 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
                 Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit, Hilfestreifen unter der Karte und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Hilfestreifen unter der Landkarte.
                 Mischspiel="Kreis in zwei Halbkreise teilen, Flächen, ein Außenrand, Radieschen und Schnittlauch, laden, getrennt räumen und vereinen, Mischkultur als Seitenfenster mit Kopfleiste und Vorschau genau auf dem Beet in Grundgröße, vergrößert und links angedockt im Linux-Client ohne Bildausgabe")  # ↳ Mischkultur als Seitenfenster.
 
+# BP-105.05: Seitenfenster melden Umrisse auf dem Boden an, Regel „Weltmarke im Fenster“, zuerst die Teilfläche im Saatplan. Hinweisband neben links angedocktem Fenster.
+PROBE_TYPES.update(Saatflaechenspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+LOG.update(Saatflaechenspiel="Fensteroptik13-Linux")  # ↳ Bindet die Probe an den Lauf von Paket 13.
+EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets in Grundgröße, vergrößert und links angedockt genau auf dem Beet, Regel „Weltmarke im Fenster“ ohne Befund, links angedockt Hinweisband und Navigation ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt den Nachweis.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

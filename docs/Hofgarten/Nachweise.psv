@@ -681,6 +681,7 @@ termine9|TalCore/Deals.cs|TalTests/DealTests.cs|Hofkern|OK LIEFERVERTRAG ·|Dead
 termineui9|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Hofspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
 saatplan9|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Hofkern|OK SAATWIEDEREINSTIEG ·|ResumeSowing
 saatui9|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofspiel|OK SAATPLAN 3D ·|SeedReturnChecks
+saatflaeche31|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatflaechenspiel|OK TEILFLÄCHE IM SAATPLAN ·|SeedReturnChecks
 ernte9|TalCore/Hauling.cs|TalTests/LotChecks.cs|Hofkern|OK BEETVERKAUF ·|SaleAcrossBeds
 ernteui9|Tal/Windows.cs|Tal/QualityChecks.cs|Hofspiel|OK BEETWAHL ·|BedSaleChecks
 pinsel9|Tal/StartGuide.cs|Tal/StartChecks.cs|Hofspiel|OK PINSEL LERNWEG 3D ·|BrushGuideChecks

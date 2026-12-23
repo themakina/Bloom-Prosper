@@ -2336,6 +2336,8 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 > **In Entwicklung auf main · Lange Zeilen ganz lesen** · Passt eine Zeile nicht in ihr Fenster, steht sie in zwei Zeilen oder endet am letzten ganzen Satz. Halte den Zeiger darauf, dann zeigt die Kurzinfo den vollen Text. Lange Warenlisten nennen die ersten Namen und zählen den Rest, etwa „und 7 weitere“.
 
+> **In Entwicklung auf main · Links angedockte Fenster** · In 1.6.0.0 liegt das Hinweisband neben einem links angedockten Seitenfenster über **Hof** in der Navigation. Der Saatplan eines geteilten Beets zeigt die gewählte Teilfläche im vergrößerten oder links angedockten Fenster an falscher Stelle. Ab der nächsten Ausgabe beginnt das Hinweisband hinter der Navigation, und die Teilfläche liegt in jeder Fensterlage auf dem Beet.
+
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
 ### Tasten ansehen und ändern

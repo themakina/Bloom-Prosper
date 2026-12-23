@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 709 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14401 |
+| Roslyn-Einträge | 4231 | 14404 |
 | Eigene Unterfunktions-IDs | 168 | 784 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10310, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10313, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1383 | 131 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1386 | 131 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2565 | 171 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Umrisse aus Seitenfenstern und Hinweisband neben der Navigation](https://github.com/themakina/Bloom-Prosper/blob/d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7/docs/Weitental2/Tests31/Fensteroptik13-Linux.txt) · [Spielcode db1ede4c2c7c](https://github.com/themakina/Bloom-Prosper/commit/db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2). Die Teilfläche im Saatplan eines geteilten Beets liegt auch im vergrößerten oder links angedockten Fenster auf dem Beet und unter dem Fenster. Die Regel „Weltmarke im Fenster“ meldet Umrisse, die ein Seitenfenster selbst zeichnet. Neben einem links angedockten Seitenfenster beginnt das Hinweisband hinter der Navigation statt über „Hof“. Schilder und Linien, die direkt mit Bildpunkten zeichnen, prüft die Regel nicht. Windows und persönliche Abnahme stehen aus.
 - [Landkarte, Mischkultur und Versalzeilen](https://github.com/themakina/Bloom-Prosper/blob/ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0/docs/Weitental2/Tests31/Fensteroptik12-Linux.txt) · [Spielcode ea61a4e0fb4e](https://github.com/themakina/Bloom-Prosper/commit/ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309). Unter der Landkarte steht der Hilfestreifen der großen Fenster statt des Hinweisbands über dem Kopf. Die Mischkultur ist ein Seitenfenster mit Leisten, ihre Vorschau liegt unter dem Fenster genau auf dem Beet. Versalzeilen behalten Einheitenzeichen wie „m²“. Der Saatplan eines geteilten Beets zeichnet seinen Umriss noch aus dem Seitenfenster. Windows und persönliche Abnahme stehen aus.
 - [Festformen der Jahreszeitenfeste](https://github.com/themakina/Bloom-Prosper/blob/0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104/docs/Weitental2/Tests31/Sammlung23-Linux.txt) · [Spielcode ef89aecf4d7c](https://github.com/themakina/Bloom-Prosper/commit/ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55). Großes Frühlingsfest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, Dank bei 30 Stück, Ausblick und Anlass im Dorfkalender, im Linux-Kern und im Linux-Client ohne Bildausgabe. Die Schwelle wächst nicht mit dem Hof. Windows und persönliche Abnahme offen.
 - [Anlässe der Anfragen](https://github.com/themakina/Bloom-Prosper/blob/0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104/docs/Weitental2/Tests31/Sammlung23-Linux.txt) · [Spielcode ef89aecf4d7c](https://github.com/themakina/Bloom-Prosper/commit/ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55). 167 Anlässe nach Ware, Jahreszeit und Spieljahr, Wahl genau nach Gewicht ohne Zufallszug und Buchung, Jahreszeit vom Ausgabetag, Anzeige im Dorfhandel und im Talboten. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
