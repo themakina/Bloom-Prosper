@@ -2889,44 +2889,132 @@
           "results": "388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534",
+      "results": "869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17",
+      "supplement": [
+        "Bedienung-Ego-Zoom-Linux.txt",
+        "Fensteroptik14-Linux.txt",
+        "Fensteroptik14-S29-Linux.txt",
+        "Schieferflechten-Linux.txt",
+        "Schieferflechten-S28-Linux.txt",
+        "Sammlung31-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Ego-Zoom-Linux.txt": {
+          "platform": "Linux",
+          "code": "d940614345bf62c17faeeea64a66ce0d705a6220d64b3a5c9e34f443c622c40c",
+          "results": "1f5bcb3a8997996cf2ed640c63724a2aa6b42b4fc5a055333bb94bfd8b64a938"
+        },
+        "Fensteroptik14-Linux.txt": {
+          "platform": "Linux",
+          "code": "232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972",
+          "results": "4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f"
+        },
+        "Fensteroptik14-S29-Linux.txt": {
+          "platform": "Linux",
+          "code": "2769b8df49ee96fb30f1f368ccb7cc84d5174528e40717ab0efb2bf07083f528",
+          "results": "20f71818ed14c2b92ed0aab89278e3684dfbe9520552eb41485d363a22f766bf"
+        },
+        "Schieferflechten-Linux.txt": {
+          "platform": "Linux",
+          "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
+          "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e"
+        },
+        "Schieferflechten-S28-Linux.txt": {
+          "platform": "Linux",
+          "code": "0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a",
+          "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534",
-  "results": "869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17",
+  "code": "8da08c64757f67f49ad28041ab36bf5fb946c4e5822e64cbf0f2d130d9f6c336",
+  "results": "3f0f40cc019c90469b912bc93fb379aa7e20811b67ea59b6968851d2d2afb0ab",
   "supplement": [
-    "Bedienung-Ego-Zoom-Linux.txt",
-    "Fensteroptik14-Linux.txt",
-    "Fensteroptik14-S29-Linux.txt",
-    "Schieferflechten-Linux.txt",
-    "Schieferflechten-S28-Linux.txt",
-    "Sammlung31-Linux.txt"
+    "Aussenflaechen-Linux.txt",
+    "Dorfbewohner-S30-Linux.txt",
+    "Dorfprojekte-Linux.txt",
+    "Dorfprojekte-Sammlung25-Linux.txt",
+    "Dorfprojekte-Sammlung27-Linux.txt",
+    "Fischarten-Linux.txt",
+    "Fischarten-Sammlung29-Linux.txt",
+    "Fischarten-Sammlung30-Linux.txt",
+    "Jahresvergleich-Linux.txt",
+    "Jahresvergleich-S30-Linux.txt",
+    "Klarglas-Linux.txt",
+    "Stimme-Plaudern-Linux.txt",
+    "Vierter-Bogen-Linux.txt",
+    "Sammlung32-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Ego-Zoom-Linux.txt": {
+    "Aussenflaechen-Linux.txt": {
       "platform": "Linux",
-      "code": "d940614345bf62c17faeeea64a66ce0d705a6220d64b3a5c9e34f443c622c40c",
-      "results": "1f5bcb3a8997996cf2ed640c63724a2aa6b42b4fc5a055333bb94bfd8b64a938"
+      "code": "9332a4be084eafe551818d0db6fa4837cc79fa71a4d6ec8ab9d86b0c8cedf102",
+      "results": "457c2b747001f896cc74248fcca46140bde729e44a0ae4c1517aa12ab2ae85c7"
     },
-    "Fensteroptik14-Linux.txt": {
+    "Dorfbewohner-S30-Linux.txt": {
       "platform": "Linux",
-      "code": "232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972",
-      "results": "4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f"
+      "code": "f18f1e31bd9d6e72ee1e66a8a8c3ec773d701749c376438fac15a5bc40a565c9",
+      "results": "4afb939928e9ae18fcf3b7949310d338e8573a7af7e59935fcd74b16f45a3de5"
     },
-    "Fensteroptik14-S29-Linux.txt": {
+    "Dorfprojekte-Linux.txt": {
       "platform": "Linux",
-      "code": "2769b8df49ee96fb30f1f368ccb7cc84d5174528e40717ab0efb2bf07083f528",
-      "results": "20f71818ed14c2b92ed0aab89278e3684dfbe9520552eb41485d363a22f766bf"
+      "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
+      "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4"
     },
-    "Schieferflechten-Linux.txt": {
+    "Dorfprojekte-Sammlung25-Linux.txt": {
       "platform": "Linux",
-      "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
-      "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e"
+      "code": "807e6989951f1637cc456091a5f151d6aa59191504e35fd95bf2563e3421c7ad",
+      "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
     },
-    "Schieferflechten-S28-Linux.txt": {
+    "Dorfprojekte-Sammlung27-Linux.txt": {
       "platform": "Linux",
-      "code": "0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a",
-      "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862"
+      "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
+      "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5"
+    },
+    "Fischarten-Linux.txt": {
+      "platform": "Linux",
+      "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
+      "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e"
+    },
+    "Fischarten-Sammlung29-Linux.txt": {
+      "platform": "Linux",
+      "code": "6441ed127d34af4461b8a1d8462568ff330d299e4e727be02ff464bb0a54a54d",
+      "results": "e7d4a93375d13d270d583808afd178e3161e769d8597f36caebe5618e36f6c57"
+    },
+    "Fischarten-Sammlung30-Linux.txt": {
+      "platform": "Linux",
+      "code": "2f578a1cb2a8249b7c6aec58fe15b693d6940fd1b11425199fe15b2e0fa82146",
+      "results": "0b7a7afd41e9df376f81258693407aa474a789e0e476beb3c1d81c8b8c828e77"
+    },
+    "Jahresvergleich-Linux.txt": {
+      "platform": "Linux",
+      "code": "312eed02cc0f44e6d5e86a10c643c65846b8bc383eaaacbe1e68f74f07eb2bf6",
+      "results": "8f4bb186374c9c294fd6759b0fc4a5b54377bb231b4f47d9b67908869e930fc5"
+    },
+    "Jahresvergleich-S30-Linux.txt": {
+      "platform": "Linux",
+      "code": "810aea953137de6361088f1b629a2903802fa601289e208a09aa53b202deb41c",
+      "results": "e35f9db3667f7d4d0f1af6fd3b25d0516080e0ae087c743ca1a2e19de3715ca0"
+    },
+    "Klarglas-Linux.txt": {
+      "platform": "Linux",
+      "code": "5e7521db46c7efbdd1d10bdfb66bcfc7df7cd84a3b462d35640aa8276839e1a0",
+      "results": "d649f124f8912468b7026d76099b66544a75fed17483179145fb64d0498311e8"
+    },
+    "Stimme-Plaudern-Linux.txt": {
+      "platform": "Linux",
+      "code": "da07e4c0cac007e2a48db3308ed62b670dcc1064ac6d1b5f370d7dfab2850602",
+      "results": "56aff0b9b2f8e8dbec95cbab472db9aeb9bea465f9fcb6b324a5f324eb7a8e52"
+    },
+    "Vierter-Bogen-Linux.txt": {
+      "platform": "Linux",
+      "code": "e8769fd3ec22ca1a290afc989df6f5abb98c0280163ab570e68efd7932016eb3",
+      "results": "eaba720b1334b824ecc8c1c5e15504f3e0436371d0e4549e8ebfed9603e0167e"
     }
   }
 }
