@@ -81,6 +81,7 @@ if(args is ["--dorfnachrichten"]){NewsTests.Run();return;}  // ↳ Kurzlauf der 
 if(args is ["--lieferechos"]){EchoTests.Run();return;}  // ↳ Kurzlauf der Echos der Lieferungen im Talboten (BP-087.03)
 if(args is ["--dorfkalender"]){CalendarTests.Run();return;}  // ↳ Kurzlauf von Anlass und Festprogramm im Dorfkalender (BP-088.08)
 if(args is ["--mitbewerber"]){EntrantTests.Run();return;}  // ↳ Kurzlauf der Mitbewerber und Sonderpreise der Dorfschau (BP-094.21)
+if(args is ["--warnungen"]){WarningTests.Run();return;}  // ↳ Kurzlauf der wechselnden Einleitungen der Warnungen (BP-137.02)
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args is ["--meisterbrief"]){StoryTests.MasterRun();return;}  // ↳ Kurzlauf des Meisterbriefs mit Regeln, drei Jahren nach Frist und Schutz (BP-094.15).
 if(args is ["--meisterbrief-messung",var masterWorlds,var masterDays]){StoryTests.MeasureMaster(int.Parse(masterWorlds),int.Parse(masterDays));return;}  // ↳ Misst den Meisterbrief auf durchgehend gespielten Höfen (BP-094.15).
@@ -203,6 +204,7 @@ RequestTests.Run();  // ↳ Ruft RequestTests.Run auf
 OccasionTests.Run();  // ↳ Anlässe der Anfragen nach den Anfragen selbst (BP-065.30).
 ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
 WetTests.Run();  // ↳ Ruft WetTests.Run auf
+WarningTests.Run();  // ↳ Wechselnde Einleitungen nach den Wetterketten, deren Hofpost sie mitprägen (BP-137.02)
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
 TreeRestTests.Run();  // ↳ Winterruhe und Austrieb der Obstbäume (BP-103.04).
 WindfallTests.Run();  // ↳ Fallobst auflesen und sichten (BP-034.13).

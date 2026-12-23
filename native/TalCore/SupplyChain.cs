@@ -166,7 +166,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(gap.From==F.Day+2)return $"Lieferengpass von Tag {gap.From} bis Tag {gap.Until} · {gap.Supplier.The} ({range}) liefert dann nicht. Was im Regal steht, bleibt zu kaufen.";  // ↳ Liefert $"Lieferengpass von Tag {gap.From} bis Tag…, falls gap.From==F.Day+2
             if(gap.From==F.Day)return $"Lieferengpass bis Tag {gap.Until} · {gap.Supplier.The} ({range}) liefert nicht. Was im Regal steht, bleibt zu kaufen.";  // ↳ Liefert $"Lieferengpass bis Tag {gap.Until} · {gap…, falls gap.From==F.Day
         }  // ↳ Ende von Bedingung ShortageAhead is {} gap
-        if(F.Weather=="snow"&&OnTheRoad.Count>0)return "Schnee · Die Lieferwagen kommen heute nicht ins Tal. Nachschub für den Fachmarkt frühestens morgen früh.";  // ↳ Liefert "Schnee · Die Lieferwagen kommen heute…, falls F.Weather=="snow"&&OnTheRoad.Count>0
+        if(F.Weather=="snow"&&OnTheRoad.Count>0)return WarningText("lieferwagen");  // ↳ Schnee hält die Lieferwagen auf: Kopf und Nachschub wie bisher, die Einleitung wechselt (BP-137.02)
         return null;  // ↳ Liefert null
     }  // ↳ Ende von SupplyNews
 
