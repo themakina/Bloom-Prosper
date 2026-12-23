@@ -539,7 +539,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var colours=arrays[(int)Mesh.ArrayType.Color].AsColorArray();var corners=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Farben und Dreiecke.
             float blue=colours.Average(c=>c.B)/colours.Average(c=>c.R);  // ↳ Blau zu Rot über alle Schieferpunkte.
             float course=points[1].DistanceTo(points[0]),width=points[20].DistanceTo(points[0]),top=Luma(colours[1])/Luma(colours[0]);  // ↳ Erste Platte an der Traufe: Länge, Breite, Oberkante zu Unterkante.
-            Must(blue>=1.4f&&course>=.25f&&width>=.3f&&top<=.85f,$"Große blaugraue Platten · Blau/Rot {blue:F2} · {course*100:F0} × {width*100:F0} cm · Oberkante {top:F2}");  // ↳ Vorher 1,2, 22 × 25 cm und 0,99.
+            Must(blue>=1.4f&&course>=.25f&&width>=.3f&&top<=.85f,$"Große blaugraue Platten · Blau/Rot {blue:F2} · {course*100:F0} × {width*100:F0} cm · Oberkante {top:F2}");  // ↳ Mit den alten Platten 1,22, 22 × 25 cm und 0,98.
             float area=0,covered=0;int samples=0,tufted=0;  // ↳ Flächen und Stichproben.
             var groups=new Dictionary<Vector3,(bool Gold,int Lobes)>();  // ↳ Gefundene Gruppen je Zelle.
             const int steps=6;  // ↳ 21 Stichproben je Dreieck.
