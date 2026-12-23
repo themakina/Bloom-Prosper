@@ -2397,6 +2397,27 @@ EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, K�
                 "Verteilung genau nach Gewicht, sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, "
                 "fremde und ältere Belege ohne Echo, ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern")  # ↳ Echos samt neuen Fischen und Kuhmilch.
 
+# BP-088.06: Mitmachen beim Jahreszeitenfest. Je Fest eine Aufgabe aus TalCore/Festbeitraege.psv, Gang zum Festplatz mit
+# Ware aus dem Hoflager, Freundschaft ohne Geld, Festbuch in der Hofchronik und eigenes Fenster. Dorfleben, Hilfe und
+# Fensterhilfe nennen die Aufgabe oder das Fenster mit, darum stehen ihre Arten auf demselben Lauf.
+LOG.update(Mitmachenkern="Mitmachen-Linux", Mitmachenspiel="Mitmachen-Linux", Dorflebenkern="Mitmachen-Linux", Dorflebenspiel="Mitmachen-Linux",  # ↳ Aufgabe, Hofpost am Vorabend, Verweis im Dorfkalender,
+           Fensterhilfespiel="Mitmachen-Linux", Hilfezielspiel="Mitmachen-Linux", Fensteroptikspiel="Mitmachen-Linux")  # ↳ F1 im Fenster und das neue Hilfethema aus demselben Lauf.
+PROBE_TYPES.update(Mitmachenkern="Kern", Mitmachenspiel="Spiel")  # ↳ Trennt Tabelle, Sperren, Buchung und Festbuch im Kern vom Fenster und den Einstiegen im Client.
+EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfplatz, Hofpost am Vorabend, Sperren vor Beginn, ohne Ware, am Rand mit Weg und nach dem Ende, "
+                "Wahl der besten Güte, Speichern und Laden mitten im Gang, Ware wie ein Geschenk ohne Geld, Freundschaft für alle vier Haushalte, Hofchronik, "
+                "kein zweites Mitmachen auch nach dem Laden, Fest ohne Teilnahme ohne Spur, Kürbiswiegen mit Gewicht und Platz, acht abgewiesene Festbücher "
+                "und der Preisschutz mit Vorschau, Gang nach Laden, Buchung erst am Festplatz und drei ungültigen Gängen im Linux-Kern",  # ↳ Umfang von Kernprobe und Preisschutz.
+                Mitmachenspiel="Zeilen aller vier Aufgaben mit der längsten Gabe, Hofpost am Vorabend, Fenster mit Sperrgrund vor dem Fest, leeres Festbuch, Zeigen, F1 und "
+                "Weg zur Freundschaft, Sperre bis 14 Uhr und ohne Ware, Wahl des Kerns vor dem Klick, Gang zum Festplatz mit Ware und Freundschaft ohne Geld, Mitgemacht, "
+                "Festbuch, Dorfkalender, Hofsuche und Hofrat als Einstiege im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Dorfprojekt, Beim Fest mitmachen, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, "
+                "Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und "
+                "Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe",  # ↳ Mit Dorfprojekt und Mitmachen.
+                Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost mit der Festaufgabe am Vorabend, Talbote, Gästetag, "
+                "Haushalte auf eigenen Zellen, Speichern und Laden auf dem Weg zum Platz, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen "
+                "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
+                "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
