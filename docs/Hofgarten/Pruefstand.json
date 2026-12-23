@@ -2397,38 +2397,46 @@
           "results": "cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751",
+      "results": "fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178",
+      "supplement": [
+        "Bedienung-Gamepad-Zurueck-Linux.txt",
+        "Bedienung-Hilfe-Ruecksprung-Linux.txt",
+        "Bedienung-Lernweg-Stopp-Linux.txt",
+        "Bedienung-Tasten-Hilfe-Linux.txt",
+        "Bedienung-Pakete13bis16-S21-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Gamepad-Zurueck-Linux.txt": {
+          "platform": "Linux",
+          "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
+          "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397"
+        },
+        "Bedienung-Hilfe-Ruecksprung-Linux.txt": {
+          "platform": "Linux",
+          "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
+          "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65"
+        },
+        "Bedienung-Lernweg-Stopp-Linux.txt": {
+          "platform": "Linux",
+          "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
+          "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b"
+        },
+        "Bedienung-Tasten-Hilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a",
+          "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751",
-  "results": "fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178",
+  "code": "a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182",
+  "results": "8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589",
   "supplement": [
-    "Bedienung-Gamepad-Zurueck-Linux.txt",
-    "Bedienung-Hilfe-Ruecksprung-Linux.txt",
-    "Bedienung-Lernweg-Stopp-Linux.txt",
-    "Bedienung-Tasten-Hilfe-Linux.txt",
-    "Bedienung-Pakete13bis16-S21-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Gamepad-Zurueck-Linux.txt": {
-      "platform": "Linux",
-      "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
-      "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397"
-    },
-    "Bedienung-Hilfe-Ruecksprung-Linux.txt": {
-      "platform": "Linux",
-      "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
-      "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65"
-    },
-    "Bedienung-Lernweg-Stopp-Linux.txt": {
-      "platform": "Linux",
-      "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
-      "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b"
-    },
-    "Bedienung-Tasten-Hilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a",
-      "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30"
-    }
-  }
+    "Bedienung-Kurzhilfe-Fenster-Linux.txt"
+  ]
 }

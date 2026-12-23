@@ -1984,6 +1984,11 @@ EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Que
 # Hilfe ins offene Ziel und Tastenübersicht mit belegten Tasten in der Hilfe aus einem Lauf. Die Einzelläufe sind parallel.
 LOG.update(Egopad="Bedienung-Pakete13bis16-S21-Linux", Einstiegkern="Bedienung-Pakete13bis16-S21-Linux", Einstiegspiel="Bedienung-Pakete13bis16-S21-Linux", Hilfezielspiel="Bedienung-Pakete13bis16-S21-Linux", Tastenspiel="Bedienung-Pakete13bis16-S21-Linux")  # ↳ Fünf Arten der Pakete 13 bis 16 auf dem Lauf nach Sammlung 21.
 
+# Bedienung, Paket 17: Im offenen Fenster nennen Hinweisband und Kurzhilfe den Schritt dort statt des Wegs dorthin
+# (BP-136.01). Die Hilfeprobe prüft das in neun Fenstern, die Hilfeziele stehen darum auf diesem Lauf.
+LOG.update(Hilfezielspiel="Bedienung-Kurzhilfe-Fenster-Linux")  # ↳ Hilfeziele samt Kurzhilfe im offenen Fenster aus einem Lauf.
+EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in neun offenen Fenstern nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

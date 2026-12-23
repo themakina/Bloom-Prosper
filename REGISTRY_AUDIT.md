@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 700 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14180 |
+| Roslyn-Einträge | 4231 | 14187 |
 | Eigene Unterfunktions-IDs | 168 | 777 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1010, neu 10088, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1010, neu 10095, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1367 | 131 | 123 / 251 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1368 | 131 | 123 / 251 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2513 | 167 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kurzhilfe im offenen Fenster ohne Weg dorthin](https://github.com/themakina/Bloom-Prosper/blob/8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589/docs/Weitental2/Tests31/Bedienung-Kurzhilfe-Fenster-Linux.txt) · [Spielcode a29587d82ae0](https://github.com/themakina/Bloom-Prosper/commit/a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182). Neun Fenster nach dem Sprung aus der Hilfe mit dem Schritt dort statt des Wegs, Möglichkeiten am Hof mit dem Weg, im Kern Weg und Schritte getrennt, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Bedienung Pakete 13 bis 16 auf dem Stand nach Sammlung 21](https://github.com/themakina/Bloom-Prosper/blob/fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178/docs/Weitental2/Tests31/Bedienung-Pakete13bis16-S21-Linux.txt) · [Spielcode 07dc45177449](https://github.com/themakina/Bloom-Prosper/commit/07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751). Gamepad X im Werkzeug, Lernweg nach „Stopp“, Sprung aus der Hilfe ins offene Ziel und belegte Tasten in Hilfe und Hinweisen gemeinsam nach Sammlung 21 im Linux-Kern und Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Hilfe nennt die belegten Tasten](https://github.com/themakina/Bloom-Prosper/blob/474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30/docs/Weitental2/Tests31/Bedienung-Tasten-Hilfe-Linux.txt) · [Spielcode c8b99b099caf](https://github.com/themakina/Bloom-Prosper/commit/c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a). Pos1, Ende und Bild↑ auf Deutsch, Kamera vor auf O und Ego-Ansicht auf P, Anleitung, Möglichkeiten, Spielhilfe und Meldung mit den neuen Tasten, im Kern ohne Spieloberfläche die Standardtasten, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Sprung aus der Hilfe ins offene Fenster](https://github.com/themakina/Bloom-Prosper/blob/24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65/docs/Weitental2/Tests31/Bedienung-Hilfe-Ruecksprung-Linux.txt) · [Spielcode 9e2c935f0afc](https://github.com/themakina/Bloom-Prosper/commit/9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803). F1, Querverweis, „Voriges Thema“ und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in sieben schon offene Ziele schließt nur die Hilfe, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
