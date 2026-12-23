@@ -120,6 +120,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         var doors = s.Sites.Where(x => x.Entrance).Select(x => x.Door);  // ↳ Initialisiert doors mit s.Sites.Where(x => x.Entrance).Select(x =>…
         Require(valley.Map.Connected(valley.Home.Door, doors.Concat(s.People.Select(p => p.At))  // ↳ Prüft „Erreichbarkeit“
             .Concat(s.People.SelectMany(p => p.Jobs.Select(j => j.Goal)))), "Erreichbarkeit");  // ↳ Ergänzt die Argumente von doors.Concat(s.People.Select…
+        Require(!s.MovedIn||valley.OwnHouse?.House?.Fixture(PieceRole.Bed)!=null,"Wohnort im Eigenheim");  // ↳ Wer im Eigenheim wohnt, hat dort ein erreichbares Bett (BP-021.41).
         // Old snapshots had a single sale already in transit, without a picking step.
         // Lock the corresponding stock once, after validating lots and before resuming.
         if(loading)foreach(var a in s.People.Take(2))  // ↳ Führt den Zweig aus, wenn loading
@@ -326,6 +327,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
             Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
             Require(a.Jobs.All(j=>j.Tool=="sit"?i==0&&v.ValidPause(j):j.Chair==null&&j.GardenSeat==null),"Pause am Sitzplatz");  // ↳ Nur eine eigene Pause darf eine Sitznummer oder den Standort eines Gartenstuhls enthalten.
+            Require(a.Jobs.All(j=>j.Piece==0||i==0&&(j.Tool is "rest" or "meal" or "drink"||HomeLife.Break(j.Tool))),"Stück im Eigenheim");  // ↳ Nur Schlaf, Mahlzeit, Trinken und Pausen der Hofleitung nennen ein Möbelstück (BP-021.41).
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>j.SeedPoints==null&&j.SpotCount==0||i==0&&v.ValidPointOrder(j)),"Punktsaat im Auftrag");  // ↳ Auch vor Sonderfällen wie Lieferung oder Besuch sind fremde Pflanzpunkte unzulässig.
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
@@ -406,6 +408,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");  // ↳ Prüft „Ruhezeit oder Verpflegung“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool is "rest" or "meal" or…
+                if(HomeLife.Break(job.Tool)){  // ↳ Essen am Tisch, Lesen, Duschen, Baden und Wäsche im Eigenheim.
+                    Require(i==0&&v.ValidHomeBreak(job),"Pause im Eigenheim");continue;  // ↳ Passendes, erreichbares Stück und keine fremden Felder.
+                }  // ↳ Ende der Pausen im Eigenheim.
                 if(job.Tool=="aisle"){  // ↳ Das Besuchsziel gehört nur zum gerade betretenen eigenen Gewächshaus.
                     Require(i==0&&v.ValidAisle(job),"Ziel im Gewächshaus");continue;  // ↳ Rückwege und Haltepunkte prüfen.
                 }  // ↳ Pflegeaufträge bleiben unverändert.

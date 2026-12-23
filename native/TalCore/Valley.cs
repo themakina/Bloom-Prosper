@@ -145,6 +145,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Shifts,Trips,Spoiled;  // ↳ Legt Shifts, Trips, Spoiled vom Typ int an
     public double Distance;  // ↳ Legt Distance vom Typ double an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Condition Body;  // ↳ Legt Body vom Typ Condition an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool MovedIn;  // ↳ Die Hofperson wohnt im Eigenheim (BP-021.41). Ältere Höfe ohne Feld wohnen im Landhaus.
     public List<string> Journal=[];  // ↳ Initialisiert Journal mit []
     public List<Flock> Flocks=[];  // ↳ Initialisiert Flocks mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Fishery? Fishery;  // ↳ Legt Fishery vom Typ Fishery? an
