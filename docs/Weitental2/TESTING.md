@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Schiefer mit Flechten wie im Zielbild
+
+[Spielcode 0e3b713e2123](https://github.com/themakina/Bloom-Prosper/commit/0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a) · [Prüfstand 1fb146a0911b](https://github.com/themakina/Bloom-Prosper/commit/1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862) · [Vollständiger Prüflauf unter Linux](Tests31/Schieferflechten-S28-Linux.txt) · [Erster Lauf auf Sammellandung 27](Tests31/Schieferflechten-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Schieferflechten-S28-Linux.txt 'Schiefer mit Flechten wie im Zielbild auf Sammellandung 28: große blaugraue Platten mit dunkler Oberkante, Laubflechten in Gruppen, Gelbflechten als Sprenkel, Moos in Büscheln. Probe OK SCHIEFERFLECHTEN nach OK DACHHAUT in jeder Klickfolge. Linux ohne Bildausgabe. Persönliche Windows-Prüfung offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) trägt das Dach in der Bildmitte große dunkle, leicht blaue Schieferplatten mit hellen Laubflechten in kleinen Gruppen, orangegelben Krusten und dunklem Moos. Im Spiel liegt an dieser Stelle der Hühnerstall. Sein Dach wirkte olivgelb: Gelbflechten zogen als Linien über ganze Platten, Moos färbte ganze Platten hellgrün, die Platten waren klein und bräunlich (BP-021.03).
+
+- **Größere blaugraue Platten.** Schieferreihen sind in [Architecture.cs](../../native/Tal/Architecture.cs) bis 33 cm hoch und 34 cm breit statt 26 cm. Der Hühnerstall deckt mit kühlerem Schiefer, das Landhaus mit kühlem Grau statt Braungrau. An der Traufe bräunt der Schiefer nur noch leicht. In [Facade.cs](../../native/Tal/Facade.cs) liegt die Oberkante jeder Platte dunkler im Schatten der nächsten Reihe. Der Fassadenshader in [BuildingSurfaces.cs](../../native/Tal/BuildingSurfaces.cs) dämpft die braunen Flecken der Schieferaufnahme.
+- **Flechten und Moos.** Laubflechten wachsen in gelappten Gruppen aus bis zu vier Flecken, salbeigrün oder goldgelb. Gelbflechten erscheinen nur noch als Sprenkel, die Linien über ganze Platten entfallen. Moos ist dunkler und wächst in Büscheln. Ziegeldächer bleiben unverändert.
+- **Probe.** `OK SCHIEFERFLECHTEN` folgt in jeder Linux- und Windows-Klickfolge auf `OK DACHHAUT`. Sie prüft die Regeln im Schieferblock des Shaders und misst am Modell des Hühnerstalls die erste Platte an der Traufe: 27 × 32 cm statt 22 × 25 cm, Blau zu Rot aller Schieferpunkte 1,58 statt 1,22, Oberkante 77 % der Unterkante statt 98 %. Auf allen Schieferflächen des Modells rechnet sie die Flechtenregel nach: 2,9 % der Fläche in 45 Gruppen, davon 45 gelappt und 12 goldgelb. Moos bleibt auf 59 % der Mooszone als Büschel stehen.
+- **Bildvergleich.** Im Schaugarten um 7:38 Uhr unter Linux mit Softwaredarstellung misst das Dach des Hühnerstalls zwischen First und Traufe auf dem Stand mit Sammellandung 28: Median der Helligkeit 0,339 (Zielbild 0,336, vorher 0,351), Blau zu Rot der grauen Flächen 0,91 (Zielbild 0,96, vorher 0,80), helle Flechten 4,4 % (Zielbild 6,2 %, vorher 1,7 %), Gelb 3,6 % (Zielbild 4,1 %, vorher 10,9 %), Grün 3,3 % (Zielbild 5,6 %, vorher 1,3 %). Der Shader übersetzt dabei ohne Fehler. Die Bilder liegen nicht im Repository.
+- **Gegenprobe.** Mit dem alten Shader scheitert die Probe an „Flechten und Moos im Schieferblock“, mit den alten Platten an „Große blaugraue Platten“. Beide liefen ohne Bildausgabe auf dem Spielcode des Pakets, jeweils mit den alten Dateien aus main.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf melden auf dem Stand der Sammellandung 28 1.450 OK-Zeilen ohne Fehler, der erste Lauf auf Sammellandung 27 meldete 1.447.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus. Die Sonne steht im Schaugarten am Morgen hinter dem Dach statt wie im Zielbild davor, darum fehlen die goldenen Glanzlichter auf den Platten.
+
 ## Zustandszeichen auf schmalen Schaltflächen
 
 [Spielcode 232b752905b0](https://github.com/themakina/Bloom-Prosper/commit/232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972) · [Prüfstand 4b07f52d46c7](https://github.com/themakina/Bloom-Prosper/commit/4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik14-Linux.txt)

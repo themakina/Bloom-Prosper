@@ -2083,6 +2083,11 @@ EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Ja
 LOG.update(Lichtspiel="Sammlung24-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 24 als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht, Pfützenhimmel nach Sonnenrichtung und Spiegelungsstufe sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
+# Schiefer mit Flechten wie im Zielbild (BP-021.03): Schieferprobe aus jeder Klickfolge im eigenen Lauf.
+LOG.update(Schieferflechten="Schieferflechten-S28-Linux")  # ↳ Die Schieferprobe steht auf diesem Lauf.
+PROBE_TYPES.update(Schieferflechten="Spiel")  # ↳ Sie läuft im Client nach der Dachhaut in jeder Klickfolge.
+EVIDENCE.update(Schieferflechten="Plattengröße, Schieferfarbe und Oberkante am Modell des Hühnerstalls, Regeln für Flechten und Moos im Shader und ihre Nachrechnung auf allen Schieferflächen, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Schieferprobe.
+
 
 # BP-105.06: Titel im Seitenfenster höchstens bis 20 Punkte verkleinert, längere in zwei Zeilen.
 LOG.update(Lesbarspiel="Sammlung24-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Titeln im Inspektor.
