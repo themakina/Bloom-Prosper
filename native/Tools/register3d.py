@@ -2535,6 +2535,11 @@ PROBE_TYPES.update(Absatzspiel="Spiel")  # ↳ Prüft Absätze im laufenden Spie
 EVIDENCE.update(Absatzspiel="Bei 120 % Textgröße stehen Hinweis im Regenmesser und Hinweis der ausgeschalteten Börse in einem Grad und in so vielen Zeilen wie bei 100 %, bei 100 % bricht ein Absatz um wie Rows, der Brief der Talgeschichte wird größer und lässt die letzte seiner sieben Zeilen frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig, Ware und Menge im Bedarf der Dorfansicht bleiben zusammen im Linux-Client ohne Bildausgabe",  # ↳ Absätze in der Lesbarkeitsprobe.
                 Aussenflaechespiel="Texte aller Flächen aus 30 Gegenden in Ansicht und Zeiger, Fähnchen erst nach dem Gang mit Lage am Zeiger und „Zur Fläche“, Kauf, Weg und Laden, Hingehen mit Schild am Ausgang und Speichern unterwegs, Heu für genau den angekündigten Erlös, danach bis morgen gesperrt, verpachtete Fläche ohne Gang mit nächster Pacht, Hofsuche und Bedienflächen ohne Überlagerung, Fähnchen zum Kauf in Legende, Auswahl und Kopf der Flächenansicht hell auf dem Fenster im Linux-Client ohne Bildausgabe")  # ↳ Fähnchen in der Außenflächenprobe.
 
+# BP-105.02: Platten nebeneinander stehen in einem Grad, Regenstation und Zonenfenster bei 100 % in 16 Punkten.
+LOG.update(Reihenspiel="Fensteroptik18-Linux")  # ↳ Reihenprobe aus dem Lauf von Paket 18.
+PROBE_TYPES.update(Reihenspiel="Spiel")  # ↳ Prüft Reihen im laufenden Spiel.
+EVIDENCE.update(Reihenspiel="In 24 Seitenfenstern stehen bei 100 und 120 % Textgröße alle einzeiligen Platten einer Reihe im kleinsten eigenen Grad der Reihe, auch in Reihen, deren Platten für sich zwei Grade hätten, Regenstation und Zonenfenster stehen bei 100 % in 16 Punkten, die Regelprüfung meldet dabei nichts Neues im Linux-Client ohne Bildausgabe")  # ↳ Reihen in der Lesbarkeitsprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
