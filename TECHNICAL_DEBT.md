@@ -62,7 +62,7 @@
 
 - BP-015.01 · [Gegenprobe an 360 Kreisbögen](docs/Weitental2/GESTALTUNG.md#welche-formen-blieben-bei-den-gegenproben-erhalten). An einer Feldkante weicht eine Koordinate um weniger als einen Mikrometer ab. Belegung und Centbeträge blieben im Vergleich gleich. Vor einer Korrektur Teilrückbau und ältere Spielstände prüfen.
 
-- BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. Persönliche Sichtprüfung offen.
+- BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. In Entwicklung auf main sitzen die Sperlinge auf dem First aufrecht mit hellgrauer Brust. Die [Haltungsprobe](docs/Weitental2/TESTING.md#sperlinge-sitzen-aufrecht) rechnet die Neigung am Modell nach, das Bild selbst prüft sie nicht. Aus der Startansicht bleiben die Sperlinge lebensgroß und kleiner als im Zielbild, der Kopf des Männchens ist noch grob gezeichnet. Persönliche Sichtprüfung offen.
 
 - BP-131.01 und BP-134.01 · Der Bauvergleich betrachtet jeweils ein Gebäude. Die geteilten Vorräte lassen sich erst bei abgesteckten Baustellen zusammen prüfen. Transportkosten und Wegzeiten hängen von der späteren Bestellung ab. Weitere technische Umbauten einzeln prüfen.
 

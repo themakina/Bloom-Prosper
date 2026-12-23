@@ -298,7 +298,7 @@ native/Tal/RelicMapChecks.cs	Clienttest	BP-012 BP-093 BP-105	4	–
 native/Tal/RenderMonitor.cs	Messwerkzeug	BP-117	14	–
 native/Tal/ResponseChecks.cs	Clienttest	BP-117 BP-032 BP-081	12	–
 native/Tal/RestWindow.cs	Client	BP-056	13	–
-native/Tal/RidgeBirds.cs	Client	BP-103 BP-101	11	–
+native/Tal/RidgeBirds.cs	Client	BP-103 BP-101	12	–
 native/Tal/RivalBoard.cs	Client	BP-086 BP-066 BP-087	9	–
 native/Tal/RivalChecks.cs	Clienttest	BP-086 BP-087	2	–
 native/Tal/Roost.cs	Client	BP-050 BP-051 BP-053	12	–
@@ -389,7 +389,7 @@ native/Tal/WaterLight.cs	Client	BP-047 BP-018 BP-021	15	–
 native/Tal/WaterMotion.cs	Client	BP-102	33	–
 native/Tal/WaterRoute.cs	Client	BP-042 BP-043	7	–
 native/Tal/Waterfront.cs	Client	BP-047	24	–
-native/Tal/WeatherChecks.cs	Clienttest	BP-101 BP-103 BP-120	10	–
+native/Tal/WeatherChecks.cs	Clienttest	BP-101 BP-103 BP-120	12	–
 native/Tal/WeatherView.cs	Client	BP-103	28	–
 native/Tal/WellSupply.cs	Client	BP-042 BP-089	4	–
 native/Tal/WetChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	5	–

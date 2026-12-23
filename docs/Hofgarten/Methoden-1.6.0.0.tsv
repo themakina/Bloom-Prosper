@@ -3076,9 +3076,11 @@ neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.CareWarning(int,int)	32	–	BP-056	
 neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.HiveWarning(int)	36	–	BP-056	Fachvergleich offen
 neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.ShortHive	40	–	BP-056	Fachvergleich offen
 geändert	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	74	–	BP-056	Fachvergleich offen
-geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	29	–	BP-103 BP-101	Fachvergleich offen
-geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	79	–	BP-103 BP-101	Fachvergleich offen
-neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.OverRun(Transform3D)	70	–	BP-103 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Sparrow	25	–	BP-103 BP-101	Fachvergleich offen
+geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	30	–	BP-103 BP-101	Fachvergleich offen
+geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	80	–	BP-103 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.OverRun(Transform3D)	71	–	BP-103 BP-101	Fachvergleich offen
+geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Model()	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Model()	94	–	BP-103 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalSize(string,int)	17	–	BP-086 BP-066 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalNameWidth(string)	19	–	BP-086 BP-066 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/RivalBoard.cs	Tal.Hud.RivalCard(Valley,NeighbourFarm)	22	–	BP-086 BP-066 BP-087	Fachvergleich offen
@@ -3980,7 +3982,9 @@ neu	–	–	native/Tal/Waterfront.cs	Tal.Architecture.Builder.FishBody(string,bo
 nicht zugeordnet	native/Tal/Waterfront.cs	Tal.Architecture.Builder.FishBody(string).P(int,int)	–	–	33	Tal.Architecture.Builder.FishBody(string,bool).P(int,int)	BP-047	Fachvergleich offen
 neu	–	–	native/Tal/Waterfront.cs	Tal.Architecture.Builder.FishBody(string,bool).P(int,int)	33	–	BP-047	Fachvergleich offen
 geändert	native/Tal/WeatherChecks.cs	Tal.Main.SceneryChecks(Valley)	native/Tal/WeatherChecks.cs	Tal.Main.SceneryChecks(Valley)	32	–	BP-101 BP-103 BP-120	Fachvergleich offen
-geändert	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	60	–	BP-101 BP-103 BP-120	Fachvergleich offen
+geändert	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	89	–	BP-101 BP-103 BP-120	Fachvergleich offen
+neu	–	–	native/Tal/WeatherChecks.cs	Tal.Main.SparrowPostureChecks()	62	–	BP-101 BP-103 BP-120	Fachvergleich offen
+neu	–	–	native/Tal/WeatherChecks.cs	Tal.Main.SparrowPostureChecks().Sit(Vector3,float,float)	67	–	BP-101 BP-103 BP-120	Fachvergleich offen
 neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CheckChainDelivery(WaterDelivery)	12	–	BP-042 BP-089	Fachvergleich offen
 neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CloseDeliveryReview(bool)	18	–	BP-042 BP-089	Fachvergleich offen
 neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.OpenWellSupply()	28	–	BP-042 BP-089	Fachvergleich offen
@@ -11969,7 +11973,7 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/Tal/Landscape.cs	Tal.Landscape.Geometry.Bake(Material ?)	native/Tal/Landscape.cs	Tal.Landscape.Geometry.Bake(Material ?,bool)	101	–	BP-101 BP-011 BP-021	Die Grasnarbe schaltet eigene Indexstufen und gleicht ihre Ränder an die sichtbaren Bodenschichten an.
 Überarbeitet	native/Tal/Planner.cs	Tal.Hud.BedLabel(Vector2)	native/Tal/ObjectCard.cs	Tal.Hud.BeginReading(Site,float,bool)	24	–	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Die Infokarte weicht der Navigation aus. Ihr Zeiger berücksichtigt die Höhe eines Hochbeets. Das übrige Objektverhalten bleibt erhalten.
 Überarbeitet	native/Tal/PlantForms.cs	Tal.Crops.Geometry.TomatoTruss(V,float,float,int,int)	native/Tal/PlantForms.cs	Tal.Crops.Geometry.TomatoTruss(V,float,float,int,int,bool)	176	–	BP-032 BP-031 BP-035 BP-101	Tomaten unter Glas folgen dem eigenen Stab und verteilen die Fruchtstände entlang des Leittriebs. Der Modellschlüssel unterscheidet den Standort.
-Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int,bool)	25	–	BP-103 BP-101	Der Sitzplatz speichert zusätzlich die Lage auf dem First. Die Füße werden auf der Deckung geprüft.
+Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int,bool)	26	–	BP-103 BP-101	Der Sitzplatz speichert zusätzlich die Lage auf dem First. Die Füße werden auf der Deckung geprüft.
 Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string)	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string,bool)	60	–	BP-137	Eigene Rückmeldungen lassen sich als gelesen eintragen. Ohne den neuen Schalter bleibt ein Eintrag wie bisher ungelesen. Ein Ausgleich von 1e-8 Minuten hält den Zeitstempel an ganzen Minuten stabil. Gleiche Meldungen vergleicht der Eintrag selbst, auch bei wiederholter Ausführung.
 Überarbeitet	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int)	native/TalCore/Airflow.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int,float)	180	–	BP-032 BP-103 BP-106 BP-018 BP-046	Der Windschutz gehört nun zum örtlichen Windfeld. Die zusätzliche Höhe bestimmt, bis wohin ein Hindernis schützt. Ohne Angabe gilt wie bisher die Höhe niedriger Pflanzen.
 Überarbeitet	native/Tal/FarmAudio.cs	Tal.FarmAudio.Footing(Valley,Agent)	native/TalCore/Soundscape.cs	Tal.Soundscape.Footing(Valley,Agent)	350	–	BP-104	Der Untergrund eines Schritts gehört nun zum Hörmodell im Kern. Wiese, Kies und Pflaster folgen wie bisher dem Wegtempo. Neu sind Schnee bei geschlossener Schneedecke und Pfützen bei Regen abseits des Pflasters.
@@ -12048,7 +12052,7 @@ Zusammengeführt	native/TalTests/WorldMindTests.cs	WorldMindTests.Reload(Valley)
 Überarbeitet	native/Tal/Landscape.cs	Tal.Landscape.GroundShadows(Dictionary < int , ( Node3D model , string state ) >)	native/Tal/Landscape.cs	Tal.Landscape.GroundShadows<TState>(Dictionary < int , ( Node3D model , TState state ) >)	983	–	BP-101 BP-011 BP-021	Die Bodenschatten nutzen dieselben Modellpositionen mit typisiertem Zustand.
 Überarbeitet	native/Tal/MorningPanel.cs	Tal.Hud.OpenMorning(IEnumerable < int > ?)	native/Tal/MorningPanel.cs	Tal.Hud.OpenMorning(IEnumerable < int > ?,CareSettings ?)	12	–	BP-024 BP-042	Ohne übergebenes Pflegeprofil bleibt die gespeicherte Einstellung der Morgenrunde wirksam.
 Überarbeitet	native/Tal/PlantCounsel.cs	Tal.Hud.ForgetOpinion()	native/Tal/PlantCounsel.cs	Tal.Hud.ForgetOpinion(bool)	41	–	BP-032 BP-042 BP-080 BP-134 BP-081 BP-084 BP-082	Der zusätzliche Parameter verhindert eine zweite Zählung beim Abholen der Antwort. Abbruch und Freigabe bleiben erhalten.
-Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place(Valley,Dictionary < int , ( Node3D model , string state ) >)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place<TState>(Valley,Dictionary < int , ( Node3D model , TState state ) >)	39	–	BP-103 BP-101	Die Vögel nutzen den typisierten Modellzustand und zusätzlich den Hühnerstall.
+Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place(Valley,Dictionary < int , ( Node3D model , string state ) >)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place<TState>(Valley,Dictionary < int , ( Node3D model , TState state ) >)	40	–	BP-103 BP-101	Die Vögel nutzen den typisierten Modellzustand und zusätzlich den Hühnerstall.
 Überarbeitet	native/Tal/StoreWindow.cs	Tal.Hud.OpenStore(string,int)	native/Tal/StoreWindow.cs	Tal.Hud.OpenStore(string,int,StorePane ?)	25	–	BP-065 BP-139 BP-058	Artikel und Bauziel bleiben erhalten. Optional kann der Fachmarkt direkt im gewünschten Reiter öffnen.
 Überarbeitet	native/Tal/StoreWindow.cs	Tal.Hud.StoreWindow().Star(string)	native/Tal/StoreWindow.cs	Tal.Hud.StoreStar(string)	152	–	BP-065 BP-139 BP-058	StoreStar prüft die Favoriten für Trefferliste und Mengenansicht gemeinsam.
 Überarbeitet	native/Tal/StoreWindow.cs	Tal.Hud.StoreWindow().Select(string)	native/Tal/StoreWindow.cs	Tal.Hud.SelectStoreItem(string)	153	–	BP-065 BP-139 BP-058	SelectStoreItem übernimmt die Artikel- und Mengenauswahl und merkt die Auswahl für die Rückkehr.
