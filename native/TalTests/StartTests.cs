@@ -89,7 +89,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Check(v.NextStep() is {Stage:StartStage.Water,Tool:"water"}&&  // ↳ Prüft „Durstige Saat und Wartezeit“
             v.Order("harvest",p) is {Ok:false} early&&early.Message.Contains("mindestens 2 Nächte"),"Durstige Saat und Wartezeit");  // ↳ Fordert die Aktion „harvest“ an
         Check(v.Order("sow",p,"radish") is {Ok:false} taken&&taken.Message=="Hier wächst schon Radieschen. Wähle ein freies Beet.","Belegtes Beet nennt die Kultur");  // ↳ Prüft „Belegtes Beet nennt die Kultur“
-        Check(v.Notices.First(n=>n.Kind==BulletinKind.Supply) is {Text:var one}&&one.StartsWith("1 Beet braucht Wasser"),"Einzahl in der Meldung");  // ↳ Prüft „Einzahl in der Meldung“
+        Check(v.Notices.First(n=>n.Kind==BulletinKind.Supply) is {Text:var one}&&one==v.CountText("durst",1),"Einzahl in der Meldung");  // ↳ Satz des Tages für genau ein Beet (BP-137.03)
         var thirsty=v.Notices.First(n=>n.Kind==BulletinKind.Supply);  // ↳ Initialisiert thirsty mit v.Notices.First(n=>n.Kind==BulletinKind…
         var unlocked=v.Notices.First(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"});  // ↳ Initialisiert unlocked mit v.Notices.First(n=>n is {Kind:BulletinKind…
         Check(v.StillCurrent(thirsty)&&!v.StillCurrent(unlocked),"Erledigte Freischaltung bleibt als Karte stehen");  // ↳ Prüft „Erledigte Freischaltung bleibt als Karte stehen“
@@ -119,7 +119,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         }  // ↳ Ende von Zählschleife
         var ripe=v.NextStep();  // ↳ Initialisiert ripe mit v.NextStep()
         Check(ripe is {Stage:StartStage.Ripe,Tool:"harvest"}&&v.Notices.First(n=>n.Kind==BulletinKind.Harvest) is {Text:var crop} harvest&&  // ↳ Prüft „Erntereife“
-            crop.StartsWith("1 Beet ist erntereif")&&v.StillCurrent(harvest),"Erntereife");  // ↳ Ruft crop.StartsWith mit "1 Beet ist erntereif" auf
+            crop==v.CountText("reif",1)&&v.StillCurrent(harvest),"Erntereife");  // ↳ Satz des Tages für genau ein erntereifes Beet (BP-137.03)
         Accept(v.Order("harvest",p));  // ↳ Prüft den Erfolg von v.Order("harvest",p)
         Check(v.NextStep().Stage==StartStage.HarvestWork&&!v.StillCurrent(v.Notices.First(n=>n.Kind==BulletinKind.Harvest)),"Ernte läuft");  // ↳ Prüft „Ernte läuft“
         Work(v);  // ↳ Ruft Work mit v auf

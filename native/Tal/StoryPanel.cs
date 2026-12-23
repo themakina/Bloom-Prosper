@@ -1,8 +1,8 @@
 using Godot;  // ↳ Nutzt Farben, Zeichenflächen und den Bildzähler von Godot.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
-// BP-094.14 · Seitenfenster „Talgeschichte“: zwölf Kapitel für die ersten drei Hofjahre und je vier für das vierte und
-// fünfte Jahr (BP-094.17, BP-094.18), je Kapitel ein Brief aus dem Dorf und drei Anliegen. Die Übersicht zeigt je
+// BP-094.14 · Seitenfenster „Talgeschichte“: zwölf Kapitel für die ersten drei Hofjahre und je vier für das vierte,
+// fünfte und sechste Jahr (BP-094.17, BP-094.18, BP-094.22), je Kapitel ein Brief aus dem Dorf und drei Anliegen. Die Übersicht zeigt je
 // Abschnitt eine Seite, zwei Pfeile blättern zwischen ihnen. Das Fenster rechnet nichts selbst. Kapitel, Fortschritt,
 // Fristen und Texte stammen aus TalCore/Storybook.cs. Einstiege: Hofpost (Brief, Dank, Kapitelende), Hofchronik, das
 // angeheftete Vorhaben, die Vorhabenauswahl und die Hofsuche. Überspringen und Wiederaufnehmen sind die einzigen
@@ -58,7 +58,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         var key=((Valley?)V,page,StoryArc,V.Revision,F.Day,Engine.GetProcessFrames()/20);  // ↳ Stand dieses Bildes, auch der Abschnitt der Übersicht.
         if(storyKey==key)return;  // ↳ Alles ist schon gemerkt.
         storyKey=key;storyView=V.StoryChapter(page);  // ↳ Kapitel aus dem Kern oder null für die Übersicht.
-        int count=StoryCatalogue.Chapters.Count;  // ↳ Alle Kapitel im Katalog, seit BP-094.18 zwanzig.
+        int count=StoryCatalogue.Chapters.Count;  // ↳ Alle Kapitel im Katalog, seit BP-094.22 vierundzwanzig.
         if(storyView is {} c){  // ↳ Ein begonnenes Kapitel.
             storyTop=$"Kapitel {page} von {count}";  // ↳ Kopfzeile über dem Titel.
             int left=c.Until-F.Day+1;  // ↳ Verbleibende Tage einschließlich heute.

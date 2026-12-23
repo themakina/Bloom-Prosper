@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // vierte Zeile des Talboten, wenn Wetterlage, Jahreszeit, Termin, Geburtstag und die Meldungen des Hofs sie nicht
 // brauchen. Die Sätze stehen in Dorfnachrichten.psv und folgen Ort, Jahreszeit, Spieljahr und Wetter: Dorfplatz,
 // Gasthof, Wiesencafé, Mühle und Wochenmarkt erzählen vom Tagesablauf im Dorf (BP-058.18) und vom zweiten bis zum
-// fünften Jahr von denselben Neuerungen wie die Anlässe der Anfragen (BP-065.30), Talbach, Talwald und Talhang von den
+// sechsten Jahr von denselben Neuerungen wie die Anlässe der Anfragen (BP-065.30), Talbach, Talwald und Talhang von den
 // Funden im Umland (BP-093). An etwa jedem zweiten Tag mit Regen, Nebel oder Schnee kommt eine Nachricht zum Wetter.
 // Jede Jahreszeit mischt ihre Nachrichten fest aus Startwert, Jahr und Jahreszeit, die des laufenden Jahres kommen
 // früher an die Reihe. Innerhalb einer Jahreszeit wiederholt sich keine Nachricht ohne Wetter. Die Nachricht füllt nur
@@ -25,7 +25,7 @@ public sealed record VillageNewsRow(string Place,int[] Seasons,int From,string W
 
 public static class NewsBook  // ↳ Liest und prüft die Nachrichten aus dem Dorf
 {  // ↳ Beginn von NewsBook
-    public const int Shortest=24,Longest=62,LastYear=5,Current=2,Fewest=28,Lasting=5;  // ↳ Satzlänge, letztes Jahr mit neuen Sätzen, Gewicht des laufenden Jahres, kleinste Auswahl je Jahreszeit und je Wetterlage
+    public const int Shortest=24,Longest=62,LastYear=6,Current=2,Fewest=28,Lasting=5;  // ↳ Satzlänge, letztes Jahr mit neuen Sätzen wie in der Talgeschichte, Gewicht des laufenden Jahres, kleinste Auswahl je Jahreszeit und je Wetterlage
     public static readonly string[] Places=["Dorfplatz","Gasthof","Wiesencafé","Mühle","Wochenmarkt","Talbach","Talwald","Talhang"];  // ↳ Orte in der Reihenfolge der Tabelle
     public static readonly string[] Weathers=["rain","mist","snow"];  // ↳ Wetter mit eigenen Nachrichten, Sonne und Wolken haben keine
     // Wetterlagen in der Reihenfolge, in der sie Vorrang haben: Gewitterguss, Gewitter angesagt, Frost in der Nacht,
@@ -58,7 +58,7 @@ public static class NewsBook  // ↳ Liest und prüft die Nachrichten aus dem Do
             if(!Places.Contains(a[0]))throw Bad("unbekannter Ort",line);  // ↳ Nur die acht Orte des Dorfs und des Umlands
             int[] seasons=a[1]=="*"?[0,1,2,3]:a[1].Split(' ',StringSplitOptions.RemoveEmptyEntries).Select(s=>s switch{"0"=>0,"1"=>1,"2"=>2,"3"=>3,_=>throw Bad("Jahreszeit",line)}).ToArray();  // ↳ Jahreszeiten 0 bis 3 oder alle
             if(seasons.Length==0||seasons.Distinct().Count()!=seasons.Length)throw Bad("Jahreszeiten leer oder doppelt",line);  // ↳ Jede Jahreszeit höchstens einmal
-            int from=a[2] switch{"1"=>1,"2"=>2,"3"=>3,"4"=>4,"5"=>5,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr der Nachricht, das vierte und fünfte wie in der Talgeschichte
+            int from=a[2] switch{"1"=>1,"2"=>2,"3"=>3,"4"=>4,"5"=>5,"6"=>6,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr der Nachricht, das vierte bis sechste wie in der Talgeschichte, ein siebtes bricht das Lesen ab
             string weather=a[3];  // ↳ * oder ein Wetter oder eine Wetterlage mit eigenen Nachrichten
             bool situation=Situations.Contains(weather);  // ↳ Nachricht zu einer Wetterlage (BP-087.02)
             if(weather!="*"&&!Weathers.Contains(weather)&&!situation)throw Bad("unbekanntes Wetter",line);  // ↳ Nur Regen, Nebel, Schnee und die sechs Lagen
@@ -103,7 +103,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Nachrichten a
     }  // ↳ Ende von Shuffle
 
     // Feste Folge der Nachrichten ohne Wetter für Jahr und Jahreszeit. Die Sätze des laufenden Jahres zählen doppelt
-    // und kommen deshalb meist früher, ab dem sechsten Jahr die des fünften. Jedes Jahr mischt neu.
+    // und kommen deshalb meist früher, ab dem siebten Jahr die des sechsten. Jedes Jahr mischt neu.
     public static VillageNewsRow[] NewsBag(uint seed,int year,int season){  // ↳ Liest nur, verbraucht keinen Zufallszug
         var rows=NewsBook.General(season,year);  // ↳ Alle Nachrichten der Jahreszeit bis zu diesem Jahr
         int story=Math.Clamp(year,1,NewsBook.LastYear);  // ↳ Jahr, dessen Sätze früher kommen

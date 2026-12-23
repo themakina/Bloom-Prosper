@@ -37,7 +37,7 @@ public static class EntrantTests  // ↳ Bündelt die Proben zu Mitbewerbern und
     }  // ↳ Ende von Listed
     static int Tables(){  // ↳ Prüft Leute und Preise
         var entrants=EntrantBook.Entrants;var prizes=EntrantBook.Prizes;  // ↳ Beide Tabellen
-        Check(entrants.Count==27&&prizes.Count==40,$"Tabellen mit {entrants.Count} Leuten und {prizes.Count} Preisen");  // ↳ Feste Zahl, neue Zeilen ändern auch die Doku
+        Check(entrants.Count==30&&prizes.Count==48,$"Tabellen mit {entrants.Count} Leuten und {prizes.Count} Preisen");  // ↳ Feste Zahl mit den drei Leuten und acht Preisen des sechsten Jahres, neue Zeilen ändern auch die Doku
         var world=Valley.Create(263);  // ↳ Ein gewöhnlicher Hof für Dorfleute und Betreiber
         HashSet<string> firsts=[  // ↳ Alle Vornamen und Rufnamen, die das Spiel schon nennt
             ..world.S.People.Select(p=>p.Name),..Valley.Content.Buyers.Values.Select(b=>b.Name),..Pasture.Names,  // ↳ Hofleitung, Dorfleute, Betreiber und Weidetiere
@@ -92,6 +92,9 @@ public static class EntrantTests  // ↳ Bündelt die Proben zu Mitbewerbern und
         Check(chosen.Count==EntrantBook.Prizes.Count,$"nur {chosen.Count} Preise erreichbar");  // ↳ Jeder Preis kommt vor
         double a=early.Average(),b=late.Average(),ga=100.0*goldEarly/early.Count,gb=100.0*goldLate/late.Count;  // ↳ Mittel und Goldanteil
         Check(a is >=65 and <=74&&b>=a+7&&ga<=15&&gb>=25,$"Stärke {a:0.0} und {ga:0} % Gold im ersten, {b:0.0} und {gb:0} % ab dem fünften Jahr");  // ↳ Die Leute wachsen mit dem Hof
+        // Neue Leute im sechsten Jahr ändern die Stärke nicht: Ab dem fünften Jahr bringt jede Person bei gleichem Wurf dasselbe Stück.
+        foreach(var who in EntrantBook.Entrants)for(uint roll=0;roll<16;roll++)  // ↳ Jede Person mit mehreren Würfen
+            Check(Valley.EntrantPiece(who,who.Classes[0],EntrantBook.LastYear+1,1,roll)==Valley.EntrantPiece(who,who.Classes[0],EntrantBook.Grown,1,roll),"Stärke wächst nach dem fünften Jahr · "+who.Name);  // ↳ Gleiche Ware, Güte und Frische im fünften und siebten Jahr
         Check(Valley.EntrantField(1,Day(1,0),1,0,"preis").Length==0,"Unbekannte Klasse");  // ↳ Ohne Feld statt Fehler
         return (fields,a,b,ga,gb);  // ↳ Belege für den Marker
     }  // ↳ Ende von Fields
@@ -160,8 +163,8 @@ public static class EntrantTests  // ↳ Bündelt die Proben zu Mitbewerbern und
         var tie=field[0];var level=entry with{Grade=tie.Score.Grade,Fresh=tie.Score.Fresh,Season=tie.Score.Season,Item=tie.Item};  // ↳ Gleiche Punkte wie die erste Person
         var even=v.ShowPlaceOf(level);  // ↳ Platz bei Gleichstand
         Check(v.ShowScoreOf(level).Total==tie.Score.Total&&even.Place==1+field.Count(r=>r.Score.Total>tie.Score.Total)&&(even.Place>1||Valley.PlaceText(even).Contains("punktgleich mit "+tie.Who!.Name,StringComparison.Ordinal)),"Gleichstand für den Hof");  // ↳ Niemand mit gleichen Punkten liegt vorn
-        // Im sechsten Jahr wählt die Schau unter allen Preisen ihrer Jahreszeit.
-        Check(EntrantBook.PrizesOf(0,6).Count==EntrantBook.Prizes.Count(p=>p.Seasons.Contains(0))&&EntrantBook.PrizesOf(0,3).All(p=>p.Year==3),"Preise ab dem sechsten Jahr");  // ↳ Danach alle der Jahreszeit
+        // Bis zum sechsten Jahr wählt die Schau unter den Preisen ihres Jahres, ab dem siebten unter allen ihrer Jahreszeit.
+        Check(EntrantBook.PrizesOf(0,EntrantBook.LastYear+1).Count==EntrantBook.Prizes.Count(p=>p.Seasons.Contains(0))&&EntrantBook.PrizesOf(0,6).All(p=>p.Year==6)&&EntrantBook.PrizesOf(0,3).All(p=>p.Year==3),"Preise ab dem siebten Jahr");  // ↳ Im sechsten Jahr die eigenen Preise, danach alle der Jahreszeit
         return (placeText,prizeText,eve.Text);  // ↳ Sätze aus dem Lauf
     }  // ↳ Ende von Play
 }  // ↳ Ende von EntrantTests

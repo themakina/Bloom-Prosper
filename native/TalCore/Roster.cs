@@ -142,7 +142,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         w.From=end-minutes;w.Until=end;w.Busy=0;w.Began=F.Minutes;  // ↳ Setzt w.From auf end-minutes
         var a=w.Body;a.At=Home.Door;a.Next=null;a.Alpha=0;a.Work=0;a.Jobs.Clear();w.Way.Clear();w.Load=null;w.Wheel=false;  // ↳ Initialisiert a mit w.Body
         book.Shifts++;  // ↳ Erhöht book.Shifts um eins
-        AddNotice($"{w.Name} beginnt die Schicht bis {Clock(end)} Uhr · Lohn {Euro.Show(wage)} gebucht.",BulletinKind.Farm,Home.Id,"crew");  // ↳ Ruft AddNotice auf
+        AddNotice(ShiftText("schichtbeginn",w,("bis",Clock(end)),("lohn",Euro.Show(wage))),BulletinKind.Farm,Home.Id,"crew");  // ↳ Wechselnder Satz mit Name und Schichtende, danach „Lohn … gebucht.“ (BP-137.03)
         Dispatch(w);  // ↳ Ruft Dispatch mit w auf
     }  // ↳ Ende von BeginShift
     public Result SendHome(string key){  // ↳ Definiert SendHome mit Rückgabetyp Result

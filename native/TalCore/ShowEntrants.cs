@@ -31,7 +31,7 @@ public sealed record PrizeResult(ShowPrize Prize,ShowPiece? Winner);  // ↳ Wir
 
 public static class EntrantBook  // ↳ Liest und prüft Mitbewerber und Sonderpreise
 {  // ↳ Beginn von EntrantBook
-    public const int LastYear=5,Current=2,Shortest=30,Longest=90;  // ↳ Letztes Jahr mit eigenen Preisen, Gewicht neuer Leute, Länge des Anlasses
+    public const int LastYear=6,Grown=5,Current=2,Shortest=30,Longest=90;  // ↳ Letztes Jahr mit eigenen Preisen und neuen Leuten wie in der Talgeschichte, Jahr, ab dem die Leute nicht mehr stärker werden, Gewicht neuer Leute, Länge des Anlasses
     public static readonly IReadOnlyDictionary<string,string> Aims=new Dictionary<string,string>{  // ↳ Die fünf Wertungen mit ihrem Ziel im Satz
         ["frisch"]="für die frischeste Ware",["guete"]="für die beste Güte",["punkte"]="für das beste Stück",  // ↳ Frische, Gütestufe, Punkte
         ["saison"]="für die beste Saisonware",["sorte"]="für die beste benannte Sorte"};  // ↳ Saisonware und benannte Sorte
@@ -45,7 +45,7 @@ public static class EntrantBook  // ↳ Liest und prüft Mitbewerber und Sonderp
     public static int FieldSize(int year,uint roll)=>year<=1?2+(int)(roll%2):year==2?3:3+(int)(roll%2);  // ↳ Der Wurf entscheidet nur zwischen zwei Größen
     // Leute, die in einer Klasse und einem Jahr anmelden, in der Reihenfolge der Tabelle.
     public static List<ShowEntrant> Eligible(string cls,int year)=>Entrants.Where(r=>r.Year<=year&&r.Classes.Contains(cls)).ToList();  // ↳ Wer einmal dabei ist, bleibt dabei
-    // Preise einer Jahreszeit: bis zum fünften Jahr die Preise dieses Jahres, danach alle Preise der Jahreszeit.
+    // Preise einer Jahreszeit: bis zum sechsten Jahr die Preise dieses Jahres, danach alle Preise der Jahreszeit.
     public static List<ShowPrize> PrizesOf(int season,int year)=>Prizes.Where(p=>p.Seasons.Contains(season)&&(year>LastYear||p.Year==year)).ToList();  // ↳ Mindestens zwei je Jahreszeit und Jahr
     // Ob ein Stück dieser Ware beim Hof eine benannte Sorte tragen kann: Baumobst mit Sorte, was daraus eingekocht wird,
     // und Erbse, Buschbohne und Kürbis aus eigener Zucht. Dieselbe Regel gilt für die Leute aus dem Dorf.
@@ -161,13 +161,13 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Mitbewerber und S
         var pool=ripe.Length>0?ripe:goods;  // ↳ Saisonware zuerst, sonst jede Ware der Klasse
         string item=pool[Mix(roll,1)%(uint)pool.Length];  // ↳ Fester Wurf für die Ware
         bool inSeason=ShowBook.InSeason(item,season);  // ↳ Saisonware wie beim Hof nach der Jahreszeit des Schautags
-        int story=Math.Clamp(year,1,EntrantBook.LastYear),s=who.Skill;  // ↳ Ab dem fünften Jahr wachsen die Leute nicht weiter
+        int story=Math.Clamp(year,1,EntrantBook.Grown),s=who.Skill;  // ↳ Ab dem fünften Jahr wachsen die Leute nicht weiter, auch nicht mit den neuen Leuten des sechsten
         int u=(int)(Mix(roll,2)%100),premium=6+8*(s-1)+6*(story-1),low=Math.Max(4,34-6*(s-1)-5*(story-1));  // ↳ Anteile in Prozent für Premium und B
         int grade=u<premium?2:u<100-low?1:0;  // ↳ Premium, A oder B
         int fresh=Math.Clamp((inSeason?58+6*s+3*story:30+4*s+2*story)+(int)(Mix(roll,3)%25),1,100);  // ↳ Frische in Prozent wie beim Hof
         return new(who,item,new ShowScore(grade,fresh,inSeason,who.Bred&&EntrantBook.Nameable(item)));  // ↳ Benannte Sorte nur, wo der Hof auch eine haben kann
     }  // ↳ Ende von EntrantPiece
-    // Sonderpreis eines Schautags, bis zum fünften Jahr aus den Preisen seines Jahres, danach aus allen der Jahreszeit.
+    // Sonderpreis eines Schautags, bis zum sechsten Jahr aus den Preisen seines Jahres, danach aus allen der Jahreszeit.
     public static ShowPrize? PrizeOf(uint seed,int day,int year,int season){  // ↳ Liest nur, verbraucht keinen Zufallszug
         var rows=EntrantBook.PrizesOf(season,year);  // ↳ Mindestens zwei Preise
         return rows.Count==0?null:rows[(int)(Mix(Mix(seed,PrizeChannel),day)%(uint)rows.Count)];  // ↳ Fester Wurf je Hof und Schautag

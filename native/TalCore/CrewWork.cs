@@ -827,7 +827,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls w.Load!=null
             else if(a.Next==null){  // ↳ Sonst gilt die Bedingung a.Next==null
                 w.Until=w.From=0;w.Began=0;a.At=Home.Door;Settle(w);Revision++;  // ↳ Setzt w.Until auf w.From=0
-                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"crew");  // ↳ Ruft AddNotice auf
+                AddNotice(ShiftText("schichtende",w),BulletinKind.Farm,0,"crew");  // ↳ Wechselnder Satz zum Schichtende mit dem Namen der Person (BP-137.03)
             }  // ↳ Ende von Bedingung a.Next==null
         }  // ↳ Ende von Bedingung a.Jobs.Count==0
     }  // ↳ Ende von CloseShift
