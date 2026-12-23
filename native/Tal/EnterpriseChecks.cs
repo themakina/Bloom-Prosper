@@ -1229,6 +1229,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Restructuring() is {Deadline:43,Shortfall:>0}&&Ui.HasAction("Restrukturierung prüfen"),"Letzte sieben Abende im Ratenplan");  // ↳ Ein Blick auf die Lücke löst keinen Verkauf aus.
         Ui.AuditPremium();Hit("Restrukturierung prüfen");yield return 0;Ui.AuditPremium();  // ↳ Freiwillige Entscheidung zwischen Verkauf und Abwarten.
         Open("");yield return 0;  // ↳ Ohne einen Auftrag endet später der Betrieb.
+        // Am letzten Abend ohne Rate nennen Kopf und Kassenstand der Hofkasse den Fehlbetrag bis 8,01 €, das Ruhefenster den Satz
+        // des Kerns, und „Hofkasse öffnen“ führt zum Ratenplan (BP-072.06). Bis zum 23.12. stand im Kopf „Restkasse“ in Grün,
+        // das Ruhefenster schwieg, und sein Weg zur Hofkasse führte zu den Steuern.
+        for(int guard=0;guard<6&&V.F.Day<43;guard++)Must(V.Finish().Ok,"Tagesabschluss bis zum letzten Abend");  // ↳ Mit 1 € in der Kasse fließt keine Rate.
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Kassenstand");yield return 0;  // ↳ Kassenstand mit der Schätzung für heute Nacht.
+        decimal lastGap=Financing.ProtectedCash+.01m-V.F.Money;  // ↳ Bis 8,01 € fehlt, was nicht in der Kasse liegt, Zahlungen davor gibt es hier keine.
+        Must(V.F.Day==43&&V.ClosingDay()==43&&lastGap>0&&Ui.CashEstimate=="Fehlbetrag geschätzt   "+Euro.Show(lastGap)&&  // ↳ Kopf der Hofkasse.
+            Ui.CashHint.StartsWith("Heute ist der letzte Abend ohne Sanierungsrate.",StringComparison.Ordinal),$"Letzter Abend im Kassenstand · {Ui.CashEstimate} · {Ui.CashHint}");Ui.AuditPremium();  // ↳ Hinweis und Regelprüfung.
+        Open("day");yield return 0;Hit("Morgen");yield return 0;  // ↳ Ruhe bis morgen am letzten Abend.
+        Must(Ui.RestInfo==V.NightBill(V.ForecastNight().Cost)&&Ui.RestInfo.StartsWith("Heute ist der letzte Abend ohne Sanierungsrate",StringComparison.Ordinal)&&Ui.HasAction("Hofkasse öffnen"),  // ↳ Derselbe Satz wie im Kern.
+            "Ruhefenster am letzten Abend · "+Ui.RestInfo);Ui.AuditPremium();  // ↳ Regelprüfung mit dem Hinweis.
+        Hit("Hofkasse öffnen");yield return 0;  // ↳ Zum Ratenplan mit der Restrukturierung.
+        Must(Panel=="ledger"&&Ui.HasAction("Restrukturierung prüfen"),"Ruhefenster führt zum Ratenplan");  // ↳ Nicht zu den Steuern.
+        GD.Print("OK SANIERUNGSABEND IM SPIEL · Kassenstand am letzten Abend mit „Fehlbetrag geschätzt   ",Euro.Show(lastGap),"“ und dem Ende des Hofs, Ruhefenster mit dem Satz des Kerns, „Hofkasse öffnen“ führt zum Ratenplan mit „Restrukturierung prüfen“");  // ↳ Eigene Zeile für den Nachweis.
+        Open("");yield return 0;  // ↳ Zurück zum Hof, der Abend folgt.
         for(int guard=0;guard<90&&!V.FarmClosed;guard++)Must(V.Finish().Ok,"Tagesabschluss bis zur Betriebsaufgabe");  // ↳ Wiederholt den Schritt, solange guard<90&&!V.FarmClosed
         Simulate(.1f);yield return 0;yield return 0;  // ↳ Ruft Simulate mit .1f auf
         Must(V.FarmClosed&&V.Bank.Closed>=43&&Panel=="profiles"&&!Ui.HasAction("×")&&Note.StartsWith("Betriebsaufgabe an Tag "+V.Bank.Closed),  // ↳ Prüft V.FarmClosed&&V.Bank.Closed>…

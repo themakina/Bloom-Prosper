@@ -12,6 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     CreditPlan? contract;  // ↳ Legt contract vom Typ CreditPlan? an
     SalvageOffer? chosenOffer;  // ↳ Legt chosenOffer vom Typ SalvageOffer? an
     internal string CashEstimate {get;private set;}="";  // ↳ Die Spielprobe liest die tatsächlich angezeigte Schätzung.
+    internal string CashHint {get;private set;}="";  // ↳ Die Spielprobe liest den Satz unter dem Kassenstand.
     internal readonly List<(string Name,decimal Value)> NightRows=[];  // ↳ Posten der Schätzung „Heute Nacht“ im letzten Bild, die Spielprobe liest sie. Behält ihre Größe von Bild zu Bild.
     decimal cooling;  // ↳ Legt cooling vom Typ decimal an
     readonly string[] riskNames=["Aus","Sanft","Normal","Streng"];  // ↳ Initialisiert riskNames mit ["Aus","Sanft","Normal","Streng"]
@@ -54,12 +55,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var loan=bank.Loan;  // ↳ Nur die laufende Finanzierung ist für heute Nacht relevant.
         var (wages,_,risk,premium)=V.EveningCosts(cooling);  // ↳ Offene Löhne, Vertragsstrafe nach Löhnen und Kühlung, Police auch nach Abschluss oder Kündigung, wie in „Heute am Hof“ (BP-071.10).
         decimal after=F.Money-wages-cooling-risk-premium;  // ↳ Zieht Löhne, geschätzte Kühlung, Strafe und Beitrag vor der Rate ab. Bis zum 23.12. fehlten die Löhne.
-        decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
-            Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
+        var (rescue,need)=V.RecoveryEvening(after);  // ↳ In der Sanierung Rate und Bedarf des Abends aus dem Kern, wie die Bank sie bucht (BP-072.06).
+        decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:rescue;  // ↳ Berücksichtigt nur heute fällige Zahlungen, in der Sanierung die Hälfte über 8,00 €.
         decimal tax=V.TaxTonight;  // ↳ Heute fällige Steuern und Zuschläge, das Finanzamt kommt nach der Rate (BP-071.10).
-        bool shortfall=payment+tax>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
+        bool shortfall=payment+tax>after||after<0||after<need;  // ↳ In der Sanierung auch, wenn der Schutzbetrag Steuern oder am letzten Abend die Rate verhindert. Bis zum 23.12. stand dort Restkasse.
         string label=shortfall?"Fehlbetrag":"Restkasse";  // ↳ Zeigt einen ungedeckten Betrag ausdrücklich als Fehlbetrag.
-        decimal balance=Math.Abs(after-payment-tax);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag, ohne Steuerregel wie bisher.
+        decimal balance=shortfall&&need>0?need-after:Math.Abs(after-payment-tax);  // ↳ In der Sanierung fehlt, was bis zum Bedarf des Abends fehlt, wie im Ruhefenster.
         T($"Verfügbar   {Euro.Show(F.Money)}",768,82,306,18,Ink);  // ↳ Lässt die heutige Kasse auf allen Reitern sichtbar.
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
         T(CashEstimate,1080,82,330,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt. Endet zehn Punkte vor dem Schließen bei 1420, lange Beträge werden kleiner statt darunter zu laufen.
@@ -103,10 +104,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(1041,at+2*step,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
         if(taxed)Row(1041,at+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
-        if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
-        else Hint(premium>0&&F.Money<wages+cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&tax>0&&balance<=tax?  // ↳ Nach Löhnen und Kühlung reicht es nicht für den Beitrag. Die Rate ist gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
+        bool crisis=bank.Loan is {Crisis:>0},last=crisis&&V.ClosingDay()==F.Day&&payment==0;  // ↳ In der Sanierung endet der Hof am letzten Abend ohne einen Cent Rate (BP-072.06).
+        CashHint=risk>0?$"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.":  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
+            premium>0&&F.Money<wages+cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":  // ↳ Nach Löhnen und Kühlung reicht es nicht für den Beitrag.
+            shortfall&&last?$"Heute ist der letzte Abend ohne Sanierungsrate. Bleibt nach den Zahlungen davor kein Cent über {Euro.Show(Financing.ProtectedCash)}, endet der Hof. Verkaufe Ware oder biete Bauteile an.":  // ↳ Bis zum 23.12. stand hier Restkasse in Grün.
+            shortfall&&(crisis&&tax>0||tax>0&&balance<=tax)?  // ↳ In der Sanierung nimmt die Bank immer ihre Hälfte, offen bleiben dann die Steuern. Sonst ist die Rate gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
             "Die Steuern bleiben offen und werden an den nächsten Abenden eingezogen. Auf offene Steuern fällt je angefangenen Monat 1 % Säumniszuschlag an.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
-            paid?"Ohne weitere Käufe und Einnahmen. Löhne, Kühlung und Versicherung werden zuerst abgerechnet.":"Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung, offene Löhne gehen am Abend zuerst ab.
+            paid?"Ohne weitere Käufe und Einnahmen. Löhne, Kühlung und Versicherung werden zuerst abgerechnet.":"Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.";  // ↳ Erläutert die Grenzen der Schätzung, offene Löhne gehen am Abend zuerst ab.
+        Hint(CashHint,546,635,910,risk>0||shortfall?Rust:Fade,18,24);  // ↳ Strafe und Fehlbetrag in Rost, sonst die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
         Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.

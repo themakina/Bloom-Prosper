@@ -205,6 +205,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
     public string? NightBill(decimal cooling){  // ↳ cooling ist der Kühlstrom der Nachtvorschau.
         decimal before=BeforeCredit(cooling);  // ↳ Löhne, Kühlstrom, Vertragsstrafe und Police gehen am Abend vor (CloseDate).
         decimal rate=RateOn(F.Day),tax=TaxTonight,cash=Math.Max(0,F.Money-before);  // ↳ Was heute Abend fällig ist und was davor bleibt.
+        if(Bank.Loan is {Crisis:>0} loan)return RecoveryBill(loan,tax,cash,before>0);  // ↳ In der Sanierung gilt die Abendrechnung der Bank (BP-072.06).
         if(rate+tax<=cash)return null;  // ↳ Gedeckt oder nichts fällig.
         bool rateOpen=rate>cash,taxOpen=tax>(rateOpen?cash:cash-rate);  // ↳ Ohne Rate bleibt dem Finanzamt die ganze Kasse.
         string what=rate>0&&tax>0?$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(rate+tax)}.":  // ↳ Beide am selben Abend.
@@ -212,6 +213,19 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
         string follow=rateOpen&&taxOpen?"bleiben Rate und Steuern offen":rateOpen?"bleibt die Rate offen":"fällt auf die Steuern Säumniszuschlag an";  // ↳ Folge wie in CloseLoan und TaxEvening.
         return $"{what} {(before>0?"Nach den übrigen Zahlungen des Abends fehlen":"Es fehlen")} {Euro.Show(rate+tax-cash)}. Verkaufe vorher Ware, sonst {follow}.";  // ↳ Betrag, Fehlbetrag und Folge.
     }  // ↳ Ende von NightBill
+    // Hinweis des Ruhefensters in der Sanierung: Die Bank nimmt die Hälfte über 8,00 €, danach zahlt das Finanzamt nur aus dem
+    // Rest über dem Schutzbetrag, und am letzten Abend ohne Rate endet der Hof ohne einen Cent Rate. Der Fehlbetrag ist, was
+    // bis zum Bedarf des Abends fehlt (RecoveryNeed), mit derselben Folge wie CloseLoan und TaxEvening. Null, wenn die Kasse
+    // reicht oder der Abend nichts bindet. Bis zum 23.12. schwieg das Ruhefenster in der Sanierung, solange die Kasse die
+    // Steuern allein deckte, und am letzten Abend ganz (BP-072.06, BP-071.10).
+    string? RecoveryBill(FarmLoan loan,decimal tax,decimal cash,bool before){  // ↳ cash ist die Kasse nach den Zahlungen vor dem Kredit.
+        decimal need=RecoveryNeed(tax);if(cash>=need)return null;  // ↳ Gedeckt oder heute Abend nichts gebunden.
+        bool last=ClosingDay()==F.Day,end=last&&RecoveryRate(loan,cash)==0;  // ↳ Ohne einen Cent Rate endet der Hof heute Abend (GiveUp).
+        string half=$"die Bank nimmt die Hälfte über {Euro.Show(Financing.ProtectedCash)}";  // ↳ Wie im Ratenplan und in der Kassenprognose.
+        string what=(last?"Heute ist der letzte Abend ohne Sanierungsrate, "+half:"Heute Abend nimmt die Bank die Hälfte über "+Euro.Show(Financing.ProtectedCash))+  // ↳ Am letzten Abend zuerst das Ende.
+            (tax>0?$", danach verlangt das Finanzamt {Euro.Show(tax)}.":".");  // ↳ Die Steuern kommen nach der Bank.
+        return $"{what} {(before?"Nach den übrigen Zahlungen des Abends fehlen":"Es fehlen")} {Euro.Show(need-cash)}. Verkaufe vorher Ware, sonst {(end?"endet der Hof":"fällt auf die Steuern Säumniszuschlag an")}.";  // ↳ Fehlbetrag und Folge.
+    }  // ↳ Ende von RecoveryBill
     // Für „Heute am Hof“ vor der Nacht, nach der Rate der Bank: zuerst Steuern, für die das Geld an einem der nächsten drei
     // Abende fehlt, mit derselben Vorschau wie Hofkasse und Prognose, danach eine Erklärung, deren Frist in drei Tagen endet.
     // Eine Rate in diesen Abenden bucht die Bank vor den Steuern ab, sie zählt deshalb mit, ebenso Löhne, Kühlstrom,
@@ -222,7 +236,17 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
         if(S.Taxes==null||FarmClosed)return null;  // ↳ Ohne Steuerbuch nichts, nach der Betriebsaufgabe lässt sich keine Erklärung mehr abgeben.
         decimal sum=0,rate=0;  // ↳ Steuern bis zum jeweiligen Abend zusammen, die Kasse zahlt sie nacheinander, dazu die Rate davor.
         var ahead=AheadOfCredit();decimal first=ahead.Sum(p=>p.Amount),cash=Math.Max(0,F.Money-first);  // ↳ Rate und Steuern zahlt erst, was nach Löhnen, Kühlstrom, Vertragsstrafe und Police von heute Abend bleibt, wie im Ruhefenster.
-        for(int day=F.Day;day<=F.Day+2;day++){  // ↳ Wie die Rate der Bank bis zu zwei Tage im Voraus.
+        // In der Sanierung nimmt die Bank an jedem Abend vorher die Hälfte über 8,00 €, und 8,00 € bleiben auch vor dem
+        // Finanzamt geschützt. Ob spätere Steuern gedeckt sind, entscheidet erst die Kasse ihres Abends, die Zeile nennt sie
+        // deshalb an ihrem Tag mit dem Bedarf wie das Ruhefenster. Bis zum 23.12. verglich sie dort nur die Steuern mit der
+        // Kasse, auch für die nächsten zwei Abende (BP-072.06).
+        if(Bank.Loan is {Crisis:>0}){  // ↳ Nur der heutige Abend.
+            decimal tonight=TaxTonight,need=RecoveryNeed(tonight);  // ↳ Steuern und Bedarf des Abends.
+            if(tonight>0&&need>cash)return new(StartStage.Bank,"tax",$"Für die Steuern fehlen {Euro.Show(need-cash)}",  // ↳ Derselbe Fehlbetrag wie im Ruhefenster.
+                $"Heute Abend verlangt das Finanzamt {Euro.Show(tonight)}. Vorher nimmt die Bank die Hälfte über {Euro.Show(Financing.ProtectedCash)} als Sanierungsrate, und {Euro.Show(Financing.ProtectedCash)} bleiben geschützt."+  // ↳ Warum mehr als die Steuern fehlt.
+                (first>0?$" Davor gehen heute Abend {Euro.Show(first)} für {Named(ahead)} ab.":"")+  // ↳ Nur, wenn der Abend vorher etwas bucht.
+                " Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Verkaufe Ware oder öffne die Hofkasse unter Steuern.");  // ↳ Folge und Weg wie außerhalb der Sanierung.
+        }else for(int day=F.Day;day<=F.Day+2;day++){  // ↳ Wie die Rate der Bank bis zu zwei Tage im Voraus.
             if(rate==0)rate=RateOn(day);  // ↳ Die nächste Rate zählt ab ihrem Abend einmal, eine größere als die Kasse meldet schon der Schritt der Bank.
             decimal due=TaxDueOn(day);sum+=due;  // ↳ Betrag dieses Abends und Summe bis dahin.
             if(due>0&&sum+rate>cash)return new(StartStage.Bank,"tax",$"Für die Steuern fehlen {Euro.Show(sum+rate-cash)}",  // ↳ Die Kasse nach dem heutigen Abend deckt Rate und Steuern nicht zusammen.
