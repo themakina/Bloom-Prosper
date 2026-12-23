@@ -40,7 +40,7 @@ public partial class Main  // ↳ Ergänzt die Bedienprobe
         Must(Ui.Shown==ripe&&Ui.CardLines(Ui.Shown!.Text)<=Hud.CardRows,"Karte zur Erntereife · "+Ui.Shown?.Text);  // ↳ Ganzer Text auf der Karte
         Ui.AuditPremium();Hit("Meldung später");yield return 0;  // ↳ Regelprüfung der Karte, dann zurück zum Hof
         Open("inbox");yield return 0;yield return 0;  // ↳ Liste unter Meldungen
-        Must(Panel=="inbox"&&News.Contains(ripe)&&Ui.PostLines(ripe.Text)<=Hud.PostRows,"Erntereife unter Meldungen · "+ripe.Text);  // ↳ Ganz in ihrer Zeile
+        Must(Panel=="inbox"&&News.Contains(ripe)&&Ui.PostLines(ripe!.Text)<=Hud.PostRows,"Erntereife unter Meldungen · "+ripe!.Text);  // ↳ Ganz in ihrer Zeile, den Hinweis selbst prüft schon die Probe oben
         Ui.AuditPremium();Open("");yield return 0;  // ↳ Regelprüfung der Liste
 
         // Eine Aushilfe beginnt die Schicht, ihre Meldung steht mit Name, Ende und Lohn in der Liste.
