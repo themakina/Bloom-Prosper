@@ -4,9 +4,9 @@
 # Waren: Warenschlüssel oder Klassen der Dorfschau (wurzel blatt frucht kraut obst tier glas), mit Leerzeichen getrennt,
 #   * für jede Ware. Passt eine Zeile mit Warenschlüssel, entfallen die Zeilen mit Klasse. Zeilen mit * kommen immer dazu.
 # Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt, * für alle.
-# ab Jahr: 1 bis 5 wie die Jahre der Talgeschichte. Ab diesem Jahr kann der Anlass kommen, frühere Anlässe bleiben im Spiel.
+# ab Jahr: 1 bis 6 wie die Jahre der Talgeschichte. Ab diesem Jahr kann der Anlass kommen, frühere Anlässe bleiben im Spiel.
 # Gewicht: Zeilen mit Ware oder Klasse zählen vierfach, Zeilen mit * einfach. Anlässe des laufenden Jahres zählen
-#   doppelt, ab dem sechsten Jahr die des fünften. So kommt meist ein genauer Anlass und die Geschichte des Jahres.
+#   doppelt, ab dem siebten Jahr die des sechsten. So kommt meist ein genauer Anlass und die Geschichte des Jahres.
 # Jede Zeile muss für mindestens eine Ware, Jahreszeit und ein Jahr erreichbar sein, das prüft Tal.Tests --anlaesse.
 # Schon im ersten Jahr stehen je Ware und Jahreszeit mindestens acht Sätze zur Wahl, und kein Satz kommt bei mehr als
 #   einem Drittel der Anfragen. Dafür hat jeder Betrieb acht allgemeine Sätze im ersten Jahr und die meisten Waren zwei
@@ -16,7 +16,8 @@
 #   Zahlen, er steht in einer Zeile unter der Anfrage.
 
 # Wiesencafé: im ersten Jahr Kuchen und Frühstück, im zweiten Ausflügler am Wochenende, im dritten Feiern für das ganze Dorf,
-# im vierten Backkurs für Kinder und Vorlesestunde, im fünften alte Rezepte aus dem Tal.
+# im vierten Backkurs für Kinder und Vorlesestunde, im fünften alte Rezepte aus dem Tal, im sechsten Gäste und
+# Frühstück aus dem ganzen Tal, Honigtorte vom Blech und im Winter Schmuck aus dem Umland wie in der Talgeschichte.
 # Die Terrasse am Café ist ein Dorfprojekt (BP-088.05), die Anlässe setzen sie deshalb nicht voraus.
 cafe|*|*|1|Das Wiesencafé braucht Nachschub für die Wochenkarte.
 cafe|*|*|1|Im Wiesencafé geht der Vorrat schneller aus als gedacht.
@@ -118,9 +119,19 @@ cafe|berry|0 1|5|Das Café backt eine Erdbeertorte wie zu alten Zeiten.
 cafe|egg milch joghurt|*|5|Das Café rührt einen Teig nach einem alten Rezept an.
 cafe|honig|*|5|Für Honigkuchen nach altem Rezept fehlt noch Honig.
 cafe|jam heidelbeerkonfituere apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|5|Das Café füllt Kuchen nach altem Rezept mit Konfitüre.
+cafe|*|*|6|Gäste aus dem ganzen Tal treffen sich im Wiesencafé.
+cafe|*|*|6|Sonntags gibt es im Café ein Frühstück aus dem ganzen Tal.
+cafe|*|*|6|Stammgäste verlassen sich auf frische Ware im Café.
+cafe|*|3|6|Zweige und Moos aus dem Umland schmücken das Café.
+cafe|honig|*|6|Für Honigtorte vom Blech fehlt dem Café noch Honig.
+cafe|berry heidelbeere|*|6|Zum Frühstück aus dem Tal gehören frische Beeren.
+cafe|egg milch kuhmilch joghurt|*|6|Zum Frühstück aus dem Tal gehört Frisches vom Hof.
+cafe|jam heidelbeerkonfituere apfelgelee quittengelee pflaumenkonfituere granatapfelgelee aprikosenkonfituere kirschkonfituere|*|6|Zum Frühstück aus dem Tal fehlt noch Süßes im Glas.
+cafe|hagebutte holunderbeere|2 3|6|Beeren aus dem Umland schmücken jetzt die Tische im Café.
 
 # Mühle: im ersten Jahr Körbe für Gäste und Mittagstisch, im zweiten der Mühlenladen, im dritten Backtag und Führungen,
-# im vierten Lehrpfad am Bach und Futter für Tierhalter, im fünften alte Mahlsteine und Brot nach altem Rezept.
+# im vierten Lehrpfad am Bach und Futter für Tierhalter, im fünften alte Mahlsteine und Brot nach altem Rezept, im
+# sechsten die Kiste zum Tauschen von Saatgut und Leute aus dem ganzen Tal.
 mill|*|*|1|Für den Frühstückskorb der Mühle fehlt noch etwas.
 mill|*|*|1|Die Müller essen mittags gern etwas vom Hof.
 mill|*|0 1 2|1|Die Mühle bewirtet heute eine Gruppe Wanderer.
@@ -194,9 +205,17 @@ mill|radish carrot beet kohlrabi onion potato|*|5|Zum Brot nach altem Rezept geh
 mill|lettuce chard broccoli|*|5|Nach der Führung gibt es Brot mit Blattgemüse.
 mill|pumpkin bean broadbean paprika|*|5|Die Mühle kocht einen Eintopf wie in alten Zeiten.
 mill|trockenpilze holundergelee apfelkraut trockenpflaumen birnenkompott|*|5|Zu Brot nach altem Rezept gehört etwas Eingemachtes.
+mill|*|*|6|In der Mühle steht eine Kiste zum Tauschen von Saatgut.
+mill|*|*|6|Leute aus dem ganzen Tal kaufen jetzt in der Mühle ein.
+mill|*|*|6|Die Mühle backt Brot für Familien im ganzen Tal.
+mill|radish carrot beet kohlrabi onion potato|*|6|Wer Saat tauscht, nimmt in der Mühle auch Gemüse mit.
+mill|lettuce chard|*|6|Die Mühle belegt Brote mit frischem Grün vom Hof.
+mill|pumpkin bean broadbean paprika broccoli|*|6|Für die Gäste aus dem Tal kocht die Mühle einen Eintopf.
+mill|trockenpilze holundergelee apfelkraut trockenpflaumen birnenkompott|*|6|Neben dem Mehl stehen in der Mühle Vorräte aus dem Tal.
 
 # Gasthof: im ersten Jahr Tagesgericht und Stammtisch, im zweiten der neue Saal, im dritten Gäste von auswärts, im vierten
-# ein Lehrling in der Küche und Kochabende, im fünften alte Bilder, Geschichten und Rezepte.
+# ein Lehrling in der Küche und Kochabende, im fünften alte Bilder, Geschichten und Rezepte, im sechsten Käsesuppe,
+# Decken für die Abende draußen und Gäste aus dem ganzen Tal.
 inn|*|*|1|Die Küche im Gasthof plant ein Abendessen.
 inn|*|*|1|Im Gasthof ist am Wochenende jeder Tisch reserviert.
 inn|*|*|1|Der Gasthof schreibt die Tageskarte für morgen neu.
@@ -320,9 +339,18 @@ inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|5|Wie zu alten Z
 inn|spinach kale leek romanesco oilradish|*|5|Am Stammtisch wünscht man sich ein Gericht von früher.
 inn|garlic fennel celery parsnip scorzonera|*|5|Die Küche kocht einen Eintopf nach altem Rezept.
 inn|sauce baerlauchpesto loewenzahnhonig forellencreme beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|5|Zu Gerichten von früher reicht der Gasthof Eingemachtes.
+inn|*|*|6|Am Stammtisch sitzen jetzt Leute aus dem ganzen Tal.
+inn|*|*|6|Jeder Gast soll sich auf die Küche im Gasthof verlassen.
+inn|*|1 2|6|An kühlen Abenden sitzen die Gäste mit Decken draußen.
+inn|kaese kuhmilch|*|6|Die Käsesuppe ist der Renner in der Gaststube.
+inn|carp tench forelle barsch saibling aesche hecht zander wels|*|6|Für den Fisch kehren Gäste aus allen Ecken des Tals ein.
+inn|leek|*|6|Für die Käse-Lauch-Suppe fehlt der Küche frischer Lauch.
+inn|sauce baerlauchpesto loewenzahnhonig forellencreme beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|6|Zur Käsesuppe reicht die Küche gern etwas Eingemachtes.
+inn|tomato zucchini aubergine chili cucumber|1|6|Für die vielen Sommergäste braucht die Küche Gemüse.
 
 # Wochenmarkt: im ersten Jahr der Stand am Samstag, im zweiten ein zweiter Stand, im dritten Kundschaft aus den Nachbardörfern,
-# im vierten Abokisten für Familien, im fünften alte Sorten und Saatgut.
+# im vierten Abokisten für Familien, im fünften alte Sorten und Saatgut, im sechsten Stammkunden aus dem ganzen Tal,
+# die sich auf die Kisten vom Hof verlassen.
 market|*|*|1|Am Marktstand fehlt noch Ware für den Samstag.
 market|*|*|1|Am Markt ist heute schon früh viel los.
 market|*|*|1|Der Marktstand will am Samstag eine volle Auslage.
@@ -415,3 +443,11 @@ market|*|*|5|Am Markt erzählen Ältere, was früher im Tal wuchs.
 market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|5|Ein Strauß wie aus Großmutters Garten ist gefragt.
 market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|5|Gläser nach alten Rezepten sind am Markt gefragt.
 market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|5|Hofwaren nach alter Art sind am Markt gefragt.
+market|*|*|6|Am Markt sind die Kisten vom Hof oft vor Mittag leer.
+market|*|*|6|Stammkunden am Markt verlassen sich auf Ware vom Hof.
+market|*|*|6|Kunden aus dem ganzen Tal fragen am Stand nach dem Hof.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|6|Für Feiern im ganzen Tal sind Sträuße vom Hof gefragt.
+market|wolle garn|2 3|6|Für warme Decken suchen Kunden Wolle aus dem Tal.
+market|honig wachs kerze|*|6|Bienenwaren vom Hof sind bei Kunden im ganzen Tal beliebt.
+market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|6|Stammkunden holen ihre Gläser jede Woche am Markt ab.
+market|baerlauch heidelbeere marone schlehe loewenzahn holunderbluete holunderbeere hagebutte|*|6|Wildes aus dem Umland ist am Markt schnell verkauft.
