@@ -1,5 +1,18 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Erinnerung im Plaudern
+
+[Spielcode 8b1c8278231e](https://github.com/themakina/Bloom-Prosper/commit/8b1c8278231e154030610aac15a32bf4e0c5cfaa9428caaf4a817a2e8626b720) · [Prüfstand 34b273ac1e05](https://github.com/themakina/Bloom-Prosper/commit/34b273ac1e05780c9ccd44677532c3be9c023c0c9ca747a784bd71e8ea17eee1) · [Vollständiger Prüflauf unter Linux](Tests31/Erinnerung-Plaudern-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Erinnerung-Plaudern-Linux.txt "Erinnerung im Plaudern (BP-058.15 mit BP-083.05) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.15 mit BP-083.05 auf dem Stand der [Sammellandung 25 mit Erinnerungen im Tal, Kurzhilfe im Fenster, eigenem Haus und Hoftor der Nachbarhöfe](#sammellandung-25-mit-erinnerungen-im-tal-kurzhilfe-im-fenster-eigenem-haus-und-hoftor-der-nachbarhöfe). Er hat 1407 OK-Zeilen ohne Fehler, so viele wie der [Sammellauf](Tests31/Sammlung25-Linux.txt) ohne seine 20 Bildproben. Neu ist nur der Abschnitt zur Erinnerung in `OK FREUNDSCHAFT`, die übrigen Zeilen unterscheiden sich nur in gemessenen Zeiten und Bytes je Bild.
+
+- **Kern.** Die [Kernprobe der Freundschaft](../../native/TalTests/FriendTests.cs) (`--freundschaft`) lässt Hannas Haushalt auf einem neuen Hof mit Dorfleben eine abgesagte Übergabe von Tomaten merken. Am selben Tag fehlt die Zeile, am Morgen danach steht nach dem Laden genau eine Zeile „memory“ mit dem Satz aus [Erinnerungen.psv](../../native/TalCore/Erinnerungen.psv) und dem Namen der Ware, bei Jonas keine. Das Gespräch über diese Zeile bringt dieselben 12 Punkte, merkt den Satz als letzte Zeile und lässt Vertrauen, Treue, Aufschläge, Markt und Kasse gleich. Ein Hof ohne Dorfleben mit demselben Anlass hat keine solche Zeile. `OK GEDÄCHTNIS`, `OK TAGESABLAUF` und `OK DORFGESCHICHTEN` bleiben im selben Kernlauf grün.
+- **Spiel.** Das Fenster **Freunde im Dorf** ändert sich nicht. `OK FREUNDE IM DORF`, `OK DORFGESCHICHTEN IM FENSTER` und `OK ERINNERUNGEN FENSTER` bleiben im selben Clientlauf grün.
+
 ## Echo der Lieferungen im Talboten
 
 [Spielcode 0b2b5d59cfea](https://github.com/themakina/Bloom-Prosper/commit/0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0) · [Prüfstand d36b9b52e9ce](https://github.com/themakina/Bloom-Prosper/commit/d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518) · [Vollständiger Prüflauf unter Linux](Tests31/Lieferecho-Linux.txt)

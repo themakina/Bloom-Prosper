@@ -2192,6 +2192,11 @@ EVIDENCE.update(Echokern="221 Sätze für vier Betriebe, je gefragter Ware, Jahr
                 Echospiel="Echo nach einer Einzelabholung der Mühle im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
                 "alle 221 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# Erinnerung im Plaudern (BP-058.15 mit BP-083.05). Die stärkste wirksame Erinnerung eines Haushalts ist eine eigene
+# Gesprächszeile. Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets.
+LOG.update(Freundschaftkern="Erinnerung-Plaudern-Linux", Freundschaftspiel="Erinnerung-Plaudern-Linux")  # ↳ Plaudern samt Erinnerung und das Fenster der Freundschaft aus einem Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden im Linux-Kern")  # ↳ Ergänzt die Erinnerung im Gespräch.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
