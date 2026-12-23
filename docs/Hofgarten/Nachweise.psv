@@ -170,7 +170,7 @@ menu26|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Spiel|OK ANLEITUNGEN 3D ·|Gui
 knowledge26|Tal/Knowledge.cs|Tal/GuidanceChecks.cs|Spiel|OK WISSEN 3D ·|GuidanceChecks
 blocked26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK SPERRGRÜNDE 3D ·|GuidanceChecks
 lesson26|TalCore/Walkthrough.cs|Tal/GuidanceChecks.cs|Spiel|OK EINSTIEG 3D ·|GuidanceChecks
-nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK HILFEZIELE ·|FullHelp
+nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Hilfezielspiel|OK HILFEZIELE ·|FullHelp
 bids28|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kern|OK VERHANDLUNG ·|Run
 gate28|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|Kern|OK BLOOM VALIDATION ·|Run
 mind28|TalCore/FieldAdvisor.cs|TalTests/IntelligenceTests.cs|Kern|OK MODULREGISTER ·|Run
@@ -613,6 +613,8 @@ weltmarkt|TalCore/WorldMarket.cs|TalTests/WorldMarketTests.cs|Weltmarktkern|OK W
 weltmarktspiel|Tal/WorldBoard.cs|Tal/WorldMarketChecks.cs|Weltmarktspiel|OK WELTMARKT FENSTER ·|WorldMarketChecks
 konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
+nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK BETRIEBSBUCH ·|Run
+hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -1436,6 +1438,9 @@ kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D �
 einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN ·|Run
 einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
 einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks
+hausbau31|TalCore/HousePlan.cs|TalTests/HouseTests.cs|Hausbaukern|OK HAUSBAU ·|Run
+hausbauschutz|TalCore/HomeBuilding.cs|TalTests/PriceGuard.cs|Hausbaukern|OK EIGENHEIM IM PREISSCHUTZ ·|Check
+hausbauspiel31|Tal/HouseTool.cs|Tal/HouseChecks.cs|Hausbauspiel|OK HAUSBAU IM SPIEL ·|HouseChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
@@ -1479,3 +1484,5 @@ fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TAL
 fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
 anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
+gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
+gedaechtnisspiel|Tal/MemoryBoard.cs|Tal/MemoryChecks.cs|Gedaechtnisspiel|OK ERINNERUNGEN FENSTER ·|MemoryChecks

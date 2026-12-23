@@ -95,7 +95,8 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
 
     // Knöpfe ohne offenes Fenster: A wirkt wie ein Linksklick, X wie ein Rechtsklick am Fadenkreuz. In der Hofansicht gilt A
     // erst nach Sticks oder Triggern als Klick, vorher wählt es wie bisher die Leiste. X öffnet die Handgriffe immer.
-    // Im Seitenfenster eines Werkzeugs klickt A ebenso am Fadenkreuz und zieht gehalten, X bleibt dort ohne Wirkung.
+    // Im Seitenfenster eines Werkzeugs klickt A ebenso am Fadenkreuz und zieht gehalten. X nimmt dort über PadKey wie
+    // Strg + Z den letzten Strich oder Punkt zurück.
     // Das Loslassen folgt immer dem Drücken, auch wenn sich inzwischen ein Fenster oder das Weltmenü geöffnet hat.
     readonly HashSet<JoyButton> padHeld=[];  // ↳ Knöpfe, deren Drücken als Mausklick weitergegeben wurde.
     bool EgoPadButton(InputEvent e){  // ↳ Wird vor der Menüsteuerung der Knöpfe gefragt.

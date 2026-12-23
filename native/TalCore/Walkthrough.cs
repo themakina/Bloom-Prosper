@@ -1,9 +1,28 @@
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed record Explanation(string Tags,string Steps,string Risk,string First,string Second)  // ↳ Definiert den Datensatz Explanation
+public sealed record Explanation(string Tags,string Lines,string Effects,string First,string Second)  // ↳ Schritte und Folgen als Vorlage, Platzhalter wie {ego} stehen für belegbare Tasten (BP-105.07).
 {  // ↳ Beginn von Explanation
-    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Steps+" "+Risk);  // ↳ Definiert die Eigenschaft Index vom Typ string
+    // Platzhalter nennen die Taste, die der Spieler unter F4 gewählt hat. Ohne Spieloberfläche, etwa im Kernlauf, gelten die Standardtasten.
+    // Bisher nannten die Anleitungen immer W, A, S, D, Y und X, auch wenn Gehen, Ego-Ansicht oder Personal auf anderen Tasten lagen (BP-105.07).
+    static readonly Dictionary<string,string> Standard=new(){["up"]="W",["down"]="S",["left"]="A",["right"]="D",["ccw"]="Q",["cw"]="E",  // ↳ Gehen und Drehen wie in Main.Bindings.
+        ["rise"]="↑",["lower"]="↓",["ego"]="Y",["track"]="F",["overview"]="Tab",["staff"]="X"};  // ↳ Blick, Ansichten und Personal.
+    public static IEnumerable<string> KeyIds=>Standard.Keys;  // ↳ Die Spielprobe vergleicht jede Standardtaste mit der Tastenübersicht.
+    public static Func<string,string?>? Keys {get;set;}  // ↳ Die Spieloberfläche liefert hier den Namen der belegten Taste.
+    static string Fill(string text,Func<string,string> name){  // ↳ Setzt die Tasten in einen Text ein.
+        if(!text.Contains('{'))return text;  // ↳ Die meisten Texte nennen keine Taste.
+        foreach(var id in Standard.Keys)text=text.Replace("{"+id+"}",name(id));  // ↳ Jeden bekannten Platzhalter ersetzen.
+        return text;  // ↳ Text mit Tasten.
+    }  // ↳ Ende von Fill
+    public static string Keyed(string text)=>Fill(text,id=>Keys?.Invoke(id)??Standard[id]);  // ↳ Belegte Taste, ohne Spieloberfläche die Standardtaste.
+    public string Steps=>Keyed(Plain(Lines));  // ↳ Schritte mit den belegten Tasten, ein Weg ins Fenster ohne Klammern.
+    // Ein erster Satz in eckigen Klammern ist der Weg ins Fenster des Themas, etwa „[Öffne das Hofbuch und wähle „Hofchronik“.]“.
+    // Ist das Fenster offen, nennen Hinweisband und Kurzhilfe den Schritt danach statt des Wegs dorthin (BP-136.01).
+    public string Path=>Lines.StartsWith('[')?Keyed(Lines[1..Lines.IndexOf(']')]):"";  // ↳ Weg ins Fenster ohne Klammern, ohne Weg leer.
+    public string Here=>Keyed(Lines.StartsWith('[')?Lines[(Lines.IndexOf(']')+1)..].TrimStart():Lines);  // ↳ Schritte im offenen Fenster, ohne Weg alle Schritte.
+    static string Plain(string text)=>text.StartsWith('[')?text[1..].Remove(text.IndexOf(']')-1,1):text;  // ↳ Entfernt die beiden Klammern, der Satz bleibt stehen.
+    public string Risk=>Keyed(Effects);  // ↳ Folgen mit den belegten Tasten.
+    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Fill(Plain(Lines),id=>Standard[id])+" "+Fill(Effects,id=>Standard[id]));  // ↳ Die Suche findet die Standardtasten und den Weg ohne Klammern.
     public static readonly IReadOnlyDictionary<string,Explanation> All=Read();  // ↳ Initialisiert All mit Read()
     static Dictionary<string,Explanation> Read(){  // ↳ Definiert Read mit Rückgabetyp Dictionary<string,Explanation>
         using var stream=typeof(Explanation).Assembly.GetManifestResourceStream("Wegweiser.psv")!;  // ↳ Initialisiert stream mit typeof(Explanation).Assembly…
@@ -15,6 +34,11 @@ public sealed record Explanation(string Tags,string Steps,string Risk,string Fir
             if(a.Length!=5||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||a[4].Split(',') is not [var first,var second]||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls a.Length!=5||a.Any(string…
                first==second||!entries.TryAdd(a[0],new(a[1],a[2],a[3],first,second)))  // ↳ Verknüpft die Teilausdrücke mit ==
                 throw new InvalidDataException("Wegweiser · unvollständiges oder doppeltes Thema "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+            if(Fill(a[2]+" "+a[3],id=>Standard[id]).Contains('{'))  // ↳ Ein unbekannter Platzhalter stünde im Spiel als Klammer da.
+                throw new InvalidDataException("Wegweiser · unbekannte Taste bei "+a[0]);  // ↳ Lehnt den Text ab.
+            int open=a[2].Count(c=>c=='['),shut=a[2].Count(c=>c==']'),end=a[2].IndexOf(']');  // ↳ Klammern um den Weg ins Fenster (BP-136.01).
+            if(a[3].IndexOfAny(['[',']'])>=0||open!=shut||open>1||open==1&&(!a[2].StartsWith('[')||a[2][end-1]!='.'||a[2][(end+1)..].Trim()==""))  // ↳ Höchstens ein Weg, als ganzer erster Satz und mit Schritten danach.
+                throw new InvalidDataException("Wegweiser · Weg ins Fenster nur als erster Satz in Klammern bei "+a[0]);  // ↳ Lehnt den Text ab.
         }  // ↳ Ende von while-Schleife
         foreach(var (key,value) in entries)  // ↳ Setzt Read fort
             if(!entries.ContainsKey(value.First)||!entries.ContainsKey(value.Second))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !entries.ContainsKey(value.First…
@@ -27,6 +51,7 @@ public enum HelpLevel { Einsteiger,Standard,Experte,Individuell }  // ↳ Defini
 public sealed record LessonStep(string Topic,string Task,Func<Valley,bool> Met)  // ↳ Definiert den Datensatz LessonStep
 {  // ↳ Beginn von LessonStep
     internal string? Signal {get;init;}  // ↳ Definiert die Eigenschaft Signal vom Typ string?
+    internal bool Recall {get;init;}  // ↳ Der Schritt gilt nur, solange sein Zustand besteht. Fällt er weg, kehrt der Lernweg zu ihm zurück (BP-136.09).
 }  // ↳ Ende von LessonStep
 public sealed record LessonRecord(decimal Initial=0,int Skipped=0,bool Recorded=false);  // ↳ Definiert den Datensatz LessonRecord
 public sealed record Walkthrough(string Name,params LessonStep[] Steps);  // ↳ Definiert den Datensatz Walkthrough
@@ -98,7 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static readonly IReadOnlyDictionary<string,Walkthrough> Courses=new Dictionary<string,Walkthrough>{  // ↳ Initialisiert Courses mit ein neues Objekt vom Typ Dictionary<string,Walkthrough>
         // Der Einstieg zählt vorhandene Beete und Vorräte mit. Nur der Erlös muss neu entstehen.
         ["start"]=new("Dein erster Verkauf",  // ↳ Setzt ["start"] auf eine neue Instanz mit ("Dein erster Verkauf", new("garden","Lege…
-            new("garden","Lege mit „Beete“ dein erstes Beet an.",v=>v.F.Tiles.Count>0||v.Harvested()),  // ↳ Übergibt new("garden","Lege mit „Beete“ dein erstes…
+            new("garden","Lege mit „Beete“ dein erstes Beet an.",v=>v.F.Tiles.Count>0||v.Harvested()){Recall=true},  // ↳ Ohne Beet und ohne Ernte verlangt der Lernweg wieder das erste Beet.
             new("sow","Säe über „Saatgut“ auf dem freien Beet aus.",v=>v.F.Tiles.Any(t=>t.Crop!="")||v.Harvested()),  // ↳ Übergibt new("sow","Säe über „Saatgut“ auf dem…
             new("water","Gieße die Saat mit „Gießen“.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))||v.Harvested()),  // ↳ Übergibt new("water","Gieße die Saat mit „Gießen“."…
             new("rest","Überbrücke die Nächte mit „Ausruhen“, bis das Beet reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Harvested()),  // ↳ Übergibt new("rest","Überbrücke die Nächte mit…
@@ -107,7 +132,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             new("sale","Warte auf die Übergabe, bis der Erlös in der Kasse steht.",v=>v.Increased("start"))),  // ↳ Übergibt new("sale","Warte auf die Übergabe, bis…
         // Der zweite Abschnitt zählt vorhandene Beete, Einkäufe und Verkäufe mit. Auf einem laufenden Hof ist er sofort erfüllt.
         ["grow"]=new("Dein Hof wächst",  // ↳ Setzt ["grow"] auf eine neue Instanz mit ("Dein Hof wächst", new("garden","Lege mit…
-            new("garden","Lege mit „Beete“ weitere Beete an, bis es drei sind.",v=>v.BedsLaid>=StarterBeds||v.Established),  // ↳ Bestellte Beete zählen schon mit. So geht der Lernweg mit dem Zeiger zur Aussaat, während noch gegraben wird (BP-136.09).
+            new("garden","Lege mit „Beete“ weitere Beete an, bis es drei sind.",v=>v.BedsLaid>=StarterBeds||v.Established){Recall=true},  // ↳ Bestellte Beete zählen schon mit. So geht der Lernweg mit dem Zeiger zur Aussaat, während noch gegraben wird. Abgebrochene Beete holen den Schritt zurück (BP-136.09).
             new("sow","Säe auf jedem freien Beet aus und gieße die Saat.",v=>v.Tended||v.Established),  // ↳ Übergibt new("sow","Säe auf jedem freien Beet aus…
             new("supplies","Kaufe über „Handel“ Saatgut nach und bezahle im Fachmarkt.",v=>v.PendingPurchase!=null||v.HasBought||v.Established),  // ↳ Übergibt new("supplies","Kaufe über „Handel“…
             new("pickup","Hole den Einkauf ab, bis er am Haus abgeladen ist.",v=>v.HasBought||v.Established),  // ↳ Übergibt new("pickup","Hole den Einkauf ab, bis er…
@@ -120,7 +145,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             new("pickup","Starte an der Ausgabe die Fahrt und warte aufs Verladen.",v=>v.PendingPurchase is {OnBoard:>0} or {Delivered:>0}||v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null),  // ↳ Übergibt new("pickup","Starte an der Ausgabe die…
             new("pickup","Bringe den ganzen Einkauf ans Ziel. Restmenge abholen.",v=>v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null)),  // ↳ Übergibt new("pickup","Bringe den ganzen Einkauf…
         ["first"]=new("Vom Beet zur Ernte",  // ↳ Setzt ["first"] auf eine neue Instanz mit ("Vom Beet zur Ernte", new("garden","Ziehe…
-            new("garden","Ziehe dein erstes Beet und bestätige den Arbeitsauftrag.",v=>v.F.Tiles.Count>0),  // ↳ Übergibt new("garden","Ziehe dein erstes Beet und…
+            new("garden","Ziehe dein erstes Beet und bestätige den Arbeitsauftrag.",v=>v.F.Tiles.Count>0){Recall=true},  // ↳ Ohne Beet verlangt der Lernweg wieder das erste Beet.
             new("sow","Wähle Saatgut und bestelle ein freies Beet.",v=>v.F.Tiles.Any(t=>t.Crop!="")),  // ↳ Übergibt new("sow","Wähle Saatgut und bestelle ein…
             new("water","Versorge die Saat oder nutze den Regen.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))),  // ↳ Übergibt new("water","Versorge die Saat oder nutze…
             new("rest","Halte die Kultur über Nacht versorgt, bis sie reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)),  // ↳ Übergibt new("rest","Halte die Kultur über Nacht…
@@ -249,7 +274,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return Courses[h.Course].Steps.ElementAtOrDefault(h.Steps[h.Course]);  // ↳ Liefert Courses[h.Course].Steps.ElementAtOrDefault…
         }  // ↳ Ende von get
     }  // ↳ Ende von Lesson
-    public bool CheckLesson()=>AdvanceLesson(false);  // ↳ CheckLesson liefert AdvanceLesson(false)
+    public bool CheckLesson()=>RecallLesson()||AdvanceLesson(false);  // ↳ Ein weggefallener Beetschritt kommt vor dem Weitergehen zurück (BP-136.09).
+    // Bricht der Spieler bestellte Beete ab oder entfernt das Beet, nennt der Lernweg wie Zeile und Zeiger wieder die Beete.
+    bool RecallLesson(){  // ↳ Liefert true, wenn der Lernweg einen Schritt zurückgeht.
+        var h=HelpState;  // ↳ Aktueller Lernstand.
+        if(h.Course==""||!h.Steps.TryGetValue(h.Course,out int n))return false;  // ↳ Ohne laufenden Lernweg bleibt alles, wie es ist.
+        var steps=Courses[h.Course].Steps;  // ↳ Schritte des laufenden Lernwegs.
+        if(n>=steps.Length)return false;  // ↳ Ein abgeschlossener Lernweg bleibt abgeschlossen.
+        var r=h.Progress(h.Course);  // ↳ Übersprungene Schritte und Signal des aktuellen Schritts.
+        for(int i=0;i<n;i++){  // ↳ Sucht den frühesten erledigten Schritt, dessen Zustand weggefallen ist.
+            if(!steps[i].Recall||steps[i].Met(this))continue;  // ↳ Nur Schritte mit Recall, deren Bedingung nicht mehr gilt.
+            if(r.Skipped>>i!=0)return false;  // ↳ Wer ab hier übersprungen hat, bekommt den Schritt nicht zurück.
+            ConfigureGuide(h with{Steps=new(h.Steps){[h.Course]=i},Records=r.Recorded?new(h.Records!){[h.Course]=r with{Recorded=false}}:h.Records});  // ↳ Setzt den Lernweg auf den Schritt zurück. Ein Signal des späteren Schritts verfällt.
+            return true;  // ↳ Der Lernweg hat sich geändert.
+        }  // ↳ Ende der Suche
+        return false;  // ↳ Alle erledigten Schritte gelten weiter.
+    }  // ↳ Ende von RecallLesson
     public bool SkipLesson()=>AdvanceLesson(true);  // ↳ SkipLesson liefert AdvanceLesson(true)
     bool AdvanceLesson(bool skip){  // ↳ Definiert AdvanceLesson mit Rückgabetyp bool
         var h=HelpState;  // ↳ Initialisiert h mit HelpState

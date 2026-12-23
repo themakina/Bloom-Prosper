@@ -335,7 +335,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var r in Recipes.Values)  // ↳ Verarbeitet jedes r aus Recipes.Values
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
-            if(ChairFinish.Linked(k))continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
+            if(ChairFinish.Linked(k)||k==Valley.HouseKind)continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog, das Eigenheim entsteht im Hausbau.
             if(k==Pasture.Kind){Live(Groups["bau"].Entries.Single(e=>e.Id=="bau."+k),"WorldView · "+k,"native/TalTests/PastureTests.cs · Offenstall");continue;}  // ↳ Die vorhandene Karte Offenstall wird spielbar, keine zweite Bauplankarte.
             string id=SpecCard(k),g=id[..id.IndexOf('.')];  // ↳ Kartenkennung und Gruppe aus derselben Zuordnung wie im Testnachweis.
             Add(g,id,v.Name,Valley.Plannable(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Baupläne, Bienenstand und Offenstall gelten als planbar, übrige Bauten als Weltobjekt.

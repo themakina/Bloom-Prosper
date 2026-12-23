@@ -3,13 +3,16 @@ using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Bloom Economy, Haushaltsbuch (BP-066.03). Jeder der vier Haushalte führt je Tag, was morgens
-// in seiner Geldbörse lag, welchen Lohn er vom Vorabend bekam und was er beim Hof und im
-// Fachmarkt ausgab. Die Geldbörse ändert sich nur über Earn und Spend, deshalb geht das Buch
-// mit ihr auf den Cent auf. Es bucht nichts für den Hof und ersetzt keine Buchung des Hofes.
+// in seiner Geldbörse lag, welchen Lohn er vom Vorabend bekam und was er beim Hof, im
+// Fachmarkt und am Hoftor der Nachbarhöfe ausgab. Die Geldbörse ändert sich nur über Earn und
+// Spend, deshalb geht das Buch mit ihr auf den Cent auf. Es bucht nichts für den Hof und
+// ersetzt keine Buchung des Hofes.
 public sealed record BudgetDay(int Day,int Household,decimal Opening,decimal Local=0,decimal External=0,decimal Farm=0,decimal Shop=0)  // ↳ Definiert den Datensatz BudgetDay
 {  // ↳ Beginn von BudgetDay
+    // BP-086.03: Einkauf am Hoftor eines Nachbarhofs. Fehlt in älteren Spielständen und bis zum ersten solchen Einkauf.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Rival {get;init;}  // ↳ Geld, das an die Kasse eines Nachbarhofs ging.
     [JsonIgnore] public decimal Income=>Local+External;  // ↳ Income liefert Local+External
-    [JsonIgnore] public decimal Spent=>Farm+Shop;  // ↳ Spent liefert Farm+Shop
+    [JsonIgnore] public decimal Spent=>Farm+Shop+Rival;  // ↳ Ausgaben bei dir, im Fachmarkt und bei Nachbarhöfen.
     [JsonIgnore] public decimal Closing=>Opening+Income-Spent;  // ↳ Closing liefert Opening+Income-Spent
 }  // ↳ Ende von BudgetDay
 // Ohne weitere Geschäfte oder Baumaßnahmen bis zum Tageswechsel. Geld und Vorrat bleiben unberührt.
@@ -45,7 +48,7 @@ public sealed class HouseholdBook  // ↳ Definiert die Klasse HouseholdBook
             BudgetDay? last=null;  // ↳ Initialisiert last mit null
             foreach(var e in group){  // ↳ Verarbeitet jedes e aus group
                 if(e.Day<1||e.Day>f.Day||e.Day<=f.Day-Days||last!=null&&e.Day<=last.Day||  // ↳ Liefert false, falls e.Day<1||e.Day>f.Day||e.Day<=f…
-                   !Euro.Valid(e.Opening)||!Euro.Valid(e.Local)||!Euro.Valid(e.External)||!Euro.Valid(e.Farm)||!Euro.Valid(e.Shop)||  // ↳ Ergänzt die Bedingung e.Day<1||e.Day>f.Day||e.Day<=f…
+                   !Euro.Valid(e.Opening)||!Euro.Valid(e.Local)||!Euro.Valid(e.External)||!Euro.Valid(e.Farm)||!Euro.Valid(e.Shop)||!Euro.Valid(e.Rival)||e.Rival<0||  // ↳ Centbeträge, Ausgaben bei Nachbarhöfen nie negativ.
                    e.Opening>Purse||e.Local>12m||e.External>Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost)||e.Closing<0||e.Closing>Purse)return false;  // ↳ Lohn von auswärts höchstens mit dem größten Gästeanteil; den Anteil eines Tages prüft der Lohnzettel.
                 // Der Abend eines Tages ist der Morgen des nächsten Eintrags, ohne Lücke im Geld.
                 if(last!=null&&e.Opening!=last.Closing)return false;  // ↳ Liefert false, falls last!=null&&e.Opening!=last.Closing
@@ -76,12 +79,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         list.Add(new(F.Day,a.Id,a.Wallet));  // ↳ Ergänzt new(F.Day,a.Id,a.Wallet) in list
         return list.Count-1;  // ↳ Liefert list.Count-1
     }  // ↳ Ende von BudgetLine
-    // Jede Ausgabe eines Haushalts läuft hier durch: Kauf am Hof, Dorfrunde, Bauteile, Fachmarkt.
-    void Spend(Agent a,decimal due,bool shop=false){  // ↳ Definiert die Aktion Spend
+    // Jede Ausgabe eines Haushalts läuft hier durch: Kauf am Hof, Dorfrunde, Bauteile, Fachmarkt und Hoftor der Nachbarhöfe.
+    void Spend(Agent a,decimal due,bool shop=false,bool rival=false){  // ↳ Definiert die Aktion Spend
         if(a.Id is >=2 and <=5){  // ↳ Führt den Zweig aus, wenn a.Id is >=2 and <=5
             int i=BudgetLine(a);  // ↳ Initialisiert i mit BudgetLine(a)
             var e=Budgets.Entries[i];  // ↳ Initialisiert e mit Budgets.Entries[i]
-            Budgets.Entries[i]=shop?e with{Shop=e.Shop+due}:e with{Farm=e.Farm+due};  // ↳ Setzt Budgets.Entries[i] auf je nach shop entweder e with{Shop=e… oder e with{Farm=e…
+            Budgets.Entries[i]=rival?e with{Rival=e.Rival+due}:shop?e with{Shop=e.Shop+due}:e with{Farm=e.Farm+due};  // ↳ Hoftor eines Nachbarhofs, Fachmarkt oder dein Hof.
         }  // ↳ Ende von Bedingung a.Id is >=2 and <=5
         a.Wallet-=due;  // ↳ Zieht due von a.Wallet ab
     }  // ↳ Ende von Spend
@@ -97,12 +100,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<BudgetDay> BudgetOf(int id)=>S.Budgets?.Entries.Where(e=>e.Household==id).ToArray()??[];  // ↳ BudgetOf liefert S.Budgets?.Entries… oder ersatzweise []
     // Summen der letzten sieben Tage einschließlich heute.
     BudgetDay[] BudgetDays(int id,int end)=>S.Budgets?.Entries.Where(e=>e.Household==id&&e.Day>end-HouseholdBook.Week&&e.Day<=end).ToArray()??[];  // ↳ Liest nur die belegten Tage des Haushalts im gewünschten Kalenderfenster.
-    static BudgetDay BudgetTotal(int id,BudgetDay[] days){  // ↳ Berechnet alle vier Beträge in einem Durchgang über die gewählten Tage.
-        decimal local=0,external=0,farm=0,shop=0;  // ↳ Hält beide Lohnquellen und beide Einkaufswege getrennt.
+    static BudgetDay BudgetTotal(int id,BudgetDay[] days){  // ↳ Berechnet alle fünf Beträge in einem Durchgang über die gewählten Tage.
+        decimal local=0,external=0,farm=0,shop=0,rival=0;  // ↳ Hält beide Lohnquellen und alle drei Einkaufswege getrennt.
         foreach(var day in days){  // ↳ Behält die Reihenfolge der Buchungen bei.
-            local+=day.Local;external+=day.External;farm+=day.Farm;shop+=day.Shop;  // ↳ Übernimmt die tatsächlich verbuchten Centbeträge.
+            local+=day.Local;external+=day.External;farm+=day.Farm;shop+=day.Shop;rival+=day.Rival;  // ↳ Übernimmt die tatsächlich verbuchten Centbeträge.
         }  // ↳ Ende der Tagessummen.
-        return new(days.Length,id,days.FirstOrDefault()?.Opening??0,local,external,farm,shop);  // ↳ Beginnt vor der ersten belegten Zahlung.
+        return new(days.Length,id,days.FirstOrDefault()?.Opening??0,local,external,farm,shop){Rival=rival};  // ↳ Beginnt vor der ersten belegten Zahlung.
     }  // ↳ Ende der Zeitraumsumme.
     public BudgetDay BudgetWeek(int id)=>BudgetTotal(id,BudgetDays(id,F.Day));  // ↳ Liest die aktuelle Woche bei jeder Einzelabfrage neu.
     public (BudgetDay[] Days,BudgetDay Total,string Text) BudgetPage(int id){  // ↳ Liefert Liste, Summe und Erklärung desselben Abrufs ohne gespeicherten Zwischenstand.
@@ -133,7 +136,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static string BudgetSentence(BudgetDay week,PaySlip pay,decimal guests,string? cause){  // ↳ Ändert nichts am Hof.
         string days=week.Day==1?"Heute":$"In {week.Day} Tagen";  // ↳ Initialisiert days mit je nach week.Day==1 entweder "Heute" oder $"In {week.Day}…
         string earned=week.Day==0?"Noch keine Einträge im Haushaltsbuch.":  // ↳ Initialisiert earned mit je nach week.Day==0 entweder "Noch keine… oder $"{days} {(week…
-            $"{days} {(week.Income>0?$"{Euro.Show(week.Income)} Lohn":"kein Lohn")}, {Euro.Show(week.Farm)} bei dir und {Euro.Show(week.Shop)} im Fachmarkt ausgegeben.";  // ↳ Ergänzt den Wert für earned
+            $"{days} {(week.Income>0?$"{Euro.Show(week.Income)} Lohn":"kein Lohn")}, {Euro.Show(week.Farm)} bei dir und "+  // ↳ Lohn und Ausgaben bei dir.
+            (week.Rival>0?$"{Euro.Show(week.Shop+week.Rival)} anderswo ausgegeben.":$"{Euro.Show(week.Shop)} im Fachmarkt ausgegeben.");  // ↳ Mit Einkauf am Hoftor (BP-086.03) Fachmarkt und Nachbarhöfe zusammen, die Tagesliste trennt beide, so bleibt der Satz in drei Zeilen.
         string tonight=pay.Before==HouseholdBook.Purse?"Der Etat ist voll. Ohne weitere Ausgaben kommt morgen kein Lohn hinzu.":  // ↳ Erklärt die Obergrenze unabhängig vom Wochentag.
             $"Nach jetzigem Stand kommen morgen {Euro.Show(pay.Local)} aus dem Hofausbau und {Euro.Show(pay.External)} von auswärts hinzu"+  // ↳ Trennt die bedingten Zuflüsse nach ihrer Herkunft.
             (guests>0?$", {Euro.Show(guests)} davon durch Gäste im Tal"+(cause!=null?$" ({cause}).":"."):".");  // ↳ Nennt den Beitrag der Gäste nur, wenn er den Lohn morgen wirklich erhöht, mit dem Anlass eines Gästetags.
@@ -163,7 +167,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             (true,false)=>$" Schausiegel geben je Ware bis zu {most} % dazu.",  // ↳ Für (true,false) gilt $" Schausiegel geben je Ware bis zu {most}…
             (false,true)=>$" Dein Schwerpunkt gibt auf seine Waren {FocusBook.Bonus} % dazu.",  // ↳ Für (false,true) gilt $" Dein Schwerpunkt gibt auf seine Waren…
             _=>""};  // ↳ Für _ gilt ""
-        return (extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.")+marks;  // ↳ Liefert (extra.Count==0?likes:$"{likes} Dazu…
+        string memory=MemoryEffect(id) is {Length:>0} effect?$" Erinnerungen ({AttitudeName(id)}): {effect.Replace("   ·   ",", ",StringComparison.Ordinal)}.":"";  // ↳ Was der Haushalt sich über den Hof merkt und was es heute bewirkt (BP-083.05).
+        return (extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.")+marks+memory;  // ↳ Liefert (extra.Count==0?likes:$"{likes} Dazu…
     }  // ↳ Ende von ExplainDoor
     IEnumerable<string> DemandGoods()=>Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||  // ↳ DemandGoods liefert Content.Goods.Where(g=>Produce(g.Key)&&…
         S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);  // ↳ Ruft S.Lots.Any mit l=>l.K==g.Key&&l.N>0 auf
@@ -212,7 +217,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)
         decimal market=steps[^1].Price;  // ↳ Initialisiert market mit steps[^1].Price
         List<(string Label,int Points)> marks=[(Favorite(id,k)?"Lieblingsware":"Lieferung an die Haustür",Favorite(id,k)?18:4),  // ↳ Initialisiert marks mit [(Favorite(id,k)?"Lieblingsware":"Lieferun…
-            ("Vertrauen",TrustBonus(id)),("Kundenbuch",Loyalty(id)),("Schausiegel",Seal(k)),("Schwerpunkt",Focus(k))];  // ↳ Ergänzt den Wert für marks
+            ("Vertrauen",TrustBonus(id)),("Kundenbuch",Loyalty(id)),("Schausiegel",Seal(k)),("Schwerpunkt",Focus(k)),("Erinnerung",MemoryPoints(id,k))];  // ↳ Ergänzt den Wert für marks
         int raw=marks.Sum(x=>x.Points),premium=DoorPremium(id,k);  // ↳ Legt raw, premium vom Typ int an
         if(raw!=premium)marks.Add(("Nie unter dem Marktpreis",premium-raw));  // ↳ Ergänzt ("Nie unter dem Marktpreis"… in marks, falls raw!=premium
         marks.Add(("Geschmack der Sorte",TastePercent(lot)));  // ↳ Ergänzt ("Geschmack der Sorte"… in marks

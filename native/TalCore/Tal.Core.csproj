@@ -8,6 +8,7 @@
   <ItemGroup><EmbeddedResource Include="Personal.psv" LogicalName="Personal.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Freundschaft.psv" LogicalName="Freundschaft.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Anfragen.psv" LogicalName="Anfragen.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Erinnerungen.psv" LogicalName="Erinnerungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Regalplan.psv" LogicalName="Regalplan.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Gartencenter.json" LogicalName="Gartencenter.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Bauphasen.json" LogicalName="Bauphasen.json" /></ItemGroup>

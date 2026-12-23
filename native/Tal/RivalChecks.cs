@@ -8,6 +8,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
     // Morgen, der Verweis aus der Börse, die drei Karten mit Kasse, Ausrichtung, Feld oder Lager und Preiswirkung, die Breite
     // aller Zeilen für jede Ware der drei Sortimente, das Anhalten und Zulassen im Fenster, die Rückwege zur Börse und zum
     // Talboten, die Hofsuche, ein bestehender Hof ohne Börse und die Regeln für Bedienelemente. Ansehen ändert nichts.
+    // BP-086.03: Reaktion oder Kredit, Betriebszahlen und dein Marktanteil kommen aus dem Kern und passen in jeder Form.
+    // Nach einem Einkauf am Hoftor nennen Haushalte, Haushaltsbuch mit Wochenvergleich und das Hofbuch „Kundschaft“ die
+    // Nachbarhöfe, jede Zeile ungekürzt.
     IEnumerable<int> RivalChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Nachbarhöfe am Markt";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.NewFarm(263));Open("rivals");yield return 0;yield return 0;  // ↳ Ein neuer Hof beginnt mit Börse und Nachbarhöfen.
@@ -34,11 +37,12 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
         int effects=0;  // ↳ Karten mit Preiswirkung.
         foreach(var farm in V.Neighbours){  // ↳ Jeder Betrieb.
             var card=Hud.RivalCard(V,farm);var arrival=V.RivalArrivals().FirstOrDefault(a=>a.Farm==farm.Id);  // ↳ Karte und Ankündigung.
-            Must(card.Name==Valley.EstateName(farm.Id)&&card.Field==V.RivalField(farm)&&card.Strategy==Valley.RivalStrategy(farm.Id)&&  // ↳ Name, Feld und Ausrichtung aus dem Kern.
+            Must(card.Name==Valley.EstateName(farm.Id)&&card.Field==V.RivalField(farm)&&card.Strategy==Valley.RivalPlan(farm)&&card.Business==V.RivalBusiness(farm)&&  // ↳ Name, Feld, Ausrichtung und Betriebszahlen aus dem Kern.
                 card.Cash==$"Kasse {Euro.Show(Valley.RivalCash(farm))}"&&card.Effect==(arrival==null?V.RivalSale(farm):Hud.RivalEffectLine(arrival)),$"Karte {card.Name}");  // ↳ Kasse und Wirkung aus dem Kern.
             if(arrival is {Change:<0})effects++;  // ↳ Zählt sinkende Preise.
             Must(Ui.RivalNameWidth(card.Name)<=span-Hud.RivalCash,"Text passt nicht · Name · "+card.Name);Fits(card.Cash,15,Hud.RivalCash,"Kasse");Fits(card.Strategy,Ui.RivalSize(card.Strategy,14),span,"Ausrichtung");  // ↳ Kopf der Karte.
             Fits(card.Field,Ui.RivalSize(card.Field,15),span,"Feld");Fits(card.Effect,Ui.RivalSize(card.Effect,14),span,"Wirkung");  // ↳ Feld und Wirkung.
+            Fits(card.Business,Ui.RivalSize(card.Business,14),span,"Betrieb");  // ↳ Felder, Erntehilfen, Anteil und Vorwoche.
         }  // ↳ Ende der Betriebe
         Fits($"Kasse {Euro.Show(99_999.99m)}",15,Hud.RivalCash,"Größte Kasse");  // ↳ Auch nach vielen Jahren.
         // Jede Ware der drei Sortimente in jeder Zeilenform, mit den längsten Zahlen.
@@ -51,12 +55,45 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
             string field=V.RivalField(plan),stored=V.RivalField(stock),sale=V.RivalSale(sold),effect=Hud.RivalEffectLine(new(id,k,999,5,false,499.99m,0.01m));  // ↳ Längste Formen.
             Fits(field,Ui.RivalSize(field,15),span,"Feld");Fits(stored,Ui.RivalSize(stored,15),span,"Lager");Fits(sale,Ui.RivalSize(sale,14),span,"Verkauf");  // ↳ Feld, Lager und Verkauf.
             Fits(effect,Ui.RivalSize(effect,14),span,"Wirkung");  // ↳ Größte Preiswirkung.
-            lines+=4;  // ↳ Vier Zeilen je Ware.
+            var stance=new NeighbourFarm{Id=id,Firm=new(){Stance=id switch{0=>RivalStance.Fight,1=>RivalStance.Niche,_=>RivalStance.Scarcity},Target=k}};  // ↳ Reaktion dieses Betriebs auf die Ware.
+            string reaction=Valley.RivalPlan(stance);Fits(reaction,Ui.RivalSize(reaction,14),span,"Reaktion");  // ↳ Preiskampf, Ausweichen oder Knappheit.
+            Must(reaction.Contains(Valley.Content.Goods[k].Name,StringComparison.Ordinal),"Reaktion nennt die Ware "+k);  // ↳ Die Zeile nennt die Ware.
+            lines+=5;  // ↳ Fünf Zeilen je Ware.
         }  // ↳ Ende der Waren
         foreach(bool rule in new[]{true,false})Fits(Hud.RivalIntro(rule),15,span*2-60,"Einleitung");Fits(Hud.RivalState(V),17,span,"Stand");  // ↳ Einleitung in zwei Zeilen, Stand in einer.
+        // Betriebszahlen, Kredit und Anteil mit den größten Werten (BP-086.03).
+        string[] firm=[Valley.BusinessLine(3,2,100,-9_999.99m),Valley.BusinessLine(3,2,100,9_999.99m),Valley.BusinessLine(1,0,null,null),  // ↳ Größte und kleinste Form.
+            Valley.RivalPlan(new NeighbourFarm{Id=1,Firm=new(){Borrowed=RivalFirm.LoanLimit}}),V.RivalBusiness(new NeighbourFarm{Id=2})];  // ↳ Höchster Kredit und Hof ohne Betriebsbuch.
+        foreach(var line in firm){Fits(line,Ui.RivalSize(line,14),span,"Betrieb");lines++;}  // ↳ Zeilen zwei und drei der Karte.
+        foreach(var line in new[]{Valley.ShareLine(true,null),Valley.ShareLine(false,null),Valley.ShareLine(false,new(9999,9999,0,[0,0,0])),Valley.ShareLine(false,new(9999,9999,1,[0,0,0]))}){  // ↳ Alle Formen deines Anteils.
+            Fits(line,Ui.RivalSize(line,15),span,"Anteil");lines++;}  // ↳ Eine Zeile unter den Karten.
+        Must(Ui.Rows(Hud.RivalNote,span,14,true).Count<=3,"Hinweis unter den Karten in höchstens drei Zeilen");  // ↳ Platz bis zum Schalter.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit drei Karten.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen verändert nichts.
+
+        // Hoftor (BP-086.03): Haushalte, Haushaltsbuch und Hofbuch zeigen die Ausgaben bei Nachbarhöfen.
+        int more=0;  // ↳ Weitere Nächte bis zu einem Einkauf am Hoftor in den letzten sieben Tagen.
+        while(more<20&&!V.Buyers.Any(b=>V.BudgetWeek(b.Id).Rival>0)){Must(Act(V.Finish()),"Tagesabschluss bis zum Hoftor");more++;yield return 0;}  // ↳ Wie im Spiel, ohne eigenen Zug.
+        var gate=V.Buyers.FirstOrDefault(b=>V.BudgetWeek(b.Id).Rival>0);  // ↳ Ein Haushalt mit Einkauf am Hoftor.
+        Must(gate!=null&&V.S.Flow is {Neighbour:>0},"Einkauf am Hoftor in den letzten sieben Tagen");  // ↳ Ausgangsstand.
+        untouched=ValleyStore.Encode(V);  // ↳ Stand vor dem Ansehen.
+        Open("freight");yield return 0;Hit("Haushalte");yield return 0;yield return 0;  // ↳ Haushalte mit der Zeile „Dorf gesamt“.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Die Zeile mit den Stück bei Nachbarhöfen bleibt ungekürzt.
+        Hit("Haushaltsbuch");yield return 0;Hit("Haushaltsbuch "+gate!.Id);yield return 0;yield return 0;  // ↳ Tagesliste des Haushalts.
+        Must(Ui.BudgetView is {Open:true} book&&book.Household==gate.Id,"Haushaltsbuch von "+gate.Name);  // ↳ Seite offen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Sechs Spalten mit „Nachbarhöfe“.
+        Hit("Wochenvergleich");yield return 0;yield return 0;  // ↳ Beide Wochen.
+        Must(Ui.ShownBudget==V.CompareBudget(gate.Id)&&Ui.ShownBudget is {Current.Rival:>0},"Wochenvergleich mit Ausgaben bei Nachbarhöfen");  // ↳ Zeile „Bei Nachbarhöfen“.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Engere Zeilen ohne Überlagerung.
+        Hit("Tagesliste");yield return 0;  // ↳ Zurück zur Tagesliste.
+        Ui.OpenQuestions("customers");yield return 0;yield return 0;  // ↳ Hofbuch „Kundschaft“.
+        var asked=V.AskFarm("customers");  // ↳ Antwort des Kerns.
+        Must(Ui.ShownQuestion?.Key=="customers"&&Ui.ShownQuestion.Value==asked.Value&&asked.Value.EndsWith(" Nachbarhöfe",StringComparison.Ordinal)&&  // ↳ Kurzer Stand wie im Kern.
+            asked.Answer.Contains(" bei Nachbarhöfen aus",StringComparison.Ordinal),"Kundschaft nennt die Nachbarhöfe · "+asked.Value);  // ↳ Antwort mit drei Einkaufswegen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Antwort, Rat und Grund passen.
+        Open("");yield return 0;  // ↳ Schließt das Hofbuch.
+        Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen des Hoftors ändert den Hof nicht");  // ↳ Lesen verändert nichts.
 
         // Anhalten und Zulassen im Fenster. Felder, Lager und Kassen bleiben.
         Open("rivals");yield return 0;yield return 0;  // ↳ Wieder die Nachbarhöfe.
@@ -89,7 +126,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Börse.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK NACHBARHÖFE FENSTER · Gründungstag mit Hinweis auf den ersten Morgen · nach {nights} Nächten {sales} Verkäufe, drei Karten mit Kasse, Ausrichtung, Feld und {effects} {(effects==1?"Preiswirkung":"Preiswirkungen")} aus dem Kern · "+  // ↳ Meldet das Ergebnis.
-            $"{lines} Zeilen für alle Waren der drei Sortimente passen · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+        GD.Print($"OK NACHBARHÖFE FENSTER · Gründungstag mit Hinweis auf den ersten Morgen · nach {nights} Nächten {sales} Verkäufe, drei Karten mit Kasse, Ausrichtung, Feld und {effects} {(effects==1?"Preiswirkung":"Preiswirkungen")} aus dem Kern, Reaktion oder Kredit, Betriebszahlen und dein Marktanteil · "+  // ↳ Meldet das Ergebnis.
+            $"{lines} Zeilen für alle Waren der drei Sortimente passen · nach {more} weiteren Nächten Einkauf am Hoftor in Haushalten, Haushaltsbuch, Wochenvergleich und Kundschaft · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von RivalChecks
 }  // ↳ Ende von Main

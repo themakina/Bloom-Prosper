@@ -264,9 +264,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return query==null?[]:notes.Where(n=>n.MatchesContract(query)).ToArray();  // ↳ Die jüngsten sachlich passenden Belege zuerst anzeigen.
     }  // ↳ Die Ansicht erhält eine eigene unveränderliche Auswahl.
     public Result ForgetContracts(string buyer){  // ↳ Das Vergessen bezieht sich nur auf den ausgewählten Betrieb.
-        if(RecallContracts(buyer).Count==0)return No("Keine Erinnerung für diesen Betrieb.");  // ↳ Ausgeschaltete Bereiche oder unbekannte Betriebe schützen.
-        var notes=(S.Intelligence??=new()).Contracts??=EarlierPickups();  // ↳ Auch Übernahmen aus älteren Höfen selektiv vergessen.
-        notes.RemoveAll(n=>n.Buyer==buyer);Revision++;  // ↳ Eine leere Liste unterbindet das Wiedererscheinen alter Abholbelege.
+        bool memory=FirmRemembers(buyer),pickups=RecallContracts(buyer).Count>0;  // ↳ Abholbelege und Erinnerungen an Geschäfte mit dem Hof gehören zum Wissen dieses Betriebs (BP-083.05).
+        if(!pickups&&!memory)return No("Keine Erinnerung für diesen Betrieb.");  // ↳ Ausgeschaltete Bereiche oder unbekannte Betriebe schützen.
+        if(memory)ForgetPeople(FirmCircle,buyer);  // ↳ Auch Ärger und Dank dieses Betriebs enden, eine Vertragssperre entfällt.
+        if(pickups){var notes=(S.Intelligence??=new()).Contracts??=EarlierPickups();notes.RemoveAll(n=>n.Buyer==buyer);}  // ↳ Auch Übernahmen aus älteren Höfen selektiv vergessen, eine leere Liste unterbindet das Wiedererscheinen alter Abholbelege.
+        Revision++;  // ↳ Ansichten lesen den neuen Stand.
         return Yes("Erinnerungen gelöscht. Liefervertrag und Belege bleiben erhalten.");  // ↳ Der Vertrag und die Buchführung bleiben unverändert.
     }  // ↳ Kein Rückgriff auf Gesprächsdaten einzelner Haushalte.
     public IReadOnlyList<Exchange> RecallTalks(int actor,string search=""){  // ↳ Nur selbst einsehbare Belege des gewählten Haushalts lesen.
@@ -277,9 +279,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ältere Belege fließen nicht in das Verhandlungsmodell ein.
     public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;  // ↳ Experience liefert je nach Policy("memory").CanRead entweder S.Intelligence?… oder null
     public Result ForgetTalks(int actor){  // ↳ Definiert ForgetTalks mit Rückgabetyp Result
-        if(S.Intelligence?.Actors.Remove(actor)!=true)return No("Keine Erinnerung für diese Person.");  // ↳ Meldet die Ablehnung „Keine Erinnerung für diese Person.“, falls S.Intelligence?.Actors.Remove(actor)!…
+        bool memory=Remembers(actor);  // ↳ Erinnerungen an Geschäfte mit dem Hof gehören zum Wissen dieses Haushalts (BP-083.05).
+        if(memory&&ForgetPeople(HomeCircle,actor.ToString(System.Globalization.CultureInfo.InvariantCulture)) is {Ok:false} busy)return busy;  // ↳ Während einer Lieferung an diesen Haushalt bleibt alles unverändert.
+        if(S.Intelligence?.Actors.Remove(actor)!=true&&!memory)return No("Keine Erinnerung für diese Person.");  // ↳ Weder Gespräche noch Erinnerungen vorhanden.
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes("Gespräche dieses Haushalts vergessen. Verkäufe und Belege bleiben erhalten.");  // ↳ Ruft Yes auf
+        return Yes(memory?"Gespräche und Erinnerungen dieses Haushalts vergessen. Verkäufe und Belege bleiben erhalten.":  // ↳ Nennt das gelöschte Wissen.
+            "Gespräche dieses Haushalts vergessen. Verkäufe und Belege bleiben erhalten.");  // ↳ Ohne Erinnerungen wie bisher.
     }  // ↳ Ende von ForgetTalks
     internal void RememberDeal(Intention intent,OptionNote option,bool declined){  // ↳ Definiert die Aktion RememberDeal
         var journal=S.Intelligence??=new();  // ↳ Initialisiert journal mit S.Intelligence??=new()
@@ -317,6 +322,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();  // ↳ Setzt S.Intelligence.Village auf null
         // Arrivals first, so that the decisions of the new day already know them.
         NeighbourDawn();  // ↳ Ruft NeighbourDawn auf
+        RivalBooks();  // ↳ Nach den Lieferungen zahlen die Nachbarhöfe die Kosten des Vortags und schließen Woche und Jahr ab (BP-086.03).
         MarketMorning();  // ↳ Die Börse kennt die Lieferungen der Nachbarbetriebe, bevor die Tagesentscheidungen fallen (BP-066.11).
         Brain.Dawn();  // ↳ Ruft Brain.Dawn auf
         RivalMorning();  // ↳ Ohne Bloom World im Modus Täglich automatisch säen freie Nachbarhöfe nach der Kernregel (BP-086.02).

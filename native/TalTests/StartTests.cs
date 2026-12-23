@@ -846,6 +846,27 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         var idle=Farm();  // ↳ Initialisiert idle mit Farm()
         idle.StudyCourse("grow");  // ↳ Ruft idle.StudyCourse mit "grow" auf
         Check(!idle.CheckLesson()&&idle.Lesson?.Topic=="garden","Hofaufbau ohne Hof");  // ↳ Prüft „Hofaufbau ohne Hof“
+        // Bricht der Spieler die bestellten Beete ab, nennt der Lernweg wieder die Beete wie Zeile und Zeiger (BP-136.09).
+        var undo=Farm();  // ↳ Neuer Hof bis zum ersten Verkauf, dann der zweite Lernweg.
+        while(!undo.HasSold)Follow(undo,undo.NextStep());  // ↳ Folgt der Zeile bis zum ersten Erlös.
+        undo.StudyCourse("grow");  // ↳ Startet „Dein Hof wächst“ beim ersten Schritt.
+        for(int i=0;i<4&&undo.NextStep().Tool=="hoe";i++)Follow(undo,undo.NextStep(),false);  // ↳ Bestellt die fehlenden Beete, ohne auf das Graben zu warten.
+        while(undo.CheckLesson()){}  // ↳ Der Lernweg geht mit den bestellten Beeten weiter.
+        Check(undo.Lesson?.Topic=="sow"&&undo.F.Tiles.Count<Valley.StarterBeds&&undo.BedsLaid>=Valley.StarterBeds,"Bestellte Beete führen zur Aussaat · "+undo.Lesson?.Topic);  // ↳ Ausgangslage wie im Spiel nach „Beete anlegen“.
+        decimal kept=undo.F.Money;  // ↳ Kasse vor dem Abbruch.
+        undo.Cancel();  // ↳ „Stopp“ streicht die bestellten Beete.
+        Check(undo.CheckLesson()&&undo.Lesson?.Topic=="garden"&&!undo.CheckLesson()&&undo.HelpState.Steps["grow"]==0&&undo.F.Money==kept&&undo.NextStep().Tool=="hoe",  // ↳ Ein Schritt zurück, dann Ruhe.
+            "Abgebrochene Beete führen den Lernweg zurück · "+undo.Lesson?.Topic);  // ↳ Band, Zeile und Zeiger verlangen wieder Beete.
+        undo=Reload(undo);  // ↳ Der zurückgesetzte Schritt übersteht Speichern und Laden.
+        Check(undo.Lesson?.Topic=="garden"&&!undo.CheckLesson(),"Zurückgesetzter Lernweg nach dem Laden");  // ↳ Prüft den geladenen Stand.
+        for(int i=0;i<4&&undo.NextStep().Tool=="hoe";i++)Follow(undo,undo.NextStep(),false);  // ↳ Bestellt die Beete erneut.
+        while(undo.CheckLesson()){}  // ↳ Der Lernweg geht wieder weiter.
+        Check(undo.Lesson?.Topic=="sow","Neu bestellte Beete führen wieder zur Aussaat");  // ↳ Kein Schritt bleibt hängen.
+        // Wer den Beetschritt bewusst übersprungen hat, bekommt ihn nicht zurück.
+        var skip=Farm();  // ↳ Zweiter Hof bis zum ersten Verkauf.
+        while(!skip.HasSold)Follow(skip,skip.NextStep());  // ↳ Folgt der Zeile bis zum ersten Erlös.
+        skip.StudyCourse("grow");  // ↳ Startet den zweiten Lernweg.
+        Check(skip.SkipLesson()&&!skip.CheckLesson()&&skip.Lesson?.Topic=="sow"&&skip.BedsLaid<Valley.StarterBeds,"Übersprungener Beetschritt kommt zurück");  // ↳ Überspringen bleibt eine Entscheidung des Spielers.
     }  // ↳ Ende von Course
 
     // Wer nur der Auskunft folgt, verkauft auf jedem Hof, auch bei Regen und trockenen Tagen.
@@ -884,7 +905,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Console.WriteLine($"OK ERSTER VERKAUF · {runs.Length} Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag {runs.Max(r=>r.days)} nach höchstens {runs.Max(r=>r.steps)} Handgriffen · "+  // ↳ Gibt $"OK ERSTER VERKAUF · {runs… aus
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");  // ↳ Ergänzt die Argumente von Console.WriteLine
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+  // ↳ Gibt $"OK HOFAUFBAU · {runs.Length}… aus
-            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg geht mit den bestellten Beeten zur Aussaat, zwölf Verkäufe ohne Ausbau");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg geht mit den bestellten Beeten zur Aussaat, nach „Stopp“ zurück zu den Beeten, übersprungen bleibt übersprungen, zwölf Verkäufe ohne Ausbau");  // ↳ Ergänzt die Argumente von Console.WriteLine
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+  // ↳ Gibt $"OK HOFALLTAG · Auf dem… aus
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · "+  // ↳ Ergänzt die Argumente von Console.WriteLine

@@ -150,6 +150,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         NoticeLink(Left+Span-reach,264,reach,28,flip,()=>{friendTale=!friendTale;friendPage=-1;},due:tale.Due&&!friendTale,size:15,control:"Freundschaft Geschichte",  // ↳ Ein fälliges Kapitel bittet um Aufmerksamkeit.
             advice:friendTale?"Zurück zu Geburtstag, Vorlieben und nächster Stufe.":tale.Next);  // ↳ Nennt den nächsten Schritt der Geschichte.
         T(view.Stage,Left,304,Span,24,Ink,false,true);  // ↳ Name der Stufe.
+        if(V.Remembers(id))T(V.AttitudeName(id),Left,304,Span,15,MemoryTone(V.Attitude(id),true),false,false,true);  // ↳ Haltungswort aus den Erinnerungen rechts in der Stufenzeile (BP-083.05).
         Meter(Left,320,Span,view.Level>=5?1:(view.Points-view.Floor)/(double)Math.Max(1,view.Next-view.Floor),Green);  // ↳ Fortschritt innerhalb der Stufe.
         T(view.Level>=5?$"{view.Points} Punkte   ·   höchste Stufe":$"{view.Points} von {view.Next} Punkten   ·   dann {Valley.FriendNames[view.Level+1]}",Left,344,Span,14,Fade);  // ↳ Punkte und nächste Stufe.
         DrawLine(new(Left,358),new(Left+Span,358),Line,1);  // ↳ Trennt Stand und Begegnung.
