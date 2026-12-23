@@ -2457,6 +2457,11 @@ EVIDENCE.update(Jahresvergleichkern="Gespielter Hof über vier Jahre mit Börse 
                 Jahresvergleichspiel="Hofsuche ohne vollständiges Jahr mit Erklärung, Zeile im Talboten mit Verweis zur Seite, gezeichnete Werte gleich dem Kern, Breite aller Zeilen mit längsten Namen und größten Beträgen, Reiter zwischen zwei Jahren, Rückwege, Fensterwechsel, Hofsuche nach der ersten Woche, Bedienregeln und Ansehen ohne Wirkung im Linux-Client")  # ↳ Was die beiden Proben belegen.
 EVIDENCE.update(Dorfnachrichtenkern=EVIDENCE["Dorfnachrichtenkern"].removesuffix(" im Linux-Kern")+", Jahresvergleich nur in einer freien Kopfzeile unter Wetterlage und Jahreszeit im Linux-Kern")  # ↳ Ergänzt den Umfang um den Platz des Jahresvergleichs.
 
+# Bedienung, Paket 28: Rechts ziehen mit freiem Zeiger nennt in der Ego-Ansicht nach einem echten Zug einmal je Besuch
+# den Weg zur Hofansicht (BP-100.03). Die Belegart der geänderten Egoprobe steht darum auf diesem Lauf.
+LOG.update(Egospiel="Bedienung-Egoverschieben-Linux")  # ↳ Egoprobe samt Zoom- und Verschiebehinweis aus einem Lauf.
+EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Rechts ziehen ohne Verschieben mit einem Hinweis je Besuch erst nach einem echten Zug, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der geänderten Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

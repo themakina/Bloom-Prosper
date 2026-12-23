@@ -2693,7 +2693,7 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 **Klicken am Fadenkreuz** · Ein Rechtsklick öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Bildmitte. Ein Linksklick zeigt seine Karte oder schickt deine Bäuerin zu der Stelle am Boden, auf die du schaust. Solange ein Fenster oder Menü offen ist, siehst du den Mauszeiger wie gewohnt. Halte **Alt**, um ihn auch sonst zu sehen.
 
-**Mausblick abschalten** · Unter **Kamera** schaltest du den **Mausblick mit Fadenkreuz** ab. Dann lenkst du den Blick mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen, und Klicks wirken wie in der Hofansicht am Zeiger. Dort stellst du auch die **Blickneigung** ein. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** unter **Steuerung & Touchpad** gelten auch für die Maus.
+**Mausblick abschalten** · Unter **Kamera** schaltest du den **Mausblick mit Fadenkreuz** ab. Dann lenkst du den Blick mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen, und Klicks wirken wie in der Hofansicht am Zeiger. Dort stellst du auch die **Blickneigung** ein. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** unter **Steuerung & Touchpad** gelten auch für die Maus. Ziehen mit gedrückter rechter Maustaste verschiebt die Ansicht hier nicht wie in der Hofansicht. Die Meldungszeile erinnert dich dann einmal daran, dass **Y** zurückführt.
 
 Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit dorthin, wo sie arbeitet. Drehst du selbst, hat das Vorrang.
 

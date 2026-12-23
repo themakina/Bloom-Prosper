@@ -88,7 +88,7 @@ native/Tal/BuildReviewWindow.cs	Client	BP-017 BP-021 BP-131 BP-134	9	–
 native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/BulletinCard.cs	Client	BP-137 BP-105	8	–
-native/Tal/CameraChecks.cs	Clienttest	BP-100	13	–
+native/Tal/CameraChecks.cs	Clienttest	BP-100	16	–
 native/Tal/CameraRig.cs	Client	BP-100 BP-018 BP-021	29	–
 native/Tal/CarePoints.cs	Client	BP-135 BP-134 BP-024 BP-042	8	–
 native/Tal/CausesChecks.cs	Clienttest	BP-091	1	–
@@ -138,7 +138,7 @@ native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	9	–
 native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	7	–
 native/Tal/EgoShowChecks.cs	Clienttest	BP-100 BP-105 BP-134	6	–
 native/Tal/EgoSlideChecks.cs	Clienttest	BP-100 BP-024	10	–
-native/Tal/EgoView.cs	Client	BP-100 BP-024 BP-134	15	–
+native/Tal/EgoView.cs	Client	BP-100 BP-024 BP-134	17	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	36	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	33	–
 native/Tal/Facade.cs	Client	BP-021	9	–
