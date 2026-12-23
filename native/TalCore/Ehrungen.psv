@@ -17,7 +17,7 @@ vielfalt_1|vielfalt|3|1|Bunter Anfang|Drei verschiedene Erzeugnisse geerntet.
 vielfalt_2|vielfalt|7|2|Vielfalt im Beet|Sieben verschiedene Erzeugnisse geerntet.
 vielfalt_3|vielfalt|12|3|Sortenreich|Zwölf verschiedene Erzeugnisse geerntet.
 vielfalt_4|vielfalt|18|5|Lebendiges Sortiment|18 verschiedene Erzeugnisse geerntet.
-vielfalt_5|vielfalt|22|8|Alles, was das Tal hergibt|Alle 22 Erzeugnisse des Tals selbst geerntet.
+vielfalt_5|vielfalt|22|8|Breit aufgestellt|22 verschiedene Erzeugnisse geerntet.
 guete_1|guete|1|1|Erste Premium-Ernte|Zum ersten Mal in Güte Premium geerntet.
 guete_2|guete|30|2|Auge für Güte|30 Stück in Güte Premium geerntet.
 guete_3|guete|200|3|Premium aus Überzeugung|200 Stück in Güte Premium geerntet.
@@ -48,9 +48,9 @@ land_3|land|8|8|Das ganze Tal bestellt|Alle acht Flurstücke um das Dorf gehöre
 eier_1|eier|1|1|Erstes Ei|Das erste Ei aus dem eigenen Stall.
 eier_2|eier|60|2|Frühstückslieferant|60 Eier gesammelt.
 eier_3|eier|400|3|Hühnerglück|400 Eier gesammelt.
-obst_1|obst|1|1|Erster Apfel|Der erste Apfel vom eigenen Baum.
-obst_2|obst|100|2|Streuobstwiese|100 Äpfel gepflückt.
-obst_3|obst|600|3|Apfelreich|600 Äpfel gepflückt.
+obst_1|obst|1|1|Erste Baumfrucht|Die erste Frucht vom eigenen Obstbaum.
+obst_2|obst|100|2|Streuobstwiese|100 Früchte von eigenen Obstbäumen geerntet.
+obst_3|obst|600|3|Obstreich|600 Früchte von eigenen Obstbäumen geerntet.
 fisch_1|fisch|1|1|Petri Heil|Der erste Fisch ist gefangen.
 fisch_2|fisch|30|2|Am Wasser zu Hause|30 Fische gefangen.
 fisch_3|fisch|200|3|Teichwirt|200 Fische gefangen.
@@ -64,7 +64,7 @@ tilgung_1|tilgung|25|1|Zurückgezahlt|25 € Kredit an die Dorfkasse getilgt.
 tilgung_2|tilgung|250|3|Verlässlicher Schuldner|250 € Kredit an die Dorfkasse getilgt.
 ausbau_1|ausbau|1|1|Erster Ausbau|Die erste eigene Anlage steht auf dem Hof.
 ausbau_2|ausbau|4|2|Hof mit Zukunft|Vier verschiedene Anlagen stehen auf dem Hof.
-ausbau_3|ausbau|8|5|Vollständiger Betrieb|Acht verschiedene Anlagen stehen auf dem Hof.
+ausbau_3|ausbau|8|5|Vielseitiger Betrieb|Acht verschiedene Anlagen stehen auf dem Hof.
 schau_1|schau|1|1|Erste Medaille|Die erste Medaille der Dorfschau gewonnen.
 schau_2|schau|5|2|Bekannt auf der Dorfschau|Fünf Medaillen auf der Dorfschau gewonnen.
 schau_3|schau|15|3|Medaillensammlung|15 Medaillen auf der Dorfschau gewonnen.

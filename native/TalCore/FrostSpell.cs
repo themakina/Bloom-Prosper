@@ -19,7 +19,7 @@ public sealed class FrostLedger  // ↳ Definiert die Klasse FrostLedger
     // Unter Tender Grad sind wärmeliebende Kulturen gefährdet, ab Common übliche, ab Severe auch abgehärtete. Eine Frostnacht bestimmt
     // Kept Tage lang die Lage im Tal. Doppelt gelegtes Vlies hält die Nacht am Beet um Cover Grad wärmer.
     // Feuchte Beete sind nachts oft zwei Grad kälter als der Hofplatz, darum reicht es für übliche Kulturen
-    // durch einen Spätfrost, für wärmeliebende nur durch eine leichte Frostnacht. Apfelbäume blühen ab
+    // durch einen Spätfrost, für wärmeliebende nur durch eine leichte Frostnacht. Obstbäume blühen ab
     // Bloom Wachstumstagen.
     public const int DefaultRule=1,Records=8,Count=99,Floor=-30,Tender=0,Common=-2,Severe=-5,Kept=3,Cover=4,Beds=4096,Bloom=6,Blossom=9,Fade=2;  // ↳ Legt DefaultRule, Records, Count, Floor, Tender, Common, Severe, Kept, Cover, Beds, Bloom, Blossom, Fade vom Typ int an
     public const decimal Fee=3;  // ↳ Initialisiert Fee mit 3
@@ -27,8 +27,8 @@ public sealed class FrostLedger  // ↳ Definiert die Klasse FrostLedger
 
     public int Rule=DefaultRule;  // ↳ Initialisiert Rule mit DefaultRule
     // Erster Tag des laufenden Frühlings (0 außerhalb), Frostnächte, Tag, Stufe und Temperatur der letzten
-    // Frostnacht, tiefste Nacht, höchste Stufe, Beetnächte mit Frost, erfrorene Stück bei der Ernte, Äpfel
-    // weniger nach Blütenfrost, fehlende frostempfindliche Ware im Tal in Prozent und deren Höchstwert. Die Ernte
+    // Frostnacht, tiefste Nacht, höchste Stufe, Beetnächte mit Frost, erfrorene Stück bei der Ernte, Früchte
+    // aller Obstbäume weniger nach Blütenfrost (das Feld heißt aus älteren Spielständen noch Apples), fehlende frostempfindliche Ware im Tal in Prozent und deren Höchstwert. Die Ernte
     // erfrorener Beete fällt oft erst in den Sommer und zählt bis zum nächsten Frühling dazu.
     public int Begin,Nights,Last,Level,Cold,Low,Peak,Bitten,Lost,Apples,Shortage,Most;  // ↳ Legt Begin, Nights, Last, Level, Cold, Low, Peak, Bitten, Lost, Apples, Shortage, Most vom Typ int an
     public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
@@ -47,7 +47,7 @@ public sealed class FrostLedger  // ↳ Definiert die Klasse FrostLedger
         3=>(frost>=3?3:frost>=2?2:frost>=1?1:0,frost>=1?-1:0),  // ↳ Für 3 gilt (frost>=3?3:frost>=2?2:frost>=1?1:0,frost>…
         _=>(0,0)  // ↳ Für _ gilt (0,0)
     };  // ↳ Ende von Toll
-    // Äpfel, die jeder Fruchtansatz des Jahres nach so vielen Nächten mit Blütenfrost verliert.
+    // Früchte, die jeder Fruchtansatz des Jahres nach so vielen Nächten mit Blütenfrost verliert, gleich für jede Obstart.
     public int BlossomLoss(int nights)=>nights<=0?0:Rule switch{1=>1,2=>Math.Min(2,nights),3=>Math.Min(4,2*nights),_=>0};  // ↳ BlossomLoss liefert je nach nights<=0 entweder 0 oder Rule switch{1=>1…
 
     internal bool Valid(int day,int next)  // ↳ Definiert Valid mit Rückgabetyp bool
@@ -158,9 +158,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Erfrorene Stück, soweit sie über Trockenstress und Fäulnis derselben Ernte hinausgehen.
     public int FrostLoss(Tile t)=>TollLoss(t,Math.Max(DryToll(t).Missing,WetToll(t).Missing),FrostToll(t).Missing);  // ↳ FrostLoss liefert TollLoss(t,Math.Max(DryToll(t).Missing…
     // Wärmeliebende Baumfrüchte (Klima warm: Aprikose, Pfirsich, Granatapfel) leiden schon in einer einfachen Frostnacht,
-    // Apfel, Quitte und Zwetschge erst bei Spätfrost.
+    // alle übrigen Obstarten von Apfel bis Kirsche erst bei Spätfrost.
     int BlossomStage(FruitTree t)=>Atlas.Profiles.TryGetValue(FruitOf(By(t.Id)?.Cultivar).Key,out var p)&&p.Climate=="warm"?1:2;  // ↳ BlossomStage liefert je nach Atlas.Profiles… entweder 1 oder 2
-    // Äpfel, die der nächste Fruchtansatz dieses Baums nach Blütenfrost verliert.
+    // Früchte, die der nächste Fruchtansatz dieses Baums nach Blütenfrost verliert.
     public int BlossomLoss(FruitTree t)=>S.Frost is {Rule:>0} f&&t.Frost>0?f.BlossomLoss(t.Frost):0;  // ↳ BlossomLoss liefert je nach S.Frost is {Rule:>0} f&&t… entweder f.BlossomLoss(t… oder 0
 
     // Frostempfindliche Ware fehlt im Tal zuerst. Verarbeitete Ware folgt ihrer Zutat zur Hälfte.
@@ -389,12 +389,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "Eine neue Aussaat nach den Frostnächten beginnt ohne Einbuße.",  // ↳ Übergibt "Eine neue Aussaat nach den Frostnächten…
             "harvest",fewer>0?$"−{fewer} Stück":"ohne Einbuße"));  // ↳ Übergibt "harvest"
 
-        links.Add(new("blossom","Erfrorene Apfelblüten",  // ↳ Ergänzt new("blossom","Erfrorene… in links
-            trees.Count==0?"Kein Apfelbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} {TreeWords(trees).Trees}n blühfähig · keine Blüte erfroren":  // ↳ Übergibt trees.Count==0?"Kein Apfelbaum auf dem…
-                $"{frozen} von {trees.Count} {TreeWords(trees).Trees}n mit Blütenfrost · bis {blossomLoss} {TreeWords(trees).Fruits} weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {f.Apples} Äpfel weniger":""),  // ↳ Verknüpft die Teilausdrücke mit +
+        // Das Glied gilt für alle Obstbäume (BP-032.17, BP-034.03). Bis zum 23.12. sprachen Titel, Erklärung und Rat nur
+        // von Äpfeln, und „bis 1 Äpfel weniger“ stand in der Mehrzahl, obwohl jede Frucht zählte.
+        links.Add(new("blossom","Erfrorene Obstblüten",  // ↳ Titel für jede Obstart, bis zum 23.12. „Erfrorene Apfelblüten“.
+            trees.Count==0?"Kein Obstbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} {TreeWords(trees).Trees}n blühfähig · keine Blüte erfroren":  // ↳ Ohne Baum, ohne Blütenfrost oder mit der Zahl der Bäume nach ihrer Frucht.
+                $"{frozen} von {trees.Count} {TreeWords(trees).Trees}n mit Blütenfrost · bis {FruitCount(trees,blossomLoss)} weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {FruitCount(trees,f.Apples)} weniger":""),  // ↳ Zahl und Fruchtwort passen zusammen, etwa „bis 1 Apfel“ oder „bisher 3 Kirschen“.
             !counts||frozen==0?0:frozen*2<Math.Max(1,trees.Count)?2:3,  // ↳ Übergibt !counts||frozen==0?0:frozen*2<Math.Max(1…
-            on?$"Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume, sobald sie nach der Winterruhe ausgetrieben haben. Jeder Fruchtansatz dieses Jahres trägt dann weniger Äpfel: bei Leicht einen, bei Mittel einen je Nacht bis zwei, bei Stark zwei je Nacht bis vier. Mindestens ein Apfel bleibt."+mercy:off,  // ↳ Übergibt on?$"Ab Spätfrost erfrieren die Blüten…
-            "Gegen Blütenfrost hilft kein Vlies. Ein zweiter Baum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz.",  // ↳ Übergibt "Gegen Blütenfrost hilft kein Vlies. Ein…
+            on?$"Ab Spätfrost erfrieren die Blüten blühfähiger Obstbäume, sobald sie nach der Winterruhe ausgetrieben haben, bei {TenderBlossoms} schon in einer einfachen Frostnacht. Jeder Fruchtansatz dieses Jahres trägt dann weniger Früchte: bei Leicht eine, bei Mittel eine je Nacht bis zwei, bei Stark zwei je Nacht bis vier. Mindestens eine Frucht bleibt."+mercy:off,  // ↳ Nennt die Frostschwelle je Obstart wie BlossomStage und die Einbuße je Regelstufe wie FrostLedger.BlossomLoss.
+            $"Gegen Blütenfrost hilft kein Vlies. Ein passender Pollenspender derselben Frucht in der Nähe bringt je nach Sorte {PollenBonus} Früchte mehr je Ansatz.",  // ↳ Mehrertrag aus den Sorten wie in Orchard.ValidFruit, bis zum 23.12. pauschal „zwei Äpfel mehr“.
             "book",frozen==0?"ohne Blütenfrost":frozen==1?"1 Baum":$"{frozen} Bäume"));  // ↳ Übergibt "book"
 
         links.Add(new("supply","Sinkendes Marktangebot",  // ↳ Ergänzt new("supply","Sinkendes… in links
@@ -413,7 +415,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             result.Count==0?(last!=null?$"Letzter Frühling mit Spätfrost · {Euro.Show(last.During,true)} je Tag, davor {Euro.Show(last.Before,true)}":"Noch kein Vergleich"):  // ↳ Übergibt result.Count==0?(last!=null?$"Letzter…
                 $"{Euro.Show(result.During,true)} je Tag in diesem Frühling · davor {Euro.Show(result.Before,true)}"+(FleecePaid>0?$" · Vlies {Euro.Show(FleecePaid)}":""),  // ↳ Verknüpft die Teilausdrücke mit +
             result.Count==0?0:result.During<result.Before?2:1,  // ↳ Übergibt result.Count==0?0:result.During<result…
-            "Höhere Preise stehen gegen Vlies, geringere Güte, erfrorene Stück und weniger Äpfel. Verglichen wird das durchschnittliche Tagesergebnis des Frühlings mit der Woche davor.",  // ↳ Übergibt "Höhere Preise stehen gegen Vlies,…
+            "Höhere Preise stehen gegen Vlies, geringere Güte, erfrorene Stück und weniger Obst. Verglichen wird das durchschnittliche Tagesergebnis des Frühlings mit der Woche davor.",  // ↳ Übergibt "Höhere Preise stehen gegen Vlies,…
             "Unter Einnahmen und Ausgaben findest du die Buchung „Vlies“ neben den Verkaufserlösen.",  // ↳ Übergibt "Unter Einnahmen und Ausgaben findest du…
             "history",result.Count>0?Euro.Show(result.During,true):last!=null?Euro.Show(last.During,true):"kein Vergleich"));  // ↳ Übergibt "history"
         links.Add(RelationsLink(off));  // ↳ Ergänzt RelationsLink(off) in links
@@ -421,7 +423,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string state=!on?"Regel aus · Verlauf ohne Folgen":grace&&spring?"Erster Frühling · Frostnächte ohne Folgen":  // ↳ Initialisiert state mit je nach !on entweder "Regel aus ·… oder grace&&spring?"Er…
             tonight>0?$"{FrostStageName(tonight)} erwartet · heute Nacht {low} °C":stage>0?$"{FrostStageName(stage)} · {f!.Cold} °C":  // ↳ Verknüpft die Teilausdrücke mit >
             FrostAftermath?"Erholung nach dem Spätfrost":spring?"Frühling · frostfrei":"Kein Spätfrost außerhalb des Frühlings";  // ↳ Ergänzt den Wert für state
-        string summary=!on?off:grace?"Im ersten Frühling des Hofes zählt das Spiel Frostnächte nur. Ab dem nächsten Frühling treffen sie junge Kulturen, Apfelblüten und das Angebot im Tal.":  // ↳ Initialisiert summary mit je nach !on entweder off oder grace?"Im ersten…
+        string summary=!on?off:grace?"Im ersten Frühling des Hofes zählt das Spiel Frostnächte nur. Ab dem nächsten Frühling treffen sie junge Kulturen, Obstblüten und das Angebot im Tal.":  // ↳ Initialisiert summary mit je nach !on entweder off oder grace?"Im ersten…
             alert==0&&!FrostAftermath?"Zurzeit droht kein Spätfrost. Die Kette beginnt mit der ersten Frostnacht im Frühling.":FrostHeadline()+".";  // ↳ Verknüpft die Teilausdrücke mit &&
         return new("frost","Spätfrost",state,summary,counts?alert:0,links);  // ↳ Liefert eine neue Instanz mit ("frost","Spätfrost",state,summary…
     }  // ↳ Ende von FrostChain
