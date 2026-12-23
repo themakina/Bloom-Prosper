@@ -38,6 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         JoyButton.Y when !HasCursor&&!Editing=>App.Shortcut("ego"),  // ↳ Y wechselt wie die Taste der Ego-Ansicht zwischen Hofansicht und Ego-Ansicht (BP-100.08).
         JoyButton.Back when !HasCursor&&!Editing=>App.Shortcut("home"),  // ↳ Zurück führt wie die Taste „Zum eigenen Hof“ zum Hof oder dreht den Blick dorthin (BP-100.08).
         JoyButton.LeftShoulder when !HasCursor&&!Editing=>Key.R,  // ↳ LB dreht wie R den Bauentwurf, eine gerade Strecke oder die Beetvorlage (BP-100.08).
+        JoyButton.X when !HasCursor&&!Editing&&App.Panel!=""&&App.PadWorld=>Key.Z,  // ↳ X nimmt im Werkzeug wie Strg + Z den letzten Strich oder Punkt zurück, Main setzt dazu Strg (BP-100.08).
         JoyButton.RightShoulder when !HasCursor&&!Editing=>Key.Enter,  // ↳ RB bestätigt wie Enter einen Entwurf, etwa „Beete anlegen“ oder den Bauplatz, ohne die Leiste zu wählen (BP-100.08).
         JoyButton.DpadLeft=>Key.Left,JoyButton.DpadRight=>Key.Right,  // ↳ Für JoyButton.DpadLeft gilt Key.Left
         JoyButton.DpadUp=>Key.Up,JoyButton.DpadDown=>Key.Down,_=>Key.None  // ↳ Für JoyButton.DpadUp gilt Key.Up

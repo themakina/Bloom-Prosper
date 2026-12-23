@@ -195,10 +195,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-spielleitung")){foreach(var frame in DirectorChecks())yield return frame;yield break;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-konkurrenz")){foreach(var frame in RivalChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Nachbarhöfe am Markt (BP-086.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-freunde")){foreach(var frame in FriendChecks())yield return frame;yield break;}  // ↳ Prüft nur die Freundschaften im Dorf (BP-058.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-gedaechtnis")){foreach(var frame in MemoryChecks())yield return frame;yield break;}  // ↳ Prüft nur die Erinnerungen im Tal (BP-083.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-regenschatten")){foreach(var frame in RainChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachmaße, Regenmesser und Regen am Ort im Hofatlas (BP-103.14).
         if(OS.GetCmdlineUserArgs().Contains("--tal-schlauchwagen")){foreach(var frame in HoseChecks())yield return frame;yield break;}  // ↳ Prüft nur Fenster, Kauf und Füllung am Beet des Schlauchwagens (BP-042.09).
         if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-hausbau")){foreach(var frame in HouseChecks())yield return frame;yield break;}  // ↳ Prüft nur den Hausbau für das Eigenheim (BP-021.25 bis 021.27).
         if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;foreach(var frame in RelicMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01) und die Fundstellen (BP-012.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
@@ -440,12 +442,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in DirectorChecks())yield return frame;  // ↳ Prüft die KI-Spielleitung im Dorfkalender nach der Börse (BP-088.03).
         foreach(var frame in RivalChecks())yield return frame;  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, aus der ihr Verweis führt.
         foreach(var frame in FriendChecks())yield return frame;  // ↳ Prüft Plaudern, Geschenke und Briefe aus dem Dorf (BP-058.01, 058.15 bis 058.17).
+        foreach(var frame in MemoryChecks())yield return frame;  // ↳ Prüft die Erinnerungen im Tal mit Hofpost, Hofchronik, Freunden, Personal und Löschen (BP-083.05).
         foreach(var frame in RainChecks())yield return frame;  // ↳ Prüft Dachmaße, Regenmesser und Regen am Ort nach der Bodentemperatur (BP-103.14).
         foreach(var frame in HoseChecks())yield return frame;  // ↳ Prüft den Schlauchwagen am Brunnen nach den Regenmessern (BP-042.09).
         foreach(var frame in BentoniteChecks())yield return frame;  // ↳ Prüft Bodenarten und Bentonit nach dem Schlauchwagen (BP-040.07).
         foreach(var frame in OutskirtsChecks())yield return frame;  // ↳ Prüft den Streifzug ins Umland nach den Bodenarten (BP-093.01).
         foreach(var frame in LandMapChecks())yield return frame;  // ↳ Prüft die Landkarte nach dem Umland, aus dem ihr Verweis führt (BP-012.01).
         foreach(var frame in RelicMapChecks())yield return frame;  // ↳ Prüft die Fundstellen auf der Landkarte (BP-012.02).
+        foreach(var frame in HouseChecks())yield return frame;  // ↳ Prüft den Hausbau nach der Landkarte (BP-021.25 bis 021.27).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

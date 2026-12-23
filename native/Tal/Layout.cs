@@ -75,7 +75,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    internal static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement"; // ↳ Seitenfenster neben dem Hof, auch für das Gamepad: Daneben klickt A am Fadenkreuz in die Welt (BP-100.08).
+    internal static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or Main.HouseTool or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement"; // ↳ Seitenfenster neben dem Hof, auch für das Gamepad: Daneben klickt A am Fadenkreuz in die Welt (BP-100.08).
     bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
     Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an
@@ -116,7 +116,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return folded;  // ↳ Liefert folded
     }  // ↳ Ende von StartPanel
     string PanelTitle()=>App.Panel switch{  // ↳ PanelTitle liefert den passenden Fall für App.Panel
-        "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
+        "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände",Main.HouseTool=>"Hausbau","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
         "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",  // ↳ Für "nature" gilt "Vegetation"
         "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung","sky"=>"Wetterstation","story"=>"Talgeschichte","boerse"=>"Börse im Tal","events"=>"Dorfkalender","friends"=>"Freunde im Dorf","rivals"=>"Nachbarhöfe am Markt","rain"=>"Regenmesser","hose"=>"Schlauchwagen","umland"=>"Umland","soil"=>"Bodenarten",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
     };  // ↳ Ende von PanelTitle

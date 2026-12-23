@@ -56,8 +56,25 @@ public sealed class WayMap  // ↳ Definiert die Klasse WayMap
                 }  // ↳ Alle Nachbarschritte dieser Zelle sind erfasst.
             }  // ↳ Schließt den Rand des Bauwerks ab.
         }  // ↳ Alle gesperrten Abschnitte bleiben bis zum nächsten Umbau gültig.
+        foreach(var site in sites)if(site.House is {} house)GuardWalls(house);  // ↳ Wände des Eigenheims sperren Kanten, die Räume bleiben begehbar (BP-021.25).
         return this;  // ↳ Gibt die vollständig geprüfte Karte zurück.
     }  // ↳ Ende der geometrischen Wegprüfung.
+    // Eine Wand sperrt den geraden Schritt über ihre Kante, außer durch eine Tür. Schräge Schritte durch eine Wandecke
+    // sind immer gesperrt, auch neben Türen. So geht die Figur nur gerade durch Türen und nie zwischen zwei Wänden hindurch.
+    void GuardWalls(HousePlan house){  // ↳ Trägt alle Wandstücke des Hauses ins Wegnetz ein.
+        foreach(var wall in house.WallKeys){  // ↳ Jedes Wandstück einzeln.
+            if(house.OpeningAt(wall)!=HouseOpening.Door)Sever(wall.Back,wall.Front);  // ↳ Fenster und geschlossene Wände sperren den Durchgang.
+            foreach(var (x,z) in new[]{wall.Start,wall.End}){  // ↳ Beide Ecken des Stücks.
+                Sever(new(x-1,z-1),new(x,z));Sever(new(x,z-1),new(x-1,z));  // ↳ Beide Diagonalen durch die Ecke.
+            }  // ↳ Ende der Ecken.
+        }  // ↳ Ende der Wandstücke.
+    }  // ↳ Ende von GuardWalls
+    void Sever(Cell p,Cell q){  // ↳ Sperrt den Schritt zwischen zwei Nachbarzellen in beide Richtungen.
+        int n=Array.IndexOf(Steps,(q.X-p.X,q.Z-p.Z));  // ↳ Laufrichtung von p nach q.
+        blockedEdges??=new byte[Cell.Count];  // ↳ Speicher erst bei der ersten Sperre.
+        if(p.Inside)blockedEdges[p.Index]|=(byte)(1<<n);  // ↳ Sperrt den Hinweg.
+        if(q.Inside)blockedEdges[q.Index]|=(byte)(1<<((n&4)|((n+2)&3)));  // ↳ Sperrt den Rückweg in der Gegenrichtung.
+    }  // ↳ Ende von Sever
     bool Blocked(Cell p,int direction)=>blockedEdges!=null&&p.Inside&&(blockedEdges[p.Index]&(1<<direction))!=0;  // ↳ Nutzt für Reichweite und tatsächliche Route dieselbe Sperre.
     int Size=>Cell.Count+(Extension?.Count??0);  // ↳ Size liefert Cell.Count+(Extension?.Count??0)
     int Slot(Cell c)=>c.Inside?c.Index:Cell.Count+Extension!.Index(c);  // ↳ Slot liefert je nach c.Inside entweder c.Index oder Cell.Count…

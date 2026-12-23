@@ -372,6 +372,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Dismiss
     void Leave(Worker w){  // ↳ Definiert die Aktion Leave
         w.Left=true;w.Lead=false;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;  // ↳ Setzt w.Left auf true
+        ForgetPeople(CrewCircle,w.Key);  // ↳ Mit dem Weggang endet auch das Gedächtnis dieser Person am Hof (BP-083.05).
     }  // ↳ Ende von Leave
     void Slip(Worker w,int minutes,decimal amount,string kind){  // ↳ Definiert die Aktion Slip
         var roll=S.Staff!.Payroll;  // ↳ Initialisiert roll mit S.Staff!.Payroll
@@ -383,6 +384,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");  // ↳ Meldet die Ablehnung „Diese Person arbeitet nicht auf deinem Hof.“, falls Employee(key) is not {} w
         if(w.Rate+RaiseStep>RateCeiling)return No("Mehr Lohn ist in diesem Tal nicht üblich.");  // ↳ Meldet die Ablehnung „Mehr Lohn ist in diesem Tal nicht üblich.“, falls w.Rate+RaiseStep>RateCeiling
         w.Rate+=RaiseStep;w.Raises++;w.Content=Math.Min(100,w.Content+8);w.Mood=Math.Min(100,w.Mood+5);Revision++;  // ↳ Ergänzt w.Rate um RaiseStep
+        Memorize(CrewCircle,w.Key,"erhoehung");  // ↳ Die Lohnerhöhung bleibt lange gut in Erinnerung (BP-083.05).
         return Yes($"{w.Name} verdient jetzt {Euro.Show(w.Rate)} je Stunde.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von GiveRaise
     public Result PayBonus(string key){  // ↳ Definiert PayBonus mit Rückgabetyp Result
@@ -390,6 +392,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Payroll.Any(p=>p.Day==F.Day&&p.Who==key&&p.Kind=="Prämie"))return No($"{w.Name} hat heute schon eine Prämie erhalten.");  // ↳ Ruft No auf, falls Payroll.Any(p=>p.Day==F.Day&&p.Who=…
         if(F.Money<BonusAmount)return No($"Eine Prämie kostet {Euro.Show(BonusAmount)}.");  // ↳ Ruft No auf, falls F.Money<BonusAmount
         Pay("Löhne",BonusAmount);Slip(w,0,BonusAmount,"Prämie");  // ↳ Ruft Pay auf
+        Memorize(CrewCircle,w.Key,"praemie");  // ↳ Die Prämie bleibt einige Wochen gut in Erinnerung (BP-083.05).
         w.Mood=Math.Min(100,w.Mood+15);w.Content=Math.Min(100,w.Content+3);Revision++;  // ↳ Setzt w.Mood auf den kleineren Wert aus (100,w.Mood+15)
         return Yes($"Prämie für {w.Name}   ·   −{Euro.Show(BonusAmount)}   ·   Motivation {w.Mood} %");  // ↳ Ruft Yes auf
     }  // ↳ Ende von PayBonus
@@ -414,6 +417,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int target=Level(w,field)+1,days=CourseDays(target,w.Card.Trait);  // ↳ Legt target, days vom Typ int an
         Pay("Fortbildung",CourseFee(target));Slip(w,0,CourseFee(target),"Fortbildung");  // ↳ Ruft Pay auf
         w.Study=new(field,F.Day+days);  // ↳ Setzt w.Study auf eine neue Instanz mit (field,F.Day+days)
+        Memorize(CrewCircle,w.Key,"fortbildung");  // ↳ Die bezahlte Fortbildung bleibt gut in Erinnerung (BP-083.05).
         if(w.Booked is {} b&&b.Day<=w.Study.Until)w.Booked=null;  // ↳ Setzt w.Booked auf null, falls w.Booked is {} b&&b.Day<=w.Study.Until
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"{w.Name} lernt {FieldName(field)} bis Stufe {target} ({LevelNames[target]})   ·   zurück ab Tag {w.Study.Until+1}   ·   −{Euro.Show(CourseFee(target))}");  // ↳ Ruft Yes auf
@@ -440,9 +444,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int day=w.Wish;w.Wish=0;Revision++;  // ↳ Initialisiert day mit w.Wish
         if(!approve){  // ↳ Führt den Zweig aus, wenn !approve
             w.Content=Math.Max(0,w.Content-8);  // ↳ Setzt w.Content auf den größeren Wert aus (0,w.Content-8)
+            Memorize(CrewCircle,w.Key,"urlaub_nein");  // ↳ Der abgelehnte Wunschtag bleibt einige Wochen in Erinnerung (BP-083.05).
             return Yes($"Urlaubswunsch von {w.Name} abgelehnt. Die Schicht am Tag {day} bleibt.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung !approve
         (w.Off??=[]).Add(day);w.Holidays=Math.Max(0,w.Holidays-1);w.Content=Math.Min(100,w.Content+6);  // ↳ Ergänzt day in (w.Off??=[])
+        Memorize(CrewCircle,w.Key,"urlaub_ja");  // ↳ Der gewährte Wunschtag bleibt einige Wochen gut in Erinnerung (BP-083.05).
         return Yes($"{w.Name} hat am Tag {day} bezahlten Urlaub.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von DecideLeave
     public Result GrantLeave(string key,int day){  // ↳ Definiert GrantLeave mit Rückgabetyp Result
@@ -453,7 +459,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if((w.Days>>Weekday(day)&1)==0)return No($"Am Tag {day} hat {w.Name} ohnehin frei.");  // ↳ Ruft No auf, falls (w.Days>>Weekday(day)&1)==0
         if(w.Off?.Contains(day)==true)return No("Dieser Tag ist bereits Urlaub.");  // ↳ Meldet die Ablehnung „Dieser Tag ist bereits Urlaub.“, falls w.Off?.Contains(day)==true
         (w.Off??=[]).Add(day);w.Holidays--;w.Content=Math.Min(100,w.Content+3);  // ↳ Ergänzt day in (w.Off??=[])
-        if(w.Wish==day)w.Wish=0;  // ↳ Setzt w.Wish auf 0, falls w.Wish==day
+        if(w.Wish==day){w.Wish=0;Memorize(CrewCircle,w.Key,"urlaub_ja");}  // ↳ Urlaub genau am Wunschtag erfüllt den Wunsch und bleibt gut in Erinnerung (BP-083.05).
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"{w.Name} hat am Tag {day} bezahlten Urlaub.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von GrantLeave

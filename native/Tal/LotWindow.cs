@@ -218,7 +218,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(x+311,y+133,282,43,"Wohnort zeigen",()=>App.Inspect(V.AddressOf(a.Id).Id,true),control:"Wohnort "+a.Id);  // ↳ Ruft LinkButton auf
         }  // ↳ Ende von Schleife über V.Buyers
         var p=S.Flow;  // ↳ Initialisiert p mit S.Flow
-        T($"Dorf gesamt   ·   {p?.Purchases??0} eingekauft   /   {p?.Used??0} verbraucht   /   {p?.Discarded??0} verdorben   /   {p?.Forwarded??0} regional weitergegeben",170,719,1244,18,Green);  // ↳ Ruft T auf
+        T($"Dorf gesamt   ·   {p?.Purchases??0} eingekauft{(p is {Neighbour:>0} n?$"   /   {n.Neighbour} bei Nachbarhöfen":"")}   /   {p?.Used??0} verbraucht   /   {p?.Discarded??0} verdorben   /   {p?.Forwarded??0} regional weitergegeben",170,719,1244,18,Green);  // ↳ Zugang bei dir und am Hoftor der Nachbarhöfe (BP-086.03), Verbrauch, Verderb und Weitergabe gehen zusammen auf.
         T("Überschüsse gehen an die Regionalabnahme. Direkte Käufe begrenzen Etat und Vorrat.",170,756,760,17,Fade);  // ↳ Ruft T auf
         Button(948,737,228,40,"Haushaltsbuch",()=>OpenBudget(),size:16,control:"Haushaltsbuch",advice:"Lohn, Ausgaben und Etat je Haushalt und die Nachfrage im Dorf heute.");  // ↳ Bietet „Haushaltsbuch“ als Aktion an
         Button(1186,737,228,40,"Stammkunden",()=>OpenChronicle(3),size:16,advice:"Kauftage, Vertrauen und Treueaufschlag je Haushalt in der Hofchronik.");  // ↳ Bietet „Stammkunden“ als Aktion an
