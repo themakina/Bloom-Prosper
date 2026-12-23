@@ -1334,6 +1334,8 @@ geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|O
 geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
 geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
 geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
+geschichtefolge|TalCore/StoryOrder.cs|TalTests/StoryOrderTests.cs|Geschichtefolgekern|OK TALGESCHICHTE FOLGE ·|Order
+geschichtefolgespiel|Tal/StoryPanel.cs|Tal/StoryOrderChecks.cs|Geschichtefolgespiel|OK TALGESCHICHTE FOLGE IM FENSTER ·|StoryOrderChecks
 fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
 tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
 topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit

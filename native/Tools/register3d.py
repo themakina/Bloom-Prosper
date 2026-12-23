@@ -2011,6 +2011,24 @@ EVIDENCE.update(Viertesjahrkern="Meldung nach Kapitel 12 mit dem Beginn von Kapi
 LOG.update(Lichtspiel="Sammlung22-Linux")  # ↳ Goldlicht, Dachhaut und Abendsonne aus der Grafikprobe, die der Sammellauf 22 als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
+# BP-094.19: Die Talgeschichte folgt dem Hof. Kapitel 2 bis 11 rücken in festen Fenstern vor, wenn der Hof ihr Thema schon
+# begonnen hat, und ihre Briefe nennen ein besonderes Jahreszeitenfest oder die beste Medaille. Katalog, Ablauf, Fenster,
+# viertes Jahr und Meisterbrief lesen die Kapitel über dieselbe Wahl, das Dorfleben mit den Festformen liefert den Bezug.
+# Darum ziehen ihre Arten mit den neuen auf denselben Lauf.
+LOG.update(Geschichtefolgekern="Kapitelfolge-Linux", Geschichtefolgespiel="Kapitelfolge-Linux",  # ↳ Neue Arten der Kapitelfolge.
+           Geschichtekern="Kapitelfolge-Linux", Geschichtespiel="Kapitelfolge-Linux",  # ↳ Katalog, Ablauf und Fenster mit der neuen Wahl.
+           Viertesjahrkern="Kapitelfolge-Linux", Viertesjahrspiel="Kapitelfolge-Linux",  # ↳ Das vierte Jahr bleibt an seiner Stelle, aus demselben Lauf.
+           Meisterkern="Kapitelfolge-Linux", Meisterspiel="Kapitelfolge-Linux",  # ↳ Der Meisterbrief prüft weiter nach Kapitel 12.
+           Dorflebenkern="Kapitelfolge-Linux", Dorflebenspiel="Kapitelfolge-Linux")  # ↳ Festformen und Dorfleben auf dem eingemischten Stand.
+PROBE_TYPES.update(Geschichtefolgekern="Kern", Geschichtefolgespiel="Spiel")  # ↳ Trennt Wahl, Spielstand und Briefe im Kern von Übersicht, Hofpost und Blättern im Fenster.
+EVIDENCE.update(Geschichtefolgekern="Zehn bewegliche Kapitel in festen Fenstern, 1610 verschiedene Folgen aus 1024 Signalmengen und 3000 wechselnden, jede vollständig, "
+                "Hühnerstall bringt Kapitel 6 an Stelle 4 mit eigener Fassung, erste Dorfschau bringt Kapitel 3 an Stelle 2, Medaille und stilles Fest im nächsten Brief, "
+                "Laden bytegenau und 15 abgewiesene veränderte Spielstände im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Geschichtefolgespiel="1120 Briefe mit Fassung und Bezug in höchstens sieben Zeilen, Übersicht mit Kapitel 6 an Stelle 4 nach dem Hühnerstall, "
+                "Hofpostkarte mit der Stelle, Brief, Dank und Übersicht führen zur Stelle, Blättern nach Stellen, Bedienflächen ohne Überlagerung und Ansehen ohne Wirkung "
+                "im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

@@ -1389,31 +1389,32 @@ geändert	native/Tal/FarmWindow.cs	Tal.Hud.FarmWindow()	native/Tal/FarmWindow.cs
 geändert	native/Tal/FarmWindow.cs	Tal.Hud.FarmWindow().Plan(string)	native/Tal/FarmWindow.cs	Tal.Hud.FarmWindow().Plan(string)	92	–	BP-056	Fachvergleich offen
 neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.FestGlow	22	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
 neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Festival(string,IReadOnlyList < ( Vector3 From , Vector3 To ) >,IReadOnlyList < ( string Kind , Vector3 At , int Degrees ) >)	38	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Place(Vector3,int)	59	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Light(Vector3,float,float,Color)	60	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Garland(Vector3,Vector3,string,Builder)	64	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Garland(Vector3,Vector3,string,Builder).At(float)	68	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Wreath(float,float,float,Color)	96	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Ribbons(float,float,float,int,Color [  ])	106	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Maypole(Color [  ])	119	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.LampionMast(Builder,Color [  ])	135	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.HarvestCrown(Color [  ])	152	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.FirTree(Builder)	173	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.MarketStall(int)	186	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.TraderWagon()	208	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.TraderWagon().Hoop(float,float,float)	225	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalShown	252	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalPieces.get	253	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalPieces.set	253	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalGlows.get	254	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalGlows.set	254	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalNode	255	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalStage(ValleyEventDate,int,double)	260	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.ShowFestival(Valley)	272	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.DailyStallShown	299	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.DailyStallNode	300	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.ShowDailyStall(Valley)	302	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.LanternTop(Site)	318	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Place(Vector3,int)	60	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Light(Vector3,float,float,Color)	61	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Garland(Vector3,Vector3,string,Builder)	65	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Garland(Vector3,Vector3,string,Builder).At(float)	69	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Wreath(float,float,float,Color)	97	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Ribbons(float,float,float,int,Color [  ])	107	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.Maypole(Color [  ])	120	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.LampionMast(Builder,Color [  ])	136	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.HarvestCrown(Color [  ])	153	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.FirTree(Builder)	174	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.MarketStall(int)	187	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.TraderWagon()	209	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.TraderWagon().Hoop(float,float,float)	226	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.Architecture.Builder.FeastTable(string,Builder)	249	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalShown	300	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalPieces.get	301	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalPieces.set	301	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalGlows.get	302	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalGlows.set	302	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalNode	303	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.FestivalStage(ValleyEventDate,int,double)	308	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.ShowFestival(Valley)	320	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.DailyStallShown	347	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.DailyStallNode	348	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.ShowDailyStall(Valley)	350	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/FestivalDress.cs	Tal.WorldView.LanternTop(Site)	366	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
 geändert	native/Tal/FieldGuide.cs	Tal.Hud.SeedContext()	native/Tal/FieldGuide.cs	Tal.Hud.SeedContext()	16	–	BP-138	Fachvergleich offen
 geändert	native/Tal/FieldGuide.cs	Tal.Hud.GuideGlossary()	native/Tal/FieldGuide.cs	Tal.Hud.GuideGlossary()	35	–	BP-138	Fachvergleich offen
 geändert	native/Tal/FieldMap.cs	Tal.Hud.FieldLegend()	native/Tal/FieldMap.cs	Tal.Hud.FieldLegend()	29	–	BP-106	Fachvergleich offen
@@ -2786,7 +2787,7 @@ neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-1
 geändert	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	32	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	44	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	89	–	BP-003 BP-117 BP-018	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	505	–	BP-003 BP-117 BP-018	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	506	–	BP-003 BP-117 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.HeaderEdge	8	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.SeedSightTrace(int,float,float,float,float)	9	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Main.PointSeedChecks(byte [  ])	13	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
@@ -3535,20 +3536,23 @@ geändert	native/Tal/Storefront.cs	Tal.Person.Packages(CollectOrder,bool)	native
 neu	–	–	native/Tal/Storefront.cs	Tal.Person.MarketBasket(IReadOnlyList < string >)	127	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks()	16	–	BP-094 BP-090 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks().Fits(string,int,float,string,bool)	22	–	BP-094 BP-090 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryOrderChecks.cs	Tal.Main.StoryOrderChecks()	11	–	BP-094 BP-090 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryArc	23	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPage	27	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRows(string,float,int)	29	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWidth(string,int,bool)	30	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryCard(Bulletin)	32	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.OpenStory(int)	38	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryNoteChapter(Bulletin)	45	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRefresh(int)	55	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWayAdvice(PleaDef,Dictionary < string , Opportunity >)	80	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryTipAdvice(string,Dictionary < string , Opportunity >)	84	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWay(PleaDef)	87	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPanel()	92	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryChapterPage(StoryChapterView)	108	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryList()	137	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryNoteChapter(Bulletin,Valley ?)	46	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryNoteChapter(Bulletin,Valley ?).Place(int)	47	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRefresh(int)	57	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWayAdvice(PleaDef,Dictionary < string , Opportunity >)	82	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryTipAdvice(string,Dictionary < string , Opportunity >)	86	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWay(PleaDef)	89	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPanel()	94	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryChapterPage(StoryChapterView)	110	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryList()	139	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryListTitle(int)	160	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 geändert	native/Tal/StudyWindow.cs	Tal.Hud.OpenStudies(bool)	native/Tal/StudyWindow.cs	Tal.Hud.OpenStudies(bool)	13	–	BP-039 BP-038	Fachvergleich offen
 neu	–	–	native/Tal/StudyWindow.cs	Tal.Hud.TrialSpacing(Planting,int)	24	–	BP-039 BP-038	Fachvergleich offen
 geändert	native/Tal/StudyWindow.cs	Tal.Hud.StudyWindow()	native/Tal/StudyWindow.cs	Tal.Hud.StudyWindow()	40	–	BP-039 BP-038	Fachvergleich offen
@@ -3691,23 +3695,27 @@ neu	–	–	native/Tal/ValleyScenery.cs	Tal.Landscape.Mount(Vista,ShaderMaterial
 geändert	native/Tal/ValleyScenery.cs	Tal.Landscape.Surroundings(uint)	native/Tal/ValleyScenery.cs	Tal.Landscape.Surroundings(uint)	83	–	BP-101 BP-011	Fachvergleich offen
 neu	–	–	native/Tal/ValleyScenery.cs	Tal.Landscape.Waters(uint)	174	–	BP-101 BP-011	Fachvergleich offen
 geändert	native/Tal/VillageArchitecture.cs	Tal.Architecture.Builder.Entry(Color,bool,bool)	native/Tal/VillageArchitecture.cs	Tal.Architecture.Builder.Entry(Color,bool,bool)	216	–	BP-101 BP-011	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarRows	16	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventOrigin(ValleyEventDate)	19	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventNote(ValleyEventDate)	21	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarPlanner()	23	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventDay(int)	31	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventWhen(int)	33	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.LinkFit(string,int)	35	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventHours(VillageEventSpec)	41	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.Moved(ValleyEventDate)	42	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.VillageCalendar()	44	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarRows	18	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarOutlook	20	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarOutlookLines	21	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.OutlookTop	24	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarOutlookRoom	25	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventOrigin(ValleyEventDate)	28	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventNote(ValleyEventDate)	31	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.CalendarPlanner()	33	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventDay(int)	41	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventWhen(int)	43	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.LinkFit(string,int)	45	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.EventHours(VillageEventSpec)	51	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.Moved(ValleyEventDate)	52	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/VillageCalendar.cs	Tal.Hud.VillageCalendar()	54	–	BP-088 BP-058 BP-087 BP-091	Fachvergleich offen
 geändert	native/Tal/VillageChecks.cs	Tal.Main.StreetSurvey()	native/Tal/VillageChecks.cs	Tal.Main.StreetSurvey()	7	–	BP-058	Fachvergleich offen
 geändert	native/Tal/VillageChecks.cs	Tal.Main.VillageChecks()	native/Tal/VillageChecks.cs	Tal.Main.VillageChecks()	43	–	BP-058	Fachvergleich offen
-neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks()	12	–	BP-088 BP-058 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Night()	15	–	BP-088 BP-058 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Until(Func < bool >,string)	16	–	BP-088 BP-058 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Look(Vector3,float,float,float)	17	–	BP-088 BP-058 BP-087	Fachvergleich offen
-neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Fits(string,int,float,string,bool)	19	–	BP-088 BP-058 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks()	14	–	BP-088 BP-058 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Night()	17	–	BP-088 BP-058 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Until(Func < bool >,string)	18	–	BP-088 BP-058 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Look(Vector3,float,float,float)	19	–	BP-088 BP-058 BP-087	Fachvergleich offen
+neu	–	–	native/Tal/VillageEventChecks.cs	Tal.Main.VillageEventChecks().Fits(string,int,float,string,bool)	21	–	BP-088 BP-058 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/VillageMarket.cs	Tal.Hud.RequestWarning.get	11	–	BP-065 BP-067 BP-066 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/VillageMarket.cs	Tal.Hud.RequestWarning.set	11	–	BP-065 BP-067 BP-066 BP-106 BP-115	Fachvergleich offen
 geändert	native/Tal/VillageMarket.cs	Tal.Hud.BrowseMarket()	native/Tal/VillageMarket.cs	Tal.Hud.BrowseMarket()	188	–	BP-065 BP-067 BP-066 BP-106 BP-115	Fachvergleich offen
@@ -8214,56 +8222,92 @@ neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundParts(Dictionary < stri
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundLines(Dictionary < string , ProductLine > ?)	274	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundPools(Dictionary < int , CostPool > ?,int)	277	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.ValidCostBook(State)	280	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StorySignal.ctor(string,string,decimal)	15	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.ChapterTurn.ctor(int,int,int,StorySignal [  ],string)	17	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Movable(int)	26	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Parse()	28	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Number(string,outint)	42	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Signals(string,outStorySignal [  ])	44	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Letter(string)	56	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Read()	64	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Probe(StorySignal)	75	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Begun(State,int)	77	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Begun(State)	79	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Next(IReadOnlyList < int >,IReadOnlySet < int >)	82	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Feasible(IEnumerable < int >,int)	91	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Plan(IReadOnlyList < int >,IReadOnlySet < int >,int)	102	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Cued(int)	110	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.CueKeys()	112	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.LetterOf(ChapterDef,bool)	119	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Compose(string,string ?)	121	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Capital(string)	123	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.StoryOrder.Cue(string ?)	125	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryTold(StoryBook)	141	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryPlace(int)	143	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryOrderPlan()	145	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryTitles()	147	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryCue(int,bool)	150	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryCueText(string)	159	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/StoryOrder.cs	Tal.Valley.StoryLetter(ChapterDef,bool,string ?)	171	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPlea.ctor(string,decimal,decimal,int,bool)	17	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.ctor(int,int,int,List < StoryPlea >)	19	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.PleaDef.ctor(string,int,int,string,string,string,decimal,string,string,string,bool,bool,bool,int)	32	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.ChapterDef.ctor(int,string,string,string,PleaDef [  ])	35	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcOf(int)	44	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcChapters(int)	45	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Pleas	62	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Id(string)	63	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Text(string,int,paramsstring [  ])	65	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read()	70	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read().Close()	78	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Value(State,PleaDef)	112	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Scaled(PleaDef,int)	140	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Way(PleaDef)	145	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Progress(State,PleaDef,StoryPlea)	153	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Met(State,PleaDef,StoryPlea)	154	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Fulfilled(Chronicle ?)	156	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.SeasonIndex(Farm)	158	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle)	164	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle).Pleas(List < StoryPlea >,int,int,int,bool)	170	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.ctor(PleaDef,string,string,string,string,decimal,decimal,int,bool)	197	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Open	199	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Share	200	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Amount	201	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.ctor(ChapterDef,string,string,string,int,int,int,int,StoryPleaView [  ])	205	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Open	207	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Fulfilled	208	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOn	214	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.BeginStory()	215	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.Story	221	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOpened	223	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryFinished	224	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryPerson(string)	226	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryRole(string)	229	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StorySeason(int)	231	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryText(string)	232	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryAmount(PleaDef,decimal)	233	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.PleaView(StoryPlea)	234	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryChapter(int)	240	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryWaiting()	247	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLine()	257	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.SetPleaAside(string,bool)	268	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.ReviewStory()	283	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNight()	296	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.OpenChapter(StoryBook)	309	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryMark.ctor(int,int,IReadOnlySet < string >,int,int)	322	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.MarkStory()	323	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark)	328	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark).Thanks(PleaDef)	331	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLines(Func < int , int >)	350	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Chapter.get	23	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Chapter.init	23	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Begun.get	24	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Begun.init	24	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Cue.get	25	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.Cue.init	25	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.PleaDef.ctor(string,int,int,string,string,string,decimal,string,string,string,bool,bool,bool,int)	42	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.ChapterDef.ctor(int,string,string,string,PleaDef [  ])	45	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcOf(int)	54	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcChapters(int)	55	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Pleas	72	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Id(string)	73	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Text(string,int,paramsstring [  ])	75	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read()	80	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read().Close()	88	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Value(State,PleaDef)	122	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Scaled(PleaDef,int)	150	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Way(PleaDef)	155	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Progress(State,PleaDef,StoryPlea)	163	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Met(State,PleaDef,StoryPlea)	164	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Fulfilled(Chronicle ?)	166	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ChapterAt(StoryBook,int)	168	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.SeasonIndex(Farm)	170	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle)	176	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle).Pleas(List < StoryPlea >,int,int,int,bool)	192	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.ctor(PleaDef,string,string,string,string,decimal,decimal,int,bool)	219	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Open	221	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Share	222	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Amount	223	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.ctor(ChapterDef,string,string,string,int,int,int,int,StoryPleaView [  ])	227	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Open	229	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Fulfilled	230	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Place.get	231	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Place.init	231	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOn	237	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.BeginStory()	238	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.Story	244	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOpened	246	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryFinished	247	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryPerson(string)	249	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryRole(string)	252	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StorySeason(int)	254	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryText(string)	255	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryAmount(PleaDef,decimal)	256	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.PleaView(StoryPlea)	257	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryChapter(int)	263	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryWaiting()	271	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLine()	281	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.SetPleaAside(string,bool)	292	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.ReviewStory()	307	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNight()	320	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.OpenChapter(StoryBook)	333	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryMark.ctor(int,int,IReadOnlySet < string >,int,int)	348	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.MarkStory()	349	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark)	354	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark).Thanks(PleaDef)	357	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLines(Func < int , int >)	376	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.ctor(Cell,Cell,SeedWay,int)	8	–	BP-032 BP-052	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.Species	9	–	BP-032 BP-052	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.Valid	10	–	BP-032 BP-052	Fachvergleich offen
@@ -8674,60 +8718,78 @@ neu	–	–	native/TalCore/VillageDays.cs	Tal.Valley.DailyStall.get	287	–	BP-0
 neu	–	–	native/TalCore/VillageDays.cs	Tal.Valley.DayTalk(int)	295	–	BP-058 BP-088 BP-080 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/VillageDays.cs	Tal.Valley.DayTalk(int).To(string)	297	–	BP-058 BP-088 BP-080 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/VillageDays.cs	Tal.Valley.DayTalk(int).Has(string)	298	–	BP-058 BP-088 BP-080 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.ctor(string,string,string,int,int,int,int,int,int,int [  ],string [  ],int,int,string,string,string)	24	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Fixed	27	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Where	28	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Whither	29	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Spot	30	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Outdoor	31	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventOption.ctor(string,string,string,int,int,string,string)	35	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.EventPush.ctor(string,int,int,int,string)	39	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.ctor(VillageEventSpec,int,string,IReadOnlyList < string >,int)	43	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Moved	45	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Key	46	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Name	47	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.End	48	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Covers(int)	49	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.PlannedEvent.ctor(string,int,int,string,int)	54	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventBook.Valid(int)	65	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventSpec(string ?)	108	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageLife	111	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventsLed	112	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.SeasonLength	113	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventDraw(int)	114	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestivalSpec(int)	117	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.Dated(VillageEventSpec,int,string,int)	118	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventWares(VillageEventSpec,int)	123	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventOn(int)	138	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventToday	145	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventsAhead(int,int)	148	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.NextFestival(int)	156	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventBlock(VillageEventSpec,int)	164	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventEffect(VillageEventSpec,IReadOnlyList < string >)	179	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ClockText(int)	182	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.HoursText(int,int)	183	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.PushText(int)	184	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.WareList(IReadOnlyList < string >)	185	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventCandidates(int)	192	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ScheduleEvent(string,int)	202	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.PlanEvent(VillageEventSpec,int,string)	206	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.LeadEvents(bool)	215	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageChoice(int)	226	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventMarket(int)	235	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.CalendarPush(string,int,refint)	239	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventDawn()	249	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ShelterEvents()	264	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageMorning()	278	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventSite(ValleyEventDate)	289	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveOffers(Site,int)	293	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveSpots(ValleyEventDate)	302	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveOuting(Agent,int,Stop)	319	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveGoal(int,Cell)	329	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventHeadline()	334	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventLine()	343	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventNotice()	347	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.AtEvent(Agent)	361	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestivalSentence(int)	363	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.ctor(string,string,string,int,int,int,int,int,int,int [  ],string [  ],int,int,string,string,string,string)	33	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Fixed	36	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Where	37	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Whither	38	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Spot	39	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventSpec.Outdoor	40	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventOption.ctor(string,string,string,int,int,string,string)	44	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.EventPush.ctor(string,int,int,int,string)	48	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.ctor(VillageEventSpec,int,string,IReadOnlyList < string >,int)	52	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Moved	54	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Key	55	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Name	56	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.End	57	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.ValleyEventDate.Covers(int)	58	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.PlannedEvent.ctor(string,int,int,string,int)	63	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventBook.Empty	72	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.VillageEventBook.Valid(int,int)	77	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventSpec(string ?)	121	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageLife	124	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventsLed	125	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.SeasonLength	126	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventDraw(int)	127	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestivalSpec(int)	131	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.Dated(VillageEventSpec,int,string,int)	137	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventWares(VillageEventSpec,int)	144	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventOn(int)	160	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventToday	167	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventsAhead(int,int)	170	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.NextFestival(int)	178	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventBlock(VillageEventSpec,int)	186	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventEffect(VillageEventSpec,IReadOnlyList < string >)	201	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ClockText(int)	204	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.HoursText(int,int)	205	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.PushText(int)	206	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.WareList(IReadOnlyList < string >)	207	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventCandidates(int)	214	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ScheduleEvent(string,int)	224	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.PlanEvent(VillageEventSpec,int,string)	228	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.LeadEvents(bool)	237	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageChoice(int)	248	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventMarket(int)	257	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.CalendarPush(string,int,refint)	261	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventDawn()	271	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.ShelterEvents()	286	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.VillageMorning()	300	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventSite(ValleyEventDate)	313	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveOffers(Site,int)	317	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveSpots(ValleyEventDate)	326	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveOuting(Agent,int,Stop)	343	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestiveGoal(int,Cell)	353	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventHeadline()	358	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventLine()	367	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventNotice()	371	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.AtEvent(Agent)	385	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestivalSentence(int)	388	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.FeastPlan.ctor(int,string,int,string)	18	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.VillageEventBook.FeastsValid(int,int)	29	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastShape(VillageEventSpec,string)	63	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastOf(int)	72	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastPlenty(int)	74	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastRelief(int)	76	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastOutlook(int)	80	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.SeasonHardship(int)	93	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.SeasonHardship(int).Touches(int,int)	94	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastMorning()	104	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastSeason(int)	116	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastTitle(VillageEventSpec)	118	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastReason(int)	124	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.Lower(string)	131	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastOrigin(ValleyEventDate)	134	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastNote(ValleyEventDate)	138	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageFeasts.cs	Tal.Valley.FeastLine(int)	147	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.Affords(Agent,decimal)	15	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageGoods(SupplyKind)	16	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageVisit(int)	19	–	BP-065 BP-062 BP-066	Fachvergleich offen
@@ -8825,24 +8887,27 @@ neu	–	–	native/TalCore/VillageShow.cs	Tal.Valley.EnterShow(string,int)	288	�
 neu	–	–	native/TalCore/VillageShow.cs	Tal.Valley.ShowCost(Lot)	316	–	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShow.cs	Tal.Valley.ShowResult(ShowEntry)	326	–	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShow.cs	Tal.Valley.ShowNotice()	332	–	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.EventProp.ctor(string,double,double,int)	11	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.EventGarlands(ValleyEventDate)	20	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.EventStage(ValleyEventDate)	31	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Frame(Site,Cell)	46	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Square(double)	51	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Gap(double,double,Cell)	52	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Gap(double,double,( Site From , Site To ))	53	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Nearest(double,double,Func < Site , bool >)	58	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Tree(Site)	60	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Lantern(Site)	61	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Building(Site)	62	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.StageBlocked(Site)	66	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Mast(Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < ( Site From , Site To ) >)	79	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Stalls(Site,Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < ( Site From , Site To ) >)	101	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Toward(Site,int)	116	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >)	120	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Lawn(Cell)	121	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Door(double,double)	124	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.EventProp.ctor(string,double,double,int)	13	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.EventGarlands(ValleyEventDate)	23	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.SquareGarlands()	27	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.EventStage(ValleyEventDate)	38	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Frame(Site,Cell)	56	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Square(double)	61	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Gap(double,double,Cell)	62	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Gap(double,double,( Site From , Site To ))	63	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Nearest(double,double,Func < Site , bool >)	68	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Tree(Site)	70	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Lantern(Site)	71	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Building(Site)	72	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.StageBlocked(Site)	76	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Mast(Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < ( Site From , Site To ) >)	89	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Table(Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < EventProp >)	113	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Table(Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < EventProp >).Lawn(Cell)	114	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Stalls(Site,Dictionary < Cell , Site >,HashSet < Cell >,IReadOnlyList < ( Site From , Site To ) >)	131	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Toward(Site,int)	146	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >)	150	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Lawn(Cell)	151	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Door(double,double)	154	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.GuidanceOptions.Goal.get	40	–	BP-136 BP-138 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.GuidanceOptions.Goal.init	40	–	BP-136 BP-138 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.GuidanceOptions.GoalHidden.get	42	–	BP-136 BP-138 BP-094	Fachvergleich offen
@@ -10841,6 +10906,14 @@ neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley)	42	–
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Require(Result)	43	–	BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Repeat(string,Valley,string,Func < Valley , string >)	44	–	BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Repeat(string,Valley,string,Func < Valley , string >).ListOf(IEnumerable < string >)	50	–	BP-110 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Erect(Valley,string)	11	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Aside(Valley)	17	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Skip(Valley)	21	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Enter(Valley)	27	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Fill(Valley,string)	33	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Order()	35	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Order().Fine(List < int >)	42	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryOrderTests.cs	StoryTests.Order().No(string,Action < StoryBook >)	78	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Check(bool,string)	9	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Yes(Result)	10	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Until(Valley,Func < bool >)	11	–	BP-094 BP-090	Fachvergleich offen
@@ -10865,9 +10938,9 @@ neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Length()	266	–	BP-094 BP-
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Older()	281	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Played()	294	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Run()	310	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int)	326	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Median(IEnumerable < decimal >)	330	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Setup(Valley)	339	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int)	327	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Median(IEnumerable < decimal >)	331	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Setup(Valley)	340	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Check(bool,string)	9	–	BP-035 BP-046	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Yes(Result)	10	–	BP-035 BP-046	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Read(Valley)	11	–	BP-035 BP-046	Fachvergleich offen
@@ -11009,40 +11082,49 @@ neu	–	–	native/TalTests/VaseTests.cs	VaseTests.VasePlace(Valley,int).Table()
 neu	–	–	native/TalTests/VaseTests.cs	VaseTests.VasePlace(Valley,int).Flowers()	206	–	BP-035 BP-021 BP-115 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/VaseTests.cs	VaseTests.FreeTable(Valley,int)	233	–	BP-035 BP-021 BP-115 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/VaseTests.cs	VaseTests.Run()	248	–	BP-035 BP-021 BP-115 BP-065	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Check(bool,string)	11	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Yes(Result)	12	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.No(Result,string,string)	13	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Reload(Valley)	14	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Rejected(Valley,string,Action < Valley >)	17	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Notes(Valley,string)	23	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Night(Valley)	24	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Until(Valley,int)	25	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Run()	27	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Catalog()	45	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Plain()	61	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Season()	70	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Season().Ware(string)	120	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking()	166	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking().Lawn(Cell)	170	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking().Places(Valley)	181	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Gathered(Valley,int,string)	189	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage()	201	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Farm()	208	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Tree(Site)	214	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Lamp(Site)	214	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().House(Site)	215	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Near(double,double,Func < Site , bool >)	217	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Lawn(Cell)	218	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().At(double,double)	219	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Square()	252	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Inn()	254	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter()	264	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter().Shifted(Valley)	280	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter().Put(Valley,PlannedEvent)	281	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Line(double,double,Site,Site)	293	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley)	299	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley).First(Valley)	302	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley).Swap(Valley,PlannedEvent)	303	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Check(bool,string)	12	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Yes(Result)	13	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.No(Result,string,string)	14	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Reload(Valley)	15	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Rejected(Valley,string,Action < Valley >)	18	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Notes(Valley,string)	24	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Night(Valley)	25	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Until(Valley,int)	26	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Run()	28	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Catalog()	48	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Plain()	64	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Season()	73	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Season().Ware(string)	123	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking()	169	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking().Lawn(Cell)	173	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Walking().Places(Valley)	184	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms()	197	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Farm()	208	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Sun(Valley)	215	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().All()	217	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Eve(Valley)	227	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Put(Valley,FeastPlan)	238	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Plan(Valley)	239	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Forms().Under(Cell)	278	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Sell(Valley,string)	296	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Gathered(Valley,int,string)	305	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage()	317	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Farm()	324	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Tree(Site)	330	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Lamp(Site)	330	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().House(Site)	331	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Near(double,double,Func < Site , bool >)	333	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Lawn(Cell)	334	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().At(double,double)	335	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Square()	378	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Stage().Inn()	380	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter()	390	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter().Shifted(Valley)	406	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Shelter().Put(Valley,PlannedEvent)	407	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Line(double,double,Site,Site)	419	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley)	425	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley).First(Valley)	428	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/VillageEventTests.cs	Tal.VillageEventTests.Damage(Valley).Swap(Valley,PlannedEvent)	429	–	BP-088 BP-058 BP-066 BP-094	Fachvergleich offen
 geändert	native/TalTests/VillageTests.cs	VillageTests.Run()	native/TalTests/VillageTests.cs	VillageTests.Run()	226	–	BP-058 BP-103 BP-110	Fachvergleich offen
 neu	–	–	native/TalTests/VillageTests.cs	VillageTests.VisitFrames()	8	–	BP-058 BP-103 BP-110	Fachvergleich offen
 neu	–	–	native/TalTests/VillageTests.cs	VillageTests.VisitFrames().Near(double,double)	9	–	BP-058 BP-103 BP-110	Fachvergleich offen
