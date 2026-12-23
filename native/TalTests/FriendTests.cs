@@ -106,7 +106,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // Datentabelle: vier vollständige Karten, verschiedene Geburtstage, Abneigungen ohne Widerspruch zu Lieblingswaren.
         var probe=Valley.Create(263);  // ↳ Hof für Abfragen ohne Spiel.
         static bool Fish(string k)=>Fishery.IsFish(k)||Outskirts.Find(k)?.Place==Outskirts.Brook;  // ↳ Teichfische und Fische aus dem Talbach.
-        Check(FriendCards.All.Count==4&&FriendCards.All.Values.All(c=>c.Letters.Count==5&&c.Stories.Count==3),"Karten, Briefe und Geschichten");  // ↳ Vier Personen mit allen Texten.
+        Check(FriendCards.All.Count==4&&FriendCards.All.Values.All(c=>c.Letters.Count==5&&c.Tales.Count==FriendTales.Chapters),"Karten, Briefe und Geschichten");  // ↳ Vier Personen mit allen Texten, die Kapitel prüft TaleTests.
         Check(FriendCards.All.Values.Select(c=>(c.BirthSeason,c.BirthPart)).Distinct().Count()==4,"Verschiedene Geburtstage");  // ↳ Kein Tag mit zwei Geburtstagen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person die Vorlieben prüfen.
             Check(c.Dislikes.All(k=>!probe.Favorite(c.Id,k)&&probe.Taste(c.Id,k)==GiftTaste.Disliked),$"Abneigung von {c.Id} ist keine Lieblingsware");  // ↳ Keine widersprüchliche Vorliebe.
@@ -308,9 +308,11 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Prime(x,5,Valley.FriendSteps[3]-10);Meet(x,5);  // ↳ Kurz vor Freundschaft.
         int seeds=Seeds(x),letters=x.Notices.Count(n=>n.Path=="friends");decimal money=x.F.Money;  // ↳ Saatgut, Briefe und Kasse davor.
         int sown=x.F.Seeds[market.Seed];  // ↳ Vorrat des Gegengeschenks.
+        string opening=market.Tales[0][^1].Text;  // ↳ Erstes Kapitel des Wochenmarkts ohne besondere Bedingung (BP-058.19).
+        Check(x.ChatLines(5).Any(l=>l.Id=="story"&&l.Text==opening),"Erstes Kapitel der Geschichte fällig");  // ↳ Persönliche Zeile aus der Geschichte.
         Check(x.Chat(5) is {Ok:true} third&&third.Message.Contains("Neue Stufe: Freundschaft",StringComparison.Ordinal)&&x.F.Seeds[market.Seed]==sown+Valley.FriendSeeds&&  // ↳ Drei Saatportionen.
-            Seeds(x)==seeds+Valley.FriendSeeds&&x.F.Money==money&&x.Notices.Count(n=>n.Path=="friends")==letters+1,"Stufe 3 mit Saatgut");  // ↳ Ein Brief, keine Kosten.
-        Check(x.ChatLines(5).Any(l=>l.Id=="story"&&l.Text==market.Stories[0]),"Geschichte ab Freundschaft");  // ↳ Persönliche Zeile ab Stufe 3.
+            Seeds(x)==seeds+Valley.FriendSeeds&&x.F.Money==money&&x.Notices.Count(n=>n.Path=="friends")==letters+1&&  // ↳ Ein Brief, keine Kosten.
+            third.Message.Contains($" erzählt Kapitel 1 von {FriendTales.Chapters}: ",StringComparison.Ordinal)&&x.Friendship(5).Line==opening,"Stufe 3 mit Saatgut und erstem Kapitel");  // ↳ Das Kapitel geht der Tageszeile vor, sein Text ist die gesagte Zeile.
         Sleep(x);Prime(x,5,Valley.FriendSteps[4]-5);Meet(x,5);  // ↳ Kurz vor Enge Freundschaft.
         x.S.Body=x.S.Body with{Fatigue=50};  // ↳ Müde Hoffigur.
         Check(x.Chat(5) is {Ok:true}&&x.FriendLevel(5)==4&&x.S.Body.Fatigue==50,"Stufe 4 ohne sofortige Erholung");  // ↳ Die Wirkung gilt ab dem nächsten Gespräch.

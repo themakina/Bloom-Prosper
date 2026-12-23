@@ -24,7 +24,7 @@ public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöf
     }  // ↳ Ende der gemeinsamen Zeichnung.
     void MarkHeading(Site site,string title){  // ↳ Zeigt den Namen zusätzlich zum fachlichen Gegenstand.
         var mark=V.MarkOf(site.Id);  // ↳ Ein Stuhlname ersetzt nicht den Namen der gesamten Terrasse.
-        if(mark==null)T(title,Left,181,208,25,Ink,false,true);  // ↳ Die zweite Hälfte der Zeile bleibt für den Zugang frei.
+        if(mark==null)PanelTitle(title,Left,181,208,25,20,Ink);  // ↳ Die zweite Hälfte der Zeile bleibt für den Zugang frei, ein langer Name steht in zwei Zeilen.
         else{  // ↳ Oberhalb des persönlichen Namens bleibt die fachliche Bezeichnung erhalten.
             T(title,Left,172,208,17,Ink,false,true);  // ↳ Nennt weiterhin etwa die laufende Kultur.
             MarkIcon(Left+10,195,mark.Shape,mark.Colour);T(mark.Name,Left+25,195,183,16,Green);  // ↳ Der vollständige Name steht im Eingabefeld und am Knopf.

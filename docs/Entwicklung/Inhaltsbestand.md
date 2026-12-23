@@ -1,6 +1,6 @@
 # Wie viel Inhalt hat das Spiel?
 
-Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 22.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18) und den Anlässen der Anfragen (BP-065.30). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
+Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 23.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18), den Anlässen der Anfragen (BP-065.30) und den neuen Bewerbungen über die Jahre (BP-025.18). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
 
 [Kurzfassung](#kurzfassung) · [Bestand je Bereich](#bestand-je-bereich) · [Reihenfolge](#in-welcher-reihenfolge-wird-aufgefüllt) · [Zählweise](#wie-wird-gezählt) · [Zurück zur Dokumentation](../README.md)
 
@@ -11,10 +11,9 @@ Das Spiel hat viele Systeme, aber in den meisten davon wenig Abwechslung. Wer ei
 - **Talbote** · Bis zu vier Zeilen am Tag aus Preis, Hofküche, Ernte und Wetter. Nachrichten aus dem Dorf gibt es nicht.
 - **Dorfkalender** · Vier feste Jahreszeitenfeste am Tag der Dorfschau und zwei wählbare Arten. Im zweiten Jahr kehren alle sechs wieder.
 - **Plaudern** · Ein Satz am Tag aus zehn Themen. Der Satz über die Nachbarn steht je Person fest.
-- **Bewerbungen** · Sechs feste Personen. Danach kommt niemand mehr.
 - **Dorfschau** · Viermal im Jahr dieselben sieben Klassen.
 
-Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche. Aufgefüllt sind die Anfragen der Dorfbetriebe: Statt eines festen Satzes je Betrieb, der oft nicht zur Ware passte, nennen sie seit BP-065.30 einen von 167 Anlässen nach Ware, Jahreszeit und Spieljahr.
+Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche. Aufgefüllt sind die Anfragen der Dorfbetriebe: Statt eines festen Satzes je Betrieb, der oft nicht zur Ware passte, nennen sie seit BP-065.30 einen von 167 Anlässen nach Ware, Jahreszeit und Spieljahr. Unter den Bewerbungen stehen seit BP-025.18 nicht mehr nur sechs feste Personen: In den ersten fünf Jahren kommen 20 weitere ins Tal.
 
 ## Bestand je Bereich
 
@@ -32,7 +31,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 | Dorfkalender | Vier Jahreszeitenfeste am Tag der Dorfschau, Markttag und Wanderhändler | Wählbare Arten ab der ersten Jahreszeit, Feste ab dem zweiten Jahr | [VillageEvents.cs](../../native/TalCore/VillageEvents.cs) |
 | Wetterlagen | Trockenheit, Dauerregen, Spätfrost, Hitzewelle, Gewitterguss mit Hagel und Staunässe | Je nach Wetter, die Texte bleiben gleich | [Wirkungsketten](../../ARCHITECTURE.md) |
 | Talbote | Bis zu vier Zeilen am Tag: Preis- oder Börsenzeile, Hofküche, Ernte und Wetter, dazu Wetterlage, Jahreszeit und Dorfleben | Ab dem zweiten Tag, alle Zeilen sind Vorlagen mit Zahlen | [Edition.cs](../../native/TalCore/Edition.cs) · [Director.cs](../../native/Core/Director.cs) |
-| Bewerbungen | Sechs Personen mit Lebenslauf | Die Liste ändert sich nie | [Personal.psv](../../native/TalCore/Personal.psv) |
+| Bewerbungen | 26 Personen mit Lebenslauf und 84 Anlässen für Urlaubswünsche. Sechs sind von Anfang an da, 20 kommen bis zum Winter des fünften Jahres. Sechs davon sind nur zu bestimmten Jahreszeiten im Tal, drei ziehen wieder weg | Nach dem fünften Jahr kommt niemand mehr dazu | [Personal.psv](../../native/TalCore/Personal.psv) |
 | Umland | Talwald, Talbach und Talhang mit zehn Wildwaren, zehn Gerichten und elf Orten aus der Geschichte der Region | Funde jedes Jahr gleich nach Jahreszeit. Alle Orte sind nach zwölf Gängen je Ort gefunden | [Outskirts.cs](../../native/TalCore/Outskirts.cs) · [RegionHistory.cs](../../native/TalCore/RegionHistory.cs) |
 | Anbau und Waren | 162 spielbare Pflanzenarten, 81 Sorten, 124 Waren, davon 46 aus der Hofküche | Kein Ablauf, Auswahl nach Jahreszeit | [Masterkataloge](../BloomContent/README.md) |
 | Tiere | Acht spielbare Arten: Haushuhn, Hausziege, Hausschaf, Honigbiene und vier Fischarten. Keine der vier Rassen im Katalog ist spielbar | Kein Ablauf | [Ressourcenregister](../Hofgarten/Ressourcen.tsv) |
@@ -46,7 +45,7 @@ Zuerst kommen die dünnsten Bereiche, die der Hof jede Woche erlebt. Neue Inhalt
 2. **Talbote** · Nachrichten aus dem Dorf je Jahreszeit und Jahr.
 3. **Dorfschau** · Urteile der Jury je Klasse und Wertung.
 
-Für Bewerbungen und Personal, Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
+Für Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
 
 ## Wie wird gezählt?
 

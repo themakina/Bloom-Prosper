@@ -136,7 +136,7 @@ Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das
 
 Bei Erbse oder Buschbohne kannst du zwei verschiedene Linien derselben Art kreuzen und über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
 
-Mit **X** kannst du bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). Mit dem Fach Tierpflege versorgen sie den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben). Deine geplante [Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben) kannst du ebenfalls an das Team übergeben.
+Mit **X** kannst du bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). Mit dem Fach Tierpflege versorgen sie den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben). Deine geplante [Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben) kannst du ebenfalls an das Team übergeben. **In Entwicklung auf main** · In den ersten fünf Jahren kommen 20 weitere Leute ins Tal und bewerben sich bei dir, die Hofpost meldet jede Ankunft.
 
 **J → Betrieb** zeigt, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. Die **Prognose** zeigt dir Kasse und Ergebnis der nächsten sieben Tage. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Du findest eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
 
