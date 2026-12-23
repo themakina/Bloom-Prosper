@@ -596,6 +596,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case Outskirts.Tool:  // ↳ Streifzug (BP-093.01): Bis zum 23.12. blieb die Tageskarte des Talbachs Aufwand des Tages, die Fische gingen ohne Kosten ins Lager.
                 if(heldCost.Count>0&&fresh.Length>0){var fee=new CostPool();SettleHeld(fee);SpreadCost(fee,fresh);}  // ↳ Die Karte verteilt sich nach Stück auf Forelle und Barsch des Gangs. Wald und Hang kosten nichts.
+                if(Townships.FromKey(j.K)!=null)FlushSales();  // ↳ Ein Handelsgang ins Nachbardorf schreibt seine Verkaufsbelege gleich nach der Rückkehr, wie ein Verkauf an der Haustür (BP-012.03). Er kauft keine Tageskarte.
                 break;  // ↳ Ohne Fang gibt ReleaseHeld die Karte als Aufwand des Tages frei.
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Ruft ScrapCentre mit j.Id auf, falls result.Ok
@@ -663,7 +664,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 }  // ↳ Ende von Fallunterscheidung für j.Tool
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "sell" or "handout":FlushSales();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für j.Tool
-            case Outskirts.Tool when Townships.FromKey(j.K)!=null:FlushSales();break;  // ↳ Ein Handelsgang ins Nachbardorf schreibt seine Verkaufsbelege gleich nach der Rückkehr, wie ein Verkauf an der Haustür (BP-012.03).
         }  // ↳ Ende von Fallunterscheidung für j.Tool
         ReleaseHeld();  // ↳ Ruft ReleaseHeld auf
         if(result.Ok){  // ↳ Erst der abgeschlossene Handgriff zählt, auch bei Aushilfe und Dorfrunde.
