@@ -88,6 +88,7 @@ BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynam
 BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
 BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.07	Jahreszeitenfeste nach Verkauf und Wetter der Jahreszeit	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -324,6 +325,7 @@ BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience
 BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.06	Wildnis am Hofrand: Wald, Auensee und Talbach	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
 BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
@@ -856,6 +858,7 @@ BP-058.14	Namen für Ort und Bewohner vorschlagen	creative	Bloom Creative	Techni
 BP-058.15	Mit Dorfbewohnern plaudern	relations	Bloom Social	Aktion mit Modellwahl	relations.chat
 BP-058.16	Dorfbewohner beschenken	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.17	Briefe und Dank bei neuer Freundschaftsstufe	relations	Bloom Social	Kein Modellauftrag	–
+BP-058.18	Eigener Tagesablauf je Person	dynamics	Bloom Dynamics	Indirekter Bezug	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–
@@ -888,12 +891,15 @@ BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
 BP-036.03	Kübelpflanzen im Hofatlas finden und aufstellen	content	Bloom Content	Kein Modellauftrag	–
 BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	production	Bloom Production	Kein Modellauftrag	–
 BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–
+BP-065.30	Anlässe der Anfragen aus dem Dorf	market	Bloom Market	Kein Modellauftrag	–
 BP-100.04	Mausblick mit Fadenkreuz in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.05	Hände und Werkzeug im Bild der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.06	Gleiten an Kanten beim Gehen in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–

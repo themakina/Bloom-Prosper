@@ -205,6 +205,7 @@
 030 046|Kern|native/TalCore|FieldBrush
 041 048 066|Kern|native/TalCore|Recycling
 067 088 066|Kern|native/TalCore|Requests
+065 067 094|Kern|native/TalCore|RequestOccasions Anfragen.psv
 004 056|Kern|native/TalCore|Rest
 031 065 066 106 136 091|Kern|native/TalCore|SeedDemand
 111 110 115 043 044 018 134 021 014 034|Kern|native/TalCore|SnapshotRules
@@ -272,6 +273,7 @@
 043 044 068|Kerntest|native/TalTests|WaterBookTests
 043|Kerntest|native/TalTests|RainTests
 067|Kerntest|native/TalTests|RequestTests
+065 067|Kerntest|native/TalTests|OccasionTests
 013|Kerntest|native/TalTests|TerrainTests
 039 038|Kerntest|native/TalTests|TrialTests
 058 103 110|Kerntest|native/TalTests|VillageTests
@@ -564,7 +566,7 @@
 056 094 090|Client|native/Tal|SkillWindow
 056 094|Kerntest|native/TalTests|SkillTests
 056 094 090|Clienttest|native/Tal|SkillChecks
-088 058 066 087 094|Kern|native/TalCore|VillageEvents VillageStage
+088 058 066 087 094|Kern|native/TalCore|VillageEvents VillageStage VillageFeasts
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
@@ -577,6 +579,9 @@
 058 083 066|Kerntest|native/TalTests|FriendTests
 058 083 105|Client|native/Tal|FriendsPanel
 058 083 105|Clienttest|native/Tal|FriendChecks
+058 088 080 103|Kern|native/TalCore|VillageDays
+058 088 103|Kerntest|native/TalTests|DayRoutineTests
+058 088 134|Clienttest|native/Tal|DayRoutineChecks
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad

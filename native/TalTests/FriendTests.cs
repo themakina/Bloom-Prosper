@@ -26,7 +26,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Door=Enumerable.Range(2,4).SelectMany(id=>new[]{"apple","carrot","tomato","egg","onion"}.Select(k=>v.DoorPremium(id,k))).ToArray(),  // ↳ Haustüraufschläge.
         v.F.Market,v.F.World.Relations,Patrons=v.S.Chronicle?.Patrons,Actors=v.S.Intelligence?.Actors,v.F.Money},Data.Json);  // ↳ Markt, Beziehungen, Kundenbuch, Erfahrungen und Kasse.
     // Setzt eine Freundschaft auf einen Stand, als wäre er heute erreicht worden. Briefe früherer Stufen gelten als zugestellt.
-    static void Prime(Valley v,int id,int points)  // ↳ Kürzt lange Spielzeiten in der Probe ab.
+    internal static void Prime(Valley v,int id,int points)  // ↳ Kürzt lange Spielzeiten in den Proben ab, auch im fünften Jahr der Talgeschichte.
     {  // ↳ Beginn von Prime
         var book=v.S.Friends??=new();book.People.RemoveAll(f=>f.Id==id);  // ↳ Ersetzt einen vorhandenen Eintrag.
         book.People.Add(new Friend{Id=id,Points=points,Reached=Valley.FriendLevelOf(points),Contact=v.F.Day});  // ↳ Stand mit Kontakt heute.

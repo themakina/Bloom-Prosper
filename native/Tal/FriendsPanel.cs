@@ -106,6 +106,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         FriendSaid(id,V.GiveGift(id,choice.Lot));  // ↳ Gemeinsamer Buchungsweg wie die Dorfschau.
     }  // ↳ Ende von GiveFriendGift
 
+    internal string FriendNowShown {get;private set;}="";  // ↳ Für Proben: die Zeile „Jetzt“ unter der Begegnung oder leer (BP-058.18).
     void FriendsPanel(){  // ↳ Zeichnet das Seitenfenster.
         if(friendPick is <2 or >5||friendPick>=S.People.Count)friendPick=2;  // ↳ Beginnt bei der ersten Person.
         int id=friendPick;var view=V.Friendship(id);  // ↳ Stand der Freundschaft aus dem Kern.
@@ -125,7 +126,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         DrawLine(new(Left,358),new(Left+Span,358),Line,1);  // ↳ Trennt Stand und Begegnung.
         // Begegnung und Gespräch.
         bool near=view.Meet=="",asking=friendJob!=null&&friendFor==id;  // ↳ Beisammen und laufende Modellwahl.
-        Paragraph(asking?$"{view.Name} überlegt …":near?$"{view.Name} steht bei dir.":view.Meet,Left,378,Span,near?Green:Ink,2,15,18);  // ↳ Begegnung oder nächster Schritt aus dem Kern.
+        string meet=asking?$"{view.Name} überlegt …":near?$"{view.Name} steht bei dir.":view.Meet;  // ↳ Begegnung oder nächster Schritt aus dem Kern.
+        Paragraph(meet,Left,378,Span,near?Green:Ink,2,15,18);  // ↳ Höchstens zwei Zeilen.
+        string today=Rows(meet,Span,15).Count==1&&V.NowLine(id) is {Length:>0} now?Rows(now,Span,14).Count==1?now:V.NowLine(id,false):"";  // ↳ Passt die Begegnung in eine Zeile, folgt darunter der Tagesablauf (BP-058.18), sonst nur die Tätigkeit.
+        if(today!="")T(today,Left,396,Span,14,Fade);  // ↳ Zweite Zeile unter der Begegnung.
+        if(App.Testing)FriendNowShown=today;  // ↳ Hält die gezeichnete Zeile für die Probe fest.
         string said=friendFor==id&&friendDay==F.Day&&friendText!=""?friendText:  // ↳ Rückmeldung zu Gespräch oder Geschenk von heute.
             view.TalkedToday?$"Heute: „{view.Line}“":view.Line!=""?$"Zuletzt: „{view.Line}“":"Noch kein Gespräch. Plaudern bringt jedes Mal gleich viele Punkte.";  // ↳ Sonst die letzte Zeile.
         Paragraph(said,Left,420,Span,friendFor==id&&friendDay==F.Day||view.TalkedToday?Ink:Fade,3,15,18);  // ↳ Höchstens drei Zeilen.

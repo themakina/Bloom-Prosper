@@ -4,7 +4,8 @@ namespace Tal;  // ↳ Ordnet den Festschmuck dem Tal zu.
 // BP-088.01 · Festschmuck im Bild. Am Termintag hängen auf dem Dorfplatz Girlanden zwischen den Dorflaternen, Feste
 // stellen ihr Mittelstück auf (Maibaum, Lampionmast, Erntekrone mit Kürbissen, Tanne mit Lichtern), der Markttag kleine
 // Marktstände mit Markisen und der Wanderhändler seinen Planwagen vor den Gasthof. Stellplätze und Laternenpaare liefert
-// der Kern (Valley.EventStage, Valley.EventGarlands). Der Schmuck ist reine Darstellung: keine Treffer, keine Wege.
+// der Kern (Valley.EventStage, Valley.EventGarlands). Der Schmuck ist reine Darstellung: keine Treffer, keine Wege. An
+// Leons Arbeitstagen steht sein Marktstand allein am Dorfplatz (BP-058.18, Valley.DailyStall).
 public static partial class Architecture  // ↳ Ergänzt die Modelle um den Festschmuck.
 {  // ↳ Beginn von Architecture
     // Farben der Wimpel je Termin, Lampions des Sommerfests und das warme Licht der Lichterketten.
@@ -33,7 +34,7 @@ public static partial class Architecture  // ↳ Ergänzt die Modelle um den Fes
 
     // Baut Stoff, Holz und Lichter eines Termins in Weltmetern. Garlands: Aufhängepunkte an den Laternenköpfen. Props:
     // Art, Fußpunkt auf dem Gelände und Blickrichtung. Liefert das Netz des Schmucks, das Netz der Lichter (oder null)
-    // und die Zahl der Lichter für Proben.
+    // und die Zahl der Lichter für Proben. Ein großes Fest bringt dazu die Festtafel (BP-088.07).
     internal static (ArrayMesh Dress,ArrayMesh? Lights,int Glows) Festival(string key,IReadOnlyList<(Vector3 From,Vector3 To)> garlands,IReadOnlyList<(string Kind,Vector3 At,int Degrees)> props)  // ↳ Netze des Festschmucks.
     {  // ↳ Beginn von Festival
         var dress=new Builder(911);var lights=new Builder(912);  // ↳ Getrennte Netze für Stoff und Lichter.
@@ -43,6 +44,7 @@ public static partial class Architecture  // ↳ Ergänzt die Modelle um den Fes
             dress.Place(at,degrees);lights.Place(at,degrees);  // ↳ Fußpunkt und Drehung für beide Netze.
             if(kind=="stand")dress.MarketStall(stall++);  // ↳ Marktstand.
             else if(kind=="wagen")dress.TraderWagon();  // ↳ Planwagen.
+            else if(kind=="tafel")dress.FeastTable(key,lights);  // ↳ Festtafel eines großen Fests (BP-088.07).
             else if(kind=="mast"&&key=="erntedankfest")dress.HarvestCrown(Pennants[key]);  // ↳ Erntekrone mit Kürbissen.
             else if(kind=="mast"&&key=="lichtermarkt")dress.FirTree(lights);  // ↳ Tanne mit Lichtern.
             else if(kind=="mast"&&key=="sommerfest")dress.LampionMast(lights,Pennants[key]);  // ↳ Mast mit Lampions.
@@ -239,6 +241,53 @@ public static partial class Architecture  // ↳ Ergänzt die Modelle um den Fes
             Beam(new(-1.6f,.49f,-.12f),new(-1.6f,.49f,.12f),.04f,.04f,old,Coat.Timber);  // ↳ Querholz.
             Box(-1.62f,.23f,0,.12f,.46f,.36f,old,Coat.Timber);  // ↳ Bock unter der Deichsel.
         }  // ↳ Ende von TraderWagon
+
+        // BP-088.07 · Festtafel eines großen Fests, längs zur Front des Fachmarkts (lokales X): Platte auf zwei Böcken mit
+        // hellem Tuch und einem Läufer in der ersten Farbe der Wimpel, Bänke auf beiden Seiten, je vier Gedecke, zwei
+        // Krüge, Brot und eine Schale mit Ware der Jahreszeit. Beim Erntedankfest liegen Kürbisse an den Enden, beim
+        // Lichtermarkt brennen dort zwei Kerzen im Leuchtnetz. Die Tafel ist 2,6 Meter lang, mit Bänken 1,7 Meter tief.
+        public void FeastTable(string key,Builder lights)  // ↳ Mitte auf dem Gelände.
+        {  // ↳ Beginn von FeastTable
+            var linen=new Color("f3ede0");  // ↳ Helles Tischtuch.
+            var runner=key=="lichtermarkt"?new Color("8b2f2f"):(Pennants.GetValueOrDefault(key)??Pennants["fruehlingsfest"])[0];  // ↳ Läufer in der ersten Festfarbe, beim Lichtermarkt dunkelrot.
+            foreach(int sx in new[]{-1,1}){  // ↳ Zwei Böcke unter der Platte.
+                foreach(int sz in new[]{-1,1})Beam(new(sx*1.05f,.74f,sz*.12f),new(sx*1.05f,0,sz*.34f),.05f,.05f,old,Coat.Timber);  // ↳ Gespreizte Beine des Bocks.
+                Box(sx*1.05f,.72f,0,.06f,.05f,.62f,old,Coat.Timber);  // ↳ Querholz unter der Platte.
+            }  // ↳ Ende von Schleife über Böcke
+            Box(0,.765f,0,2.6f,.04f,.8f,oak,Coat.Timber);  // ↳ Tischplatte.
+            Box(0,.791f,0,2.66f,.012f,.86f,linen,Coat.Canvas);  // ↳ Tuch auf der Platte.
+            foreach(int sz in new[]{-1,1})Box(0,.71f,sz*.43f,2.66f,.16f,.012f,linen,Coat.Canvas);  // ↳ Herabhängendes Tuch an den Längsseiten.
+            Box(0,.8f,0,2.3f,.006f,.24f,runner,Coat.Canvas);  // ↳ Läufer in der Mitte.
+            foreach(int sz in new[]{-1,1}){  // ↳ Beide Längsseiten.
+                Box(0,.44f,sz*.7f,2.4f,.05f,.28f,oak,Coat.Timber);  // ↳ Sitzbrett der Bank.
+                foreach(int sx in new[]{-1,1})Box(sx*1f,.21f,sz*.7f,.06f,.42f,.24f,old,Coat.Timber);  // ↳ Wangen der Bank.
+                for(int k=0;k<4;k++){  // ↳ Vier Gedecke je Seite.
+                    float x=-.9f+.6f*k;  // ↳ Lage des Gedecks.
+                    Turn(new(x,.797f,sz*.27f),new(x,.812f,sz*.27f),.11f,.12f,chalk,Coat.Stoneware,12);  // ↳ Teller.
+                    Turn(new(x+.17f,.797f,sz*.2f),new(x+.17f,.9f,sz*.2f),.035f,.04f,new Color("dfe8e6"),Coat.Stoneware,8);  // ↳ Becher neben dem Teller.
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Schleife über Längsseiten
+            foreach(float x in new[]{-.75f,.75f}){  // ↳ Zwei Krüge auf dem Läufer.
+                Turn(new(x,.803f,0),new(x,.93f,0),.07f,.055f,stone,Coat.Stoneware,10);  // ↳ Bauch des Krugs.
+                Turn(new(x,.93f,0),new(x,.99f,0),.045f,.05f,stone,Coat.Stoneware,10);  // ↳ Hals des Krugs.
+            }  // ↳ Ende von Schleife über Krüge
+            Round(new(-.3f,.85f,0),.14f,.06f,new Color("b98a4e"));Round(new(.05f,.85f,.02f),.12f,.055f,new Color("a8783f"));  // ↳ Zwei Brotlaibe.
+            Turn(new(.38f,.803f,0),new(.38f,.86f,0),.12f,.16f,timber,Coat.Timber,12);  // ↳ Holzschale.
+            Color[] fruit=key switch{  // ↳ Ware der Jahreszeit in der Schale.
+                "sommerfest"=>[new("d8433b"),new("e8743b"),new("7fae4e")],  // ↳ Tomaten, Aprikosen, Gurken.
+                "erntedankfest"=>[new("b8322c"),new("e0b04a"),new("5b3a6b")],  // ↳ Äpfel, Quitten, Pflaumen.
+                "lichtermarkt"=>[new("c9a66b"),new("8b2f2f"),new("e0b04a")],  // ↳ Gebäck, Bete, Nüsse.
+                _=>[new("d23f5a"),new("e8b4c2"),new("9bd17a")]};  // ↳ Erdbeeren, Radieschen, Salat.
+            for(int j=0;j<7;j++){  // ↳ Sieben Stück, eins obenauf.
+                float a=Mathf.Tau*j/6;var at=j==0?new Vector3(.38f,.9f,0):new Vector3(.38f+.07f*Mathf.Cos(a),.87f,.07f*Mathf.Sin(a));  // ↳ Ring um die Mitte der Schale.
+                Round(at,.045f,.042f,Vary(fruit[j%3],.08f));  // ↳ Ein Stück Ware.
+            }  // ↳ Ende von Zählschleife
+            if(key=="erntedankfest"){Round(new(1.05f,.88f,.05f),.15f,.11f,new Color("e07b24"));Round(new(-1.05f,.87f,-.05f),.12f,.09f,new Color("d9661c"));}  // ↳ Kürbisse an den Enden.
+            if(key=="lichtermarkt")foreach(float x in new[]{-1.05f,1.05f}){  // ↳ Zwei Kerzen an den Enden.
+                Turn(new(x,.8f,0),new(x,.96f,0),.025f,.025f,chalk,Coat.Lime,8);  // ↳ Kerze.
+                lights.Light(new(x,.985f,0),.012f,.022f,FestBulb);  // ↳ Flamme im Leuchtnetz.
+            }  // ↳ Ende der Kerzen
+        }  // ↳ Ende von FeastTable
     }  // ↳ Ende von Builder
 }  // ↳ Ende von Architecture
 
@@ -274,7 +323,7 @@ public partial class WorldView  // ↳ Zeigt den Festschmuck des heutigen Termin
         if(slot==festivalSlot&&festivalMap==v.Map)return;  // ↳ Nichts Neues.
         festivalSlot=slot;  // ↳ Merkt das Fenster.
         var e=v.EventToday;int stage=e==null?0:FestivalStage(e,v.F.Day,v.F.Minutes);  // ↳ Heutiger Termin und Stufe.
-        string key=stage==0?"":$"{e!.Key}|{e.Start}|{stage}";  // ↳ Kennung des Schmucks.
+        string key=stage==0?"":$"{e!.Key}|{e.Start}|{stage}"+(e.Spec.Form is "gross" or "still"?"|"+e.Spec.Form:"");  // ↳ Kennung des Schmucks, mit der Form eines Fests, die das Bild ändert (BP-088.07).
         if(key==festivalKey&&festivalMap==v.Map)return;  // ↳ Gleicher Schmuck auf gleichem Wegenetz.
         festivalKey=key;festivalMap=v.Map;  // ↳ Merkt Kennung und Wegenetz.
         festival?.QueueFree();festival=null;FestivalPieces=0;FestivalGlows=0;  // ↳ Alter Schmuck verschwindet.
@@ -288,6 +337,31 @@ public partial class WorldView  // ↳ Zeigt den Festschmuck des heutigen Termin
         if(lights!=null)festival.AddChild(new MeshInstance3D{Name="Festlichter",Mesh=lights,MaterialOverride=Architecture.FestGlow,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});  // ↳ Lichter ohne Schatten.
         FestivalPieces=garlands.Length+props.Length;FestivalGlows=glows;  // ↳ Zahlen für Proben.
     }  // ↳ Ende von ShowFestival
+    // BP-058.18 · Leons Stand an seinen Arbeitstagen in einem eigenen Knoten neben dem Festschmuck. Feld und Blickrichtung
+    // nennt der Kern (Valley.DailyStall), von einer halben Stunde vor dem Öffnen bis eine halbe Stunde nach dem Schließen.
+    // Wie der Festschmuck reine Darstellung: keine Treffer, keine Wege, kein Spielstand.
+    Node3D? dailyStall;  // ↳ Knoten des Stands oder null.
+    string dailyKey="";  // ↳ Feld und Richtung des gezeigten Stands, leer ohne Stand.
+    WayMap? dailyMap;  // ↳ Wegenetz, auf dem Feld und Höhe beruhen.
+    int dailySlot=-1;  // ↳ Zuletzt geprüfte zehn Spielminuten.
+    internal string DailyStallShown=>dailyKey;  // ↳ Für Proben: Feld und Richtung oder leer.
+    internal Node3D? DailyStallNode=>dailyStall;  // ↳ Für Proben: der Knoten selbst.
+    // Prüft alle zehn Spielminuten und nach jedem Umbau des Wegenetzes, ob der Stand steht, und baut ihn dann neu.
+    void ShowDailyStall(Valley v)  // ↳ Aufruf aus Display direkt nach dem Festschmuck.
+    {  // ↳ Beginn von ShowDailyStall
+        int slot=v.F.Day*144+(int)(v.F.Minutes/10);  // ↳ Zehn-Minuten-Fenster des Spieltags.
+        if(slot==dailySlot&&dailyMap==v.Map)return;  // ↳ Nichts Neues.
+        dailySlot=slot;  // ↳ Merkt das Fenster.
+        var stall=v.DailyStall;  // ↳ Stand jetzt oder null.
+        string key=stall is {} p?$"{p.X}|{p.Z}|{p.Degrees}":"";  // ↳ Kennung aus Feld und Richtung.
+        if(key==dailyKey&&dailyMap==v.Map)return;  // ↳ Gleicher Stand auf gleichem Wegenetz.
+        dailyKey=key;dailyMap=v.Map;  // ↳ Merkt Kennung und Wegenetz.
+        dailyStall?.QueueFree();dailyStall=null;  // ↳ Alter Stand verschwindet.
+        if(stall is not {} at)return;  // ↳ Heute oder jetzt kein Stand.
+        var (dress,_,_)=Architecture.Festival("",[],[("stand",OnGround(new((float)at.X,0,(float)at.Z)),at.Degrees)]);  // ↳ Derselbe Marktstand wie am Markttag.
+        dailyStall=new Node3D{Name="Marktstand"};AddChild(dailyStall);  // ↳ Eigener Knoten für Proben und Geometriebilanz.
+        dailyStall.AddChild(new MeshInstance3D{Name="Stand",Mesh=dress});  // ↳ Holz, Markise und Kisten mit Schatten.
+    }  // ↳ Ende von ShowDailyStall
     // Aufhängepunkt einer Girlande: oben auf dem Kopf der Dorflaterne über ihrem Mast.
     Vector3 LanternTop(Site lamp)=>OnGround(Locate(lamp))+new Basis(Vector3.Up,-Mathf.DegToRad(lamp.Degrees))*new Vector3(Architecture.LampOffset,2.7f,0);  // ↳ Mastachse in Weltlage.
 }  // ↳ Ende von WorldView

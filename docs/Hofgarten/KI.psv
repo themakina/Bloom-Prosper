@@ -88,6 +88,7 @@
 088.02|dynamics|Technische Anbindung|–
 088.03|dynamics|Aktion mit Modellwahl|dynamics.events
 088.04|dynamics|Kein Modellauftrag|–
+088.07|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
@@ -326,6 +327,7 @@
 104.03|experience|Kein Modellauftrag|–
 104.04|experience|Kein Modellauftrag|–
 104.05|experience|Kein Modellauftrag|–
+104.06|experience|Kein Modellauftrag|–
 103.08|climate|Aktion mit Modellwahl|climate.outlook
 106.01|space|Kein Modellauftrag|–
 111.01|archive|Kein Modellauftrag|–
@@ -858,6 +860,7 @@
 058.15|relations|Aktion mit Modellwahl|relations.chat
 058.16|relations|Kein Modellauftrag|–
 058.17|relations|Kein Modellauftrag|–
+058.18|dynamics|Indirekter Bezug|–
 067.04|market|Geplant|–
 035.54|lifecycle|Geplant|–
 073.02|production|Geplant|–
@@ -890,12 +893,15 @@
 094.14|relations|Kein Modellauftrag|–
 094.15|relations|Kein Modellauftrag|–
 094.16|relations|Kein Modellauftrag|–
+094.17|relations|Kein Modellauftrag|–
+094.18|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–
 036.03|content|Kein Modellauftrag|–
 070.07|production|Kein Modellauftrag|–
 065.29|market|Kein Modellauftrag|–
+065.30|market|Kein Modellauftrag|–
 100.04|interaction|Kein Modellauftrag|–
 100.05|interaction|Kein Modellauftrag|–
 100.06|interaction|Kein Modellauftrag|–
