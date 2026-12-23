@@ -245,14 +245,22 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         Check(frosts>0&&a.BlossomLoss(Tree(a))==1&&b.BlossomLoss(Tree(b))==0,"Spätfrost auf den Blüten");  // ↳ Prüft „Spätfrost auf den Blüten“
         a=Reload(a);b=Reload(b);  // ↳ Setzt a auf Reload(a)
         var link=a.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Initialisiert link mit den eindeutigen Treffer aus a.FrostChain().Links
-        Check(link.Level>0&&link.Value.Contains("1 von 1 Apfelbäumen mit Blütenfrost"),"Glied Blütenfrost");  // ↳ Prüft „Glied Blütenfrost“
+        Check(link.Level>0&&link.Title=="Erfrorene Obstblüten"&&link.Value=="1 von 1 Apfelbäumen mit Blütenfrost · bis 1 Apfel weniger je Ansatz","Glied Blütenfrost · "+link.Value);  // ↳ Zahl und Fruchtwort passen zusammen, bis zum 23.12. „bis 1 Äpfel weniger“.
+        // Am Aprikosenbaum spricht das Glied von Aprikosen, die Erklärung nennt die frühere Schwelle wärmeliebender Obstarten und der Rat
+        // den Mehrertrag der Sorten. Bis zum 23.12. sprachen Titel, Erklärung und Rat auch hier von Äpfeln und zwei Äpfeln mehr je Ansatz.
+        var apricot=c.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Hof mit Ungarischer Beste und derselben Regel wie a.
+        string told=$"{apricot.Title} {apricot.Value} {apricot.Cause} {apricot.Advice}";  // ↳ Alles, was das Glied anzeigt.
+        Check(apricot.Value=="1 von 1 Aprikosenbäumen mit Blütenfrost · bis 1 Aprikose weniger je Ansatz"&&apricot.Cause.Contains("bei Aprikose, Pfirsich und Granatapfel schon in einer einfachen Frostnacht")&&  // ↳ Wie BlossomStage nach dem Klima im Pflanzenatlas.
+            apricot.Cause.Contains("Mindestens eine Frucht bleibt.")&&apricot.Advice.Contains("Pollenspender derselben Frucht in der Nähe bringt je nach Sorte 1 bis 3 Früchte mehr je Ansatz")&&  // ↳ Bonus 1 bis 3 aus Inhalte/sort.json.
+            !told.Contains("Apfel")&&!told.Contains("Äpfel"),"Glied Blütenfrost an der Aprikose · "+apricot.Value);  // ↳ Granatapfel zählt nicht, Contains unterscheidet Groß- und Kleinschreibung.
         for(int i=0;i<40&&(Tree(a).Fruit==0||Tree(b).Fruit==0);i++){  // ↳ Wiederholt den Schritt, solange i<40&&(Tree(a).Fruit==0||Tree(b).Fruit==0)
             foreach(var v in new[]{a,b}){Tree(v).Moisture=4;v.F.Forecast="cloud";Check(v.Finish().Ok,"Sommer");}  // ↳ Verarbeitet jedes v aus new[]{a,b}
         }  // ↳ Ende von Zählschleife
         Check(Tree(b).Fruit==4&&Tree(a).Fruit==3&&a.S.Frost!.Apples==1&&b.S.Frost!.Apples==0,$"Fruchtansatz {Tree(a).Fruit}/{Tree(b).Fruit}");  // ↳ Prüft Tree(b).Fruit==4&&Tree(a).Fruit=…
+        Check(a.FrostChain().Links.Single(l=>l.Key=="blossom").Value.EndsWith("mit Blütenfrost · bis 1 Apfel weniger je Ansatz · bisher 1 Apfel weniger"),"Blütenfrost nach dem Ansatz");  // ↳ Der gezählte Verlust steht in der Einzahl, bis zum 23.12. „bisher 1 Äpfel weniger“.
         a=Reload(a);  // ↳ Setzt a auf Reload(a)
         Proven.Mark(ContentProof.Frost,"schaden.frost");  // ↳ BP-115.07 · Blütenfrost nur im Blühfenster, gekürzter Fruchtansatz, Glied der Kette, Laden.
-        Console.WriteLine($"OK SPÄTFROST BLÜTEN · {frosts} {(frosts==1?"Nacht":"Nächte")} mit Spätfrost auf einem ausgetriebenen Apfelbaum im zweiten Frühling, {dormant} davon ohne Folgen für einen Baum in Winterruhe · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt");  // ↳ Gibt $"OK SPÄTFROST BLÜTEN · {frosts}… aus
+        Console.WriteLine($"OK SPÄTFROST BLÜTEN · {frosts} {(frosts==1?"Nacht":"Nächte")} mit Spätfrost auf einem ausgetriebenen Apfelbaum im zweiten Frühling, {dormant} davon ohne Folgen für einen Baum in Winterruhe · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt · Glied „Erfrorene Obstblüten“ mit „1 Apfel“, am Aprikosenbaum mit „1 Aprikose“ und Rat nach Sorte");  // ↳ Gibt $"OK SPÄTFROST BLÜTEN · {frosts}… aus
         Console.WriteLine($"OK TESTNACHWEIS FROST · {Proven.Settle(ContentProof.Frost)} Katalogkarte mit Blühfenster, Fruchtansatz, Wirkungskette und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Spätfrostprobe.
     }  // ↳ Ende von Blossoms
 

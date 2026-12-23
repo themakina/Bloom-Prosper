@@ -142,6 +142,8 @@
 011.02|space|Kein Modellauftrag|–
 012.01|space|Kein Modellauftrag|–
 012.02|space|Kein Modellauftrag|–
+012.03|space|Kein Modellauftrag|–
+012.04|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -464,6 +466,7 @@
 080.04|analytics|Geplant|–
 087.01|analytics|Kein Modellauftrag|–
 087.02|analytics|Kein Modellauftrag|–
+087.03|analytics|Kein Modellauftrag|–
 082.03|validation|Technische Anbindung|–
 086.03|enterprise|Indirekter Bezug|–
 083.05|memory|Indirekter Bezug|–

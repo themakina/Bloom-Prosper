@@ -272,6 +272,7 @@ static class BreedTests  // ↳ Rassen aus rasse.json im Spiel.
         EnterpriseTests.Audit(v,paid);  // ↳ Tierkauf und Weidetränke als Anlagen.
         string json=Json(v);  // ↳ Spielstand mit Ventil und Rindern.
         Check(Json(Reload(v))==json&&json.Contains("\"valve\":true",StringComparison.Ordinal)&&Reload(v).HerdAt(id)!.Animals[1].Profile==Pasture.Offer("hoehe"),"Rinder und Weidetränke nach dem Laden");  // ↳ Ventil und Rasse bleiben.
+        string owns=v.TakeoverPlan("Jale",true).Lines[1].Before;Check(owns.Contains(" · 2 Rinder"),"Rinder in der Hofübergabe · "+owns);  // ↳ Die Vorschau der Übergabe zählt die Rinder wie Schafe und Ziegen zum Eigentum des Hofs.
         var (m,mid,_)=Fold();Graze(m,mid,"pas_trough");Graze(m,mid,"pas_buy","ziege");Graze(m,mid,"pas_buy","rind");  // ↳ Hausziege und Hauskuh in einem Stall.
         Check(Problem(m,mid,"pas_buy","hoehe")=="Rotes Höhenvieh braucht 2 Plätze, im Offenstall ist nur noch einer frei."&&Problem(m,mid,"pas_buy","wald")=="","Ein Platz frei");  // ↳ Eine Ziege passt noch, eine Kuh nicht.
         var mixed=m.HerdAt(mid)!;mixed.Animals[0].Udder=2*Pasture.MilkUnit;mixed.Animals[1].Udder=5*Pasture.MilkUnit;  // ↳ Volle Euter wie nach einigen Tagen.
@@ -281,6 +282,14 @@ static class BreedTests  // ↳ Rassen aus rasse.json im Spiel.
         Check(m.S.Lots.Where(l=>l.K=="milch").Sum(l=>l.N)==goat&&m.S.Lots.Where(l=>l.K==Pasture.CowMilk).Sum(l=>l.N)==milking.Amount&&m.S.Pasture!.Milk==goat&&m.S.Pasture.Cow==milking.Amount&&  // ↳ Zwei Chargen, zwei Zähler.
             m.F.Collection[Pasture.CowMilk]==milking.Amount&&mixed.Animals[1].Udder==(5-milking.Amount)*Pasture.MilkUnit&&Valley.ShelfLife(Pasture.CowMilk)==3,"Melken von Ziege und Kuh");  // ↳ Gesammelt wie jede Ernte, drei Tage haltbar.
         Check(Json(Reload(m))==Json(m),"Gemischter Stall nach dem Laden");  // ↳ Beide Milchsorten im Spielstand.
+        // Heu als Kostenstelle (BP-052.02): Ein Melkgang mit Ziege und Kuh gibt jede Kostenstelle an die Milch ihrer Art.
+        var (k,kid,_)=Fold();Graze(k,kid,"pas_trough");Graze(k,kid,"pas_buy","ziege");Graze(k,kid,"pas_buy","rind");Graze(k,kid,"pas_hay",units:2);  // ↳ Ziege und Kuh mit gekauftem Heu.
+        k.F.Calendar=3*k.F.Options.Length;k.F.Weather="sun";Night(k);  // ↳ Eine Winternacht ohne Weidegras, beide fressen Heu. Danach speichert dieser Hof nicht mehr.
+        var pair=k.HerdAt(kid)!.Animals;decimal goatHay=k.Books.Centres.GetValueOrDefault(pair[0].Id)?.Value??0,cowHay=k.Books.Centres.GetValueOrDefault(pair[1].Id)?.Value??0;  // ↳ Buchwert des Heus auf Ziege und Kuh.
+        pair[0].Udder=2*Pasture.MilkUnit;pair[1].Udder=5*Pasture.MilkUnit;Graze(k,kid,"pas_milk");  // ↳ Volle Euter, ein Melkgang für beide.
+        var goatLot=k.S.Lots.Single(l=>l.K=="milch");var cowLot=k.S.Lots.Single(l=>l.K==Pasture.CowMilk);  // ↳ Je eine Charge Ziegen- und Kuhmilch.
+        Check(goatHay>0&&cowHay>0&&k.CostOf(goatLot)==goatHay&&k.CostOf(cowLot)==cowHay&&pair.All(a=>!k.Books.Centres.ContainsKey(a.Id)),  // ↳ Vorher trug die erste Charge das Heu beider Tiere.
+            $"Heu der Ziege in der Ziegenmilch, Heu der Kuh in der Kuhmilch · {k.CostOf(goatLot)} und {k.CostOf(cowLot)} statt {goatHay} und {cowHay}");  // ↳ Nennt die Beträge im Fehlerfall.
         Valley Copy(Valley x)=>Reload(x);  // ↳ Unabhängige Kopie.
         var bad=Copy(v);bad.HerdAt(id)!.Valve=false;Reject(bad,"Rinder ohne Weidetränke");  // ↳ Die kleine Tränke reicht nicht.
         bad=Copy(v);bad.HerdAt(id)!.Trough=121;Reject(bad,"Weidetränke über 120 l");  // ↳ Fassung des Trogs.
@@ -306,9 +315,9 @@ static class BreedTests  // ↳ Rassen aus rasse.json im Spiel.
             cow.Udder==udder-Math.Min(pail.Units,udder/Pasture.MilkUnit)*Pasture.MilkUnit,"Melken der Kühe");  // ↳ Die Hauskuh zuerst in Einzugsfolge.
         Check(Hungry("rind")==58&&Hungry("hoehe")==63,"Härte bei Mangel");  // ↳ 70 − 12 gegen 70 − 7, das Ventil füllt den Trog.
         Check(Valley.Content.Buyers["cafe"].Wants.Contains(Pasture.CowMilk)&&Valley.Content.Buyers["inn"].Wants.Contains(Pasture.CowMilk)&&  // ↳ Café und Gasthaus fragen Kuhmilch an.
-            Valley.Content.Goods[Pasture.CowMilk] is {Base:1.40m,WeeklyDemand:true}&&Valley.Produce(Pasture.CowMilk),"Kuhmilch als Ware");  // ↳ Wochennachfrage ohne Zufallszug.
+            Valley.Content.Goods[Pasture.CowMilk] is {Base:1.40m,WeeklyDemand:true}&&Valley.Produce(Pasture.CowMilk)&&Townships.Group(Pasture.CowMilk)=="milch","Kuhmilch als Ware");  // ↳ Wochennachfrage ohne Zufallszug, die Nachbardörfer kaufen sie als Milch und Käse.
         Proven.Mark(ContentProof.Breeds,"rasse.hoehe","tier.rind","netz.trog","ware."+Pasture.CowMilk);  // ↳ Kauf, Weidetränke, Versorgung, Wintermilch, Melken, Kuhmilch und Laden durchgespielt.
-        Console.WriteLine($"OK Rassen · Weidetränke 68,00 €, Hausrind 640,00 € und Rotes Höhenvieh 720,00 € auf je zwei Plätzen, 23 kg Futter und 80 l Wasser, Ventil holt {valved} l aus dem Brunnen, Wintermilch {Milk(14000,80)} und {Milk(11000,90)} ml, Melken erst Ziege dann Kuh, Mangeltag −7 statt −12, Laden und 8 verfälschte Stände abgelehnt");  // ↳ Teilergebnis.
+        Console.WriteLine($"OK Rassen · Weidetränke 68,00 €, Hausrind 640,00 € und Rotes Höhenvieh 720,00 € auf je zwei Plätzen, 23 kg Futter und 80 l Wasser, Ventil holt {valved} l aus dem Brunnen, Wintermilch {Milk(14000,80)} und {Milk(11000,90)} ml, Melken erst Ziege dann Kuh, Heu jeder Kuh in ihrer Kuhmilch, Rinder in der Hofübergabe, Mangeltag −7 statt −12, Laden und 8 verfälschte Stände abgelehnt");  // ↳ Teilergebnis mit Kosten und Übergabe.
     }  // ↳ Ende von Cattle
 
     // Höfe ohne Rassen schreiben keine neuen Felder. Verfälschte Rassen, Legetakte und Nachkommen lehnt das Laden ab.

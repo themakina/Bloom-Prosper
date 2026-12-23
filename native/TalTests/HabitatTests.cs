@@ -381,6 +381,16 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         var id=orchard.S.Trees.Single().Id;  // ↳ Initialisiert id mit orchard.S.Trees.Single().Id
         Work(orchard,orchard.Order("prune",orchard.By(id)!.At));  // ↳ Ruft Work auf
         Check(!orchard.Order("prune",orchard.By(id)!.At).Ok&&Reload(orchard).SincePruning(id)==0,"Schnitt und Wartezeit");  // ↳ Prüft „Schnitt und Wartezeit“
+        // Schnitt, Pflücken und Wurzeln gießen gehen an jedem Obstbaum. Bis zum 23.12. hießen die Gründe „Wähle einen Apfelbaum.“
+        // und „Ein eigener Apfelbaum ist erforderlich.“, und nach dem Schnitt einer Kirsche stand „Apfelbaum ausgelichtet“ da.
+        Check(orchard.Order("pick",c).Message=="Wähle einen Obstbaum."&&orchard.Order("prune",orchard.Well.At).Message=="Ein eigener Obstbaum ist erforderlich.",  // ↳ Freies Feld und eigener Brunnen.
+            "Gründe für jeden Obstbaum · "+orchard.Order("pick",c).Message+" · "+orchard.Order("prune",orchard.Well.At).Message);  // ↳ Nennt beide Gründe, falls einer abweicht.
+        var cherry=Valley.Create(151);cherry.F.Money=500;  // ↳ Zweiter Hof mit Geld für eine Hedelfinger Riesenkirsche.
+        Work(cherry,cherry.BuildSite(new Site(0,"apple",new(-4,1),0,0){Cultivar="sort.hedelfinger"}));  // ↳ Derselbe Platz wie der Apfelbaum oben.
+        for(int i=0;i<6;i++){cherry.F.Weather="sun";cherry.S.Trees.Single().Moisture=3;Accept(cherry.Finish());}  // ↳ Sechs feuchte Wachstumstage bis zur schnittreifen Krone.
+        Work(cherry,cherry.Order("prune",cherry.By(cherry.S.Trees.Single().Id)!.At));  // ↳ Schnitt am echten Arbeitsort.
+        Check(cherry.Message=="Kirschbaum ausgelichtet · die Krone treibt nach.","Schnitt am Kirschbaum · "+cherry.Message);  // ↳ Die Meldung nennt den Baum nach seiner Frucht.
+        Console.WriteLine("OK OBSTSCHNITT · Kirschbaum ausgelichtet, Pflücken ohne Baum und Schnitt am Brunnen mit Gründen für jeden Obstbaum");  // ↳ Eigener Nachweis für BP-034.01, seit dem 23.12.
         Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");  // ↳ Gibt "OK LANDSCHAFT · Windschutz,… aus
     }  // ↳ Ende von Run
 

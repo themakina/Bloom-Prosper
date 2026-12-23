@@ -204,7 +204,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben","fish_probe"=>"Wasser messen","fish_skim"=>"Laub abschöpfen",  // ↳ Für "hen_breed" gilt "Brut beginnen"
         "pas_buy"=>"Weidetier kaufen","pas_give"=>"Weidetier abgeben","pas_hay"=>"Heu kaufen","pas_water"=>"Weidetränke füllen","pas_trough"=>"Weidetränke bauen","pas_care"=>"Weidetiere pflegen","pas_muck"=>"Offenstall ausmisten",  // ↳ Namen der Stallarbeiten am Offenstall, mit dem Bau der Weidetränke für Rinder (BP-051.03).
         "pas_shear"=>"Schafe scheren","pas_milk"=>"Melken","pas_sort"=>"Heu aussortieren","pas_compost"=>"Mist zu Kompost","pas_spin"=>"Wolle spinnen","pas_cheese"=>"Frischkäse herstellen","pas_yogurt"=>"Joghurt ansetzen",  // ↳ Namen für Ernte, Heuboden, Misthaufen und Verarbeitung im Landhaus. Melken gilt für Ziegen und Kühe.
-        "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
+        "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Arbeitsnamen der Handgriffe, „pick“ heißt für jede Obstart „Obst pflücken“.
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
     public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"wolle"=>90,"garn"=>180,"milch" or Pasture.CowMilk=>3,"kaese"=>8,"joghurt"=>5,"honig" or "wachs"=>112,"kerze"=>224,"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>Smokery.IsGood(crop)?Smokery.Keep:Outskirts.Keep(crop)}; // ↳ Ziegen- und Kuhmilch drei Tage. Honig und Wachs halten zwei Spieljahre, Kerzen vier. Räucherfisch zehn Tage (BP-047.13), Waren aus dem Umland mit eigener Frist, alle übrigen neun Tage. ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
@@ -303,7 +303,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 var valid=CheckSite(new(0,"bed",at,0,0));if(!valid.Ok)return valid;  // ↳ Initialisiert valid mit CheckSite(new(0,"bed",at,0,0))
                 job=new(tool,at);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,at)
             case "pick":case "roots":  // ↳ Behandelt den Wert "pick"
-                if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Apfelbaum.");  // ↳ Meldet die Ablehnung „Wähle einen Apfelbaum.“, falls obj==null||obj.Kind!="apple"||Fruit(obj…
+                if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Obstbaum.");  // ↳ Pflücken und Wurzeln gießen gehen an jedem Obstbaum, bis zum 23.12. „Wähle einen Apfelbaum.“
                 if(tool=="pick"&&tree.Fruit==0)return No($"Noch keine reifen {FruitOf(obj.Cultivar).Plural}.");  // ↳ Ruft No auf, falls tool=="pick"&&tree.Fruit==0
                 if(tool=="roots"&&(tree.Moisture==4||F.Weather=="rain"))return No("Die Wurzeln sind feucht.");  // ↳ Meldet die Ablehnung „Die Wurzeln sind feucht.“, falls tool=="roots"&&(tree.Moisture==4||F…
                 job=new(tool,obj.Door,obj.Id);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,obj.Door,obj.Id)
@@ -437,6 +437,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";  // ↳ Setzt letdown auf $" {b.Name} merkt sich die Absage.", falls chosen&&job.Request==0&&S.Chronicle?…
             if(staff&&Shift)S.Trips--;  // ↳ Verringert S.Trips um eins, falls staff&&Shift
         }  // ↳ Ende von Schleife über a.Jobs.Where(j=>j.Tool=…
+        if(!staff)DropTownRun();  // ↳ Ein abgebrochener Handelsgang gibt die mitgenommene Ware frei, verkauft wird nichts (BP-012.03).
         a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;  // ↳ Setzt a.Work auf 0
         // Whoever stops on the way to the till gives up the place in the line at once.
         if(!staff&&!PlayerQueues)LeaveLine(0);  // ↳ Ruft LeaveLine mit 0 auf, falls !staff&&!PlayerQueues

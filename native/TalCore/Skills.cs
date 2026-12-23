@@ -46,7 +46,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
         "cook" or "jar" or "pas_cheese" or "pas_yogurt" or Smokery.Tool=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch, Räucherfisch aus dem eigenen Fang (BP-047.13).
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
-        Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest or Outskirts.Hill=>Fields[0],_=>null},  // ↳ Talbach zählt in der Tierhaltung, Talwald und Talhang im Gärtnern, ein Streifzug ohne bekannten Ort gar nicht.
+        Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest or Outskirts.Hill=>Fields[0],_=>Townships.FromKey(place)!=null?Fields[3]:null},  // ↳ Talbach zählt in der Tierhaltung, Talwald und Talhang im Gärtnern, ein Handelsgang ins Nachbardorf im Handel (BP-012.03), ein Streifzug ohne bekannten Ort gar nicht.
         _=>null};  // ↳ Alle übrigen Handgriffe zählen nicht.
     public static int Weight(string tool)=>tool=="cook"?3:1;  // ↳ Einkochen ist ein langer Handgriff und zählt dreifach, alle anderen einfach.
     public static int LevelOf(int points){  // ↳ Stufe, die eine Erfahrungsmenge erreicht.

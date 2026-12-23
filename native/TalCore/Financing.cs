@@ -235,9 +235,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int left=loan.Due-F.Day;  // ↳ Initialisiert left mit loan.Due-F.Day
         if(left>2||!persistent&&left is not (2 or 0 or -6))return null;  // ↳ Liefert null, falls left>2||!persistent&&left is not (2 or 0…
         string time=left<0?$"seit Tag {loan.Due} offen":left==0?"heute fällig":$"an Tag {loan.Due} fällig";  // ↳ Initialisiert time mit je nach left<0 entweder $"seit Tag {loan… oder left==0?"heute…
-        decimal gap=loan.Next.Total-F.Money;  // ↳ Initialisiert gap mit loan.Next.Total-F.Money
+        var (gap,first)=RateGap(loan);  // ↳ Fehlbetrag nach dem, was der heutige Abend vorher bucht, wie im Ruhefenster (BP-071.10).
         string consequence=Bank.Rules.Insolvency&&gap>0&&left<=0  // ↳ Initialisiert consequence mit je nach Bank.Rules.Insolvency&&ga… entweder $" Ohne Zahlung… oder ""
             ?$" Ohne Zahlung beginnt am Abend von Tag {loan.Due+7} die Sanierung.":"";  // ↳ Ergänzt den Wert für consequence
-        return $"Rate {Euro.Show(loan.Next.Total)} {time}."+(gap>0?$" Es fehlen {Euro.Show(gap)}.":"")+consequence;  // ↳ Liefert $"Rate {Euro.Show(loan.Next.Total)} {time}…
+        string missing=gap<=0?"":first<=0?$" Es fehlen {Euro.Show(gap)}.":  // ↳ Ohne Zahlungen davor bleibt der bisherige Satz.
+            $" Nach den {(left>0?"Zahlungen von heute Abend":"übrigen Zahlungen des Abends")} fehlen {Euro.Show(gap)}.";  // ↳ Nennt, dass Löhne, Kühlstrom, Police oder Steuern vorher abgehen.
+        return $"Rate {Euro.Show(loan.Next.Total)} {time}."+missing+consequence;  // ↳ Rate, Termin, Fehlbetrag und Folge.
     }  // ↳ Ende von CreditWarning
 }  // ↳ Ende von Valley

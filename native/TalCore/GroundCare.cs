@@ -85,7 +85,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var site=At(p);  // ↳ Initialisiert site mit At(p)
         if(site==null||site.Owner!=0)return No("Wähle einen eigenen Baum oder ein bepflanztes Beet.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Baum oder ein bepflanztes Beet.“, falls site==null||site.Owner!=0
         if(tool=="prune"){  // ↳ Führt den Zweig aus, wenn tool=="prune"
-            if(site.Kind!="apple"||Fruit(site.Id) is not {} t)return No("Ein eigener Apfelbaum ist erforderlich.");  // ↳ Meldet die Ablehnung „Ein eigener Apfelbaum ist erforderlich.“, falls site.Kind!="apple"||Fruit(site.Id) is…
+            if(site.Kind!="apple"||Fruit(site.Id) is not {} t)return No("Ein eigener Obstbaum ist erforderlich.");  // ↳ Jede Obstart lässt sich schneiden, darum Obstbaum (bis zum 23.12. „Apfelbaum“).
             if(t.Stage<2)return No("Ab sechs feuchten Wachstumstagen ist die Krone groß genug.");  // ↳ Meldet die Ablehnung „Ab sechs feuchten Wachstumstagen ist die Krone groß genug.“, falls t.Stage<2
             if(t.Fruit>0)return No("Erst alle reifen Früchte pflücken.");  // ↳ Meldet die Ablehnung „Erst alle reifen Früchte pflücken.“, falls t.Fruit>0
             if(SincePruning(t.Id) is >=0 and <6)return No("Sechs Tage zwischen zwei Schnitten abwarten.");  // ↳ Meldet die Ablehnung „Sechs Tage zwischen zwei Schnitten abwarten.“, falls SincePruning(t.Id) is >=0 and <6
@@ -323,7 +323,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="prune"){  // ↳ Führt den Zweig aus, wenn j.Tool=="prune"
             EnvironmentBook().Pruned[j.Id]=F.Day;  // ↳ Setzt EnvironmentBook().Pruned[j.Id] auf F.Day
             climate=null;  // ↳ Setzt climate auf null
-            return Yes("Apfelbaum ausgelichtet · die Krone treibt nach.");  // ↳ Meldet den Erfolg „Apfelbaum ausgelichtet · die Krone treibt nach.“
+            return Yes($"{FruitOf(By(j.Id)?.Cultivar).Tree} ausgelichtet · die Krone treibt nach.");  // ↳ Nennt den Baum nach seiner Frucht, etwa „Kirschbaum ausgelichtet“, bis zum 23.12. immer „Apfelbaum“.
         }  // ↳ Ende von Bedingung j.Tool=="prune"
         if(j.Tool=="uproot"){  // ↳ Führt den Zweig aus, wenn j.Tool=="uproot"
             var t=F.Find(j.Id)!;  // ↳ Initialisiert t mit F.Find(j.Id)!

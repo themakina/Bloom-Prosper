@@ -150,16 +150,19 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         while(v.F.Day<bought+Pasture.HayKeep)Night(v);  // ↳ Bis zum letzten Tag der Haltezeit.
         Check(p.Waste(v.F.Day)==0&&p.Usable(v.F.Day)==Pasture.BaleGrams,"Heu hält 42 Tage");  // ↳ Am 42. Tag noch fütterbar.
         Check(v.StoreHay(6000,"Mahd")==6000,"Frisches Mahdheu");  // ↳ Eine junge Partie neben dem alten Ballen.
+        Check(v.Books.Inputs.GetValueOrDefault(Pasture.HayKey)==Pasture.BalePrice&&p.Purchased==Pasture.BaleGrams,"Mahdheu ohne Buchwert");  // ↳ Nur der gekaufte Ballen steht im Vorrat der Betriebsrechnung (Paket 10).
         Work(v,id,"pas_buy","schaf");  // ↳ Ein Schaf frisst ab der Nacht vom Heuboden.
         Night(v);  // ↳ Der Ballen überschreitet die Haltezeit.
         var view=v.ViewFold(id)!;  // ↳ Anzeige am Offenstall.
         Check(p.Waste(v.F.Day)==Pasture.BaleGrams&&view.Waste==Pasture.BaleGrams&&view.Usable==p.Usable(v.F.Day),"Verdorbenes Heu erkannt");  // ↳ Der alte Ballen ist verdorben.
         Check(v.HerdAt(id)!.Fed+v.HerdAt(id)!.Grazed==2000&&p.Hay.Single(x=>x.Origin=="Mahd").Grams==6000-v.HerdAt(id)!.Fed,"Gefressen wird nur fütterbares Heu");  // ↳ Das Schaf frisst vom Mahdheu, nicht vom verdorbenen Ballen.
         Check(view.HayDays==Pasture.Days(p.Usable(v.F.Day),2000),"Vorrat in Tagen ohne Verdorbenes");  // ↳ BP-052.04 am Hof.
+        decimal lost=v.Earnings(1).Losses;  // ↳ Verderb des Tages vor dem Aussortieren.
         Work(v,id,"pas_sort");  // ↳ Verdorbenes Heu aussortieren.
+        Check(!v.Books.Inputs.ContainsKey(Pasture.HayKey)&&v.Earnings(1).Losses-lost==Pasture.BalePrice,"Verdorbener Ballen mit seinem Buchwert unter Verderb");  // ↳ Der Ballen ging ganz verloren, das Mahdheu hatte keinen Wert.
         Check(p.Waste(v.F.Day)==0&&p.HayWaste==Pasture.BaleGrams&&p.HeapGrams==Pasture.BaleGrams+p.DungMucked&&Problem(v,id,"pas_sort")=="Auf dem Heuboden liegt kein verdorbenes Heu.","Aussortiert auf den Misthaufen");  // ↳ Zweiter Gang ohne Wirkung.
         v=CheckedReload(v,Check);  // ↳ Gültig nach dem Aussortieren.
-        Console.WriteLine($"OK Weidetiere · Heu hält {Pasture.HayKeep} Tage, verdorbener Ballen nicht gefüttert und nicht im Vorrat, aussortiert auf den Misthaufen");  // ↳ Teilergebnis.
+        Console.WriteLine($"OK Weidetiere · Heu hält {Pasture.HayKeep} Tage, verdorbener Ballen nicht gefüttert und nicht im Vorrat, aussortiert auf den Misthaufen, sein Buchwert {Euro.Show(Pasture.BalePrice)} unter Verderb, Mahdheu ohne Buchwert");  // ↳ Teilergebnis.
     }  // ↳ Ende von Spoilage
 
     static void Products(){  // ↳ Wolle, Garn, Milch und Frischkäse.

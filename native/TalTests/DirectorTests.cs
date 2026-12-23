@@ -46,7 +46,7 @@ public static class DirectorTests  // ↳ Bündelt die Proben der Spielleitung.
         Broken();  // ↳ Beschädigte Spielstände.
         Console.WriteLine($"OK SPIELLEITUNG · 120 Tage mit Bloom Dynamics täglich automatisch · {lead.Planned} Termine eingetragen ({lead.Markets} Markttage, {lead.Visits} Händler), "+  // ↳ Umfang.
             $"jeder mit mindestens zwei freien Tagen zu Festen und Terminen, Dorfrat schweigt · Vorschläge drei bis vierzehn Tage voraus nach den Regeln des Dorfkalenders, Eintragung am Morgen mit Hofpost und Verlauf · "+  // ↳ Regeln.
-            $"{occasion} · Wetter wie mit Dorfrat, gleiche Höfe gleicher Kalender · Klassisch gibt die Planung an den Dorfrat zurück, eine fremde Spielleitung bleibt unberührt · "+  // ↳ Unabhängigkeit und Rückgabe.
+            $"{occasion} · {lead.Worded} Anlässe mit Ware passen zu Namen in Einzahl und Mehrzahl · Wetter wie mit Dorfrat, gleiche Höfe gleicher Kalender · Klassisch gibt die Planung an den Dorfrat zurück, eine fremde Spielleitung bleibt unberührt · "+  // ↳ Wortlaut, Unabhängigkeit und Rückgabe.
             $"Modell wählt einmal am Tag aus der Auswahl, Rückfall bei Zeitlimit, Dienstfehler und ungültiger Antwort · Laden bytegenau · {rejected} beschädigte Spielstände abgelehnt");  // ↳ Modell und Ladeprüfung.
     }  // ↳ Ende von Run
 
@@ -64,11 +64,11 @@ public static class DirectorTests  // ↳ Bündelt die Proben der Spielleitung.
     }  // ↳ Ende von Plain
 
     // Ein neuer Hof mit Spielleitung über 120 Tage gegen denselben Hof mit Dorfrat.
-    static (int Planned,int Markets,int Visits) Lead()  // ↳ Hauptlauf.
+    static (int Planned,int Markets,int Visits,int Worded) Lead()  // ↳ Hauptlauf, dazu die Zahl der geprüften Anlässe mit Ware.
     {  // ↳ Beginn von Lead
         var v=Led(263);var council=Valley.NewFarm(263);  // ↳ Gleiche Welt, einmal mit Spielleitung, einmal mit Dorfrat.
         Check(v.DirectorOn&&v.S.Director==null&&!v.EventsLed&&!v.Brain.Prepare(new(DirectorPulse.Key,0))!.Available,"Spielleitung beginnt am nächsten Morgen");  // ↳ Heute gilt noch der Dorfrat.
-        int planned=0,markets=0,visits=0,since=0;  // ↳ Zähler und erster Tag der Spielleitung.
+        int planned=0,markets=0,visits=0,since=0,worded=0;  // ↳ Zähler, erster Tag der Spielleitung und geprüfte Anlässe mit Ware.
         for(int day=0;day<120;day++){  // ↳ Zwei Jahre mit vier Jahreszeiten zu 14 Tagen und mehr.
             Night(v);Night(council);  // ↳ Beide Höfe erleben dieselbe Nacht.
             if(since==0)since=v.F.Day;  // ↳ Erster Morgen der Spielleitung.
@@ -79,6 +79,11 @@ public static class DirectorTests  // ↳ Bündelt die Proben der Spielleitung.
             foreach(var o in book.Options.Where(o=>o.Key!=DirectorOption.None))  // ↳ Jeder Terminvorschlag.
                 Check(o.Start>=v.F.Day+3&&o.Start<=v.F.Day+Valley.EventHorizon&&v.EventCandidates(o.Start).Any(c=>c.Key==o.Key)&&v.DirectorLabel(o).Contains($"an Tag {o.Start}")&&o.Reason.Length>0,  // ↳ Im Fenster und vom Dorfkalender erlaubt.
                     $"Tag {v.F.Day} · Vorschlag außerhalb der Regeln · {o.Id}");  // ↳ Nennt den Vorschlag.
+            foreach(var o in book.Options.Where(o=>o.Key!=DirectorOption.None)){  // ↳ Anlässe passen zu jeder gefragten Ware (BP-088.03).
+                var names=v.EventWares(Valley.EventSpec(o.Key)!,o.Start).Select(w=>Valley.Content.Goods[w].Name).ToArray();  // ↳ Namen in Einzahl wie Möhre oder Mehrzahl wie Heidelbeeren.
+                Check(names.All(name=>MarketTests.Neutral(o.Reason,name)),$"Tag {v.F.Day} · Anlass passt nicht zu jeder Ware · {o.Reason}");  // ↳ Bis zum 23.12. etwa „Holunderbeeren steht an der Börse“.
+                if(names.Any(name=>o.Reason.Contains(name,StringComparison.Ordinal)))worded++;  // ↳ Zählt Anlässe, die eine Ware nennen.
+            }  // ↳ Ende der Anlässe
             var fresh=v.S.Events?.Planned.Where(p=>p.Booked==v.F.Day).ToArray()??[];  // ↳ Heute eingetragene Termine.
             var notes=v.Notices.Where(n=>n.Day==v.F.Day&&n.Text.StartsWith("Spielleitung · ",StringComparison.Ordinal)).ToArray();  // ↳ Hofpost der Spielleitung von heute.
             Check(fresh.All(p=>p.By=="leitung")&&fresh.Length==notes.Length&&fresh.Length<=1,$"Tag {v.F.Day} · höchstens ein Termin am Morgen, jeder mit Hofpost");  // ↳ Der Dorfrat schweigt.
@@ -93,9 +98,10 @@ public static class DirectorTests  // ↳ Bündelt die Proben der Spielleitung.
             if(day%40==39){v=Reload(v);council=Reload(council);}  // ↳ Laden bytegenau mitten im Lauf.
         }  // ↳ Ende der Tage
         Check(planned>=10&&markets>=3&&visits>=3,$"Termine · {planned} · {markets} Markttage · {visits} Händler");  // ↳ Das Dorf bleibt lebendig.
+        Check(worded>=10,$"nur {worded} Anlässe mit Ware geprüft");  // ↳ Die Wortprobe greift auf Börse, Hof und Angebot.
         var twin=Led(263);for(int day=0;day<120;day++)Night(twin);  // ↳ Dieselbe Welt noch einmal.
         Check(ValleyStore.Encode(twin).SequenceEqual(ValleyStore.Encode(v)),"gleiche Höfe, gleiche Spielleitung");  // ↳ Wiederholbar ohne Hofzufall.
-        return (planned,markets,visits);  // ↳ Für die Ergebniszeile.
+        return (planned,markets,visits,worded);  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Lead
 
     // Ein tiefer Börsenkurs oder Vorrat auf dem Hof hebt genau die Termine, die diese Ware nachfragen.
@@ -108,12 +114,15 @@ public static class DirectorTests  // ↳ Bündelt die Proben der Spielleitung.
         var ware=v.EventWares(Valley.EventSpec(target!.Key)!,target.Start)[0];string name=Valley.Content.Goods[ware].Name;  // ↳ Erste gefragte Ware.
         var weak=Reload(v);weak.Tape!.Course[ware]=-150;  // ↳ Kopie mit tiefem Kurs.
         var low=weak.DirectorCandidates().FirstOrDefault(o=>o.Id==target.Id);  // ↳ Derselbe Termin mit tiefem Kurs.
-        Check(low!=null&&low.Score>target.Score&&low.Reason==$"{name} steht an der Börse bei −15,0 %",$"tiefer Kurs · {low?.Score} gegen {target.Score} · {low?.Reason}");  // ↳ Anlass aus der Börse.
+        Check(low!=null&&low.Score>target.Score&&low.Reason==$"{name} an der Börse bei −15,0 %",$"tiefer Kurs · {low?.Score} gegen {target.Score} · {low?.Reason}");  // ↳ Anlass aus der Börse.
         var stocked=Reload(v);int id=stocked.S.Lots.Select(l=>l.Id).DefaultIfEmpty(0).Max()+1;  // ↳ Kopie mit Vorrat.
         stocked.S.Lots.Add(new(id,ware,1,9,stocked.F.Day,target.Start+5));  // ↳ Neun Stück, die bis nach dem Termin halten, nur für die Bewertung.
         var held=stocked.DirectorCandidates().FirstOrDefault(o=>o.Id==target.Id);  // ↳ Derselbe Termin mit Vorrat.
-        Check(held!=null&&held.Score==target.Score+Math.Min(9,DirectorBook.Occasion)&&held.Reason==$"{name} liegt dann auf dem Hof",$"Vorrat · {held?.Score} gegen {target.Score} · {held?.Reason}");  // ↳ Anlass aus dem Hof, gedeckelt.
-        return $"tiefer Kurs und Vorrat heben den passenden Termin um bis zu {DirectorBook.Occasion} Punkte";  // ↳ Für die Ergebniszeile.
+        Check(held!=null&&held.Score==target.Score+Math.Min(9,DirectorBook.Occasion)&&held.Reason==$"Bis dahin {name} auf dem Hof",$"Vorrat · {held?.Score} gegen {target.Score} · {held?.Reason}");  // ↳ Anlass aus dem Hof, gedeckelt.
+        var glutted=Reload(v);glutted.F.Market[ware].Supply=6;  // ↳ Kopie mit sechs verkauften Stück dieser Ware im Tal.
+        var offered=glutted.DirectorCandidates().FirstOrDefault(o=>o.Id==target.Id);  // ↳ Derselbe Termin mit Überangebot.
+        Check(offered!=null&&offered.Score==target.Score+4&&offered.Reason==$"Überangebot bei {name}",$"Überangebot · {offered?.Score} gegen {target.Score} · {offered?.Reason}");  // ↳ Anlass aus dem Angebot. Bis zum 23.12. „Viel … am Markt“.
+        return $"tiefer Kurs, Vorrat und Überangebot heben den passenden Termin um bis zu {DirectorBook.Occasion} Punkte";  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Occasion
 
     // Zurück auf Klassisch: Am nächsten Morgen plant wieder der Dorfrat, geplante Termine bleiben. Eine Spielleitung, die

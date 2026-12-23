@@ -191,7 +191,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
         if(card.Id=="schaden.frost"){  // ↳ Verknüpft das Schadensbild mit der vorhandenen Spätfrostkette.
             var blossom=V.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Nutzt dieselben Auswirkungen wie die Hofauswertung.
-            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne betroffene Apfelblüten.
+            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne erfrorene Obstblüten, die Zahl der Bäume und Früchte nennt ihre Obstart.
             Button(663,536,365,49,"Blüten prüfen",()=>OpenChain("blossom","frost"),true);  // ↳ Öffnet unmittelbar das passende Kettenglied.
         }else if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
             SiteReadingDetail(card.Id);  // ↳ Zeigt die Freilandwerte ohne zusätzliche Freischaltung.

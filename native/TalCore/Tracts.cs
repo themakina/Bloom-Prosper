@@ -303,8 +303,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
     }  // ↳ Ende von TractSpan
     // Name des Ziels eines Streifzugs in Sätzen, etwa „im Gebiet Erlengrund“ oder „im unerkundeten Gebiet“.
     public string TractThere(Tract t)=>S.Survey?.Explored.ContainsKey(t.Id)==true?"im Gebiet "+Countryside.NameAt(S.Seed,t):"im unerkundeten Gebiet";  // ↳ Der Flurname gehört zur Entdeckung.
-    // Kurzer Name des Ziels eines Streifzugs: Ort des Umlands, Flurname oder „Unerkundetes Gebiet“.
-    public string ForayName(string key)=>Outskirts.Place(key)?.Short??(Tract.FromKey(key) is {} t?(S.Survey?.Explored.ContainsKey(t.Id)==true?Countryside.NameAt(S.Seed,t):"Unerkundetes Gebiet"):key);  // ↳ Für Fenster, Wegweiser und Meldungen.
+    // Kurzer Name des Ziels eines Streifzugs: Ort des Umlands, Flurname, „Unerkundetes Gebiet“ oder beim Handelsgang der Ort.
+    public string ForayName(string key)=>Outskirts.Place(key)?.Short??(Tract.FromKey(key) is {} t?(S.Survey?.Explored.ContainsKey(t.Id)==true?Countryside.NameAt(S.Seed,t):"Unerkundetes Gebiet"):  // ↳ Für Fenster, Wegweiser und Meldungen.
+        Townships.FromKey(key) is {} at&&TownIn(at) is {} town?town.Name:key);  // ↳ Handelsgang nach Dorf oder Stadt (BP-012.03).
 
     // Vorschau eines Gangs in ein Gebiet. Aufruf aus PreviewForay, wenn der Ort ein Gebiet ist.
     ForayQuote PreviewTract(Tract t){  // ↳ Dieselbe Form wie das Angebot an einem Ort des Umlands.
@@ -346,7 +347,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
         if(what=="")what=Countryside.GoodsAt(Countryside.FormAt(S.Seed,t),F.Season).Any()?"Heute nichts gefunden":"Hier wächst nichts zum Sammeln";  // ↳ Ergebnis in Worten.
         string name=Countryside.NameAt(S.Seed,t);var sight=Countryside.SightAt(S.Seed,t);  // ↳ Flurname und Ort.
         string head=first?$"Neues Gebiet   ·   {name}, {Countryside.FormAt(S.Seed,t).Name}"+(sight==null?"":$"   ·   {Countryside.SightName(S.Seed,t,sight)} entdeckt")+  // ↳ Beim ersten Gang mit Landschaft und Ort.
-            (site==null?"":$"   ·   {Relics.SiteName(S.Seed,t,site)} entdeckt"):name;  // ↳ Oder mit dem verlassenen Ort.
+            (site==null?"":$"   ·   {Relics.SiteName(S.Seed,t,site)} entdeckt")+  // ↳ Oder mit dem verlassenen Ort.
+            (TownIn(t) is {} town?$"   ·   {(town.Town?"Kleinstadt":town.Kind.Name)} {town.Name} entdeckt":""):name;  // ↳ Oder mit einem Nachbardorf oder der Kleinstadt (BP-012.03).
         string view=first&&sight?.Key==Countryside.Overlook?"   ·   Die Karte zeigt die Gebiete ringsum.":"";  // ↳ Der Aussichtspunkt deckt den Nebel weiter auf.
         Revision++;  // ↳ Karte, Fenster und Hofchronik zeichnen neu.
         return Yes(head+(loot==""?"":"   ·   "+loot)+$"   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+view);  // ↳ Rückmeldung für Tagebuch und Meldung, Fundstücke vorn, damit die einzeilige Meldung sie zeigt.

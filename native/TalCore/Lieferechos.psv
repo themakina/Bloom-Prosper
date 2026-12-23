@@ -1,0 +1,245 @@
+# Echo der Lieferungen im Talboten (BP-087.03). Felder durch | getrennt, Kommentare mit #.
+# Betrieb|Waren|Jahreszeiten|ab Jahr|Satz
+# Betrieb: cafe, mill, inn oder market wie im Katalog der Abnehmer. Im Talboten steht davor der Ort: Wiesencafé, Mühle,
+#   Gasthof oder Wochenmarkt.
+# Waren: Warenschlüssel oder Klassen der Dorfschau (wurzel blatt frucht kraut obst tier glas), mit Leerzeichen getrennt,
+#   * für jede Ware. Passt eine Zeile mit Warenschlüssel, entfallen die Zeilen mit Klasse. Zeilen mit * kommen immer dazu.
+#   Genannte Waren muss der Betrieb auch anfragen, sonst bricht das Lesen ab.
+# Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt, * für alle. Es zählt der Liefertag.
+# ab Jahr: 1, 2 oder 3. Gewichte wie bei den Anlässen der Anfragen (BP-065.30): Zeilen mit Ware oder Klasse zählen
+#   vierfach, Zeilen mit * einfach, Sätze des laufenden Jahres doppelt, ab dem vierten Jahr die des dritten.
+# Satz: 24 bis 62 Zeichen mit Punkt am Ende, ohne Ziffern, Preise und Namen der Dorfleute, ohne Feste, Markttag,
+#   Dorfschau und Dorfprojekte. Er erzählt, was der Betrieb mit der Lieferung vom Vortag macht, und steht am Morgen
+#   danach im Talboten. Weil Abholungen aus Lieferverträgen erst am Abend kommen, spricht er vom Heute oder ohne Zeit.
+#   Jede Zeile muss für eine gefragte Ware, Jahreszeit und ein Jahr erreichbar sein, das prüft Tal.Tests
+#   --lieferechos, und mit dem Ort in zwei Zeilen des Talboten passen, das prüft --tal-lieferechos. Allgemeine
+#   Sätze mit * passen zu jeder Ware des Betriebs, auch zu Kräutern, Gläsern und Fisch.
+
+# Wiesencafé: Kuchen, Frühstück und Tageskarte, im zweiten Jahr Ausflügler, im dritten Feiern im Tal.
+cafe|*|*|1|Die Lieferung vom Hof ist schon ausgepackt und einsortiert.
+cafe|*|*|1|Die Ware vom Hof steht heute auf der Tageskarte.
+cafe|*|*|1|Heute arbeitet die Küche mit der Lieferung vom Hof.
+cafe|*|*|1|Gäste fragen schon, woher die frischen Zutaten kommen.
+cafe|*|*|1|Die Lieferung vom Hof ist für das Wochenende verplant.
+cafe|*|0|1|Mit der Lieferung vom Hof beginnt die Frühlingskarte.
+cafe|*|1|1|An warmen Tagen kommt die Lieferung vom Hof gerade recht.
+cafe|*|2|1|Mit der Lieferung vom Hof stellt die Küche auf Herbst um.
+cafe|*|3|1|In der warmen Stube kommt die Ware vom Hof gut an.
+cafe|*|*|2|Auch die Ausflügler fragen nach der Ware vom Hof.
+cafe|*|*|2|Bei so vielen Gästen reicht eine Lieferung nie lange.
+cafe|*|*|3|Die Lieferung vom Hof ist für eine Hochzeitstafel bestimmt.
+cafe|*|*|3|Zum Jubiläum bekommt jeder Gast etwas aus der Lieferung.
+cafe|berry heidelbeere|*|1|Aus dem Obst vom Hof wird heute ein Blechkuchen.
+cafe|berry heidelbeere|*|1|Das Obst vom Hof liegt heute frisch auf den Tortenböden.
+cafe|berry heidelbeere|*|1|Der Obstteller mit Früchten vom Hof ist heute im Angebot.
+cafe|berry heidelbeere|*|1|Aus den Früchten vom Hof kocht die Küche eine Grütze.
+cafe|berry heidelbeere|0 1 2|2|Ausflügler bestellen gern den Obstteller mit Ware vom Hof.
+cafe|berry heidelbeere|*|3|Beim Gartenfest steht das Obst vom Hof auf dem Buffet.
+cafe|heidelbeere|*|1|Die Heidelbeeren vom Hof kommen heute in die Pfannkuchen.
+cafe|heidelbeere|*|1|Aus den Heidelbeeren vom Hof backt die Küche Muffins.
+cafe|berry heidelbeere holunderbeere hagebutte watermelon|*|1|Die Früchte vom Hof sind in der Küche schon verplant.
+cafe|berry heidelbeere holunderbeere hagebutte watermelon|*|1|Die Früchte vom Hof bringen heute Farbe in die Küche.
+cafe|berry heidelbeere holunderbeere hagebutte watermelon|*|2|Für die Ausflügler kocht die Küche aus den Früchten Saft.
+cafe|holunderbeere|*|1|Aus den Holunderbeeren vom Hof kocht die Küche Saft.
+cafe|holunderbeere|*|1|Die Holunderbeeren vom Hof werden heute zu Grütze gekocht.
+cafe|holunderbeere|*|1|Zum Kuchen gibt es heute heißen Holunderbeersaft.
+cafe|hagebutte|*|1|Aus den Hagebutten vom Hof kocht die Küche heute Tee.
+cafe|hagebutte|*|1|Die Hagebutten vom Hof werden heute zu Mark verkocht.
+cafe|hagebutte|*|1|Zum Frühstück gibt es heute Brot mit Hagebuttenmark.
+cafe|watermelon|*|1|Die Wassermelone vom Hof gibt es heute in kühlen Scheiben.
+cafe|watermelon|*|1|Aus der Wassermelone vom Hof wird heute eine Limonade.
+cafe|watermelon|*|1|Gäste staunen über die große Wassermelone vom Hof.
+cafe|berry|*|1|Aus den Erdbeeren vom Hof wird heute eine hohe Torte.
+cafe|berry|*|1|Die Erdbeeren vom Hof liegen heute auf jedem Kuchenteller.
+cafe|berry|*|1|Zu den Erdbeeren vom Hof gibt es heute frische Sahne.
+cafe|berry|*|1|Aus den Erdbeeren vom Hof rührt die Küche Erdbeereis.
+cafe|berry|*|2|Bei den Ausflüglern ist das Erdbeereis wieder der Renner.
+cafe|berry|*|3|Die Erdbeeren vom Hof zieren eine Hochzeitstorte.
+cafe|glas|*|1|Die Gläser vom Hof stehen jetzt im Regal neben der Kasse.
+cafe|glas|*|1|Gäste können jetzt ein Glas vom Hof mit nach Hause nehmen.
+cafe|glas|*|1|Zum Frühstück steht heute ein Glas vom Hof auf jedem Tisch.
+cafe|glas|*|1|Mit dem Eingemachten vom Hof ist der Vorratsschrank voll.
+cafe|glas|*|2|Das Café füllt mit den Gläsern vom Hof jetzt Geschenkkörbe.
+cafe|glas|*|3|Für eine Feier im Garten stellt das Café Gläser bereit.
+cafe|pesto potsalad|*|1|Zum Mittagstisch gibt es heute etwas aus dem Glas vom Hof.
+cafe|pesto potsalad|*|1|Die Gläser vom Hof machen den Mittagsteller heute komplett.
+cafe|pesto potsalad|*|1|Zum Brot gibt es heute etwas Herzhaftes aus dem Glas.
+cafe|egg|*|1|Die Eier vom Hof kommen heute gleich in den Kuchenteig.
+cafe|egg|*|1|Zum Frühstück gibt es Rührei aus den Eiern vom Hof.
+cafe|egg|*|1|Aus den Eiern vom Hof schlägt die Küche einen Biskuit.
+cafe|egg|0|2|Die Eier vom Hof werden heute bunt bemalt.
+cafe|honig|*|1|Der Honig vom Hof steht heute zum Tee auf dem Tisch.
+cafe|honig|*|1|Mit dem Honig vom Hof backt die Küche Honigkuchen.
+cafe|honig|*|1|Ein Stammgast hat schon ein Glas Honig vom Hof bestellt.
+cafe|milch|*|1|Die Milch vom Hof schäumt heute im Kaffee der Gäste.
+cafe|milch|*|1|Aus der Milch vom Hof kocht die Küche einen Pudding.
+cafe|milch|*|1|Zum Frühstück gibt es heute Kakao mit Milch vom Hof.
+cafe|joghurt|*|1|Der Joghurt vom Hof kommt heute mit Früchten ins Glas.
+cafe|joghurt|*|1|Zum Frühstück gibt es heute Joghurt vom Hof mit Honig.
+cafe|joghurt|*|1|Die Gäste löffeln heute den Joghurt vom Hof.
+cafe|egg honig milch joghurt|*|2|Zum Frühstück für Gruppen kommt die Lieferung gerade recht.
+cafe|egg honig milch joghurt|*|3|Aus der Lieferung backt das Café für einen Kindergarten.
+cafe|holunderbluete mint|*|1|Die Kräuter vom Hof kommen heute frisch in die Limonade.
+cafe|holunderbluete mint|*|1|Aus den Blüten und Kräutern vom Hof wird ein Tee.
+cafe|holunderbluete mint|*|2|Ausflügler fragen nach der Limonade mit Ware vom Hof.
+cafe|holunderbluete basil chive parsley mint|*|1|Mit den Kräutern vom Hof duftet heute das ganze Café.
+cafe|holunderbluete basil chive parsley mint|*|1|Die Kräuter vom Hof stehen heute frisch in der Küche.
+cafe|basil chive parsley|*|1|Die Kräuter vom Hof kommen heute frisch aufs Butterbrot.
+cafe|basil chive parsley|*|1|Die Küche hackt heute die Kräuter vom Hof für den Salat.
+cafe|basil chive parsley|0 1 2|2|Zur Brotzeit gibt es Kräuterquark mit Ware vom Hof.
+cafe|blatt|*|1|Aus dem Grün vom Hof wird heute ein bunter Salatteller.
+cafe|blatt|*|1|Das Blattgemüse vom Hof kommt heute frisch auf die Teller.
+cafe|blatt|*|1|Zum Mittag gibt es heute Salat mit Grün vom Hof.
+cafe|blatt|*|2|Am Wochenende ist der Salatteller mit Ware vom Hof gefragt.
+
+# Mühle: Körbe für die Gäste, im zweiten Jahr der Mühlenladen, im dritten Backtag und Schulklassen.
+mill|*|*|1|Die Ware vom Hof liegt heute in den Körben für die Gäste.
+mill|*|*|1|Die Körbe mit Ware vom Hof stehen heute an der Tür bereit.
+mill|*|*|1|Gäste der Mühle fragen nach dem Hof hinter der Ware.
+mill|*|*|1|Mit der Lieferung vom Hof sind alle Körbe gepackt.
+mill|*|*|1|Die Lieferung vom Hof geht heute mit dem Mehl ins Dorf.
+mill|*|0|1|Im Frühlingskorb liegt heute frische Ware vom Hof.
+mill|*|1|1|Bei der Wärme ist die Ware vom Hof als Erstes weg.
+mill|*|2|1|In den Herbstkörben liegt die Ware vom Hof obenauf.
+mill|*|3|1|Im Winter ist die Ware vom Hof in den Körben gefragt.
+mill|*|*|2|Im Mühlenladen steht die Ware vom Hof jetzt vorne.
+mill|*|0 1 2|2|Radfahrer kaufen im Mühlenladen gern Ware vom Hof.
+mill|*|*|3|Zum Backtag gibt es Brot und Ware vom Hof.
+mill|*|*|3|Schulklassen sehen heute, wie die Hofware verpackt wird.
+mill|wurzel|*|1|Das Gemüse vom Hof liegt gewaschen in den Körben.
+mill|wurzel|*|1|Das Wurzelgemüse vom Hof gibt den Körben ihr Gewicht.
+mill|wurzel|*|1|Das Wurzelgemüse vom Hof hält sich gut im kühlen Keller.
+mill|wurzel|*|1|Gäste nehmen das Gemüse vom Hof gern im Korb mit.
+mill|wurzel|*|2|Die Kisten mit Wochengemüse vom Hof sind schnell leer.
+mill|wurzel|*|3|Beim Backtag kommt das Wurzelgemüse vom Hof in den Ofen.
+mill|radish|*|1|Die Radieschen vom Hof liegen heute rot in den Körben.
+mill|radish|*|1|Zum Vesper gibt es heute Brot mit Radieschen vom Hof.
+mill|radish|*|1|Die Radieschen vom Hof sind bei den Gästen schnell vergriffen.
+mill|blatt|*|1|Das Grün vom Hof liegt heute frisch obenauf in den Körben.
+mill|blatt|*|1|Das Blattgemüse vom Hof ist meist als Erstes vergriffen.
+mill|blatt|*|1|Die Mühle gibt das frische Grün vom Hof an ihre Gäste weiter.
+mill|blatt|*|2|Der Mühlenladen hat jetzt Blattgemüse vom Hof im Angebot.
+mill|blatt|*|3|Nach der Führung essen Schulklassen Gemüse vom Hof.
+mill|frucht|*|1|Das Gemüse vom Hof macht die Körbe heute bunt.
+mill|frucht|*|1|Gäste suchen sich das schönste Gemüse vom Hof aus.
+mill|frucht|*|1|Das Gemüse vom Hof wandert heute in die Körbe der Gäste.
+mill|frucht|*|2|Im Mühlenladen fragen Gäste nach Gemüse vom Hof.
+mill|frucht|*|3|Zur Mühlenführung gibt es eine Brotzeit mit Gemüse vom Hof.
+mill|pumpkin|*|1|Die Kürbisse vom Hof stehen jetzt vor der Mühlentür.
+mill|pumpkin|*|1|Ein Kürbis vom Hof ziert jetzt das Fenster der Mühle.
+mill|pumpkin|*|1|Die Kürbisse vom Hof gehen heute in die Körbe der Gäste.
+mill|glas|*|1|Die Gläser vom Hof stehen jetzt neben den Mehlsäcken.
+mill|glas|*|1|Das Haltbare vom Hof kommt heute in die Körbe für Gäste.
+mill|glas|*|1|Gäste nehmen Vorräte vom Hof gern mit nach Hause.
+mill|glas|*|2|Im Mühlenladen haben die Vorräte vom Hof ein eigenes Regal.
+mill|glas|*|3|Die Gläser vom Hof kommen in die Präsentkörbe der Mühle.
+
+# Gasthof: Küche, Stammtisch und Tageskarte, im zweiten Jahr der Saal, im dritten Wanderer und Reisegruppen.
+inn|*|*|1|Die Küche hat die Lieferung vom Hof gleich verarbeitet.
+inn|*|*|1|Der Stammtisch lobt das Essen mit Ware vom Hof.
+inn|*|*|1|Die Tageskarte nennt heute die Ware vom Hof.
+inn|*|*|1|Gäste fragen, woher die Zutaten auf dem Teller kommen.
+inn|*|*|1|Die Lieferung vom Hof reicht für alle Gäste des Abends.
+inn|*|1|1|Zum Mittag im Sommer kommt die Ware vom Hof gerade recht.
+inn|*|3|1|An kalten Tagen wärmt die Küche mit Ware vom Hof.
+inn|*|*|2|Im neuen Saal kommt die Lieferung vom Hof auf die Tafel.
+inn|*|*|2|Zur Taufe im Saal kocht die Küche mit Ware vom Hof.
+inn|*|0 1 2|3|Wanderer loben das Essen mit Ware vom Hof.
+inn|*|*|3|Eine Reisegruppe isst heute zu Mittag mit Ware vom Hof.
+inn|frucht|*|1|Aus dem Gemüse vom Hof kocht die Küche einen Eintopf.
+inn|frucht|*|1|Das Gemüse vom Hof kommt heute als Beilage auf jeden Teller.
+inn|frucht|*|1|Die Küche schmort das Gemüse vom Hof im Ofen.
+inn|frucht|*|1|Das Gemüse vom Hof gibt es heute als Tagesgericht.
+inn|frucht|*|2|Das Gemüsemenü im Saal kommt mit Ware vom Hof gut an.
+inn|frucht|*|3|Gäste von auswärts loben das Gemüse aus dem Tal.
+inn|tomato|*|1|Aus den Tomaten vom Hof wird heute eine Soße.
+inn|tomato|*|1|Die Tomaten vom Hof kommen heute als Salat auf den Tisch.
+inn|tomato|*|1|Die Küche kocht Tomatensuppe aus der Lieferung vom Hof.
+inn|pumpkin|*|1|Aus dem Kürbis vom Hof wird heute eine Suppe.
+inn|pumpkin|*|1|Die Kürbissuppe aus der Lieferung ist bald ausverkauft.
+inn|pumpkin|*|1|Die Küche röstet den Kürbis vom Hof im Ofen.
+inn|marone|*|1|Die Pilze vom Hof kommen heute als Rahmpilze auf den Tisch.
+inn|marone|*|1|Die Küche brät die Pilze vom Hof mit Zwiebeln.
+inn|marone|*|1|Zu den Pilzen vom Hof gibt es heute Semmelknödel.
+inn|chili|*|1|Die Chilis vom Hof geben dem Eintopf heute Schärfe.
+inn|chili|*|1|Mit den Chilis vom Hof wird die Soße heute scharf.
+inn|chili|*|1|Der Stammtisch wagt sich heute an die Chilis vom Hof.
+inn|glas|*|1|Die Gläser vom Hof stehen jetzt griffbereit in der Küche.
+inn|glas|*|1|Das Eingemachte vom Hof gibt es heute zur Brotzeit.
+inn|glas|*|1|Mit den Gläsern vom Hof ist die Speisekammer wieder voll.
+inn|glas|*|1|Die Küche öffnet heute ein Glas vom Hof für die Beilage.
+inn|glas|*|2|Die Gläser vom Hof stehen auf dem Buffet im Saal.
+inn|glas|*|3|Gäste aus der Stadt fragen nach dem Eingemachten vom Hof.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Der Fisch vom Hof steht heute auf der Tageskarte.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Den Fisch vom Hof gibt es heute Abend für den Stammtisch.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Zum Fisch vom Hof gibt es heute Kartoffeln und Salat.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Gäste bestellen den Fisch vom Hof schon vor.
+inn|kaese|*|1|Der Käse vom Hof kommt heute zur Brotzeit auf den Tisch.
+inn|kaese|*|1|Die Küche backt heute Flammkuchen mit dem Käse vom Hof.
+inn|kaese|*|1|Gäste loben den Käse vom Hof zum Wein.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|2|Das Buffet im Saal hat heute Spezialitäten vom Hof.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|3|Gäste aus der Stadt fragen nach Spezialitäten vom Hof.
+inn|kraut|*|1|Die Kräuter vom Hof würzen heute das Tagesgericht.
+inn|kraut|*|1|Mit den Kräutern vom Hof duftet heute die ganze Küche.
+inn|kraut|*|1|Die Küche streut frische Kräuter vom Hof über die Suppe.
+inn|kraut|*|2|Die Küche probiert ein Menü mit Kräutern vom Hof.
+inn|blatt|*|1|Das Blattgemüse vom Hof kommt heute als Beilage auf den Tisch.
+inn|blatt|*|1|Die Küche dünstet das Grün vom Hof mit Butter.
+inn|blatt|*|1|Aus dem Blattgemüse vom Hof kocht die Küche einen Eintopf.
+inn|blatt|*|2|Der Stammtisch bekommt sein Gemüsemenü mit Ware vom Hof.
+inn|blatt|*|3|Die Gäste der Wanderwoche essen heute Gemüse vom Hof.
+inn|wurzel|*|1|Mit dem Wurzelgemüse vom Hof schmeckt die Suppe kräftig.
+inn|wurzel|*|1|Das Wurzelgemüse vom Hof gibt der Soße ihren Geschmack.
+inn|wurzel|*|1|Die Küche schmort heute das Wurzelgemüse vom Hof.
+inn|wurzel|*|2|Auf dem neuen Herd kommt Gemüse vom Hof in die Pfanne.
+inn|wurzel|*|3|Ein Reiseführer lobt die Küche, auch wegen der Ware vom Hof.
+
+# Wochenmarkt: Stand und Kundschaft, im zweiten Jahr zweiter Stand und Lieferdienst, im dritten Kunden von auswärts.
+market|*|*|1|Die Ware vom Hof liegt heute vorne auf dem Stand.
+market|*|*|1|Am Stand fragen Kunden nach dem Hof hinter der Ware.
+market|*|*|1|Die Lieferung vom Hof ist am Stand schnell verkauft.
+market|*|*|1|Kunden loben die Ware vom Hof am Stand.
+market|*|*|1|Für die Ware vom Hof bilden sich am Stand kleine Schlangen.
+market|*|0|1|Im Frühling lockt die Ware vom Hof viele Kunden an den Stand.
+market|*|3|1|Auch an kalten Tagen kommen Kunden für die Ware vom Hof.
+market|*|*|2|Am zweiten Stand liegt heute die Ware vom Hof aus.
+market|*|*|2|Der Lieferdienst bringt die Ware vom Hof heute ins Dorf.
+market|*|*|3|Kunden aus den Nachbardörfern kaufen gern Ware vom Hof.
+market|*|*|3|Eine Kiste mit Ware vom Hof geht heute bis in die Stadt.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|1|Die Blumen vom Hof stehen heute in Eimern vor dem Stand.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|1|Aus den Blumen vom Hof werden heute bunte Sträuße.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|1|Die Sträuße mit Blumen vom Hof sind schnell weg.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|1|Kunden tragen heute Blumen vom Hof durch das Dorf.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|2|Am neuen Blumenstand stehen heute die Blumen vom Hof.
+market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|3|Ein Blumenladen in der Stadt bekommt Blumen vom Hof.
+market|baerlauch loewenzahn holunderbluete|*|1|Die Wildkräuter vom Hof sind heute am Stand gefragt.
+market|baerlauch loewenzahn holunderbluete|*|1|Kunden riechen an den frischen Kräutern vom Hof.
+market|baerlauch loewenzahn holunderbluete|*|1|Die Kräuter und Blüten vom Hof gehen in Bündeln weg.
+market|glas|*|1|Die Gläser vom Hof stehen heute in einer Reihe am Stand.
+market|glas|*|1|Kunden nehmen Gläser vom Hof als Vorrat mit.
+market|glas|*|1|Das Eingemachte vom Hof ist am Stand gefragt.
+market|glas|*|2|Am Tisch für Vorräte stehen heute die Gläser vom Hof.
+market|glas|*|3|Die Gläser vom Hof kommen in die Geschenkkörbe des Markts.
+market|honig wachs kerze|*|1|Die Ware vom Bienenstand des Hofs ist schnell weg.
+market|honig wachs kerze|*|1|Am Stand duftet es heute nach Honig und Wachs vom Hof.
+market|honig wachs kerze|*|1|Kunden fragen nach der Imkerei hinter der Ware.
+market|honig wachs kerze|*|2|Der Imkertisch ist mit Ware vom Hof bald leer gekauft.
+market|wolle garn|*|1|Die Wolle vom Hof liegt heute weich auf dem Stand.
+market|wolle garn|*|1|Kunden befühlen die Wolle vom Hof am Stand.
+market|wolle garn|*|1|Aus der Wolle vom Hof stricken Kunden Socken für den Winter.
+market|wolle garn|*|2|Die Strickrunde vom Markt kauft die Wolle vom Hof.
+market|kaese joghurt|*|1|Die Ziegenware vom Hof ist heute am Stand gefragt.
+market|kaese joghurt|*|1|Kunden probieren heute die Ziegenware vom Hof.
+market|kaese joghurt|*|1|Die Ware aus dem Ziegenstall des Hofs ist bald vergriffen.
+market|raeucherkarpfen raeucherbarsch|*|1|Der Räucherfisch vom Hof duftet heute über den Markt.
+market|raeucherkarpfen raeucherbarsch|*|1|Der Räucherfisch vom Hof ist am Stand rasch verkauft.
+market|raeucherkarpfen raeucherbarsch|*|1|Kunden fragen, wie der Hof seinen Fisch räuchert.
+market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|3|Händler aus der Stadt kaufen heute Hofware am Stand.
+market|obst|*|1|Das Obst vom Hof liegt heute in Kisten am Stand.
+market|obst|*|1|Kunden suchen sich das schönste Obst vom Hof aus.
+market|obst|*|1|Das Obst vom Hof ist am Stand als Erstes ausverkauft.
+market|obst|*|2|Kunden kaufen das Obst vom Hof für Saft und Gelee.
+market|obst|*|3|Ein Laden in der Stadt bekommt Obst vom Hof.
+market|marone|*|1|Die Pilze vom Hof sind heute am Stand begehrt.
+market|marone|*|1|Kunden fragen, wo die Pilze vom Hof wachsen.
+market|marone|*|1|Die Pilze vom Hof liegen heute in Körben am Stand.
