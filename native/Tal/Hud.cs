@@ -325,7 +325,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.

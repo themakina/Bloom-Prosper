@@ -68,12 +68,13 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
     }  // ↳ Ende von Widow
     // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner, höchstens bis zur Größe small der zweiten Zeile. Passt der
     // Text auch dann nicht, steht er in zwei Zeilen in der Größe small, getrennt nach Folded. Früher schrumpfte eine Meldung bis auf
-    // 13 Punkte, bevor sie umbrach, und stand dann kleiner als eine noch längere Meldung in zwei Zeilen (BP-105.06).
-    void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15){  // ↳ Für Hinweise und Meldungen mit Platz für eine zweite Zeile.
+    // 13 Punkte, bevor sie umbrach, und stand dann kleiner als eine noch längere Meldung in zwei Zeilen (BP-105.06). Die beiden Zeilen
+    // stehen um y. Mit lift 0 bleibt die erste auf y und die zweite rückt darunter, wo über der Zeile kein Platz ist.
+    void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15,float lift=.5f){  // ↳ Für Hinweise, Meldungen und Zeilen in Fenstern mit Platz für eine zweite Zeile.
         var (first,rest)=Fold(text,w,BriefSize(small));  // ↳ Zeilen in der Größe, in der T die zweite Zeile mit der gewählten Textgröße zeichnet.
         if(rest==null){T(first,x,y,w,size,c,center);return;}  // ↳ Eine Zeile, höchstens bis small verkleinert. Ein einzelnes überlanges Wort bleibt ebenso allein.
-        T(first,x,y-step*.5f,w,small,c,center);  // ↳ Erste Zeile über der Mitte.
-        T(rest,x,y+step*.5f,w,small,c,center);  // ↳ Zweite Zeile darunter.
+        T(first,x,y-step*lift,w,small,c,center);  // ↳ Erste Zeile über der Mitte, mit lift 0 auf y.
+        T(rest,x,y+step*(1-lift),w,small,c,center);  // ↳ Zweite Zeile darunter.
     }  // ↳ Ende von Twofold
     // Titel eines Seitenfensters in der Schrift der Namen (BP-105.06): eine Zeile, höchstens bis small verkleinert. Ist er auch dann zu
     // lang, etwa „Konstantinopeler Apfelquitte“, steht er in zwei Zeilen in small, getrennt nach Folded. Früher schrumpfte ein langer

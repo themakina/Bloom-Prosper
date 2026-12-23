@@ -232,7 +232,7 @@ native/Tal/LeafPrint.cs	Client	BP-035 BP-032 BP-101	1	–
 native/Tal/LeafSurface.cs	Client	BP-035 BP-032 BP-101	6	–
 native/Tal/LeafoutChecks.cs	Clienttest	BP-103 BP-034	5	–
 native/Tal/LeafoutMap.cs	Client	BP-103 BP-034	9	–
-native/Tal/LegibilityChecks.cs	Clienttest	BP-105 BP-106	17	–
+native/Tal/LegibilityChecks.cs	Clienttest	BP-105 BP-106	19	–
 native/Tal/LensPass.cs	Client	BP-103 BP-101	7	–
 native/Tal/LifeChecks.cs	Clienttest	BP-102	15	–
 native/Tal/LineArt.cs	Client	BP-105 BP-106 BP-130 BP-134	4	–
