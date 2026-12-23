@@ -1,4 +1,5 @@
-# Wechselnde Einleitungen der Warnungen in der Hofpost (BP-137.02).
+# Wechselnde Einleitungen der Warnungen in der Hofpost (BP-137.02) und wechselnde Sätze der Hinweise (BP-137.03, ab
+# der Zeile reif weiter unten).
 # Zeile: Art|Einleitung. Art ist eine der fünf Warnungen aus WarningBook.Frames:
 #   glas         Regen über dem Gewächshaus, das Beet darunter braucht Wasser. Danach folgt „Bodenfeuchte prüfen.“
 #   schnee       Schnee auf dem Hof mit Kulturen. Danach folgt „Prüfe Kälte und Standort deiner Kulturen.“
@@ -63,3 +64,92 @@ lieferwagen|Die Fahrer warten ab.
 lieferwagen|Kein Durchkommen.
 lieferwagen|Die Räder drehen durch.
 lieferwagen|Die Wege sind verweht.
+
+# Hinweise (BP-137.03). Zeile: Art|Satz, bei Hinweisen mit Zahl Art|Satz für mehrere|Satz für genau eins. Beide Sätze
+# einer Zeile wechseln gemeinsam. Platzhalter in geschweiften Klammern setzt das Spiel ein: {n} ist die Zahl, im Satz
+# für mehrere genau einmal, im Satz für genau eins höchstens einmal („Ein Beet“). {name} ist der Name der Person, {bis}
+# die Uhrzeit des Schichtendes, {lohn} steht fest in der Handlungsanweisung des Schichtbeginns.
+#   reif         Mehr Beete sind frei erntbar, {n} ist die Zahl aller frei erntbaren Beete. Danach folgt
+#                „Prüfe den freien Lagerplatz.“
+#   durst        Beete brauchen Wasser, beim ersten Mal und an jedem Morgen. Danach folgt „Prüfe die Gießmenge.“
+#   frist        Ware hält nur noch bis zum Tageswechsel. Davor steht „Heute verbrauchen oder verkaufen · “.
+#   verdorben    Ware ist seit der letzten Meldung verdorben, ob im Haus, in der Küche oder im Nest. Danach folgt
+#                „Prüfe Lagerung und Kühlung.“
+#   schichtbeginn Eine Person beginnt die Schicht. Danach folgt „Lohn {lohn} gebucht.“
+#   schichtende  Eine Person hat die Schicht beendet, zur geplanten Zeit oder vorzeitig.
+# Jeder Satz sagt nur, was in jeder Lage stimmt: keine Kultur, Ware, Jahreszeit, Tageszeit oder Wetterlage, keine Stimmung
+# der Person und kein Fürwort für sie. Die erste Zeile jeder Art ergibt den Wortlaut bis BP-137.03. Mit Kopf und
+# Handlungsanweisung passt jeder Hinweis mit dreistelliger Zahl, längstem Namen und dreistelligem Lohn in die zwei Zeilen
+# der Hofpost-Karte und der Liste unter Meldungen (Clientprobe --tal-hinweise).
+reif|{n} Beete sind erntereif.|{n} Beet ist erntereif.
+reif|{n} Beete stehen zur Ernte bereit.|Ein Beet steht zur Ernte bereit.
+reif|Auf {n} Beeten wartet die Ernte.|Auf einem Beet wartet die Ernte.
+reif|Reif zur Ernte sind jetzt {n} Beete.|Reif zur Ernte ist jetzt ein Beet.
+reif|{n} Beete können geerntet werden.|Ein Beet kann geerntet werden.
+reif|Zeit für die Ernte auf {n} Beeten.|Zeit für die Ernte auf einem Beet.
+reif|{n} Beete haben ihre Reife erreicht.|Ein Beet hat seine Reife erreicht.
+reif|Die Pflege hat sich gelohnt, {n} Beete sind reif.|Die Pflege hat sich gelohnt, ein Beet ist reif.
+reif|Es gibt etwas zu ernten, {n} Beete sind so weit.|Es gibt etwas zu ernten, ein Beet ist so weit.
+reif|Die Ernte ruft von {n} Beeten.|Die Ernte ruft von einem Beet.
+reif|Auf {n} Beeten kann die Ernte beginnen.|Auf einem Beet kann die Ernte beginnen.
+reif|Bereit zum Ernten sind {n} Beete.|Bereit zum Ernten ist ein Beet.
+durst|{n} Beete brauchen Wasser.|{n} Beet braucht Wasser.
+durst|{n} Beete sind zu trocken.|Ein Beet ist zu trocken.
+durst|Auf {n} Beeten fehlt Wasser.|Auf einem Beet fehlt Wasser.
+durst|{n} Beete warten aufs Gießen.|Ein Beet wartet aufs Gießen.
+durst|{n} Beete sind durstig.|Ein Beet ist durstig.
+durst|{n} Beete sollten gegossen werden.|Ein Beet sollte gegossen werden.
+durst|{n} Beeten fehlt Feuchtigkeit.|Einem Beet fehlt Feuchtigkeit.
+durst|Die Erde von {n} Beeten trocknet aus.|Die Erde eines Beets trocknet aus.
+durst|Gießen hilft jetzt {n} Beeten.|Gießen hilft jetzt einem Beet.
+durst|Wasser wird knapp auf {n} Beeten.|Wasser wird knapp auf einem Beet.
+durst|Zum Gießen stehen {n} Beete an.|Zum Gießen steht ein Beet an.
+durst|{n} Beete könnten jetzt Wasser vertragen.|Ein Beet könnte jetzt Wasser vertragen.
+frist|{n} Stück.|{n} Stück.
+frist|{n} Stück erreichen ihre Frist.|Ein Stück erreicht seine Frist.
+frist|Die Frist endet für {n} Stück.|Die Frist endet für ein Stück.
+frist|{n} Stück sind am letzten frischen Tag.|Ein Stück ist am letzten frischen Tag.
+frist|Für {n} Stück läuft die Haltbarkeit ab.|Für ein Stück läuft die Haltbarkeit ab.
+frist|Morgen sind {n} Stück nicht mehr gut.|Morgen ist ein Stück nicht mehr gut.
+frist|{n} Stück dürfen nicht länger liegen bleiben.|Ein Stück darf nicht länger liegen bleiben.
+frist|Die Haltbarkeit von {n} Stück ist bald vorbei.|Die Haltbarkeit eines Stücks ist bald vorbei.
+frist|Bei {n} Stück ist die Frische fast dahin.|Bei einem Stück ist die Frische fast dahin.
+frist|{n} Stück haben nur noch diesen Tag.|Ein Stück hat nur noch diesen Tag.
+frist|{n} Stück sind nur noch kurz haltbar.|Ein Stück ist nur noch kurz haltbar.
+frist|Die Zeit für {n} Stück wird knapp.|Die Zeit für ein Stück wird knapp.
+verdorben|{n} Stück verdorben.|{n} Stück verdorben.
+verdorben|{n} Stück sind verdorben.|Ein Stück ist verdorben.
+verdorben|Der Verderb hat {n} Stück erwischt.|Der Verderb hat ein Stück erwischt.
+verdorben|Durch Verderb gehen {n} Stück verloren.|Durch Verderb geht ein Stück verloren.
+verdorben|{n} Stück sind verdorben und nicht mehr verkäuflich.|Ein Stück ist verdorben und nicht mehr verkäuflich.
+verdorben|Verloren sind {n} Stück, sie sind verdorben.|Verloren ist ein Stück, es ist verdorben.
+verdorben|{n} Stück haben nicht durchgehalten und sind verdorben.|Ein Stück hat nicht durchgehalten und ist verdorben.
+verdorben|Leider sind {n} Stück verdorben.|Leider ist ein Stück verdorben.
+verdorben|Für {n} Stück ist es zu spät, sie sind verdorben.|Für ein Stück ist es zu spät, es ist verdorben.
+verdorben|{n} Stück Ware sind durch Verderb verloren.|Ein Stück Ware ist durch Verderb verloren.
+verdorben|Es gibt Verlust, {n} Stück sind verdorben.|Es gibt Verlust, ein Stück ist verdorben.
+verdorben|Der Verderb kostet {n} Stück.|Der Verderb kostet ein Stück.
+schichtbeginn|{name} beginnt die Schicht bis {bis} Uhr.
+schichtbeginn|{name} ist da und arbeitet bis {bis} Uhr.
+schichtbeginn|{name} fängt jetzt an, die Schicht endet um {bis} Uhr.
+schichtbeginn|{name} kommt zur Arbeit und bleibt bis {bis} Uhr.
+schichtbeginn|Die Schicht von {name} läuft bis {bis} Uhr.
+schichtbeginn|{name} meldet sich zum Dienst bis {bis} Uhr.
+schichtbeginn|{name} legt los und arbeitet bis {bis} Uhr.
+schichtbeginn|Dienstbeginn für {name}, Schluss ist um {bis} Uhr.
+schichtbeginn|{name} tritt die Schicht bis {bis} Uhr an.
+schichtbeginn|Bis {bis} Uhr hilft {name} am Hof.
+schichtbeginn|{name} packt bis {bis} Uhr mit an.
+schichtbeginn|Ab jetzt arbeitet {name} bis {bis} Uhr am Hof.
+schichtende|{name} hat die Schicht beendet.
+schichtende|{name} hat jetzt Schluss.
+schichtende|Die Schicht von {name} ist vorbei.
+schichtende|Für {name} ist die Schicht zu Ende.
+schichtende|{name} beendet den Dienst und geht nach Hause.
+schichtende|Dienstschluss für {name}.
+schichtende|{name} verabschiedet sich vom Hof.
+schichtende|Die Arbeitszeit von {name} ist um.
+schichtende|{name} ist nach der Schicht gegangen.
+schichtende|{name} hat für diese Schicht Schluss gemacht.
+schichtende|Schluss für {name}, die Schicht ist vorbei.
+schichtende|{name} ist mit der Schicht fertig.

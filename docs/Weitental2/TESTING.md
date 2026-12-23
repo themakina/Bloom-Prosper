@@ -1,5 +1,57 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Anlässe, Nachrichten, Feste und Dorfschau im sechsten Jahr
+
+[Spielcode 8b9971f02a3d](https://github.com/themakina/Bloom-Prosper/commit/8b9971f02a3daeea7d84ed3abeb89652dac3cc2ea7e76b5321a6714b1c68614f) · [Prüfstand cc429693ddc8](https://github.com/themakina/Bloom-Prosper/commit/cc429693ddc85f8860c422c83f633feb3d7d80b6c152478626eead2ccc017b0c) · [Vollständiger Prüflauf unter Linux](Tests31/Sechstesjahr-Inhalte-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sechstesjahr-Inhalte-Linux.txt 'Neues im sechsten Jahr (BP-065.30, BP-087.01, BP-087.03, BP-088.08, BP-094.21): 32 Anlässe, 13 Echos, 49 Nachrichten, 17 Sätze für Markttag, Wanderhändler und Feste, acht Sonderpreise und drei Leute der Dorfschau für das sechste Jahr, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-065.30, BP-087.01, BP-087.03, BP-088.08 und BP-094.21 aus [PR 335](https://github.com/themakina/Bloom-Prosper/pull/335) auf dem Stand nach dem Lauf [Hinweise mit wechselndem Satz](#hinweise-mit-wechselndem-satz). Er hat 1481 OK-Zeilen, so viele wie der Lauf davor mit 1481. Neue Prüfzeilen gibt es nicht, `OK ANLÄSSE DER ANFRAGEN`, `OK ECHO DER LIEFERUNGEN`, `OK DORFNACHRICHTEN`, `OK DORFKALENDER` und `OK MITBEWERBER` nennen jetzt das sechste Jahr als letztes mit neuen Sätzen. Die übrigen Proben bleiben grün. Der Lauf prüft auch die kleine Korrektur davor: Die Clientproben der Warnungen und Hinweise lesen die schon geprüfte Meldung mit Nullhinweis, der Clientbau meldet keine Warnung mehr.
+
+- **Sechstes Jahr.** Seit BP-094.22 erzählt die Talgeschichte ein sechstes Jahr, die Tabellen der Anfragen, Echos, Nachrichten, des Dorfkalenders und der Dorfschau endeten beim fünften. `OccasionTable`, `NewsBook`, `CalendarBook` und `EntrantBook` nehmen jetzt Zeilen bis zum sechsten Jahr an. 119 neue Sätze erzählen wie die Kapitel 21 bis 24 von Gästen, Kunden und Nachbarn aus dem ganzen Tal, der Kiste zum Tauschen von Saatgut in der Mühle, Käsesuppe und Decken für kühle Abende im Gasthof, Honigtorte vom Blech im Café und Stammkunden am Markt.
+- **Anlässe und Echos.** `OK ANLÄSSE DER ANFRAGEN` liest 416 Anlässe, je Betrieb sieben bis neun aus dem sechsten Jahr. Je Ware und Jahreszeit stehen ab dem sechsten Jahr 24 bis 35 Sätze zur Wahl, der häufigste kommt weiter bei höchstens 29 %. `OK ECHO DER LIEFERUNGEN` liest 264 Echos, ab dem sechsten Jahr stehen je Ware und Jahreszeit 18 bis 34 zur Wahl.
+- **Nachrichten.** `OK DORFNACHRICHTEN` liest 409 Nachrichten, darunter 49 neue ohne Wetter aus dem sechsten Jahr, an jedem der acht Orte eigene in jeder Jahreszeit. Je Jahreszeit stehen ab dem sechsten Jahr 125 bis 127 zur Wahl. Auf dem Probehof steht eine Nachricht seit der Sammellandung 32 an 27 statt 32 von 80 Morgen, daran ändert das Paket nichts.
+- **Dorfkalender.** `OK DORFKALENDER` liest 105 Sätze, darunter vier neue Anlässe für den Markttag, fünf für den Wanderhändler und je Fest zwei Programmpunkte. Ab dem zweiten Jahr stammen 34 % der sichtbaren Anlässe aus dem laufenden Jahr statt 20 % ohne Vorrang. Ab dem siebten Jahr mischt jedes Fest seine zwölf Programmpunkte neu.
+- **Dorfschau.** `OK MITBEWERBER` liest 30 Leute und 48 Sonderpreise, kein Vor- oder Nachname kommt sonst unter den 163 Namen im Spiel vor. Die drei Neuen kommen wie in der Talgeschichte aus dem Tal, etwa vom oberen Talbach. Stärker werden die Stücke weiter nur bis zum fünften Jahr, im siebten bringt jede Person dasselbe Stück wie im fünften. Ab dem fünften Jahr haben die Stücke im Schnitt 79,9 Punkte und zu 32 % Gold, vorher 79,8 Punkte und 31 %.
+- **Anzeige.** `OK ANLÄSSE IM DORFHANDEL` findet alle 416 Anlässe in einer Zeile der Karte, `OK ECHO DER LIEFERUNGEN IM TALBOTEN` und `OK DORFNACHRICHTEN IM TALBOTEN` alle 264 Echos und 409 Nachrichten in zwei Zeilen der Spalte, `OK DORFFEST` alle 105 Sätze in der längsten Meldung und `OK MITBEWERBER 3D` alle 48 Karten am Vorabend im Fenster „Meldung“.
+- **Sperre.** Kein neuer Satz nennt Dorfleute, die Betreiber der Dorfbetriebe, Dorfprojekte oder Zahlen, die Nachrichten auch keine Feste, Markttage oder die Dorfschau. Bauten der Dorfprojekte wie Gästezimmer, Terrasse oder Markthütten setzen die Sätze nicht voraus.
+
+Kurzläufe: `Tal.Tests.dll` mit `--anlaesse`, `--lieferechos`, `--dorfnachrichten`, `--dorfkalender` oder `--mitbewerber` im Kern, `--tal-check` mit `--tal-anlaesse`, `--tal-lieferechos`, `--tal-dorfnachrichten`, `--tal-dorffest` oder `--tal-mitbewerber` im Client. Windows und die persönliche Abnahme stehen aus.
+
+## Hinweise mit wechselndem Satz
+
+[Spielcode 108180c3106f](https://github.com/themakina/Bloom-Prosper/commit/108180c3106fdd07d3267deec7f0a280d722ac0bbe6ff75aa87db5807b8dd8e0) · [Prüfstand 7630d2cc2831](https://github.com/themakina/Bloom-Prosper/commit/7630d2cc283143e57b6dd0463b01425910e58883486c8ab5fb63b0a621e0c8aa) · [Vollständiger Prüflauf unter Linux](Tests31/Hinweise-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hinweise-Linux.txt 'Hinweise mit wechselndem Satz (BP-137.03): 72 Zeilen für die sechs häufigsten Hinweise der Hofpost zu Ernte, Wasser, Frist, Verderb und Schichten bei gleicher Zahl und Handlungsanweisung, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-137.03 aus [PR 335](https://github.com/themakina/Bloom-Prosper/pull/335) auf dem Stand nach dem Lauf [Das sechste Jahr der Talgeschichte](#das-sechste-jahr-der-talgeschichte). Er hat 1481 OK-Zeilen, zwei mehr als der Lauf davor mit 1479. Neu sind `OK HINWEISE` und `OK HINWEISE 3D`. Die übrigen Proben bleiben grün, `OK ERSTER VERKAUF`, `OK PERSONAL Ernte` und `OK SCHICHTZEIT` erwarten Wasser, Erntereife und Schichten mit dem Satz des Tages, `OK WARNUNGEN` liest weiter nur die fünf Warnungen.
+
+- **Sätze.** Erntereife Beete, Beete ohne Wasser, Ware am letzten Tag, verdorbene Ware, Schichtbeginn und Schichtende kamen bisher immer mit demselben Satz, auf einem Hof 40- bis 50-mal im Jahr. `OK HINWEISE` liest je zwölf Zeilen aus `Warnungen.psv`, bei Hinweisen mit Zahl mit einem Satz für mehrere und einem für genau eins. Die erste Zeile ergibt den bisherigen Wortlaut, nur der Schichtbeginn trennt den Lohn jetzt mit einem Punkt ab.
+- **Wechsel.** Jeder Hof hat je Hinweis eine feste Folge aus Weltzahl und Art, die Stelle folgt dem Spieltag, bei Schichten auch der Person. Der Wasserhinweis nennt an drei Morgen drei Sätze, erst für ein Beet, dann für zwei. Zwei Aushilfen, die zur selben Minute beginnen, bekommen verschiedene Sätze. Lesen verbraucht keinen Zufallszug, bucht nichts und steht nach dem Laden gleich da.
+- **Hofpost.** `OK HINWEISE 3D` misst alle Zeilen mit dreistelliger Zahl, mit genau eins und die Schichtsätze mit jedem Namen aus `Personal.psv` gegen die zwei Zeilen von Karte und Posteingang. Die Erntereife steht als Karte und im Posteingang ganz da, der Schichtbeginn im Posteingang.
+
+Kurzläufe: `Tal.Tests.dll --hinweise` im Kern, `--tal-check --tal-hinweise` im Client. Windows und die persönliche Abnahme stehen aus.
+
+## Das sechste Jahr der Talgeschichte
+
+[Spielcode 10a4e3dd8129](https://github.com/themakina/Bloom-Prosper/commit/10a4e3dd8129b0243ee732554f7e8b605e12860bc3fb2cc82fbd212a595812a0) · [Prüfstand 00cfd0b06560](https://github.com/themakina/Bloom-Prosper/commit/00cfd0b06560e801746f68642f02e4f2421286dda31b0ad778c75d10558bca53) · [Vollständiger Prüflauf unter Linux](Tests31/Sechstesjahr-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sechstesjahr-Linux.txt 'Das sechste Jahr der Talgeschichte (BP-094.22): Nach Kapitel 20 vier Kapitel mit zwölf verschiedenen Anliegen, darunter Gartenterrasse, zwei Medaillen an einem Schautag und Herzensfreundschaft, Übersicht in vier Abschnitten, Meldung am Ende des fünften Jahres, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.22 aus [PR 335](https://github.com/themakina/Bloom-Prosper/pull/335) auf dem Stand nach dem Lauf [Sammellandung 33 mit Dorfkalender, Mitbewerbern der Dorfschau, wechselnden Warnungen, Sanierung, Dachformen und Fensteroptik 15 und 16](#sammellandung-33-mit-dorfkalender-mitbewerbern-der-dorfschau-wechselnden-warnungen-sanierung-dachformen-und-fensteroptik-15-und-16). Er hat 1479 OK-Zeilen, zwei mehr als der Lauf davor mit 1477. Neu sind `OK TALGESCHICHTE SECHSTES JAHR` und `OK SECHSTES JAHR IM FENSTER`. Die übrigen Proben bleiben grün, die Talgeschichte zählt 24 statt 20 Kapitel und 72 statt 60 Anliegen.
+
+- **Kapitel 21 bis 24.** `OK TALGESCHICHTE SECHSTES JAHR` spielt nach Kapitel 20 weiter. Die Hofpost meldet das Ende des fünften Jahres mit acht von zwölf Anliegen und dem Beginn von Kapitel 21 im Frühling von Jahr 6. Der Hof verkauft 45 Stück und stellt über den regulären Bau eine Gartenterrasse auf. Am Schautag gewinnen zwei Stücke der Güte Premium in zwei Klassen je eine Medaille, ein voller Honigraum gibt fünf Gläser Honig. Ein Schaf mit vollem Vlies gibt vier Portionen Wolle, drei Ziegen geben zwölf Liter Milch. Die Freundschaft mit Hanna steht eine Plauderei vor der Herzensfreundschaft, ein echtes Gespräch hebt sie auf Stufe 5. Vier Streifzüge führen an zwei Tagen in den Talwald und auf den Talhang. Saatgut, Fische, Dorfanfragen und treue Stammkunden werden übersprungen. Am Ende stehen acht Anliegen des sechsten Jahres und die Schlussmeldung nach Kapitel 24.
+- **Katalog und fünftes Jahr.** `OK TALGESCHICHTE KATALOG` prüft 24 Kapitel in vier Abschnitten, im sechsten Jahr zwölf verschiedene Maße, die Herzensfreundschaft mit Hanna und die Gartenterrasse mit ihrem Weg zur Bauplanung. `OK TALGESCHICHTE FÜNFTES JAHR` endet nicht mehr mit dem Schluss, sondern mit der Meldung zum Beginn von Kapitel 21.
+- **Bedienung.** `OK SECHSTES JAHR IM FENSTER` misst Briefe, Titel und Aufgaben des sechsten Jahres und den Wartetext vor Kapitel 21, blättert bis zum vierten Abschnitt mit Sperre am Rand und führt mit Zeigen bei der Gartenterrasse zur Bauplanung, ohne etwas zu kaufen. `OK TALGESCHICHTE FENSTER` misst alle 24 Briefe, Titel und Aufgaben mit langem Hofnamen und den Mengen der längsten Jahreszeit.
+
+Kurzläufe: `Tal.Tests.dll --geschichte` im Kern, `--tal-check --tal-geschichte` im Client. Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 36 mit Gedächtnis der Orte, Fuhrmann, Tagessätzen und Plaudern im Dorf, Schaltflächen einer Reihe in einem Grad und Hilfe im Hofbuch
 
 [Spielcode d74d347bd1e9](https://github.com/themakina/Bloom-Prosper/commit/d74d347bd1e95dceee3d728b9b296f1f97b740e0f0b6858555942410add5e114) · [Prüfstand 33a5a3115880](https://github.com/themakina/Bloom-Prosper/commit/33a5a311588032000f707793d3db38c71dbd138978cebe8b18ca70f43c252102) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung36-Linux.txt)

@@ -47,12 +47,14 @@ public static class WarningTests  // ↳ Bündelt die Proben zu den Einleitungen
         string counts=Catalogue();  // ↳ Tabelle, Wortregeln und Rahmen
         int orders=Bags();  // ↳ Mischung und Erreichbarkeit
         var (glass,snow,dry,wet)=Hofpost();  // ↳ Warnungen auf gespielten Höfen
-        Console.WriteLine($"OK WARNUNGEN · {WarningBook.All.Count} Einleitungen für {WarningBook.Frames.Length} Warnungen ({counts}), Kopf und Handlungsanweisung "+  // ↳ Marker der Kernprobe
+        Console.WriteLine($"OK WARNUNGEN · {Rows().Count()} Einleitungen für {WarningBook.Warnings.Count()} Warnungen ({counts}), Kopf und Handlungsanweisung "+  // ↳ Marker der Kernprobe, ohne die Hinweise aus BP-137.03
             $"wörtlich wie bisher, jede Einleitung an erster Stelle erreichbar, {orders} verschiedene Folgen auf 200 Höfen, Regen über dem Gewächshaus „{glass}“, "+  // ↳ Mit Belegen aus dem Lauf
             $"drei Schneetage mit drei Einleitungen „{string.Join("“, „",snow)}“, Trockene Tage „{dry}“, Nasse Tage „{wet}“, derselbe Text über den Tag, "+  // ↳ Sätze aus dem Lauf
             "gleich nach dem Laden, ohne Zufallszug und Buchung");  // ↳ Ende des Markers
     }  // ↳ Ende von Run
 
+    // Die Einleitungen der fünf Warnungen. Die Sätze der Hinweise aus BP-137.03 prüft HintTests.
+    static IEnumerable<WarningRow> Rows()=>WarningBook.All.Where(r=>!WarningBook.Frame(r.Kind).Hint);  // ↳ Nur Zeilen ohne Platzhalter
     // Ein Wort am Anfang eines Worts im Satz, ohne Rücksicht auf Groß- und Kleinschreibung. So zählen Zusammensetzungen
     // wie „Regenschauer“ mit, ein Wortteil mitten im Wort wie „eis“ in „Leiser“ aber nicht.
     static bool Starts(string text,string word)=>Regex.IsMatch(text,@"\b"+Regex.Escape(word),RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);  // ↳ Wortanfang statt Teilzeichenfolge
@@ -63,8 +65,9 @@ public static class WarningTests  // ↳ Bündelt die Proben zu den Einleitungen
         using var stream=typeof(Valley).Assembly.GetManifestResourceStream("Policy.Blocked")!;  // ↳ Gesperrte Wörter der Inhaltsdaten
         var blocked=new Regex(new StreamReader(stream).ReadToEnd().Trim(),RegexOptions.CultureInvariant|RegexOptions.IgnoreCase);  // ↳ Dieselbe Regel wie für die Inhaltsdaten
         string[] names=[..Enumerable.Range(2,4).Select(id=>v.S.People[id].Name.Split(' ')[0])];  // ↳ Vornamen der vier Haushalte
-        Check(WarningBook.Frames.Select(f=>f.Kind).SequenceEqual(Words.Keys)&&WarningBook.Frames.Select(f=>f.Kind).SequenceEqual(Before.Select(b=>b.Kind)),"fünf Warnungen in fester Folge");  // ↳ Rahmen, Wortregeln und Wortlaut decken sich
-        foreach(var r in WarningBook.All){  // ↳ Jede Einleitung
+        Check(WarningBook.Warnings.Select(f=>f.Kind).SequenceEqual(Words.Keys)&&WarningBook.Warnings.Select(f=>f.Kind).SequenceEqual(Before.Select(b=>b.Kind))&&  // ↳ Rahmen, Wortregeln und Wortlaut decken sich
+            WarningBook.Frames.Take(Words.Count).All(f=>!f.Hint),"fünf Warnungen in fester Folge");  // ↳ Die Warnungen stehen vorn, ihre Mischungen bleiben bei neuen Hinweisen gleich
+        foreach(var r in Rows()){  // ↳ Jede Einleitung
             var (need,never)=Words[r.Kind];  // ↳ Wortregel ihrer Warnung
             Check(need.Length==0||need.Any(w=>r.Text.Contains(w,StringComparison.Ordinal)),$"{r.Kind} ohne Pflichtwort · {r.Text}");  // ↳ Sagt, worum es geht
             Check(never.All(w=>!Starts(r.Text,w)),$"{r.Kind} mit gesperrtem Wort · {r.Text}");  // ↳ Stimmt in jeder Lage, „Eis“ trifft „Eiszapfen“, aber nicht „Leiser“
@@ -78,15 +81,15 @@ public static class WarningTests  // ↳ Bündelt die Proben zu den Einleitungen
             Check(kind=="lieferwagen"?WarningBook.Leads(kind).All(r=>r.Text!=lead):WarningBook.Leads(kind)[0].Text==lead,"bisherige Einleitung · "+kind);  // ↳ Bleibt als erste Zeile, nur die dreizeilige der Lieferwagen entfällt
         }  // ↳ Ende des Wortlauts
         Check(WarningBook.Frame("trocken").Head==Valley.DryStageName(1)+" · "&&WarningBook.Frame("nass").Head==Valley.WetStageName(1)+" · ","Köpfe wie die Namen der Stufen");  // ↳ Hofpost und Wirkungskette sprechen gleich
-        foreach(var f in WarningBook.Frames)Check(WarningBook.Leads(f.Kind).Count>=WarningBook.Fewest,"zu wenige Einleitungen · "+f.Kind);  // ↳ Mindestzahl je Warnung
-        return string.Join(", ",WarningBook.Frames.Select(f=>$"{f.Kind} {WarningBook.Leads(f.Kind).Count}"));  // ↳ Zahl je Warnung für die Ergebniszeile
+        foreach(var f in WarningBook.Warnings)Check(WarningBook.Leads(f.Kind).Count>=WarningBook.Fewest,"zu wenige Einleitungen · "+f.Kind);  // ↳ Mindestzahl je Warnung
+        return string.Join(", ",WarningBook.Warnings.Select(f=>$"{f.Kind} {WarningBook.Leads(f.Kind).Count}"));  // ↳ Zahl je Warnung für die Ergebniszeile
     }  // ↳ Ende von Catalogue
 
     // Mischung: Jede Folge enthält jede Einleitung genau einmal, jede kommt auf einem der Höfe an erster Stelle, die Höfe
     // haben verschiedene Folgen, und die Folge hängt nur von der Weltzahl ab.
     static int Bags(){  // ↳ Prüft die Folgen auf 200 Weltzahlen
         int orders=int.MaxValue;  // ↳ Wenigste verschiedene Folgen über alle Warnungen
-        foreach(var f in WarningBook.Frames){  // ↳ Jede Warnung
+        foreach(var f in WarningBook.Warnings){  // ↳ Jede Warnung
             var leads=WarningBook.Leads(f.Kind).Select(r=>r.Text).ToHashSet();  // ↳ Alle Einleitungen dieser Warnung
             HashSet<string> first=[],seen=[];  // ↳ Erste Stellen und ganze Folgen
             for(uint seed=1;seed<=200;seed++){  // ↳ 200 Höfe
@@ -120,10 +123,10 @@ public static class WarningTests  // ↳ Bündelt die Proben zu den Einleitungen
         // Speichern und Laden vor dem Sprung in den Winter: Danach passen Kalender und Tag nicht mehr zusammen, und der
         // Spielstand ließe sich nicht mehr speichern. Die Texte hängen nur an Weltzahl und Tag, nicht an der Jahreszeit.
         int draws=v.F.World.Draws;var bytes=ValleyStore.Encode(v);  // ↳ Zufallszüge und Spielstand vor dem Lesen
-        var texts=WarningBook.Frames.Select(f=>v.WarningText(f.Kind)).ToArray();  // ↳ Alle fünf Warnungen lesen
+        var texts=WarningBook.Warnings.Select(f=>v.WarningText(f.Kind)).ToArray();  // ↳ Alle fünf Warnungen lesen
         Check(draws==v.F.World.Draws&&bytes.SequenceEqual(ValleyStore.Encode(v)),"Lesen bucht nichts und zieht nichts");  // ↳ Weder Buchung noch Zufallszug
         var copy=ValleyStore.Decode(bytes);  // ↳ Geladener Hof
-        Check(WarningBook.Frames.Select(f=>copy.WarningText(f.Kind)).SequenceEqual(texts),"gleich nach dem Laden");  // ↳ Alles folgt aus Weltzahl und Tag
+        Check(WarningBook.Warnings.Select(f=>copy.WarningText(f.Kind)).SequenceEqual(texts),"gleich nach dem Laden");  // ↳ Alles folgt aus Weltzahl und Tag
         v.F.Calendar=3*v.F.Options.Length;  // ↳ Springt in den Winter, nur dort fällt Schnee
         List<string> snow=[];  // ↳ Texte der Schneetage
         for(int n=0;n<3;n++){  // ↳ Drei Schneetage nacheinander

@@ -1535,6 +1535,8 @@ viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGE
 viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks
 fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TALGESCHICHTE FÜNFTES JAHR ·|FifthYear
 fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
+sechstesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Sechstesjahrkern|OK TALGESCHICHTE SECHSTES JAHR ·|SixthYear
+sechstesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Sechstesjahrspiel|OK SECHSTES JAHR IM FENSTER ·|StoryChecks
 anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
 anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
 gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
@@ -1565,3 +1567,5 @@ schaumitbewerber|TalCore/ShowEntrants.cs|TalTests/EntrantTests.cs|Mitbewerberker
 schaumitbewerberspiel|Tal/ChronicleWindow.cs|Tal/EntrantChecks.cs|Mitbewerberspiel|OK MITBEWERBER 3D ·|EntrantChecks
 warnungen|TalCore/WarningTexts.cs|TalTests/WarningTests.cs|Warnungenkern|OK WARNUNGEN ·|Run
 warnungenspiel|Tal/BulletinCard.cs|Tal/WarningChecks.cs|Warnungenspiel|OK WARNUNGEN 3D ·|WarningChecks
+hinweise|TalCore/WarningTexts.cs|TalTests/HintTests.cs|Hinweisekern|OK HINWEISE ·|Run
+hinweisespiel|Tal/BulletinCard.cs|Tal/HintChecks.cs|Hinweisespiel|OK HINWEISE 3D ·|HintChecks

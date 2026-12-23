@@ -49,10 +49,10 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
 {  // ↳ Beginn von StoryCatalogue
     public const int PerChapter=3;  // ↳ Jedes Kapitel hat genau drei Anliegen.
     // Die ersten drei Jahre enden mit Kapitel 12. Nach ihm prüft der Dorfrat den Meisterbrief (BP-094.15), auch wenn
-    // danach das vierte und fünfte Jahr erzählt werden (BP-094.17, BP-094.18). Jedes spätere Jahr ist ein Abschnitt mit
+    // danach das vierte, fünfte und sechste Jahr erzählt werden (BP-094.17, BP-094.18, BP-094.22). Jedes spätere Jahr ist ein Abschnitt mit
     // vier Kapiteln, einem je Jahreszeit. Weitere Kapitel kommen nur hinter dem letzten dazu.
     public const int FirstArc=12,ArcYear=4;  // ↳ Kapitel der ersten drei Jahre und Kapitel eines späteren Jahres.
-    public static readonly string[] Arcs=["Drei Jahre im Tal","Das vierte Jahr","Das fünfte Jahr"];  // ↳ Namen der Abschnitte für Übersicht und Hofpost.
+    public static readonly string[] Arcs=["Drei Jahre im Tal","Das vierte Jahr","Das fünfte Jahr","Das sechste Jahr"];  // ↳ Namen der Abschnitte für Übersicht und Hofpost, seit BP-094.22 vier.
     public static int ArcOf(int chapter)=>chapter<=FirstArc?0:Math.Min(Arcs.Length-1,1+(chapter-FirstArc-1)/ArcYear);  // ↳ Abschnitt eines Kapitels, 0 für die ersten drei Jahre.
     public static (int First,int Last) ArcChapters(int arc)=>arc<=0?(1,FirstArc):  // ↳ Die ersten drei Jahre.
         (FirstArc+1+(arc-1)*ArcYear,arc>=Arcs.Length-1?Chapters.Count:FirstArc+arc*ArcYear);  // ↳ Ein späteres Jahr, der letzte Abschnitt bis zum letzten Kapitel.
@@ -166,7 +166,7 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
         "teilnahme" or "medaille" or "ansehen"=>"chronicle","land"=>"land","haushalt" or "stamm" or "treue"=>"buyers",  // ↳ Hofchronik, Grundstücke und Haushalte.
         "honig"=>"hive","milch" or "wolle"=>Pasture.Kind,"streifzug" or "ort"=>"umland",  // ↳ Bienenstand, Offenstall und Wanderweg, ohne Anlage jeweils der Weg zum Bau.
         "freund"=>"friends",  // ↳ Freunde im Dorf mit Plaudern und Geschenken.
-        "anlage"=>d.Param,_=>""  // ↳ Hofstand, Hühnerstall, Einkochküche, Bienenstand, Offenstall und Räucherkammer über ihren eigenen Eintrag.
+        "anlage"=>d.Param=="terrace"?"stuhl":d.Param,_=>""  // ↳ Hofstand, Hühnerstall, Einkochküche, Bienenstand, Offenstall und Räucherkammer über ihren eigenen Eintrag, die Gartenterrasse über „stuhl“, der sie plant, solange sie fehlt (BP-094.22).
     };  // ↳ Ende der Wege.
     // Fortschritt eines Anliegens: bei dauerhaften Maßen seit dem Kapitelbeginn, bei Zuständen der heutige Stand.
     internal static decimal Progress(State s,PleaDef d,StoryPlea p)=>Value(s,d)-(d.Lasting?p.Base:0);  // ↳ Vergleichswert zum Bedarf.

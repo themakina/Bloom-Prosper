@@ -71,11 +71,11 @@ public static class CalendarTests  // ↳ Bündelt die Proben zu Anlass und Fest
         long front=0,current=0,candidates=0,fresh=0;int tight=0;  // ↳ Zähler für den Vorrang und die Grenze bei 28 Tagen
         for(uint seed=1;seed<=64;seed++)foreach(var spec in Valley.EventCatalog){  // ↳ Jede Weltzahl und Art
             if(spec.Fixed){  // ↳ Programm eines Fests
-                for(int year=1;year<=CalendarBook.LastYear+2;year++){  // ↳ Auch nach dem fünften Jahr
+                for(int year=1;year<=CalendarBook.LastYear+2;year++){  // ↳ Auch nach dem sechsten Jahr
                     var bag=Valley.ProgrammeBag(seed,spec.Key,year);  // ↳ Punkte des Jahres in fester Folge
                     int expected=year<=CalendarBook.LastYear?CalendarBook.Programme:CalendarBook.All.Count(r=>r.Kind==spec.Key);  // ↳ Zwei Punkte oder alle
                     Check(bag.Length==expected&&bag.Distinct().Count()==bag.Length&&bag.SequenceEqual(Valley.ProgrammeBag(seed,spec.Key,year))&&  // ↳ Jede Zeile einmal, gleiche Folge
-                        (year>CalendarBook.LastYear||bag.All(r=>r.From==year)),$"Programm {spec.Key} · {seed} · {year}");  // ↳ Bis zum fünften Jahr nur das eigene Programm
+                        (year>CalendarBook.LastYear||bag.All(r=>r.From==year)),$"Programm {spec.Key} · {seed} · {year}");  // ↳ Bis zum sechsten Jahr nur das eigene Programm
                     foreach(var r in bag.Take(2))seen.Add(r.Text);  // ↳ Vorabend und Schautag
                 }  // ↳ Ende der Jahre
                 continue;  // ↳ Nächste Art

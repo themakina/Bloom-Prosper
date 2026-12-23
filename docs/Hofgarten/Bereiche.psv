@@ -652,6 +652,6 @@
 088 058 090 115|Kerntest|native/TalTests|FestivalTaskTests
 088 058 090 105 136|Client|native/Tal|FestWindow
 088 058 105 136|Clienttest|native/Tal|FestChecks
-137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
-137|Kerntest|native/TalTests|WarningTests
-137 105|Clienttest|native/Tal|WarningChecks
+137 025 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
+137|Kerntest|native/TalTests|WarningTests HintTests
+137 105|Clienttest|native/Tal|WarningChecks HintChecks

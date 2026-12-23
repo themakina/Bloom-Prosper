@@ -208,7 +208,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         // Fenster seit 1.6 mit eigenem Hilfethema. F1 und Hilfeband erklären dort das Fenster statt der allgemeinen Hilfe (BP-136.01).
         // Die Titel weichen von den Treffern der Hofsuche ab, damit dort Fenster und Möglichkeit unterscheidbar bleiben.
         yield return new("story",business,"Talgeschichte und Meisterbrief","Briefe und Anliegen aus dem Dorf",  // ↳ Eintrag zur Talgeschichte (BP-094.14) mit dem Meisterbrief (BP-094.15).
-            "Zwanzig Kapitel erzählen die ersten fünf Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht, seit BP-094.18 mit dem fünften Jahr.
+            "Vierundzwanzig Kapitel erzählen die ersten sechs Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht, seit BP-094.22 mit dem sechsten Jahr.
             v.StoryOpened==0?v.StoryWaiting():"","Talgeschichte öffnen",Destination.ShowStory);  // ↳ Vor dem ersten Kapitel nennt der Kern, wann es beginnt oder dass die Geschichte aus ist.
         yield return new("events",trade,"Feste und Markttage","Dorfkalender mit Gästen von auswärts",  // ↳ Eintrag zum Dorfkalender (BP-088.01).
             "An Festen, Markttagen und beim Wanderhändler verdienen die Haushalte mehr. Unter „Gefragt“ stehen die Waren, die dann stärker gefragt sind.",  // ↳ Nutzen eines Termins für den Verkauf.
