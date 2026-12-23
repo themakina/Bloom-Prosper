@@ -2437,12 +2437,20 @@
           "results": "c16b9d62dfbbc7e78a2774a3c3073edefd8eb2c1cfda0e7b958f685c63d81fdf"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50",
+      "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4",
+      "supplement": [
+        "Nachbarbetriebe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50",
-  "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4",
+  "code": "963ee75c37cb44ffe92662492087ebf321a7e66b7f0b2155108e8117478128fc",
+  "results": "00f29fba0f144c8e7181ab5d89628c038b7d15e5c88f0c0e4bdc4093f8cfbfc6",
   "supplement": [
-    "Nachbarbetriebe-Linux.txt"
+    "Hoftor-Linux.txt"
   ]
 }

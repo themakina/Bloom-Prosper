@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...963ee75c37cb44ffe92662492087ebf321a7e66b7f0b2155108e8117478128fc) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/00f29fba0f144c8e7181ab5d89628c038b7d15e5c88f0c0e4bdc4093f8cfbfc6) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 705 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 707 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14335 |
+| Roslyn-Einträge | 4231 | 14369 |
 | Eigene Unterfunktions-IDs | 168 | 780 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10244, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1009, neu 10278, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1366 | 131 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2559 | 169 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2568 | 170 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Hoftor der Nachbarhöfe](https://github.com/themakina/Bloom-Prosper/blob/00f29fba0f144c8e7181ab5d89628c038b7d15e5c88f0c0e4bdc4093f8cfbfc6/docs/Weitental2/Tests31/Hoftor-Linux.txt) · [Spielcode 963ee75c37cb](https://github.com/themakina/Bloom-Prosper/commit/963ee75c37cb44ffe92662492087ebf321a7e66b7f0b2155108e8117478128fc). Zug und Bindung von vier Haushalten unabhängig nachgerechnet, Verkauf zweier Nachbarhöfe am Erntetag mit Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des Hofs auf den Cent, Kundenwechsel mit Grund in der Hofpost, Mahlzeiten mit Ware vom Hoftor, 13 beschädigte Spielstände und das Betriebsbuch mit 415 Stück am Hoftor in zwei Welten über 168 Tage im Linux-Kern, Haushalte, Haushaltsbuch, Wochenvergleich und Kundschaft nach einem Einkauf am Hoftor im Linux-Client ohne Bildausgabe. Ob Spieler den Wechsel ihrer Kunden verstehen und ausgleichen können, zeigt erst die persönliche Abnahme. Windows offen.
 - [Nachbarhöfe als Betriebe](https://github.com/themakina/Bloom-Prosper/blob/cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4/docs/Weitental2/Tests31/Nachbarbetriebe-Linux.txt) · [Spielcode 4ed5111d51b1](https://github.com/themakina/Bloom-Prosper/commit/4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50). Betriebsbuch der drei Nachbarhöfe in zwei Welten über 168 Tage an jedem Morgen nachgerechnet (Pacht, Löhne, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit, Tilgung), Wachsen und Schrumpfen nur montags nach vier Wochen, Kredit mit Abverkauf, Aufgabe mit Nachfolge, die drei Reaktionen auf deine Verkäufe, Ernteausfall und Marktanteile in gezielten Fällen im Linux-Kern, Karten mit Reaktion, Betriebszahlen und Marktanteil im Linux-Client ohne Bildausgabe. Im gewöhnlichen Spiel der Messung nahm kein Hof einen Kredit und keiner gab auf. Windows und persönliche Abnahme offen.
 - [Abendsonne im Gegenlicht](https://github.com/themakina/Bloom-Prosper/blob/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304/docs/Weitental2/Tests31/Sammlung22-Linux.txt) · [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73). Goldton, Abenddunst und Belichtung der tiefen Sonne über 9.600 Zeiten und im Schaugarten in drei Blickrichtungen, Regenabend und Morgen ohne Abenddunst. Das Bild selbst prüft die Probe nicht, die Sichtprüfung unter Windows und mit Forward+ steht aus.
 - [Wald, Bach und Tierstimmen am Hofrand und Musik im Wechsel](https://github.com/themakina/Bloom-Prosper/blob/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304/docs/Weitental2/Tests31/Sammlung22-Linux.txt) · [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73). Wipfelrauschen nach Wind, Abstand und Jahreszeit, Talbach nach Jahreszeit und Regen, Frösche am Auensee und zehn Tiere der Wildnis zu ihrer Zeit im Linux-Kern, 16 Stücke im Wechsel mit Ausblenden zum Abend und die Wildnis der gezeichneten Landschaft im Linux-Client ohne Bildausgabe. Niemand hat die neuen Klänge und Stücke angehört. Windows und persönliche Hörprobe offen.
