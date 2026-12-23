@@ -818,7 +818,7 @@ native/TalTests/StoryOrderTests.cs	Kerntest	BP-094 BP-090	8	–
 native/TalTests/StoryTests.cs	Kerntest	BP-094 BP-090	32	–
 native/TalTests/SwardTests.cs	Kerntest	BP-035 BP-046	10	–
 native/TalTests/TakeoverTests.cs	Kerntest	BP-072 BP-090	15	–
-native/TalTests/TaleTests.cs	Kerntest	BP-058 BP-094	13	–
+native/TalTests/TaleTests.cs	Kerntest	BP-058 BP-094	15	–
 native/TalTests/TaxTests.cs	Kerntest	BP-071 BP-072 BP-069 BP-122	28	–
 native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
