@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16176 |
+| Roslyn-Einträge | 4231 | 16181 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12087, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1020, neu 12094, nicht zugeordnet 16, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1511 | 139 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1514 | 139 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2851 | 189 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 269 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Absätze in einem Grad und Fähnchen auf dem Fenster](https://github.com/themakina/Bloom-Prosper/blob/73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9/docs/Weitental2/Tests31/Fensteroptik17-Linux.txt) · [Spielcode b37bcd2fb8c9](https://github.com/themakina/Bloom-Prosper/commit/b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966). Bei 120 % Textgröße stehen die Zeilen eines Absatzes in einem Grad und in so vielen Zeilen wie bei 100 %, nur der Brief der Talgeschichte wächst. Ware und Menge im Bedarf der Dorfansicht bleiben zusammen, das Fähnchen zum Kauf steht auf dem Fenster hell. Absätze, die schon bei 100 % nur in 13 Punkten passen, bleiben klein. Windows und persönliche Abnahme stehen aus.
 - [Warnungen mit wechselnder Einleitung](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 52 Einleitungen für fünf Warnungen, Kopf und Handlungsanweisung wörtlich gleich, feste Folge je Hof ohne Wiederholung innerhalb von zehn beziehungsweise zwölf Tagen, alle in zwei Zeilen von Karte und Posteingang, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Mitbewerber und Sonderpreise der Dorfschau](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 27 Leute aus dem Dorf und 40 Sonderpreise ohne doppelten Namen, 33600 Felder über 200 Höfe, Stücke im ersten Jahr im Schnitt 69,6 Punkte mit 9 % Gold und ab dem fünften 79,8 Punkte mit 31 % Gold, Platz und Vergabe in Hofpost und Unterseite gleich, Rückmeldung beim Einreichen wie bisher, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Anlass und Festprogramm im Dorfkalender](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 88 Sätze: 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften mit eigenen Sätzen, keine Wiederholung in Jahreszeiten von 7 und 14 Tagen, Programmpunkte am Vorabend und am Schautag verschieden, ohne Zufallszug und Buchung, alle Sätze auch in der längsten Meldung. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

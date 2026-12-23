@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Absätze in einem Grad und Fähnchen auf dem Fenster
+
+[Spielcode b37bcd2fb8c9](https://github.com/themakina/Bloom-Prosper/commit/b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966) · [Prüfstand 73d7b320ff16](https://github.com/themakina/Bloom-Prosper/commit/73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik17-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik17-Linux.txt 'Fensteroptik Paket 17: Absätze bei großer Schrift in einem Grad, Brief der Talgeschichte größer, Ware und Menge im Bedarf der Dorfansicht zusammen, Fähnchen „Land zu kaufen“ hell auf dem Fenster; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Bei einer Textgröße über 100 % brach ein Absatz in der Grundgröße um, jede Zeile stand dann in der gewählten Größe, und nur zu breite Zeilen wurden für sich verkleinert. Im Talboten, in der Börse, im Regenmesser und in vielen weiteren Fenstern standen so große und kleine Zeilen untereinander. Im Bedarf der Dorfansicht konnte „Fisch“ am Zeilenende und „8“ am Anfang der nächsten stehen. Das Fähnchen zum Kauf stand auf dem dunklen Fensterpapier tintendunkel.
+
+- **Absätze.** `Flow` in [Hud.cs](../../native/Tal/Hud.cs) sucht vom gewählten Grad abwärts den größten, in dem der Absatz so viele Zeilen hat wie in der Grundgröße und jede Zeile passt. `DrawnWidth` in [Faces.cs](../../native/Tal/Faces.cs) misst dabei wie das Zeichnen, auch mit Federzeichen. `Hint`, `Paragraph` und die Absätze in Betriebsfenster, Bauteilverkauf, Steckbrief, Zonenfenster und Saatplan zeichnen jede Zeile mit `T(…, exact:true)` in diesem Grad. Bis 100 % ändert sich nichts.
+- **Brief der Talgeschichte.** Viele Fenster richten sich nach `Rows(…).Count`, deshalb behält ein Absatz seine Zeilenzahl. Nur der Brief in [StoryPanel.cs](../../native/Tal/StoryPanel.cs) hält sieben Zeilen frei und darf mit `Paragraph(…, grow:true)` wachsen, die letzte freie Zeile bleibt frei.
+- **Bedarf der Dorfansicht.** `TownDemand` in [TownView.cs](../../native/Tal/TownView.cs) verbindet Ware und Menge mit einem geschützten Leerzeichen.
+- **Fähnchen.** `PlotSign` in [OutfieldView.cs](../../native/Tal/OutfieldView.cs) nimmt auf dem Fensterpapier mit `PaperSign` die Farbe der Schrift daneben, in der Legende der Landkarte, rechts beim Gebiet und im Kopf der Flächenansicht. Auf der Kartenfläche bleibt es dunkel.
+- **Proben.** `OK ABSÄTZE IN EINEM GRAD` misst `Flow` bei 100 und 120 %, die gezeichneten Zeilen der ausgeschalteten Börse, den Brief und einen Absatz mit freier letzter Zeile und den Bedarf von 75 Orten. `OK AUSSENFLÄCHEN IM SPIEL` misst den Kontrast der Fähnchen zum Papier in Legende, Auswahl und Kopf.
+- **Gegenproben.** Sechs Gegenproben scheitern wie erwartet, fünf auf dem Paketcode über Paket 16, die zum Fähnchen über der Sammellandung 33. Ohne die Suche nach dem passenden Grad meldet `--tal-lesbar` „Absatz bei 120 % in einem Grad · 6 Zeilen zu 19 Punkten“, mit `Hint` in der alten Form „Hinweis der Börse in einem Grad · 18 / 17 / 17 / 18 / 17 / 18 / 17 / 18 Punkte“. Darf ein Absatz alle freien Zeilen füllen, meldet sie „Letzte freie Zeile bleibt frei“, darf der Brief nicht wachsen, „Brief in bis zu sechs Zeilen größer · 4 Zeilen zu 14, 4 Zeilen zu 14 Punkten“. Mit gewöhnlichem Leerzeichen im Bedarf meldet sie „Ware und Menge im Bedarf zusammen“. Mit dem tintendunklen Fähnchen meldet `--tal-aussenflaechen` „Fähnchen in Legende und Auswahl · 0 Zeichen ab 0,0 : 1“.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf haben 1478 OK-Zeilen, eine mehr als die [Sammellandung 33 mit Dorfkalender, Mitbewerbern der Dorfschau, wechselnden Warnungen, Sanierung, Dachformen und Fensteroptik 15 und 16](#sammellandung-33-mit-dorfkalender-mitbewerbern-der-dorfschau-wechselnden-warnungen-sanierung-dachformen-und-fensteroptik-15-und-16) mit 1477, die Gartenprobe hat 54 wie dort. Neu ist `OK ABSÄTZE IN EINEM GRAD`, `OK AUSSENFLÄCHEN IM SPIEL` nennt zusätzlich die hellen Fähnchen. Die übrigen OK-Zeilen gleichen dem Lauf der Sammellandung 33 bis auf gemessene Zeiten der KI-Skala und des Routenvergleichs.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 33 mit Dorfkalender, Mitbewerbern der Dorfschau, wechselnden Warnungen, Sanierung, Dachformen und Fensteroptik 15 und 16
 
 [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518) · [Prüfstand f00dfe9280fc](https://github.com/themakina/Bloom-Prosper/commit/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung33-Linux.txt)
