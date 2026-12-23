@@ -3,9 +3,12 @@ using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// The village show closes every season. One piece of an own, fully traced lot is judged
-// by fixed points: never by chance and never against invented rivals. The piece leaves
-// the stock, the result is written once into the farm chronicle and pays no money.
+// Die Dorfschau schließt jede Jahreszeit. Ein Stück aus einer eigenen, lückenlos belegten Charge wird nach festen
+// Punkten gewertet, nie nach Zufall. Medaille, Siegel und Rekord hängen nur an diesen Punkten. Die Leute aus dem Dorf
+// (BP-094.21, ShowEntrants.cs) bestimmen nur Platz und Sonderpreis. Den Platz nennen die Hofpost und die Unterseite
+// Mitbewerber. Die Rückmeldung beim Einreichen bleibt wie bisher, so behält ihre Zeile im Tagebuch des Hofbuchs die
+// volle Schrift (Regel „Kleinstschrift“, BP-105.06). Das Stück verlässt das Lager, die Wertung steht einmal in der
+// Hofchronik und bringt kein Geld.
 public sealed record InnInvitation(int Line,int ShowDay,int Origin,int Accepted=0,int Declined=0,int Until=0){  // ↳ Ein eigener Schauposten begründet höchstens eine Einladung je Linie.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int FirstDay {get;init;}  // ↳ Ein bisher nicht belieferter Brief bleibt beim Speichern bytegleich.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SecondDay {get;init;}  // ↳ Ein zweiter Spieltag schließt die Lieferung ab.
@@ -326,7 +329,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal string ShowResult(ShowEntry e){  // ↳ Definiert ShowResult mit Rückgabetyp string
         var score=ShowScoreOf(e);  // ↳ Initialisiert score mit ShowScoreOf(e)
         string name=Content.Goods[e.Item].Name;  // ↳ Initialisiert name mit Content.Goods[e.Item].Name
-        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score,ShowVariety(e))}.";  // ↳ Liefert $"Dorfschau · {(score.Medal==0?$"Teilnahme…
+        string place=PlaceText(ShowPlaceOf(e)),prize=PrizeOutcome(e.Day) is {} won&&won.Prize.Class==e.Class?" "+PrizeText(won):"";  // ↳ Platz und Sonderpreis der Klasse (BP-094.21)
+        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score,ShowVariety(e))}."+  // ↳ Wertung wie bisher vorn
+            (place==""?"":" "+place)+prize;  // ↳ Danach Platz und, in der Preisklasse, der Sonderpreis
     }  // ↳ Ende von ShowResult
     // The evening before and the morning of the show. Nothing has to be entered.
     string? ShowNotice(){  // ↳ Definiert ShowNotice mit Rückgabetyp string?
