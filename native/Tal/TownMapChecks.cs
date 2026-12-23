@@ -18,7 +18,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         void Fits(string text,int size,float width,string where,bool serif=false){  // ↳ Misst einen Text in der Schrift des Fensters.
             if(Ui.SkyWidth(text,size,serif)>width)wide.Add($"{where} · {text} · {Ui.SkyWidth(text,size,serif):0} von {width:0} px");  // ↳ Nennt Ort, Text und Breite.
         }  // ↳ Ende von Fits
-        void Lines(string text,int size,float width,int most,string where){if(Ui.Rows(text,width,size).Count>most)wide.Add($"{where} · mehr als {most} Zeilen · {text}");}  // ↳ Absätze mit fester Zeilenzahl.
+        void Lines(string text,int size,float width,int most,string where){  // ↳ Absätze mit fester Zeilenzahl.
+            var rows=Ui.Rows(text,width,size);if(rows.Count>most)wide.Add($"{where} · mehr als {most} Zeilen · {text}");  // ↳ Zu viele Zeilen.
+            for(int i=0;i<rows.Count;i++)if(i>0&&rows[i].StartsWith("· ",StringComparison.Ordinal)||i<rows.Count-1&&rows[i].TrimEnd(' ').EndsWith(" ·",StringComparison.Ordinal))  // ↳ Ein „·“ am Rand einer umbrochenen Zeile (BP-105.06).
+                wide.Add($"{where} · Trenner am Zeilenrand · {rows[i]}");  // ↳ Nennt die Zeile.
+        }  // ↳ Ende von Lines
 
         // 1 · Texte jedes Orts aus dreißig Gegenden: Geschichte, Kopf, Nachfrage, Markttag, Bedarf und Kärtchen in zwei Reihen.
         int towns=0,chips=0;string longest="";  // ↳ Zählung und breitester Name.
@@ -74,6 +78,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         Stock("egg",1,10);Stock("carrot",1,6);Stock("carrot",2,2);foreach(var k in new[]{"radish","lettuce","tomato","pumpkin"})Stock(k,1,2);  // ↳ Sieben Zeilen im Dorf, dazu was der Gang gefunden hat.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Gültiger Spielstand.
         Ui.OpenLandMap(spot);yield return 0;yield return 0;  // ↳ Das erkundete Dorf.
+        var marks=Ui.TownSigns.ToArray();float markLow=marks.Length==0?0:marks.Min(m=>m.Ground is {} g?Hud.Contrast(m.Tone,g):0);  // ↳ Markisen auf dem Fensterpapier im letzten Bild.
+        Must(marks.Length==3&&markLow>=3,$"Markise in Legende und Auswahl · {marks.Length} Zeichen ab {markLow:0.0} : 1");  // ↳ Nachbardorf und Kleinstadt in der Legende, das Dorf in der Auswahl, hell auf dunklem Fenster (BP-012.03).
         Must(Ui.HasAction("Ins Dorf")&&!Ui.Locked("Ins Dorf")&&Ui.RoleOf("Ins Dorf")==FaceRole.Primary&&!Ui.HasAction("Gebiet erkunden"),"Ins Dorf statt Erkunden");  // ↳ Hauptschaltfläche.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Auswahl mit dem Dorf.
 
@@ -128,7 +134,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK NACHBARDÖRFER IM SPIEL · Texte von {towns} Orten aus 30 Gegenden mit {chips} Kärtchen passen · Kleinstadt {city.Name} als Gerücht im Nebel · {town.Name} erst Dächer in der Ferne, "+  // ↳ Meldet das Ergebnis.
             $"nach dem Gang entdeckt · Dorfansicht mit Läden und Leuten am Zeiger, {wares.Count} Waren auf {pages} Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl · "+  // ↳ Auswahl.
-            $"Gang über „Losgehen“ mit Speichern unterwegs für genau {Euro.Show(quote.Total)} statt {Euro.Show(quote.Home)} am Talmarkt, danach bis morgen gesperrt · Hofsuche führt hin · {regions} Bedienflächen ohne Überlagerung");  // ↳ Handel und Flächen.
+            $"Gang über „Losgehen“ mit Speichern unterwegs für genau {Euro.Show(quote.Total)} statt {Euro.Show(quote.Home)} am Talmarkt, danach bis morgen gesperrt · Hofsuche führt hin · {regions} Bedienflächen ohne Überlagerung · "+  // ↳ Handel und Flächen.
+            $"Markise in Legende und Auswahl ab {markLow:0.0} : 1, kein Trenner am Rand einer Zeile");  // ↳ Zeichen und Umbruch (BP-012.03, BP-105.06).
     }  // ↳ Ende von TownMapChecks
     // Erkundet heute den kürzesten Weg durch die Landkarte bis vor ein Gebiet, auf Wunsch auch das Gebiet selbst. Das Buch
     // sieht danach aus wie nach echten Gängen, gespeichert wird erst beim nächsten Laden.

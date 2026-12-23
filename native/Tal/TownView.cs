@@ -46,12 +46,22 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     // Stadt aus den Erzählungen im Dorf: ihr Gebiet, solange sie noch nicht erkundet ist, sonst null.
     Tract? CityRumour=>Townships.CityAt(S.Seed) is {} c&&V.TownIn(c) is {} city&&!V.TownKnown(city)?c:null;  // ↳ Für Karte, Zeiger und Auswahl.
 
-    // Zeichen eines Orts auf der Karte und in der Legende: Ladenmarkise, die Stadt mit goldenem Ring, blass aus der Ferne.
-    void TownSign(Vector2 c,float size,bool city,float alpha,bool wish=false){  // ↳ Mitte und Kantenlänge.
+    // Zeichen eines Orts auf der Karte und in der Legende: Ladenmarkise, die Stadt mit goldenem Ring, blass aus der Ferne. Auf dem
+    // Fensterpapier von Legende und Auswahl (onPaper) hat die Markise die Farbe der Schrift daneben, hell auf dem dunklen Fenster der
+    // Landkarte. Früher stand sie dort tannendunkel und war vor „Nachbardorf“, „Kleinstadt“ und dem Markttag kaum zu sehen.
+    void TownSign(Vector2 c,float size,bool city,float alpha,bool wish=false,bool onPaper=false){  // ↳ Mitte und Kantenlänge, onPaper außerhalb der Kartenfläche.
         if(city)DrawArc(c,size*.62f,0,Mathf.Tau,32,new Color(Ochre,alpha),Math.Max(1.5f,size*.08f));  // ↳ Ring um die Stadt.
-        Sign("shop",c.X,c.Y,size,new Color(alpha<1?Milk:Ink,alpha<1?Math.Max(alpha,.55f):1));  // ↳ Markise, blass in Milchweiß.
+        Sign("shop",c.X,c.Y,size,onPaper?PaperSign(c):new Color(alpha<1?Milk:Ink,alpha<1?Math.Max(alpha,.55f):1));  // ↳ Markise, auf der Karte dunkel auf dem Gebiet, aus der Ferne blass in Milchweiß.
         if(wish){var at=c+new Vector2(size*.5f,-size*.5f);float r=Math.Max(3,size*.14f);DrawCircle(at,r+1.5f,Ink);DrawCircle(at,r,Ochre);}  // ↳ Goldener Punkt oben rechts für einen offenen Wunsch der Woche (BP-012.04).
     }  // ↳ Ende von TownSign
+    readonly List<(Color Tone,Color? Ground)> townSigns=[];  // ↳ Markisen auf dem Fensterpapier dieses Bildes, nur in den Proben gefüllt, geleert in BeginFaces.
+    internal IReadOnlyList<(Color Tone,Color? Ground)> TownSigns=>townSigns;  // ↳ Für die Probe der Nachbardörfer: Farbe und Papier darunter.
+    // Farbe der Markise auf dem Fensterpapier: dieselbe wie die Schrift an ihrer Stelle, im Kontrastmodus weiß.
+    Color PaperSign(Vector2 c){  // ↳ Für TownSign.
+        var at=ScreenRect(new Rect2(c,Vector2.Zero)).Position;var tone=TextOn(at,Ink);  // ↳ Mitte im Bild und Farbe der Schrift dort.
+        if(App is {Testing:true})townSigns.Add((tone,PaperAt(at)));  // ↳ Merkt Farbe und Papier für die Probe.
+        return tone;  // ↳ Hell auf dunklem, dunkel auf hellem Papier.
+    }  // ↳ Ende von PaperSign
     // Zeile am Zeiger über einem Gebiet mit Ort, sonst null.
     internal string? TownHover(TractView v)=>V.TownIn(v.Tract) is not {} town?null:v.Level switch{  // ↳ Je Wissensstand.
         TractLevel.Known=>$"{town.Name}   ·   {town.Title}   ·   Markttag {town.MarketName}"+(V.OpenWish(town,F.Day)!=null?"   ·   Wunsch der Woche":""),  // ↳ Name, Art, Markttag und offener Wunsch.
@@ -63,7 +73,7 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     void TownChoice(Township town){  // ↳ Anstelle der Zeilen eines gewöhnlichen Gebiets.
         var t=town.At;var gate=V.Gate(t);int walk=gate is {} g?Townships.Walk(t,g):0;bool market=Valley.TownMarket(town,F.Day);  // ↳ Weg und Markttag.
         T(town.Name,LandX,504,LandW,24,Ink,false,true);T(TownSub(town),LandX,530,LandW,15,Green);Paragraph(town.Story,LandX,554,LandW,Ink,2,15,20);  // ↳ Kopf und Geschichte.
-        TownSign(new(LandX+9,600),18,town.Town,1);T(market?$"Heute ist Markttag in {town.Name}":$"Markttag am {town.MarketName}",LandX+24,600,LandW-24,17,Ink,false,true);  // ↳ Zeichen und Markttag.
+        TownSign(new(LandX+9,600),18,town.Town,1,onPaper:true);T(market?$"Heute ist Markttag in {town.Name}":$"Markttag am {town.MarketName}",LandX+24,600,LandW-24,17,Ink,false,true);  // ↳ Zeichen und Markttag.
         Paragraph(TownAsks(town),LandX,622,LandW,Fade,2,14,18);  // ↳ Wonach der Ort fragt und welche Läden er hat.
         var wares=V.TownWares(town);  // ↳ Passende Ware im Haus.
         T(V.TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":wares.Count==0?$"Im Haus liegt nichts, wonach {town.Name} fragt.":  // ↳ Was heute geht.
