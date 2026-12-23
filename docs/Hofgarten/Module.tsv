@@ -793,7 +793,7 @@ native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GlassTests.cs	Kerntest	BP-045 BP-103 BP-046 BP-025 BP-115	13	–
 native/TalTests/GuestTests.cs	Kerntest	BP-094 BP-066 BP-090	13	–
-native/TalTests/GuideTests.cs	Kerntest	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	17	–
+native/TalTests/GuideTests.cs	Kerntest	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	18	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	71	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111 BP-115 BP-066	59	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061 BP-115 BP-066	14	–

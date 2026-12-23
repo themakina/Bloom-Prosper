@@ -2668,6 +2668,18 @@ LOG.update(Reihenspiel="Fensteroptik18-Linux")  # ↳ Reihenprobe aus dem Lauf v
 PROBE_TYPES.update(Reihenspiel="Spiel")  # ↳ Prüft Reihen im laufenden Spiel.
 EVIDENCE.update(Reihenspiel="In 24 Seitenfenstern stehen bei 100 und 120 % Textgröße alle einzeiligen Platten einer Reihe im kleinsten eigenen Grad der Reihe, auch in Reihen, deren Platten für sich zwei Grade hätten, Regenstation und Zonenfenster stehen bei 100 % in 16 Punkten, die Regelprüfung meldet dabei nichts Neues im Linux-Client ohne Bildausgabe")  # ↳ Reihen in der Lesbarkeitsprobe.
 
+# Bedienung, Paket 30: Übersicht, Betriebsregeln und Ursachen im Hofbuch haben eigene Hilfethemen. F1 und Kurzhilfe
+# erklären dort die Seite statt des Zeitvergleichs, die Hofsuche findet alle drei (BP-136.01). Die neue Kernprobe und
+# die erweiterten Clientproben stehen darum auf diesem Lauf.
+LOG.update(Hofbuchhilfekern="Bedienung-Hofbuchhilfe-Linux", Lagespiel="Bedienung-Hofbuchhilfe-Linux", Absatzblick="Bedienung-Hofbuchhilfe-Linux", Regelspiel="Bedienung-Hofbuchhilfe-Linux", Ursachspiel="Bedienung-Hofbuchhilfe-Linux", Warumspiel="Bedienung-Hofbuchhilfe-Linux")  # ↳ Kernprobe der Themen und die Clientproben mit F1 und Kurzhilfe aus einem Lauf.
+PROBE_TYPES.update(Hofbuchhilfekern="Kern")  # ↳ Themen, Folgen und Einträge prüft der Kern.
+EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg über die Übersicht und erstem Schritt auf der Seite, neun Zeilen der Übersicht, höchstens zwölf Regeln, Kasse und Vertrag nur mit Meldung und acht Warum-Fragen wie im Kern, Suchwörter und Einträge unter Möglichkeiten auf drei Höfen ohne Änderung am Spielstand im Linux-Kern",  # ↳ Nennt den Umfang der neuen Probe.
+                Lagespiel="Hofbuch → Übersicht mit Kurzhilfe, F1 und Esc auf der Seite und im leeren Absatz, Hofsuche öffnet Übersicht, Regeln und Ursachen, neun Zeilen mit ihren Zielen, Sprünge zu Beet, Person, Lieferplan und Liefervertrag, Lesen ohne Wirkung im Linux-Client ohne Bildausgabe",  # ↳ Die Übersichtsprobe prüft jetzt auch Hilfe und Hofsuche.
+                Absatzblick="Erwartete Ernte je Güte und Preis mit Kurzhilfe zum Vergleich, Rückkehr und leere Liste im Hofbuch",  # ↳ Der Absatz mit Ernte nennt in der Kurzhilfe den Vergleich.
+                Regelspiel="Kurzhilfe, F1 und Esc auf der leeren Regelseite und Kurzhilfe unter Vorschläge, Anlegen, Meldung, Vorschläge, Kostenlimit und Laden im Linux-Client ohne Bildausgabe",  # ↳ Die Regelprobe prüft jetzt auch die Hilfe.
+                Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
+                Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

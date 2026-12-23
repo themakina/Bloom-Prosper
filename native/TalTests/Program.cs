@@ -28,6 +28,7 @@ if(args is ["--maehspur"]){HabitatTests.StrokeTests();return;}  // ↳ Runder M�
 if(args is ["--hofpost"]){GuideTests.MarketPost();return;}  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01).
 if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen der Fenster seit 1.6, von der Talgeschichte bis zur Betriebsübersicht (BP-136.01).
 if(args is ["--kassenhilfe"]){GuideTests.CashHelp();return;}  // ↳ Hilfethemen für Versicherung und Hofübergabe der Hofkasse (BP-136.01).
+if(args is ["--hofbuchhilfe"]){GuideTests.LedgerHelp();return;}  // ↳ Hilfethemen für Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.

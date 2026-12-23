@@ -246,6 +246,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowTaxes:OpenReview(3);OpenTaxes();break;  // ↳ Seite Steuern der Hofkasse wie aus der Hofsuche, eine offene Erklärung zuerst (BP-071.10).
             case Destination.ShowCover:OpenCover();break;  // ↳ Seite Versicherung der Hofkasse wie aus der Hofsuche, zuerst die Police (BP-136.01).
             case Destination.ShowTakeover:OpenReview(3);OpenTakeover();break;  // ↳ Hofübergabe mit leerer Eingabe wie über ihren Knopf im Kassenstand (BP-136.01).
+            case Destination.ShowFarmOverview:OpenOverview();break;  // ↳ Betriebsübersicht wie über die Seitenleiste des Hofbuchs, ohne Absatz (BP-136.01).
+            case Destination.ShowRules:OpenRules();break;  // ↳ Betriebsregeln wie über „Regeln“ in der Übersicht, offene Vorschläge zuerst (BP-136.01).
+            case Destination.ShowCauses:OpenCauses();break;  // ↳ Ursachen wie über „Ursachen“ in der Übersicht, zuerst die Beete (BP-136.01).
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
                 if(App.Tool=="build"&&App.Plan==choice.Plan)break;  // ↳ Derselbe Bauentwurf behält Drehung, Breite und Lage, der Sprung schließt nur die Hilfe (BP-136.03).
