@@ -1980,6 +1980,10 @@ LOG.update(Hilfezielspiel="Bedienung-Hilfe-Ruecksprung-Linux")  # ↳ Einstiege,
 PROBE_TYPES.update(Hilfezielspiel="Spiel")  # ↳ Clientprobe ohne Bildausgabe.
 EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
 
+# Bedienung, Pakete 13 bis 16 auf dem Stand nach Sammlung 21: Gamepad mit X im Werkzeug, Lernweg nach „Stopp“, Sprung aus der
+# Hilfe ins offene Ziel und Tastenübersicht mit belegten Tasten in der Hilfe aus einem Lauf. Die Einzelläufe sind parallel.
+LOG.update(Egopad="Bedienung-Pakete13bis16-S21-Linux", Einstiegkern="Bedienung-Pakete13bis16-S21-Linux", Einstiegspiel="Bedienung-Pakete13bis16-S21-Linux", Hilfezielspiel="Bedienung-Pakete13bis16-S21-Linux", Tastenspiel="Bedienung-Pakete13bis16-S21-Linux")  # ↳ Fünf Arten der Pakete 13 bis 16 auf dem Lauf nach Sammlung 21.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
