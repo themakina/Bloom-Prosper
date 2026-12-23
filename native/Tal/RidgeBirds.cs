@@ -22,6 +22,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
 {  // ↳ Beginn von RidgeBirds
     static ArrayMesh? sparrow;  // ↳ Legt sparrow vom Typ ArrayMesh? an
+    internal static ArrayMesh Sparrow=>sparrow??=Model();  // ↳ Dasselbe Modell für die Schar und für die Haltungsprobe.
     readonly record struct Roost(Transform3D Roof,bool Inn,float Seed,int Side,bool Coop);  // ↳ Definiert den Datensatz Roost
     readonly List<Roost> places=[];  // ↳ Initialisiert places mit []
     MultiMeshInstance3D flock=null!;  // ↳ Initialisiert flock mit null!
@@ -30,7 +31,7 @@ internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
         flock=new MultiMeshInstance3D{  // ↳ Setzt flock auf ein neues Objekt vom Typ MultiMeshInstance3D
             Name="Haussperlinge",ExtraCullMargin=.21f,Visible=false,  // ↳ Setzt Name auf "Haussperlinge"
             Multimesh=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,  // ↳ Setzt Multimesh auf ein neues Objekt vom Typ MultiMesh
-                UseColors=true,UseCustomData=true,Mesh=sparrow??=Model(),InstanceCount=8,VisibleInstanceCount=0}  // ↳ Setzt UseColors auf true
+                UseColors=true,UseCustomData=true,Mesh=Sparrow,InstanceCount=8,VisibleInstanceCount=0}  // ↳ Alle Sperlinge teilen ein Modell.
         };  // ↳ Ende von Anfangswerte
         // Custom data without an instance colour draws black in the compatibility renderer.
         for(int i=0;i<flock.Multimesh.InstanceCount;i++)flock.Multimesh.SetInstanceColor(i,Colors.White);  // ↳ Wiederholt den Schritt, solange i<flock.Multimesh.InstanceCount
@@ -114,7 +115,7 @@ internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
                 if(i+1!=steps){Point(i+1,j);Point(i+1,j+1);Point(i,j+1);}  // ↳ Führt den Zweig aus, wenn i+1!=steps
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Feather
-        Feather(new(0,.034f,.048f),new(0,.064f,-.044f),.027f,.032f,"bca685",0,8,13);  // ↳ Ruft Feather auf
+        Feather(new(0,.034f,.048f),new(0,.064f,-.044f),.027f,.032f,"c6bdac",0,8,13);  // ↳ Rumpf mit hellgrauer Brust und Bauch wie beim Haussperling.
         Feather(new(0,.049f,.052f),new(0,.074f,-.022f),.023f,.019f,"69422b",0,6,9);  // ↳ Ruft Feather auf
         Feather(new(0,.064f,-.035f),new(0,.11f,-.037f),.022f,.023f,"78452f",1,7,12);  // ↳ Ruft Feather auf
         Feather(new(0,.093f,-.055f),new(0,.104f,-.023f),.013f,.009f,"9c9284",1);  // ↳ Ruft Feather auf
@@ -147,7 +148,8 @@ internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
         return shape.Commit();  // ↳ Liefert shape.Commit()
     }  // ↳ Ende von Model
 
-    const string Plumage="""
+    // Die Haltungsprobe liest die Neigung im Sitzen direkt aus diesem Shader.
+    internal const string Plumage="""
         shader_type spatial;
         render_mode diffuse_burley;
         global uniform vec4 bp_wind;
@@ -182,6 +184,13 @@ internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
                 NORMAL.xz=swing*NORMAL.xz;
                 NORMAL.xy=flap*NORMAL.xy;
             }
+            // Im Sitzen richtet sich der Sperling auf wie im Zielbild. Rumpf, Kopf, Schwanz und Flügel kippen um
+            // die Körpermitte über den Füßen, die Beine bleiben auf dem First. Beim Auffliegen legt er sich waagerecht.
+            if(UV.x<1.5||UV.x>2.5){  // ↳ Alle Teile außer den Beinen.
+                mat2 upright=spin(.436*(1.-fly));  // ↳ 25 Grad im Sitzen, keine Neigung im Flug.
+                VERTEX.yz=vec2(.05,.01)+upright*(VERTEX.yz-vec2(.05,.01));  // ↳ Kopf hebt sich, der Schwanz senkt sich bis knapp über den First.
+                NORMAL.yz=upright*NORMAL.yz;  // ↳ Licht und Randschein folgen der Haltung.
+            }  // ↳ Ende der Haltung im Sitzen.
             COLOR.rgb=mix(COLOR.rgb,COLOR.rgb*vec3(.923,.991,1.083),INSTANCE_CUSTOM.z);
         }
         void fragment(){

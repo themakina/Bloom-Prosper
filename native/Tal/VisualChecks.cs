@@ -251,6 +251,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var step in PuddleSkyChecks())yield return step;  // ↳ Wiesenpfützen spiegeln Gold nur zur tiefen Sonne (BP-103.03).
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
         foreach(var step in PeaGardenChecks())yield return step;  // ↳ Die beiden isolierten Speicherproben auch in der regulären Linux- und Windows-Klickfolge ausführen.
+        SparrowPostureChecks();  // ↳ Sperlinge sitzen aufrecht wie im Zielbild, in jeder Linux- und Windows-Klickfolge (BP-103.05).
         GD.Print($"OK GRAFIK · {VisualSettings.Names.Length} Profile · {VisualSettings.Choices.Length} Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");  // ↳ Gibt $"OK GRAFIK · {VisualSettings… aus
     }  // ↳ Ende von GraphicsChecks
 }  // ↳ Ende von Main
