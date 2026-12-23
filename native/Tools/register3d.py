@@ -1982,7 +1982,7 @@ LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Li
 # BP-088.07: Festformen der Jahreszeitenfeste. Am Vorabend legt der Morgen fest, ob das Fest groß, still oder wie gewohnt mit
 # Dank gefeiert wird. Die Proben des Dorflebens prüfen die Formen mit, die Belege festformen und festformspiel verweisen in
 # Nachweise.psv auf deren Zeilen. Darum ziehen beide Arten auf den Lauf und ihre Texte nennen die Formen.
-LOG.update(Dorflebenkern="Festformen-Linux", Dorflebenspiel="Festformen-Linux")  # ↳ Dorfleben mit Festformen aus einem Lauf.
+LOG.update(Dorflebenkern="Sammlung23-Linux", Dorflebenspiel="Sammlung23-Linux")  # ↳ Dorfleben mit Festformen aus einem Lauf.
 EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, "
                 "Haushalte auf eigenen Zellen, Speichern und Laden auf dem Weg zum Platz, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen "
                 "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
@@ -2013,14 +2013,14 @@ EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abe
 
 
 # BP-105.06: Kopfleiste in 22 Punkten, lange Meldungen höchstens bis zur Größe der zweiten Zeile verkleinert und ausgewogen geteilt.
-LOG.update(Lesbarspiel="Fensteroptik9-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit Kopfleiste und Meldungen.
+LOG.update(Lesbarspiel="Sammlung23-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit Kopfleiste und Meldungen.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, im Linux-Client ohne Bildausgabe")  # ↳ Nennt Kopfleiste und Meldungen in gleichbleibender Größe.
 
 # BP-094.18: Das fünfte Jahr der Talgeschichte. Nach Kapitel 16 vier Kapitel mit je einem Ort der Region und einer Freundschaft
 # im Dorf. Katalog, Ablauf, Fenster, das Ende des vierten Jahres und der Meisterbrief nach Jahr 4 ändern sich mit, darum ziehen
 # die Arten der Talgeschichte, des vierten Jahres und des Meisterbriefs auf denselben Lauf.
-LOG.update(Fuenftesjahrkern="Fuenftesjahr-Linux", Fuenftesjahrspiel="Fuenftesjahr-Linux", Viertesjahrkern="Fuenftesjahr-Linux", Viertesjahrspiel="Fuenftesjahr-Linux",  # ↳ Neue Arten und die Arten des vierten Jahres.
-           Geschichtekern="Fuenftesjahr-Linux", Geschichtespiel="Fuenftesjahr-Linux", Meisterkern="Fuenftesjahr-Linux", Meisterspiel="Fuenftesjahr-Linux")  # ↳ Talgeschichte und Meisterbrief aus demselben Lauf.
+LOG.update(Fuenftesjahrkern="Sammlung23-Linux", Fuenftesjahrspiel="Sammlung23-Linux", Viertesjahrkern="Sammlung23-Linux", Viertesjahrspiel="Sammlung23-Linux",  # ↳ Neue Arten und die Arten des vierten Jahres.
+           Geschichtekern="Sammlung23-Linux", Geschichtespiel="Sammlung23-Linux", Meisterkern="Sammlung23-Linux", Meisterspiel="Sammlung23-Linux")  # ↳ Talgeschichte und Meisterbrief aus demselben Lauf.
 PROBE_TYPES.update(Fuenftesjahrkern="Kern", Fuenftesjahrspiel="Spiel")  # ↳ Trennt Kapitel, Orte und Freundschaften im Kern von der Übersicht im Fenster.
 EVIDENCE.update(Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf Anliegen des vierten Jahres und dem Beginn von Kapitel 17, alte Mühlenstelle, Weinbergmauern und Fischerhütte über reguläre Streifzüge, "
                 "Köhlerplatz aus dem vierten Jahr mit dem Brief erfüllt, vier Freundschaften über echte Gespräche mit der Stufe im Stand, acht Anliegen im fünften Jahr und Schluss nach Kapitel 20 im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2036,15 +2036,15 @@ EVIDENCE.update(Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf An
 # Gehzeit des gemeinsamen Auftrags im Umland und die Probe der Tierwertungen, die ihre vier Wertungen jetzt über den Schlüssel
 # findet. Darum stehen Landkarte, Umland und Tierwertungen auf demselben Lauf. Der Preisschutz der Fundstellen verweist auf den
 # Schritt der Landkarte, der beide prüft.
-LOG.update(Fundstellenkern="Fundstellen-Vielfalt-Linux", Fundstellenspiel="Fundstellen-Vielfalt-Linux", Landkartekern="Fundstellen-Vielfalt-Linux", Landkartespiel="Fundstellen-Vielfalt-Linux",  # ↳ Ein Lauf für Fundstellen und Landkarte,
-           Umlandkern="Fundstellen-Vielfalt-Linux", Umlandspiel="Fundstellen-Vielfalt-Linux", Tierwertungkern="Fundstellen-Vielfalt-Linux", Tierwertungspiel="Fundstellen-Vielfalt-Linux")  # ↳ für das Umland und die Tierwertungen.
+LOG.update(Fundstellenkern="Sammlung23-Linux", Fundstellenspiel="Sammlung23-Linux", Landkartekern="Sammlung23-Linux", Landkartespiel="Sammlung23-Linux",  # ↳ Ein Lauf für Fundstellen und Landkarte,
+           Umlandkern="Sammlung23-Linux", Umlandspiel="Sammlung23-Linux", Tierwertungkern="Sammlung23-Linux", Tierwertungspiel="Sammlung23-Linux")  # ↳ für das Umland und die Tierwertungen.
 PROBE_TYPES.update(Fundstellenkern="Kern", Fundstellenspiel="Spiel")  # ↳ Trennt Katalog, Lage, Seltenheit, Gänge, Spielstand und Preisschutz von der Bedienprobe.
 EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fassungen ihrer Geschichte und 70 Fundstücke in elf Sammlungen und vier Teilen Ausrüstung, Lage fest je Startwert auch nach einer neuen Art, Kleinkram und Seltenheit nach Abstand, echter Gang mit vollem Rucksack und Rest am nächsten Tag, letzte Sammlung mit sieben Stufen der Hofchronik, Wirkung von Laterne, Stiefeln, Kraxe und Fernglas, Altstand, falsche Speicherteile und Preisschutz ohne Geld und Ware im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
-# TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem eigenen Lauf.
-LOG.update(Anlasskern="Anlaesse-Linux", Anlassspiel="Anlaesse-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+# TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem Sammellauf 23.
+LOG.update(Anlasskern="Sammlung23-Linux", Anlassspiel="Sammlung23-Linux")  # ↳ Beide Arten aus dem Sammellauf 23.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
