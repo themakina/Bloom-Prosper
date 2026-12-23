@@ -47,6 +47,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Evening();  // ↳ Rate vor den Steuern in „Heute am Hof“ und im Ruhefenster.
         Ahead();  // ↳ Löhne des Abends vor Rate und Steuern in „Heute am Hof“ und in der Kreditwarnung.
         Pickup();  // ↳ Vertragsstrafe vor der Rate, Löhne und Strafe im Kostenhinweis vor einem Kauf.
+        Guide();  // ↳ Hilfethema der Steuerseite und Eintrag unter „Möglichkeiten am Hof“ (BP-071.10).
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -514,4 +515,26 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Check(ValleyStore.Encode(a).SequenceEqual(ValleyStore.Encode(c)),"Zwei geladene Kopien gleich");  // ↳ Die Abendabrechnung ist bestimmt.
         Console.WriteLine($"OK STEUERN BETRIEB · Bilanzversuch Hof 263 über 112 Tage mit Steuerpflicht · Jahr 1 Gewinn {Euro.Show(y1.Profit)}, geschätzt {Euro.Show(y1.Notice!.Tax)} Steuer · beide Steuerjahre Tag für Tag gleich Tagesbuch und Betriebsrechnung · {Euro.Show(taxes)} Steuern in Tagesbuch, Steuerbuch und Steuerzeile · geladene Kopien gleich");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von Farm
+
+    // Das Hilfethema der Steuerseite (BP-071.10): Weg in die Hofkasse, Schritte auf der Seite und Folgen mit den Sätzen
+    // des Steuerbuchs, dazu ein Eintrag unter „Möglichkeiten am Hof“ auf jedem Hof. Bis zum 23.12. erklärte F1 dort den
+    // Kredit, und der Wegweiser kannte die Steuern nicht.
+    static void Guide(){  // ↳ Prüft Thema, Suchwörter und Eintrag.
+        var e=Explanation.All["tax"];  // ↳ Das Thema der Steuerseite.
+        Check(e.Path=="Öffne im Hofbuch die Hofkasse und wähle unter „Kassenstand“ die „Steuern“."&&  // ↳ Weg wie in der Spielprobe.
+            e.Here.StartsWith("Im „Überblick“ beginnst oder beendest du die freiwillige Steuerpflicht",StringComparison.Ordinal)&&  // ↳ Erster Schritt auf der Seite.
+            e.First=="bank"&&e.Second=="enterprise","Weg und Schritte der Steuerhilfe · "+e.Path);  // ↳ Querverweise zur Hofkasse und zur Betriebsrechnung.
+        string[] rates=[$"Ab {TaxBook.PrepayFloor:0} € Jahressteuer",$"{TaxBook.Surcharge*100:0} % Säumniszuschlag",$"{(TaxBook.Estimate-1)*100:0} % Aufschlag"];  // ↳ Untergrenze der Vorauszahlung, Säumnis und Schätzung aus dem Steuerbuch.
+        Check(rates.All(r=>e.Risk.Contains(r,StringComparison.Ordinal)),"Folgen mit den Sätzen des Steuerbuchs · "+e.Risk);  // ↳ Ändert sich ein Satz, fällt der alte Text auf.
+        string[] words=["Steuererklärung","Finanzamt","Vorauszahlung","Säumniszuschlag","Bescheid"];  // ↳ Wörter, unter denen die Hilfe die Steuern findet.
+        Check(words.All(w=>e.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Suchwörter der Steuerhilfe");  // ↳ Die Hilfesuche führt zu den Steuern.
+        var taxed=Valley.Create(263);Good(taxed.SetTaxRule(true));  // ↳ Hof mit Steuerpflicht ab heute.
+        foreach(var v in new[]{Valley.Create(263),Valley.NewFarm(263),taxed}){  // ↳ Älterer Hof, neuer Hof und Hof mit Regel.
+            byte[] before=ValleyStore.Encode(v);  // ↳ Stand vor dem Lesen.
+            Check(v.Possibilities().Single(o=>o.Key=="tax") is {Go:Destination.ShowTaxes,Ready:true,Area:GuideArea.Betrieb,Title:"Steuern auf den Hofgewinn",Link:"Steuern öffnen"},  // ↳ Offen, auch ohne Regel.
+                "Eintrag der Steuern unter Möglichkeiten am Hof");  // ↳ Nennt den Schritt.
+            Check(ValleyStore.Encode(v).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
+        }  // ↳ Ende der Höfe
+        Console.WriteLine($"OK STEUERN WEGWEISER · Thema mit Weg in die Hofkasse unter „Kassenstand“, Schritten auf der Seite und Folgen mit {TaxBook.PrepayFloor:0} € Untergrenze der Vorauszahlung, {TaxBook.Surcharge*100:0} % Säumniszuschlag und {(TaxBook.Estimate-1)*100:0} % Schätzaufschlag · Suchwörter Steuererklärung, Finanzamt, Vorauszahlung, Säumniszuschlag und Bescheid · Eintrag „Steuern auf den Hofgewinn“ auf älterem und neuem Hof und mit Regel offen · Lesen ändert den Hof nicht");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Guide
 }  // ↳ Ende von TaxTests

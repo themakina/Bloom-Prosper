@@ -1,5 +1,73 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit einem Hilfethema für die Steuern
+
+[Spielcode 9234ba4c02af](https://github.com/themakina/Bloom-Prosper/commit/9234ba4c02af6d213c8fe32433cf4b006cc518fad09f49386bc40a1906c9c535) · [Prüfstand b5b5ea635b45](https://github.com/themakina/Bloom-Prosper/commit/b5b5ea635b45bde5067e65a9c493cdbb26babb1f93534812fc8e285d9185ab0d) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik18-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik18-Linux.txt 'Spiellogik beim Durchspielen: Die Seite Steuern der Hofkasse hat ein eigenes Hilfethema. F1 und Kurzhilfe erklären dort Weg, Überblick, Erklärung und Bescheid und nennen Nachzahlung, Vorauszahlung, Säumniszuschlag und Schätzung mit den Sätzen des Steuerbuchs, unter Möglichkeiten am Hof führt Steuern auf den Hofgewinn dorthin, im Kassenstand bleibt das Thema der Hofkasse (BP-071.10, BP-136.01). Kernlauf, Clientlauf und alle Hilfeziele auf main nach Sammellandung 27 mit Paket 17.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1447 OK-Zeilen, eine mehr als die [Sammellandung 27 mit Nachbardörfern, Echo der Lieferungen, Erinnerung im Plaudern und Spiellogik beim Durchspielen](#sammellandung-27-mit-nachbardörfern-echo-der-lieferungen-erinnerung-im-plaudern-und-spiellogik-beim-durchspielen) mit 1446. Neu ist `OK STEUERN WEGWEISER`, `OK STEUERN FENSTER`, `OK WEGWEISER` und `OK HILFEZIELE` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### F1 auf der Seite Steuern erklärte den Kredit
+
+Die Steuern sind eine freiwillige Regel der Hofkasse (BP-071.10). Der Wegweiser kannte sie nicht: Auf der Seite **Steuern** erklärten F1 und die Kurzhilfe die Hofkasse mit Finanzplan, Rate und Kredit, die Hilfesuche nach „Steuer“ fand nur die Kamerasteuerung, und unter „Möglichkeiten am Hof“ fehlte ein Eintrag.
+
+- **Thema „Steuern auf den Hofgewinn“ (BP-071.10).** Es beginnt mit dem Weg „Öffne im Hofbuch die Hofkasse und wähle unter „Kassenstand“ die „Steuern“.“ und erklärt dann den „Überblick“ und „Erklärung und Bescheid“. Die Folgen nennen die Nachzahlung einen Monat nach dem Bescheid, die Vorauszahlung ab 400 € Jahressteuer am ersten Abend jeder Jahreszeit, die Zahlung nach Löhnen und Rate, 1 % Säumniszuschlag je angefangenen Monat und 10 % Aufschlag bei einer Schätzung, so wie das Steuerbuch rechnet. Querverweise führen zur Hofkasse und zum Betrieb.
+- **F1 und Kurzhilfe auf der Seite (BP-136.01).** Auf der Seite Steuern öffnet F1 das neue Thema, und die Kurzhilfe nennt den ersten Schritt dort statt des Wegs. Im Kassenstand und auf den übrigen Seiten der Hofkasse bleibt das Thema der Hofkasse.
+- **Eintrag unter „Möglichkeiten am Hof“ (BP-136.01).** „Steuern auf den Hofgewinn“ steht unter Betrieb und öffnet mit „Steuern öffnen“ die Seite Steuern wie die Hofsuche, bei offener Erklärung zuerst „Erklärung und Bescheid“. Die Seite steht jedem Hof offen, ohne Steuerpflicht mit dem Schalter.
+- **Hilfesuche.** Steuer, Finanzamt, Steuererklärung, Bescheid, Vorauszahlung, Nachzahlung, Säumniszuschlag und weitere Wörter der Seite finden das Thema.
+
+Steuerrecht, Beträge, Fristen, Buchungen und Spielstände bleiben unverändert. Versicherung und Hofübergabe haben weiter kein eigenes Thema, F1 erklärt dort die Hofkasse.
+
+### So prüfen die Proben das Thema
+
+Die Steuerprobe des Kerns verlangt Weg, ersten Schritt und Querverweise des Themas, die Sätze des Steuerbuchs in den Folgen und die Suchwörter. Auf einem älteren Hof, einem neuen Hof und einem Hof mit Steuerpflicht steht der Eintrag offen unter Betrieb und führt zur Seite Steuern, das Lesen ändert den Spielstand nicht. Die Probe der Markthalle zählt die Themen, die zuerst den Weg in ihr Fenster nennen. Im Client öffnet die Steuerprobe die Seite über Hofbuch, Hofkasse und Kassenstand, liest die Kurzhilfe, drückt F1 und Esc, die Seite bleibt offen, und im Kassenstand erklärt F1 wieder die Hofkasse. Die Hilfezielprobe springt aus jedem Thema in sein Fenster und vergleicht dort die Kurzhilfe, jetzt auch auf der Seite Steuern.
+
+Mit einem falschen Säumniszuschlag im Text, ohne Weg in Klammern, mit einem Eintrag, der zur Hofkasse statt zu den Steuern führt, und mit F1 wie bisher beim Kredit scheitern die Proben an „Folgen mit den Sätzen des Steuerbuchs“, „Weg ins Fenster in den Anleitungen“, „Eintrag der Steuern unter Möglichkeiten am Hof“ und „Kurzhilfe der Steuerseite“. Die Hilfezielprobe scheitert mit dem alten F1 und mit einem Sprung ohne Ziel an „Kurzhilfe im offenen Fenster“, weil die Seite Steuern dann ungeprüft bleibt.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --centre
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-steuern
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
+```
+## Spiellogik beim Durchspielen mit Markttipp, Schwerpunkt, Arbeitsvorrang, Glas und Nachbarbetrieb in passender Zahl
+
+[Spielcode a91e8cb6e732](https://github.com/themakina/Bloom-Prosper/commit/a91e8cb6e732404d80a335aafc683623510caf60841f8f306b82dd824a535e5f) · [Prüfstand ff35d108f413](https://github.com/themakina/Bloom-Prosper/commit/ff35d108f4138e8c9d7eba09f012541f9b29c99ab3ba9449a150b46e2445606b) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik17-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik17-Linux.txt 'Spiellogik beim Durchspielen: Der Tipp vom Wochenmarkt, die Ablehnung eines nicht laufenden Schwerpunkts, die gleiche Stufe eines Arbeitsbereichs, die Abholung eines Glases und die leere Kasse eines Nachbarbetriebs stehen in passender Zahl und passendem Fall, auch bei Heidelbeeren, Wurzeln und Knollen, Tiere, Trockenpflaumen und Gärtnerei Sonnenhang (BP-058.15, BP-094.05, BP-024.07, BP-034.04, BP-086.02).'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1395 OK-Zeilen, so viele wie die [Spiellogik beim Durchspielen mit Obstblüten, Streuobst und Baumschnitt für jede Obstart](#spiellogik-beim-durchspielen-mit-obstblüten-streuobst-und-baumschnitt-für-jede-obstart). `OK FREUNDSCHAFT`, `OK Schwerpunkte`, `OK PERSONAL Vorrang`, `OK Baumobst in der Hofküche` und `OK NACHBARHÖFE AM MARKT` prüfen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Fünf Sätze passten nicht zu jedem Namen
+
+Warennamen stehen teils in der Einzahl wie Möhre, teils in der Mehrzahl wie Heidelbeeren oder Trockenpflaumen. Schauklassen und Arbeitsbereiche heißen etwa „Wurzeln und Knollen“ oder „Tiere“, ein Nachbarbetrieb „Gärtnerei Sonnenhang“. Fünf Sätze setzten den Namen vor ein Verb in der Einzahl oder ohne Artikel.
+
+- **Tipp vom Wochenmarkt (BP-058.15).** Ab Guter Nachbarschaft sagte die Marktfrau „Tipp: Am Markt ist Heidelbeeren gerade am gefragtesten.“ Jetzt sagt sie „Tipp: Am Markt gerade am gefragtesten: Heidelbeeren.“
+- **Schwerpunkt beenden (BP-094.05).** Wer eine Klasse beenden wollte, die nicht läuft, las „Wurzeln und Knollen ist kein laufender Schwerpunkt.“ Jetzt steht dort „Für Wurzeln und Knollen läuft kein Schwerpunkt.“
+- **Gleiche Stufe im Arbeitsvorrang (BP-024.07).** Ein zweiter Klick auf die gewählte Stufe meldete „Tiere hat bereits die Stufe Normal.“ Jetzt meldet er „Der Bereich Tiere hat bereits die Stufe Normal.“, ebenso für „Jäten und Kompost“.
+- **Glas abholen (BP-034.04).** Ein Ansatz ergibt ein Glas. Die Küche meldete „Trockenpflaumen wird abgeholt.“, jetzt „Ein Glas Trockenpflaumen wird abgeholt.“ wie die Arbeit „Glas abholen“.
+- **Leere Kasse eines Nachbarbetriebs (BP-086.02).** Reicht das Geld nicht für das Saatgut, hieß der Grund „Gärtnerei Sonnenhang fehlt das Geld für das Saatgut.“ Jetzt steht er wie die übrigen Zeilen der Betriebe hinter dem Namen: „Gärtnerei Sonnenhang · kein Geld für das Saatgut.“
+
+Regeln, Preise, Buchungen und Spielstände bleiben unverändert.
+
+### So prüfen die Proben den Wortlaut
+
+Die Freundschaftsprobe macht auf je einem neuen Hof Möhre und Heidelbeeren zur gefragtesten Ware und liest beide Tipps wörtlich. Die Schwerpunktprobe verlangt den ganzen Satz für Wurzeln und Knollen, die Personalprobe die gleiche Stufe für „Jäten und Kompost“ auf Sehr hoch und für „Tiere“ auf Normal. Die Küchenprobe liest beim Abholen jedes Rezepts aus eigener Baumfrucht „Ein Glas … wird abgeholt.“, Trockenpflaumen eingeschlossen. Die Probe der Nachbarhöfe leert die Kasse der Gärtnerei, lässt sie säen und verlangt den Grund, keine Aussaat und eine Kasse von 0 €.
+
+Mit den alten Texten scheitern die Proben an fünf Stellen: „Markttipp ohne Verb“, „Beenden ohne Schwerpunkt“, „Gleiche Stufe mit dem Bereich“, „Abholung“ und „Ohne Geld kein Saatgut“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freundschaft
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --show
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --workforce
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --content
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --konkurrenz
+```
 ## Sammellandung 29 mit Möbeln im Eigenheim, Erinnerungen am Hoftor, Gamepad, Nachrichten bis ins fünfte Jahr und Geschichten nach der Haltung
 
 [Spielcode 0234539c33b8](https://github.com/themakina/Bloom-Prosper/commit/0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117) · [Prüfstand 7b0f4bcb86f7](https://github.com/themakina/Bloom-Prosper/commit/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung29-Linux.txt)
