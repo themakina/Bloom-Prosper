@@ -2680,6 +2680,16 @@ EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit ei
                 Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
                 Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
 
+# Gruß am Markttag und beim Wanderhändler (BP-058.15). 24 neue Sätze, zusammen 340 in 23 Anlässen.
+# Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets.
+LOG.update(Freundschaftkern="Marktgruss-Linux", Freundschaftspiel="Marktgruss-Linux")  # ↳ Grüße, Zählung und Fenstermessung aus einem Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 340 Sätzen in 23 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "alle Regensätze der Mühle an ebenso vielen Regentagen, Gruß am Markttag erst beim Termin, beim Wanderhändler an zwei Tagen verschieden und vor allen Themen, einfach gezählt, ein Beet in der Einzahl, "
+                "Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den Grüßen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 340 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit allen Sätzen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

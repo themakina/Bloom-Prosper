@@ -525,7 +525,7 @@ native/TalCore/FreeTrace.cs	Kern	BP-015 BP-016 BP-017 BP-140	19	–
 native/TalCore/Freight.cs	Kern	BP-064 BP-065 BP-066 BP-094 BP-115 BP-038	55	–
 native/TalCore/Freundschaft.psv	Kern	BP-058 BP-083 BP-066 BP-025	0	–
 native/TalCore/FriendGifts.cs	Kern	BP-058 BP-083 BP-066 BP-025	13	–
-native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	67	–
+native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	68	–
 native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	61	–
 native/TalCore/Fuhrmann.psv	Kern	BP-012 BP-058 BP-061 BP-064 BP-065 BP-066 BP-071 BP-083 BP-093 BP-137	0	–
 native/TalCore/Furniture.cs	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	35	–
@@ -783,7 +783,7 @@ native/TalTests/Fixtures/Schaugarten029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/FlockTests.cs	Kerntest	BP-050 BP-051 BP-053	14	–
 native/TalTests/FloristryTests.cs	Kerntest	BP-035 BP-065 BP-063 BP-115	14	–
 native/TalTests/Forward-Plus.cmd	Paketprüfung	BP-118	0	–
-native/TalTests/FriendTests.cs	Kerntest	BP-058 BP-083 BP-066	23	–
+native/TalTests/FriendTests.cs	Kerntest	BP-058 BP-083 BP-066	24	–
 native/TalTests/FrostTests.cs	Kerntest	BP-103 BP-032 BP-042 BP-066 BP-091	18	–
 native/TalTests/FurnishTests.cs	Kerntest	BP-021 BP-014 BP-065 BP-122	13	–
 native/TalTests/GardenAdviceTests.cs	Kerntest	BP-032 BP-021 BP-024 BP-080 BP-030	19	–
