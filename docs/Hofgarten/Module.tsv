@@ -394,7 +394,7 @@ native/Tal/TownCarterChecks.cs	Clienttest	BP-012 BP-083 BP-105 BP-137	7	–
 native/Tal/TownDetail.cs	Client	BP-101 BP-021 BP-065	9	–
 native/Tal/TownMapChecks.cs	Clienttest	BP-012 BP-083 BP-105 BP-137	10	–
 native/Tal/TownMemoryChecks.cs	Clienttest	BP-012 BP-083 BP-105 BP-137	7	–
-native/Tal/TownView.cs	Client	BP-012 BP-058 BP-083 BP-105 BP-138	32	–
+native/Tal/TownView.cs	Client	BP-012 BP-058 BP-083 BP-105 BP-138	33	–
 native/Tal/TradeSeedChecks.cs	Clienttest	BP-036 BP-038 BP-065	1	–
 native/Tal/TreeFinish.cs	Client	BP-034	1	–
 native/Tal/TrialView.cs	Client	BP-039	4	–
@@ -831,7 +831,7 @@ native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PollinationTests.cs	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	25	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	89	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	91	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/ProjectTests.cs	Kerntest	BP-088 BP-058 BP-066 BP-094 BP-115	26	–
