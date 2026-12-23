@@ -490,6 +490,8 @@ docs/Weitental2/Tests31/Mischkulturen-Garten-Linux.txt	Referenz	Prüfprotokoll u
 docs/Weitental2/Tests31/Mischkulturen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mischpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mitbewerber-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mitmachen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mitmachen-Sammlung33-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellantwort-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellfreigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellreserve-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -984,6 +986,10 @@ native/Tal/FarmReviewWindow.cs	Quelle	Godot-Client	Client	BP-071 BP-068 BP-066	Q
 native/Tal/FarmReviewWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FarmWindow.cs	Quelle	Godot-Client	Client	BP-056	Quelltext	–
 native/Tal/FarmWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FestChecks.cs	Quelle	Godot-Client	Clienttest	BP-088 BP-058 BP-105 BP-136	Quelltext	–
+native/Tal/FestChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FestWindow.cs	Quelle	Godot-Client	Client	BP-088 BP-058 BP-090 BP-105 BP-136	Quelltext	–
+native/Tal/FestWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FestivalDress.cs	Quelle	Godot-Client	Client	BP-088 BP-058 BP-087 BP-091	Quelltext	–
 native/Tal/FestivalDress.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FieldGuide.cs	Quelle	Godot-Client	Client	BP-138	Quelltext	–
@@ -1956,6 +1962,8 @@ native/TalCore/FarmReview.cs	Quelle	Hofsimulation	Kern	BP-071 BP-005 BP-068 BP-0
 native/TalCore/FarmRules.cs	Quelle	Hofsimulation	Kern	BP-079 BP-024 BP-042 BP-065 BP-066	Quelltext	–
 native/TalCore/FarmTakeover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-090	Quelltext	–
 native/TalCore/FenceTrace.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016	Quelltext	–
+native/TalCore/Festbeitraege.psv	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-071 BP-087 BP-090	UTF-8	–
+native/TalCore/FestivalTasks.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-071 BP-087 BP-090	Quelltext	–
 native/TalCore/FieldAdvisor.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
 native/TalCore/FieldBrush.cs	Quelle	Hofsimulation	Kern	BP-030 BP-046	Quelltext	–
 native/TalCore/Filling.cs	Quelle	Hofsimulation	Kern	BP-070 BP-073 BP-068 BP-024	Quelltext	–
@@ -2220,6 +2228,7 @@ native/TalTests/EntrantTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/ExpansionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-010	Quelltext	–
 native/TalTests/FarmFixtures.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	Quelltext	–
 native/TalTests/FarmSeasons.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/FestivalTaskTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-058 BP-090 BP-115	Quelltext	–
 native/TalTests/FillingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070 BP-073 BP-068 BP-122	Quelltext	–
 native/TalTests/FinanceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-007	Quelltext	–
 native/TalTests/FishingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-047	Quelltext	–

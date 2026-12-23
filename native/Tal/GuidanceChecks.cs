@@ -161,7 +161,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
         foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
             Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
-        string[] own=["story","events","projekt","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement","farm","karte",Main.HouseTool];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01), dazu die Betriebsübersicht und zuletzt die Landkarte (BP-012.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
+        string[] own=["story","events","projekt",FestTasks.Tool,"friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement","farm","karte",Main.HouseTool];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01), dazu die Betriebsübersicht und zuletzt die Landkarte (BP-012.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
         static string Window(string key)=>key=="bodenart"?"soil":key;  // ↳ Das Fenster der Bodenarten heißt „soil“, das gleichnamige Thema erklärt die Salzbelastung.
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
@@ -302,7 +302,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
         Must(kept==screens.Length&&same==7,"Rückweg aus der Hilfe in allen Fenstern");  // ↳ Alle Fenster und alle sieben Ziele geprüft (BP-136.03).
         Must(ego==2,"Ego-Ansicht aus der Hilfe auf beiden Höfen");  // ↳ Neustart und Schaugarten.
-        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, ",  // ↳ Nennt die geprüften Fenster.
+        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Dorfprojekt, Beim Fest mitmachen, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, ",  // ↳ Nennt die geprüften Fenster in der Folge der Liste own.
             "Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet · ",  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
             "Ego-Ansicht aus der Hilfe mit eigenem Thema");  // ↳ Der Sprung wechselt in die Ansicht, F1 erklärt sie dort.
     }  // ↳ Ende von FullHelp

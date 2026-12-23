@@ -198,6 +198,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
         Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04), auch in ein Gebiet der Landkarte (BP-012.01).
         Smokery.Tool=>"Fische räuchern",  // ↳ Gang an die Räucherkammer (BP-047.13).
+        FestTasks.Tool=>"Beim Fest mitmachen",  // ↳ Gang zum Festplatz am Jahreszeitenfest (BP-088.06).
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -254,7 +255,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "dine" or "read" or "shower" or "bathe" or "laundry" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool||Smokery.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand, Räucherkammer und Streifzug ins Umland lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02). Pausen im Eigenheim gehören dazu (BP-021.41).
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "dine" or "read" or "shower" or "bathe" or "laundry" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool||Smokery.Job(j.Tool)||FestTasks.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand, Räucherkammer, Streifzug ins Umland und das Mitmachen beim Fest (BP-088.06) lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02). Pausen im Eigenheim gehören dazu (BP-021.41).
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -659,6 +660,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
         if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).
         if(Smokery.Job(j.Tool))return DoSmoke(actor,j);  // ↳ Räuchern an der Räucherkammer (BP-047.13).
+        if(FestTasks.Job(j.Tool))return DoFest(actor,j);  // ↳ Aufgabe am Festplatz eines Jahreszeitenfests (BP-088.06).
         if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"

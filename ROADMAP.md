@@ -371,7 +371,7 @@ Zuerst Inhalt für vorhandene Systeme:
 
 1. Dorfprojekte mit Beitrag des Hofs (BP-088.05, in Entwicklung auf main), gegen die fehlenden Ziele ab dem zweiten Jahr (BP-094.08). Sieben Vorhaben über drei Jahre, siehe [Spieltipps](docs/Weitental2/SPIELTIPPS.md#dorfprojekte-unterstützen)
 2. Fischarten nach Jahreszeit, Tageszeit und Wetter (BP-047.14, in Entwicklung auf main). Fünf neue Arten mit Beißzeit, Räucherware und der Wertung Fischarten, siehe [Spieltipps](docs/Weitental2/SPIELTIPPS.md#wann-beißt-welcher-fisch)
-3. Mitmachen beim Jahreszeitenfest (BP-088.06), abgestimmt mit den wechselnden Festen (BP-088.07)
+3. Mitmachen beim Jahreszeitenfest (BP-088.06, in Entwicklung auf main). Vier Aufgaben vom Kranz für den Maibaum bis zu den Rübenlichtern, siehe [Spieltipps](docs/Weitental2/SPIELTIPPS.md#beim-fest-mitmachen). Wechselnde Aufgaben je Festform (BP-088.07) bleiben offen
 4. Reaktionen der Kundschaft auf den Preis (BP-066.13), mit dem Gedächtnis der Menschen im Tal (BP-083.05)
 5. Sammelbuch in der Hofchronik (BP-090.05), zusammen mit den Fundstücken der Landkarte (BP-012.02)
 6. Rückblick auf den Tag nach dem Aufstehen (BP-069.02)

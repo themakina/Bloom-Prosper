@@ -648,6 +648,10 @@
 088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
 088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress
 088 058 087 105|Clienttest|native/Tal|ProjectChecks
+088 058 071 087 090|Kern|native/TalCore|FestivalTasks Festbeitraege.psv
+088 058 090 115|Kerntest|native/TalTests|FestivalTaskTests
+088 058 090 105 136|Client|native/Tal|FestWindow
+088 058 105 136|Clienttest|native/Tal|FestChecks
 137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
 137|Kerntest|native/TalTests|WarningTests
 137 105|Clienttest|native/Tal|WarningChecks

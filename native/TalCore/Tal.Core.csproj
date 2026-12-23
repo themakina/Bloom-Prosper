@@ -15,6 +15,7 @@
   <ItemGroup><EmbeddedResource Include="Dorfnachrichten.psv" LogicalName="Dorfnachrichten.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Lieferechos.psv" LogicalName="Lieferechos.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Dorfprojekte.psv" LogicalName="Dorfprojekte.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Festbeitraege.psv" LogicalName="Festbeitraege.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Dorfkalender.psv" LogicalName="Dorfkalender.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Warnungen.psv" LogicalName="Warnungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Mitbewerber.psv" LogicalName="Mitbewerber.psv" /></ItemGroup>

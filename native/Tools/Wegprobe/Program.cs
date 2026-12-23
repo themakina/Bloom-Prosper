@@ -86,6 +86,7 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
             or "ego"  // ↳ Dazu die Ego-Ansicht, die mit Paket 12 der Bedienung ein eigenes Hilfethema bekam (BP-136.01).
             or "hausbau"  // ↳ Dazu der Hausbau für das Eigenheim (BP-021.25).
             or "projekt"  // ↳ Dazu das Fenster „Dorfprojekt“ (BP-088.05), das keine der beiden Referenzen kennt.
+            or "mitmachen"  // ↳ Dazu das Fenster „Beim Fest mitmachen“ (BP-088.06), das keine der beiden Referenzen kennt.
             or "smoke"))  // ↳ Zuletzt die Räucherkammer (BP-047.13), eine Anlage wie Bienenstand und Offenstall, die keine der beiden Referenzen kennt.
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.

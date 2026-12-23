@@ -186,6 +186,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowLandMap:OpenLandMap();break;  // ↳ Landkarte mit dem vorgeschlagenen Gebiet am Nebelrand wie aus dem Kartenmenü (BP-012.01).
             case Destination.ShowHouseBuild:App.Open(Main.HouseTool);break;  // ↳ Hausbau wie über „Eigenheim“ am Landhaus, ein offener Entwurf bleibt (BP-021.25).
             case Destination.ShowProject:OpenProject();break;  // ↳ Fenster „Dorfprojekt“ wie aus Hofpost, Talbote und Dorfkalender (BP-088.05).
+            case Destination.ShowFest:OpenFest();break;  // ↳ Fenster „Beim Fest mitmachen“ wie aus dem Dorfkalender (BP-088.06).
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers

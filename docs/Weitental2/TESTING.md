@@ -1,5 +1,27 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Mitmachen beim Fest
+
+[Spielcode 83ebcd10ec0c](https://github.com/themakina/Bloom-Prosper/commit/83ebcd10ec0c99932d2f2440bb3cc07b60847fd7447a709c7d9d18cafb9d4f69) · [Prüfstand bd470d66575d](https://github.com/themakina/Bloom-Prosper/commit/bd470d66575d1d70d39f048e468902538d478438f01c1605443937af3d83a147) · [Vollständiger Prüflauf unter Linux](Tests31/Mitmachen-Sammlung33-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Mitmachen-Sammlung33-Linux.txt 'Mitmachen beim Jahreszeitenfest (BP-088.06) auf PR 266 nach der Sammellandung 33: vier Festaufgaben aus Festbeitraege.psv, Gang zum Festplatz mit Ware aus dem Hoflager, Freundschaft ohne Geld, Festbuch in der Hofchronik, Fenster „Beim Fest mitmachen“ mit Einstiegen aus Hofpost, Dorfkalender, Hofsuche, Möglichkeiten und F1, Festaufgabe in der Hofpost hinter dem Programmpunkt des Dorfkalenders. Nur Linux ohne Bildausgabe, Windows und persönliche Abnahme stehen aus.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-088.06 aus [PR 266](https://github.com/themakina/Bloom-Prosper/pull/266) auf der [Sammellandung 33](#sammellandung-33-mit-dorfkalender-mitbewerbern-der-dorfschau-wechselnden-warnungen-sanierung-dachformen-und-fensteroptik-15-und-16). Er hat 1480 OK-Zeilen, 3 mehr als der Lauf der Sammellandung 33 ohne die 54 Zeilen seiner Gartenprobe (`--tal-regen`): `OK MITMACHEN BEIM FEST`, `OK MITMACHEN IM PREISSCHUTZ` und `OK MITMACHEN IM FENSTER`. Seit der Sammellandung nennt die Hofpost am Vorabend die Aufgabe hinter dem Programmpunkt des Dorfkalenders (BP-088.08), das prüft die Kernprobe des Dorflebens am Ende der Meldung. Der erste [Lauf vor der Sammellandung 33](https://github.com/themakina/Bloom-Prosper/blob/2021ea60dd29d240edc9c4e929b9f3b10fd3b14d7f4bed5bd944680ab4683a73/docs/Weitental2/Tests31/Mitmachen-Linux.txt) auf dem [Spielcode 3d80c2593a70](https://github.com/themakina/Bloom-Prosper/commit/3d80c2593a709f0587172508c0acf75f08322bbaccd8555ff726ca9bf758b733) hatte 1463 OK-Zeilen.
+
+### Mitmachen am Jahreszeitenfest
+
+Neu in BP-088.06: An jedem Jahreszeitenfest ruft ein Haushalt eine Aufgabe aus [Festbeitraege.psv](../../native/TalCore/Festbeitraege.psv) aus. Die Hofperson geht zum Festplatz vor dem Fachmarkt, erst dort verlässt die Ware das Hoflager. Es gibt Freundschaft für alle vier Haushalte, einen Eintrag im Festbuch der Hofchronik und kein Geld. Bedienung siehe [Beim Fest mitmachen](SPIELTIPPS.md#beim-fest-mitmachen).
+
+- **Kern.** Die [Kernprobe](../../native/TalTests/FestivalTaskTests.cs) (`--mitmachen`) prüft die vier Aufgaben der Tabelle, den Probenhof ohne Dorfplatz, die Hofpost am Vorabend, Sperren vor Beginn, ohne Ware, am Rand mit Weg und nach dem Ende, die Wahl der besten Güte, Speichern und Laden mitten im Gang, den Kranz mit 25 und 10 Punkten ohne Geld, das Kürbiswiegen mit Gewicht und Platz und acht abgewiesene Festbücher. Ein zweites Mitmachen am selben Fest scheitert auch nach dem Laden.
+- **Preisschutz.** `OK MITMACHEN IM PREISSCHUTZ` ([PriceGuard](../../native/TalTests/PriceGuard.cs), `--preisschutz`) prüft fünf Vorschauen ohne Wirkung, den Gang zum Festplatz nach dem Laden, vor der Ankunft keine Buchung, am Festplatz genau die verlangten Stück aus dem Hoflager ohne Geld und drei ungültige Gänge ohne Buchung.
+- **Spiel.** Die [Clientprobe](../../native/Tal/FestChecks.cs) (`--tal-check --tal-mitmachen`) misst die Zeilen aller vier Aufgaben mit der längsten Gabe und prüft die Hofpost am Vorabend, den Sperrgrund vor dem Fest, das leere Festbuch, **Zeigen**, F1 und den Weg zur Freundschaft. Am Festtag folgen die Sperre bis 14 Uhr und ohne Ware, dann der Kranz mit drei Stück für 25 Punkte Freundschaft ohne Geld, **Mitgemacht** und das Festbuch. Dorfkalender, Hofsuche und **Mehr → Möglichkeiten** führen ins Fenster, keine Bedienfläche überlagert eine andere.
+- **Regel „Zeichen verdeckt“.** Auf einer lokalen Kopie mit dem Spielcode von [PR 308](https://github.com/themakina/Bloom-Prosper/pull/308) blieben `--tal-mitmachen` und `--tal-dorfprojekt` ohne Befund. Diese Gegenprobe lief außerhalb des Protokolls.
+- **Gegenproben.** Auf demselben Stand scheiterte jede Probe an ihrer Stelle: ohne die Sperre für ein zweites Mitmachen `--mitmachen` an „zweites Mitmachen“, ohne die Prüfung von Weg und Arbeit gegen das Festende an „Weg über das Ende“, ohne die Prüfung des Festbuchs beim Laden an „Manipulation angenommen · Tag ohne Fest“, mit der schlechtesten Güte zuerst an „Wahl“. Ohne das Verkleinern der Charge wies `--preisschutz` den Spielstand mit „Chargenanzahl“ ab. Ohne den Sperrgrund an **Mitmachen** scheiterte `--tal-mitmachen` am Vorabend, ohne das eigene Hilfethema an „Hilfe zum Mitmachen“.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ob die Aufgaben beim Spielen Freude machen, bleibt persönlich zu spielen: Kranz, Obst, Kürbis und Rübenlichter je einmal und ein Fest auslassen.
+
 ## Hilfe zu Versicherung und Hofübergabe in der Hofkasse
 
 [Spielcode 276533ba3fcf](https://github.com/themakina/Bloom-Prosper/commit/276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46) · [Prüfstand 589e8e712d4d](https://github.com/themakina/Bloom-Prosper/commit/589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Kassenhilfe-Linux.txt)
