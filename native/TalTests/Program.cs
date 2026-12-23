@@ -135,6 +135,7 @@ if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurs
 if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft nur das Weltmarkt-Modul: Lesung aus Eurostat-Daten, Schalter, Grundstimmung je Warengruppe und Spielstand (BP-066.12).
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
+if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
@@ -203,6 +204,7 @@ MarketTests.Run();  // ↳ Prüft die Börse im Tal nach den Wetterketten, weil 
 WorldMarketTests.Run();  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, weil es nur deren Nachtschritt um eine Grundstimmung ergänzt.
 RivalTests.Run();  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, deren Lauf sie voraussetzen.
 RivalFirmTests.Run();  // ↳ Prüft die Betriebsbücher der Nachbarhöfe direkt nach ihrer Kernregel am Markt (BP-086.03).
+RivalHomeTests.Run();  // ↳ Prüft das Hoftor der Nachbarhöfe direkt nach ihren Betriebsbüchern (BP-086.03).
 FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Dorf (BP-058).
 RainShadowTests.Run();  // ↳ Prüft den Regenschatten nach der Bodentemperatur, beide verteilen Wetter des Hofklimas auf Beete.
 HoseTests.Run();  // ↳ Prüft den Schlauchwagen nach dem Regenschatten, beide betreffen das Wasser an den Beeten.

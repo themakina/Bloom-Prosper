@@ -9,6 +9,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
     // aller Zeilen für jede Ware der drei Sortimente, das Anhalten und Zulassen im Fenster, die Rückwege zur Börse und zum
     // Talboten, die Hofsuche, ein bestehender Hof ohne Börse und die Regeln für Bedienelemente. Ansehen ändert nichts.
     // BP-086.03: Reaktion oder Kredit, Betriebszahlen und dein Marktanteil kommen aus dem Kern und passen in jeder Form.
+    // Nach einem Einkauf am Hoftor nennen Haushalte, Haushaltsbuch mit Wochenvergleich und das Hofbuch „Kundschaft“ die
+    // Nachbarhöfe, jede Zeile ungekürzt.
     IEnumerable<int> RivalChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Nachbarhöfe am Markt";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.NewFarm(263));Open("rivals");yield return 0;yield return 0;  // ↳ Ein neuer Hof beginnt mit Börse und Nachbarhöfen.
@@ -70,6 +72,29 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen verändert nichts.
 
+        // Hoftor (BP-086.03): Haushalte, Haushaltsbuch und Hofbuch zeigen die Ausgaben bei Nachbarhöfen.
+        int more=0;  // ↳ Weitere Nächte bis zu einem Einkauf am Hoftor in den letzten sieben Tagen.
+        while(more<20&&!V.Buyers.Any(b=>V.BudgetWeek(b.Id).Rival>0)){Must(Act(V.Finish()),"Tagesabschluss bis zum Hoftor");more++;yield return 0;}  // ↳ Wie im Spiel, ohne eigenen Zug.
+        var gate=V.Buyers.FirstOrDefault(b=>V.BudgetWeek(b.Id).Rival>0);  // ↳ Ein Haushalt mit Einkauf am Hoftor.
+        Must(gate!=null&&V.S.Flow is {Neighbour:>0},"Einkauf am Hoftor in den letzten sieben Tagen");  // ↳ Ausgangsstand.
+        untouched=ValleyStore.Encode(V);  // ↳ Stand vor dem Ansehen.
+        Open("freight");yield return 0;Hit("Haushalte");yield return 0;yield return 0;  // ↳ Haushalte mit der Zeile „Dorf gesamt“.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Die Zeile mit den Stück bei Nachbarhöfen bleibt ungekürzt.
+        Hit("Haushaltsbuch");yield return 0;Hit("Haushaltsbuch "+gate!.Id);yield return 0;yield return 0;  // ↳ Tagesliste des Haushalts.
+        Must(Ui.BudgetView is {Open:true} book&&book.Household==gate.Id,"Haushaltsbuch von "+gate.Name);  // ↳ Seite offen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Sechs Spalten mit „Nachbarhöfe“.
+        Hit("Wochenvergleich");yield return 0;yield return 0;  // ↳ Beide Wochen.
+        Must(Ui.ShownBudget==V.CompareBudget(gate.Id)&&Ui.ShownBudget is {Current.Rival:>0},"Wochenvergleich mit Ausgaben bei Nachbarhöfen");  // ↳ Zeile „Bei Nachbarhöfen“.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Engere Zeilen ohne Überlagerung.
+        Hit("Tagesliste");yield return 0;  // ↳ Zurück zur Tagesliste.
+        Ui.OpenQuestions("customers");yield return 0;yield return 0;  // ↳ Hofbuch „Kundschaft“.
+        var asked=V.AskFarm("customers");  // ↳ Antwort des Kerns.
+        Must(Ui.ShownQuestion?.Key=="customers"&&Ui.ShownQuestion.Value==asked.Value&&asked.Value.EndsWith(" Nachbarhöfe",StringComparison.Ordinal)&&  // ↳ Kurzer Stand wie im Kern.
+            asked.Answer.Contains(" bei Nachbarhöfen aus",StringComparison.Ordinal),"Kundschaft nennt die Nachbarhöfe · "+asked.Value);  // ↳ Antwort mit drei Einkaufswegen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Antwort, Rat und Grund passen.
+        Open("");yield return 0;  // ↳ Schließt das Hofbuch.
+        Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen des Hoftors ändert den Hof nicht");  // ↳ Lesen verändert nichts.
+
         // Anhalten und Zulassen im Fenster. Felder, Lager und Kassen bleiben.
         Open("rivals");yield return 0;yield return 0;  // ↳ Wieder die Nachbarhöfe.
         var fields=V.Neighbours.Select(V.RivalField).ToArray();int sales=V.Neighbours.Sum(f=>f.Deliveries);  // ↳ Stand vor dem Anhalten.
@@ -102,6 +127,6 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK NACHBARHÖFE FENSTER · Gründungstag mit Hinweis auf den ersten Morgen · nach {nights} Nächten {sales} Verkäufe, drei Karten mit Kasse, Ausrichtung, Feld und {effects} {(effects==1?"Preiswirkung":"Preiswirkungen")} aus dem Kern, Reaktion oder Kredit, Betriebszahlen und dein Marktanteil · "+  // ↳ Meldet das Ergebnis.
-            $"{lines} Zeilen für alle Waren der drei Sortimente passen · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"{lines} Zeilen für alle Waren der drei Sortimente passen · nach {more} weiteren Nächten Einkauf am Hoftor in Haushalten, Haushaltsbuch, Wochenvergleich und Kundschaft · Verweis aus der Börse, Anhalten und Zulassen im Fenster, Rückwege und Hofsuche über „Konkurrenz“ · bestehender Hof ohne Schalter · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von RivalChecks
 }  // ↳ Ende von Main

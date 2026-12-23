@@ -22,14 +22,14 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
 
     // Stand eines Hofs am Abend, damit der nächste Morgen jede Buchung einzeln nachrechnen kann.
     sealed record Evening(int Fields,int Helpers,int Closed,int Owner,int Changed,decimal Loan,decimal Earned,decimal Spent,long Units,decimal Lease,  // ↳ Felder, Personal, Aufgabe, letzter Umbau, Kredit und Summen.
-        decimal Wages,decimal Storage,decimal Interest,decimal Setup,decimal Borrowed,decimal Repaid,decimal Equity,FarmPlan? Plan,FarmOffer? Answer);  // ↳ Kostenarten, Feld und Lager.
-    static Evening Note(NeighbourFarm f){var x=Firm(f);return new(x.Fields,x.Helpers,x.Closed,x.Owner,x.Changed,x.Loan,f.Earned,f.Spent,f.Units,x.Lease,x.Wages,x.Storage,x.Interest,x.Setup,x.Borrowed,x.Repaid,x.Equity,f.Plan,f.Answer);}  // ↳ Unveränderliche Kopie.
+        decimal Wages,decimal Storage,decimal Interest,decimal Setup,decimal Borrowed,decimal Repaid,decimal Equity,FarmPlan? Plan,FarmOffer? Answer,long GateUnits,decimal GateIncome);  // ↳ Kostenarten, Feld, Lager und Hoftor.
+    static Evening Note(NeighbourFarm f){var x=Firm(f);return new(x.Fields,x.Helpers,x.Closed,x.Owner,x.Changed,x.Loan,f.Earned,f.Spent,f.Units,x.Lease,x.Wages,x.Storage,x.Interest,x.Setup,x.Borrowed,x.Repaid,x.Equity,f.Plan,f.Answer,x.GateUnits,x.GateIncome);}  // ↳ Unveränderliche Kopie.
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
         rejected=0;  // ↳ Zählt nur diesen Lauf.
         Founding();  // ↳ Anlage und Höfe ohne Börse.
-        var (mornings,grown,shrunk,lots)=Ledger();  // ↳ Bilanz je Hof und Morgen.
+        var (mornings,grown,shrunk,lots,gate)=Ledger();  // ↳ Bilanz je Hof und Morgen.
         decimal loan=Credit();  // ↳ Kredit, Abverkauf und Tilgung.
         int owner=Failure();  // ↳ Aufgabe und Nachfolge.
         string reaction=Reaction();  // ↳ Preiskampf, Ausweichen und knappe Ware.
@@ -38,7 +38,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         Legacy();  // ↳ Ältere Spielstände und angehaltene Höfe.
         Broken();  // ↳ Beschädigte Betriebsbücher.
         Console.WriteLine($"OK BETRIEBSBUCH · Betriebsbuch am ersten Morgen mit Börse, ohne Börse keines · Bilanz an {mornings} Hofmorgen in 2 Welten je 168 Tage: Pacht, Löhne, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit und Tilgung nachgerechnet, Kassen nie negativ, Hofkasse, Wetter und Zufallsfolge wie ohne Nachbarhöfe · "+  // ↳ Ergebniszeile. Eigener Name, denn „OK NACHBARBETRIEBE“ trägt schon die Probe der Nachbarbetriebe in Bloom World.
-            $"{grown} Felder gepachtet und {shrunk} zurückgegeben, nur montags nach vier Wochen, {lots} Partien über fünf Stück · Kredit {Euro.Show(loan)} bei leerer Kasse, Abverkauf und Tilgung über der Rücklage · Aufgabe ohne Kosten und Nachfolge nach 14 Tagen als Eigentümer {owner} · "+  // ↳ Wachstum, Kredit und Nachfolge.
+            $"{grown} Felder gepachtet und {shrunk} zurückgegeben, nur montags nach vier Wochen, {lots} Partien über fünf Stück, {gate} Stück am Hoftor nur am Erntetag und höchstens die Hälfte der Ernte · Kredit {Euro.Show(loan)} bei leerer Kasse, Abverkauf und Tilgung über der Rücklage · Aufgabe ohne Kosten und Nachfolge nach 14 Tagen als Eigentümer {owner} · "+  // ↳ Wachstum, Kredit und Nachfolge.
             $"{reaction} · Ernteausfall {missing} Stück bei Knappheit · {shares} · ältere Spielstände beginnen ihr Betriebsbuch am nächsten Morgen, angehaltene Höfe zahlen nichts · {rejected} beschädigte Betriebsbücher abgelehnt");  // ↳ Reaktion, Anteile und Ladeprüfung.
     }  // ↳ Ende von Run
 
@@ -66,9 +66,9 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
     }  // ↳ Ende von Founding
 
     // Bilanz je Hof und Morgen über zwei Welten und 168 Tage mit einem Zwilling ohne Nachbarhöfe.
-    static (int Mornings,int Grown,int Shrunk,int Lots) Ledger()  // ↳ Jede Buchung einzeln.
+    static (int Mornings,int Grown,int Shrunk,int Lots,int Gate) Ledger()  // ↳ Jede Buchung einzeln.
     {  // ↳ Beginn von Ledger
-        int mornings=0,grown=0,shrunk=0,lots=0;  // ↳ Zähler über beide Welten.
+        int mornings=0,grown=0,shrunk=0,lots=0,gate=0;  // ↳ Zähler über beide Welten.
         foreach(uint seed in new uint[]{263,9331}){  // ↳ Zwei Welten.
             var v=Valley.NewFarm(seed);var calm=FarmFixtures.Reload(v);Check(calm.SetRivals(false).Ok,"Zwilling ohne Nachbarhöfe");  // ↳ Zwei gleiche Höfe.
             Night(v,"Erster Morgen");Night(calm,"Erster Morgen des Zwillings");  // ↳ Anlage der Betriebsbücher.
@@ -84,9 +84,17 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     decimal seeds=f.Plan is {} sown&&sown.Sown==today?Valley.SeedCost(sown.Crop,sown.Units):0;  // ↳ Saatgut der heutigen Aussaat.
                     var sale=f.LastDay==today?f.Book!.Sales[0]:null;  // ↳ Heute bezahlte Partie.
                     Check(f.Spent-e.Spent==seeds&&f.Earned-e.Earned==(sale?.Paid??0)&&f.Units-e.Units==(sale?.Units??0),who+" · Saatgut und Erlös genau einmal");  // ↳ Keine zweite Buchung.
+                    var door=x.Gate?.Where(g=>g.Day==today).ToArray()??[];int sold=door.Sum(g=>g.Units);  // ↳ Heute am Hoftor verkauft.
+                    Check(x.GateUnits-e.GateUnits==sold&&x.GateIncome-e.GateIncome==door.Sum(g=>g.Paid),who+" · Hoftor genau einmal gebucht");  // ↳ Summen und Liste gleich.
+                    if(sold>0){  // ↳ Verkauf an Haushalte.
+                        Check(e.Answer is not {Left:>0}&&e.Plan is {} harvest&&harvest.Due==today&&door.All(g=>g.K==harvest.Crop&&g.Units is >=1 and <=RivalFirm.GateMax)&&  // ↳ Frische Ernte aus dem Feld.
+                            sold<=harvest.Units/2&&door.Select(g=>g.Household).Distinct().Count()==door.Length,who+" · Hoftor nur am Erntetag, höchstens die Hälfte und zwei Stück je Haushalt");  // ↳ Grenzen des Hoftors.
+                        Check(v.Notices.Any(n=>n.Day==today&&n.Text.Contains("vorher am Hoftor",StringComparison.Ordinal)),who+" · Hofpost nennt den Verkauf am Hoftor");  // ↳ Sichtbar.
+                        gate+=sold;  // ↳ Für die Ergebniszeile.
+                    }  // ↳ Ende des Hoftors
                     if(sale!=null){  // ↳ Herkunft der gelieferten Ware.
                         var from=e.Answer is {Left:>0} lot?(lot.Crop,lot.Units):e.Plan is {} field?(field.Crop,field.Units):("",0);  // ↳ Lager oder Feld vom Vorabend.
-                        Check(sale.Crop==from.Item1&&sale.Units>=1&&sale.Units<=from.Item2,who+" · Lieferung nur aus Feld oder Lager, nie mehr als gesät");  // ↳ Keine Ware aus dem Nichts.
+                        Check(sale.Crop==from.Item1&&sale.Units>=1&&sale.Units+sold<=from.Item2,who+" · Lieferung und Hoftor nur aus Feld oder Lager, nie mehr als gesät");  // ↳ Keine Ware aus dem Nichts.
                         if(sale.Units>5)lots++;  // ↳ Partie von mehreren Feldern.
                     }  // ↳ Ende der Lieferung
                     if(f.Plan is {} plan&&plan.Sown==today)Check(plan.Units>=3*x.Fields&&plan.Units<=5*x.Fields,who+" · drei bis fünf Stück je Feld");  // ↳ Partie nach heutigen Feldern.
@@ -115,8 +123,8 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
             }  // ↳ Ende der Nächte
             Check(v.Neighbours.All(f=>Firm(f).Years.Count>=3),$"Welt {seed} · Jahresstände");  // ↳ Anlage und zwei Jahreswechsel.
         }  // ↳ Ende der Welten
-        Check(grown>=1&&lots>=1&&shrunk>=1,"Mindestens ein Hof pachtet ein weiteres Feld, liefert größere Partien und gibt ein Feld zurück");  // ↳ Wachsen und Schrumpfen finden statt.
-        return (mornings,grown,shrunk,lots);  // ↳ Für die Ergebniszeile.
+        Check(grown>=1&&lots>=1&&shrunk>=1&&gate>=1,"Mindestens ein Hof pachtet ein weiteres Feld, liefert größere Partien, gibt ein Feld zurück und verkauft am Hoftor");  // ↳ Wachsen, Schrumpfen und Hoftor finden statt.
+        return (mornings,grown,shrunk,lots,gate);  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Ledger
 
     // Bei leerer Kasse leiht der Hof in 50-€-Schritten, verkauft unter Schulden zum Marktwert und tilgt montags.
@@ -267,8 +275,9 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         Check(v.SetDryRule(3).Ok,"Strenge Trockenregel");v.S.Dry!.Shortage=DryLedger.MaxShortage;  // ↳ Fast die Hälfte der Ware fehlt im Tal.
         Night(v,"Erntemorgen bei Knappheit");Night(twin,"Erntemorgen ohne Knappheit");  // ↳ Beide ernten.
         int lost=v.RivalShortfall(farm,plan.Crop,plan.Units);  // ↳ Erwarteter Ausfall nach der Knappheit dieses Morgens.
-        int units=farm.LastDay==v.F.Day?farm.Book!.Sales[0].Units:farm.Answer!.Units;  // ↳ Geliefert oder gelagert.
-        int full=twinFarm.LastDay==twin.F.Day?twinFarm.Book!.Sales[0].Units:twinFarm.Answer!.Units;  // ↳ Zwilling.
+        int Door(NeighbourFarm f,int day)=>f.Firm?.Gate?.Where(g=>g.Day==day).Sum(g=>g.Units)??0;  // ↳ Heute am Hoftor verkauft.
+        int units=(farm.LastDay==v.F.Day?farm.Book!.Sales[0].Units:farm.Answer!.Units)+Door(farm,v.F.Day);  // ↳ Geliefert oder gelagert und am Hoftor verkauft.
+        int full=(twinFarm.LastDay==twin.F.Day?twinFarm.Book!.Sales[0].Units:twinFarm.Answer!.Units)+Door(twinFarm,twin.F.Day);  // ↳ Zwilling.
         Check(lost>=1&&units==plan.Units-lost&&full==plan.Units,$"Ernteausfall {lost} von {plan.Units} Stück");  // ↳ Nur die geerntete Menge kommt an den Markt.
         Check(v.Notices.Any(n=>n.Day==v.F.Day&&n.Text.Contains("Wegen der Witterung fehl",StringComparison.Ordinal)),"Hofpost nennt den Ausfall");  // ↳ Sichtbar.
         Reload(v);  // ↳ Speichern und Laden mit kleinerer Partie.
@@ -284,11 +293,12 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         while(v.F.Day<58){  // ↳ Bis nach dem ersten Jahreswechsel.
             Night(v,"Nacht für Anteile");  // ↳ Weiter.
             foreach(var f in v.Neighbours)if(f.LastDay==v.F.Day)delivered.Add((f.Id,v.F.Day,f.Book!.Sales[0].Units));  // ↳ Heutige Lieferung.
+            foreach(var f in v.Neighbours)foreach(var g in f.Firm?.Gate??[])if(g.Day==v.F.Day)delivered.Add((f.Id,v.F.Day,g.Units));  // ↳ Heute am Hoftor verkauft.
         }  // ↳ Ende der Nächte
         var share=v.RivalShares()??throw new InvalidOperationException("Nachbarbetriebe · keine Anteile nach acht Wochen");  // ↳ Zeitraum vorhanden.
         var weeks=Firm(v.Neighbours[0]).Weeks;  // ↳ Stände des ersten Hofs.
         Check(weeks.Count==RivalFirm.WeekMarks&&weeks.All(m=>Valley.Weekday(m.Day)==0)&&share.From==weeks[0].Day&&share.To==weeks[^1].Day&&share.To-share.From==28,"Vier volle Wochen von Montag zu Montag");  // ↳ Zeitraum.
-        foreach(var f in v.Neighbours)Check(share.Farms[f.Id]==delivered.Where(d=>d.Farm==f.Id&&d.Day>=share.From&&d.Day<share.To).Sum(d=>(long)d.Units),$"{Valley.EstateName(f.Id)} · Anteil aus den Lieferungen im Zeitraum");  // ↳ Unabhängig gezählt.
+        foreach(var f in v.Neighbours)Check(share.Farms[f.Id]==delivered.Where(d=>d.Farm==f.Id&&d.Day>=share.From&&d.Day<share.To).Sum(d=>(long)d.Units),$"{Valley.EstateName(f.Id)} · Anteil aus Lieferungen und Hoftor im Zeitraum");  // ↳ Unabhängig gezählt.
         Check(share.Player==0&&share.Percents().Sum()==(share.Total>0?100:0),"Ohne deine Verkäufe gehört der Markt den Nachbarhöfen");  // ↳ Prozente.
         v.F.Reports.First(r=>r.Day>=share.From&&r.Day<share.To).Log.Sales["carrot"]=10;  // ↳ Als hättest du zehn Möhren verkauft.
         var mine=v.RivalShares()!;Check(mine.Player==10&&mine.Percents().Sum()==100&&mine.Percents()[0]>0,"Deine Verkäufe zählen im selben Zeitraum");  // ↳ Dein Anteil.
@@ -305,18 +315,30 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         return $"Anteile über vier Wochen von Montag zu Montag aus den Lieferungen, Beispiel {p[0]} % / {p[1]} % / {p[2]} % / {p[3]} %, Jahresstand am Jahreswechsel";  // ↳ Dein Hof zuerst.
     }  // ↳ Ende von Shares
 
+    // Ein Spielstand vor BP-086.03: kein Betriebsbuch und darum auch kein Einkauf am Hoftor. Ausgaben am Hoftor gelten als
+    // Einkauf im Fachmarkt, Ware vom Hoftor als gegessen oder verdorben und heute gekaufte Stück nicht als Tagesbedarf.
+    static void Unwind(Valley v){  // ↳ Hält Haushaltsbuch, Warenbuch und Vorrat in sich stimmig.
+        var l=v.Ledger;  // ↳ Warenbuch der Haushalte.
+        foreach(var g in v.Neighbours.SelectMany(f=>f.Firm?.Gate??[]).Where(g=>g.Day==v.F.Day))l.Bought[g.Household-2]-=g.Units;  // ↳ Heutige Käufe am Hoftor.
+        foreach(var f in v.Neighbours)f.Firm=null;  // ↳ Ohne Betriebsbuch.
+        int kept=l.Food.Where(g=>g.From>0).Sum(g=>g.N),gone=l.Neighbour-kept,eaten=Math.Min(l.Used,gone);  // ↳ Verbleib der Stück vom Hoftor.
+        l.Food.RemoveAll(g=>g.From>0);l.Used-=eaten;l.Discarded-=gone-eaten;l.Neighbour=0;  // ↳ Gleichung des Warenbuchs bleibt erhalten.
+        var book=v.S.Budgets?.Entries??[];  // ↳ Haushaltsbuch der letzten 14 Tage.
+        for(int i=0;i<book.Count;i++)if(book[i].Rival>0)book[i]=book[i] with{Shop=book[i].Shop+book[i].Rival,Rival=0};  // ↳ Gleiche Ausgaben, gleicher Abendstand.
+    }  // ↳ Ende von Unwind
+
     // Ältere Spielstände ohne Betriebsbuch und angehaltene Höfe.
     static void Legacy()  // ↳ Laden und Anhalten.
     {  // ↳ Beginn von Legacy
         var v=Valley.NewFarm(182971);for(int day=0;day<12;day++)Night(v,"Nacht vor dem Altstand");  // ↳ Höfe mit Lieferungen.
-        foreach(var f in v.Neighbours)f.Firm=null;  // ↳ So sah ein Spielstand vor BP-086.03 aus.
+        Unwind(v);  // ↳ So sah ein Spielstand vor BP-086.03 aus.
         v=Reload(v);Check(v.Neighbours.All(f=>f.Firm==null),"Altstand ohne Betriebsbuch geladen");  // ↳ Gültig ohne Betriebsbuch.
         var before=v.Neighbours.Select(f=>(f.Units,f.Earned,f.Spent,Cash:Valley.RivalCash(f))).ToArray();  // ↳ Stand am Abend.
         Night(v,"Erster Morgen mit Betriebsbuch");  // ↳ Anlage.
         foreach(var f in v.Neighbours){  // ↳ Jeder Hof.
             var x=Firm(f);var b=before[f.Id];  // ↳ Betriebsbuch und Abend.
             Check(x.Since==v.F.Day&&x.Weeks[0]==new RivalMark(v.F.Day,b.Units,b.Earned,b.Spent,0)&&x.Costs==0,"Anlage übernimmt Lieferungen, Erlös und Saatgut");  // ↳ Bisheriger Stand.
-            Check(Valley.RivalCash(f)==b.Cash+(f.Earned-b.Earned)-(f.Spent-b.Spent),"Kasse läuft ohne Sprung weiter");  // ↳ Keine Kosten am Anlagetag.
+            Check(Valley.RivalCash(f)==b.Cash+(f.Earned-b.Earned)-(f.Spent-b.Spent)+x.GateIncome,"Kasse läuft ohne Sprung weiter");  // ↳ Keine Kosten am Anlagetag, ein Hoftor am Anlagetag zählt mit.
         }  // ↳ Ende der Höfe
         Check(v.SetRivals(false).Ok,"Anhalten");var costs=v.Neighbours.Select(f=>Firm(f).Costs).ToArray();var marks=Firm(v.Neighbours[0]).Weeks.Count;  // ↳ Stand beim Anhalten.
         for(int day=0;day<9;day++)Night(v,"Nacht angehalten");  // ↳ Mehr als eine Woche.
@@ -348,7 +370,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         Try(()=>planFirm.Closed=v.F.Day,()=>planFirm.Closed=0,"aufgegebener Hof mit Feld");  // ↳ Aufgabe räumt das Feld.
         int since=x.Since;Try(()=>x.Since=v.F.Day+1,()=>x.Since=since,"Anlage in der Zukunft");  // ↳ Kein künftiger Tag.
         var mark=x.Weeks[^1];  // ↳ Jüngster Wochenstand.
-        Try(()=>x.Weeks[^1]=mark with{Earned=f.Earned+1},()=>x.Weeks[^1]=mark,"Stand über dem heutigen Erlös");  // ↳ Stände liegen nie über dem Betrieb.
+        Try(()=>x.Weeks[^1]=mark with{Earned=f.Earned+x.GateIncome+1},()=>x.Weeks[^1]=mark,"Stand über dem heutigen Erlös");  // ↳ Stände liegen nie über dem Betrieb mit Hoftor.
         Try(()=>x.Weeks.Insert(0,mark),()=>x.Weeks.RemoveAt(0),"Stände in falscher Reihenfolge");  // ↳ Aufsteigende Tage.
         Try(()=>x.Weeks.Add(mark with{Day=v.F.Day}),()=>x.Weeks.RemoveAt(x.Weeks.Count-1),"Stichtag nur bei einem Hof");  // ↳ Gleiche Stichtage aller Höfe.
         Try(()=>f.Firm=null,()=>f.Firm=x,"Betriebsbuch nur bei zwei Höfen");  // ↳ Alle oder keiner.

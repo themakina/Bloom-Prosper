@@ -30,7 +30,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Nachbarhöfe am M
     internal static string RivalIntro(bool rule)=>rule?  // ↳ Kernregel mit Börse oder Bloom World.
         "Drei Höfe säen nach Jahreszeit, Marktpreis und deinen Verkäufen.":  // ↳ Kernregel mit Reaktion auf deine Verkäufe (BP-086.03).
         "Im Modus Täglich automatisch führt Bloom World die drei Höfe am Regionalmarkt.";  // ↳ Tagesentscheid unter Bloom World.
-    internal const string RivalNote="Lieferungen senken den Marktpreis ihrer Ware wie eigene Verkäufe. Anteile zählen verkaufte Feldfrüchte der letzten vier Wochen.";  // ↳ Erklärt Preiswirkung und Anteile unter den Karten, höchstens drei Zeilen.
+    internal const string RivalNote="Lieferungen senken den Marktpreis ihrer Ware wie eigene Verkäufe. Anteile zählen Verkäufe am Markt und am Hoftor der letzten vier Wochen.";  // ↳ Erklärt Preiswirkung und Anteile mit dem Hoftor (BP-086.03) unter den Karten, höchstens drei Zeilen.
 
     void RivalBoard(){  // ↳ Zeichnet das Seitenfenster.
         bool cards=V.Neighbours.Count>0&&V.NeighboursAct;  // ↳ Karten nur mit wirtschaftenden Betrieben.

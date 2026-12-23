@@ -19,6 +19,8 @@ public sealed class Logistics  // ↳ Definiert die Klasse Logistics
     public Freight? Trip;  // ↳ Legt Trip vom Typ Freight? an
     public List<Grocery> Food=[];  // ↳ Initialisiert Food mit []
     public int Purchases,Used,Discarded,Forwarded;  // ↳ Legt Purchases, Used, Discarded, Forwarded vom Typ int an
+    // BP-086.03: Stück, die die Haushalte seit Beginn am Hoftor der Nachbarhöfe kauften. Fehlt bis zum ersten Kauf dort.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Neighbour;  // ↳ Zugang neben Purchases, gegessen und verdorben wie Ware deines Hofs.
     public int[] Bought=new int[4];  // ↳ Initialisiert Bought mit new int[4]
     public decimal Paid,Energy,SelfUsed,Turnover;  // ↳ Legt Paid, Energy, SelfUsed, Turnover vom Typ decimal an
     public int Sales,Transfers,Lost;  // ↳ Legt Sales, Transfers, Lost vom Typ int an

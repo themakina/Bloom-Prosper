@@ -163,7 +163,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal total=Math.Min(units*500m,Game.Value(crop,1,units));  // ↳ Das echte regionale Mengenangebot in Standardgüte.
         decimal average=decimal.Floor(total*100/units)/100;  // ↳ Untergrenze in Cent, die die ganze Partie mindestens erzielen muss.
         decimal close=farm.Plan?.Opening??rest!.Before;  // ↳ Nur die zum Anbau bekannte öffentliche Notierung verwenden.
-        decimal factor=farm.Firm is {Stance:RivalStance.Fight} fight&&fight.Target==crop?.88m:farm.Id switch{0=>.92m,1=>1.06m,_=>.98m};  // ↳ Mengenbetrieb, Premiumanspruch oder knapp unter dem Vergleichskurs, im Preiskampf gegen deine Ware 12 % darunter (BP-086.03).
+        decimal factor=RivalFactor(farm,crop);  // ↳ Derselbe Faktor wie am Hoftor: Mengenbetrieb, Premiumanspruch oder knapp unter dem Vergleichskurs, im Preiskampf gegen deine Ware 12 % darunter (BP-086.03).
         decimal prior=rest?.Ask??Math.Clamp(Euro.Round(close*factor),.01m,500m);  // ↳ Ziel aus eigenem Verlauf, beim ersten Versuch aus dem Anbaukurs.
         decimal target=Math.Min(500m,average*factor);  // ↳ Ein sinkender Marktwert bremst den Preiswunsch.
         if(rest!=null)target=Math.Min(target,average*.90m);  // ↳ Eine abgelehnte Partie hat Vorrang vor einem neuen Premiumpreis.
@@ -180,11 +180,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(farm.Plan==null&&rest==null)continue;  // ↳ Weder Anbau noch Lagerrest.
             var plan=farm.Plan is {} field?(field.Crop,field.Units,field.Due,field.OwnPrice):(Crop:rest!.Crop,Units:rest.Units,Due:rest.Harvest,OwnPrice:true);  // ↳ Den selben Abnahmeweg für die gelagerte Menge nutzen.
             string good=Content.Goods[plan.Crop].Name;  // ↳ Die Meldung nennt stets die tatsächlich angebotene Ware.
-            if(plan.Due==F.Day+1)MarketNotice(plan.OwnPrice?$"Morgen bietet {EstateName(farm.Id)} {plan.Units} × {good} am Regionalmarkt an.":  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht.
+            string door=rest==null&&farm.Firm is {Closed:0}&&RivalsOn?"am Hoftor und ":"";  // ↳ Mit Betriebsbuch an der Börse geht ein Teil der Ernte ans Hoftor (BP-086.03).
+            if(plan.Due==F.Day+1)MarketNotice(plan.OwnPrice?$"Morgen bietet {EstateName(farm.Id)} {plan.Units} × {good} {door}am Regionalmarkt an.":  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht.
                 $"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",plan.Crop);  // ↳ Bereits vereinbarte Lieferungen bleiben unverändert, neu nur zu eigener Ware (BP-137.01).
             if(plan.Due>F.Day)continue;  // ↳ Noch kein Marktangebot.
             int lost=rest==null?RivalShortfall(farm,plan.Crop,plan.Units):0;  // ↳ Ernteausfall nach der heutigen Knappheit, nur bei der Ernte aus dem Feld (BP-086.03).
             plan.Units-=lost;string missing=lost switch{0=>"",1=>" Wegen der Witterung fehlt ein Stück der Ernte.",_=>$" Wegen der Witterung fehlen {lost} Stück der Ernte."};  // ↳ Nur die tatsächlich geerntete Menge kommt an den Markt.
+            int gate=rest==null?RivalGate(farm,plan.Crop,plan.Units):0;plan.Units-=gate;  // ↳ Bis zur Hälfte der frischen Ernte geht vorher am Hoftor an Haushalte (BP-086.03).
+            missing+=gate switch{0=>"",1=>" Ein Stück ging vorher am Hoftor an einen Haushalt.",_=>$" {gate} Stück gingen vorher am Hoftor an Haushalte im Dorf."};  // ↳ Die Meldung nennt auch den Hofverkauf.
             decimal before=Game.Price(plan.Crop);  // ↳ Unveränderter öffentlicher Kurs vor der Lieferung.
             var offer=plan.OwnPrice?NeighbourPrice(farm,plan.Crop,plan.Units,rest):null;  // ↳ Den bisherigen Zuschlag erst nach geprüfter Zahlung ersetzen.
             if(offer is {Sold:false} rejected){  // ↳ Ein zurückgewiesenes Angebot ist noch keine Abnahme.

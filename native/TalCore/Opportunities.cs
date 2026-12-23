@@ -188,7 +188,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "Jede Ware hat einen Kurs, der sich jede Nacht bewegt. Er bestimmt die Nachfrage am Markt und damit Marktpreis, Gebote am Hofstand und Anfragen.",  // ↳ Wirkung des Kurses auf die Verkaufswege.
             "","Börse öffnen",Destination.ShowExchange);  // ↳ Auf älteren Höfen schaltet das Fenster die Börse erst ein.
         yield return new("rivals",trade,"Konkurrenz am Regionalmarkt","Nachbarhöfe am Markt",  // ↳ Eintrag zu den Nachbarhöfen (BP-086.02).
-            "Drei Nachbarbetriebe reagieren auf deine Verkäufe und bieten ihre Ernte am Regionalmarkt an. Jede Lieferung senkt dort den Preis dieser Ware.",  // ↳ Reaktion und Wirkung der Konkurrenz auf den Marktpreis (BP-086.03).
+            "Drei Nachbarbetriebe reagieren auf deine Verkäufe. Sie verkaufen am Hoftor an Haushalte und am Regionalmarkt, wo jede Lieferung den Preis senkt.",  // ↳ Reaktion, Verkauf an Haushalte und Wirkung auf den Marktpreis (BP-086.03).
             "","Nachbarhöfe öffnen",Destination.ShowRivals);  // ↳ Ohne Börse erklärt das Fenster, wie die Betriebe an den Markt kommen.
         yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
             "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.

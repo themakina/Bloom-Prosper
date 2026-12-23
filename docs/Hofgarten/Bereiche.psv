@@ -404,8 +404,10 @@
 066 087|Clienttest|native/Tal|WorldMarketChecks
 086 066 065|Kern|native/TalCore|NeighbourRivals
 086 066 065|Kern|native/TalCore|RivalFirms
+086 066 065|Kern|native/TalCore|RivalHomes
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
+086 066|Kerntest|native/TalTests|RivalHomeTests
 086 066 087|Client|native/Tal|RivalBoard
 086 087|Clienttest|native/Tal|RivalChecks
 064 080|Kern|native/TalCore|DispatchPlanner

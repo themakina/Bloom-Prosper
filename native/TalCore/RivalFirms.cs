@@ -45,6 +45,10 @@ public sealed class RivalFirm  // ↳ Betriebsbuch eines Nachbarhofs, gespeicher
     // Tage bis zur Nachfolge, gespeicherte Wochen- und Jahresstände, Tage zwischen zwei Umbauten, Beobachtungszeitraum
     // für deine Verkäufe und Stück, ab denen ein Hof auf eine Ware reagiert.
     public const int Handover=14,WeekMarks=5,YearMarks=4,Review=28,Watch=14,Lead=8;  // ↳ Feste Zeiträume, nicht gespeichert.
+    // Hoftor (RivalGate): Stück je Haushalt und Morgen, Grundtreue zu deinem Hof, Zug einer Lieblingsware und eines
+    // Haushalts, dem du seit Absent Tagen nichts verkauft hast, Tage deiner Kundschaft für einen Kundenwechsel und Tage,
+    // die ein Verkauf am Hoftor im Betriebsbuch bleibt.
+    public const int GateMax=2,Bond=5,Favour=6,Neglect=10,Absent=3,Recent=7,GateDays=28;  // ↳ Feste Werte, nicht gespeichert.
     public int Since,Owner=1,Fields=1,Helpers;  // ↳ Tag der Anlage, Zahl der Eigentümer seit Beginn, gepachtete Felder und Erntehilfen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Closed,Changed;  // ↳ Tag der Aufgabe (0 = in Betrieb) und Tag des letzten Umbaus.
     public decimal Lease,Wages,Storage,Interest,Setup;  // ↳ Bezahlte Kosten seit Beginn: Pacht, Löhne, Lager, Zinsen, Einrichtung neuer Felder.
@@ -52,6 +56,9 @@ public sealed class RivalFirm  // ↳ Betriebsbuch eines Nachbarhofs, gespeicher
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public RivalStance Stance;  // ↳ Reaktion bei der letzten Aussaat.
     public string Target="";  // ↳ Ware, auf die der Hof gerade reagiert, leer ohne Reaktion.
     public List<RivalMark> Weeks=[],Years=[];  // ↳ Stände bei der Anlage, an Montagen und an Jahresanfängen, die ältesten fallen weg.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public long GateUnits;  // ↳ Stück, die der Hof seit Beginn am Hoftor an Haushalte verkaufte.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal GateIncome;  // ↳ Erlös am Hoftor seit Beginn, getrennt vom Regionalmarkt.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GateSale>? Gate;  // ↳ Verkäufe am Hoftor der letzten 28 Tage, neueste zuletzt.
     [JsonIgnore] public decimal Loan=>Borrowed-Repaid;  // ↳ Offener Kredit.
     [JsonIgnore] public decimal Costs=>Lease+Wages+Storage+Interest+Setup;  // ↳ Alle Betriebskosten seit Beginn.
     [JsonIgnore] public decimal Room=>LoanLimit-Loan;  // ↳ Freier Kreditrahmen.
@@ -72,13 +79,31 @@ public sealed class RivalFirm  // ↳ Betriebsbuch eines Nachbarhofs, gespeicher
         if(Setup<(Fields>=2?SetupCost(2):0)+(Fields>=3?SetupCost(3):0))return false;  // ↳ Jedes weitere Feld wurde eingerichtet und bezahlt.
         decimal start=Valley.RivalStart(farm.Id);  // ↳ Startkapital jeder Nachfolge.
         if(Owner==1?Equity!=0:Equity<(Owner-1)*start||Equity>(Owner-1)*(start+LoanLimit))return false;  // ↳ Frisches Kapital nur mit Nachfolge, höchstens Startkapital plus abgelöster Kredit.
+        if(!GateValid(farm,day))return false;  // ↳ Verkäufe am Hoftor mit Summen, Haushalten und Waren.
         return Marks(Weeks,WeekMarks,farm,day)&&Marks(Years,YearMarks,farm,day);  // ↳ Wochen- und Jahresstände.
     }  // ↳ Ende von Valid
+    // Hoftor: Summen nie negativ und nie über 500 € je Stück. Jeder gespeicherte Verkauf liegt seit der Anlage in
+    // Tagesfolge, nennt einen der vier Haushalte, eine Feldfrucht des Hofs, höchstens zwei Stück und einen Grund. Zusammen
+    // bleiben die gespeicherten Verkäufe unter den Summen seit Beginn, in den ersten 28 Tagen nach der Anlage ergeben sie
+    // genau die Summen. Ältere Verkäufe entfallen morgens (RivalGateTrim).
+    bool GateValid(NeighbourFarm farm,int day){  // ↳ Teil der Ladeprüfung.
+        if(GateUnits<0||!Euro.Valid(GateIncome)||GateIncome>GateUnits*500m||(GateUnits==0)!=(GateIncome==0))return false;  // ↳ Erlös nur mit verkauften Stück.
+        if(Gate==null)return GateUnits==0||Since<=day-GateDays;  // ↳ Ohne Liste gab es in den ersten 28 Tagen keinen Verkauf.
+        if(Gate.Count is <1 or >GateDays*4)return false;  // ↳ Höchstens vier Haushalte je Tag, eine leere Liste wird nicht gespeichert.
+        int last=0;long units=0;decimal paid=0;  // ↳ Tagesfolge und Summen der Liste.
+        foreach(var g in Gate){  // ↳ Älteste zuerst.
+            if(g==null||g.Day<last||g.Day>day||g.Day<Since||g.Household is <2 or >5||g.K==null||!Valley.Content.Crop(g.K)||  // ↳ Tag, Haushalt und Ware.
+               !Valley.RivalCrops(farm.Id).Contains(g.K)||g.Units is <1 or >GateMax||!Euro.Valid(g.Paid)||g.Paid<=0||g.Paid>g.Units*500m||string.IsNullOrEmpty(g.Reason)||g.Reason.Length>80)return false;  // ↳ Eigenes Sortiment, Menge, Preis und Grund.
+            last=g.Day;units+=g.Units;paid+=g.Paid;  // ↳ Weiter mit dem nächsten Verkauf.
+        }  // ↳ Ende der Verkäufe
+        if(Since>day-GateDays)return units==GateUnits&&paid==GateIncome;  // ↳ Seit der Anlage ist noch kein Verkauf aus der Liste gefallen.
+        return units<=GateUnits&&paid<=GateIncome;  // ↳ Danach ist die Liste ein Ausschnitt der Summen.
+    }  // ↳ Ende von GateValid
     bool Marks(List<RivalMark> marks,int limit,NeighbourFarm farm,int day){  // ↳ Stände steigen nur und liegen nie über dem heutigen Betrieb.
         if(marks is not {Count:>=1}||marks.Count>limit)return false;  // ↳ Mindestens der Stand bei der Anlage.
         RivalMark? prior=null;  // ↳ Vorheriger Stand.
         foreach(var m in marks){  // ↳ Älteste zuerst.
-            if(m==null||m.Day<Since||m.Day>day||m.Units<0||m.Units>farm.Units||!Euro.Valid(m.Earned)||m.Earned>farm.Earned||  // ↳ Tag und Lieferungen.
+            if(m==null||m.Day<Since||m.Day>day||m.Units<0||m.Units>farm.Units+GateUnits||!Euro.Valid(m.Earned)||m.Earned>farm.Earned+GateIncome||  // ↳ Tag, Lieferungen und Hoftor.
                !Euro.Valid(m.Spent)||m.Spent>farm.Spent||!Euro.Valid(m.Costs)||m.Costs>Costs)return false;  // ↳ Saatgut und Kosten.
             if(prior!=null&&(m.Day<=prior.Day||m.Units<prior.Units||m.Earned<prior.Earned||m.Spent<prior.Spent||m.Costs<prior.Costs))return false;  // ↳ Summen fallen nie.
             prior=m;  // ↳ Weiter zum nächsten Stand.
@@ -94,10 +119,13 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
         var mark=RivalMarkNow(farm,0);  // ↳ Stand am Ende des Vortags, noch ohne Betriebskosten.
         return new(){Since=F.Day,Weeks=[mark],Years=[mark]};  // ↳ Ein Feld, keine Erntehilfe, kein Kredit.
     }  // ↳ Ende von FoundRivalFirm
-    // Stand am Ende des Vortags: eine Lieferung von heute früh zählt erst zum heutigen Tag.
+    // Stand am Ende des Vortags: eine Lieferung und Verkäufe am Hoftor von heute früh zählen erst zum heutigen Tag.
     RivalMark RivalMarkNow(NeighbourFarm farm,decimal costs){  // ↳ Für Anlage, Montage und Jahresanfänge.
         var fresh=farm.LastDay==F.Day&&farm.Book?.Sales is {Count:>0} sales&&sales[0].Day==F.Day?sales[0]:null;  // ↳ Heute früh bezahlte Partie.
-        return new(F.Day,farm.Units-(fresh?.Units??0),farm.Earned-(fresh?.Paid??0),farm.Spent,costs);  // ↳ Saatgut des Tages kommt erst nach diesem Schritt.
+        var gate=farm.Firm?.Gate?.Where(g=>g.Day==F.Day).ToArray()??[];  // ↳ Heute früh am Hoftor verkauft.
+        long units=farm.Units+(farm.Firm?.GateUnits??0)-(fresh?.Units??0)-gate.Sum(g=>g.Units);  // ↳ Regionalmarkt und Hoftor bis gestern.
+        decimal earned=farm.Earned+(farm.Firm?.GateIncome??0)-(fresh?.Paid??0)-gate.Sum(g=>g.Paid);  // ↳ Erlös aus beiden Wegen bis gestern.
+        return new(F.Day,units,earned,farm.Spent,costs);  // ↳ Saatgut des Tages kommt erst nach diesem Schritt.
     }  // ↳ Ende von RivalMarkNow
 
     // Morgens nach den Lieferungen: Kosten des Vortags, Kredit, Montagsabschluss, Jahresstand, Aufgabe und Nachfolge.
@@ -105,7 +133,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
         if(!RivalsOn||S.Intelligence?.Farms is not {} farms)return;  // ↳ Angehaltene Höfe zahlen nichts, ohne Börse gilt BP-086.01 unverändert.
         bool monday=Weekday(F.Day)==0;  // ↳ Wochenabschluss am Montagmorgen.
         foreach(var farm in farms){  // ↳ Feste Reihenfolge der drei Höfe.
-            if(farm.Firm is not {} firm||firm.Since==F.Day)continue;  // ↳ Am Tag der Anlage ist nichts fällig.
+            if(farm.Firm is not {} firm)continue;  // ↳ Ohne Betriebsbuch nichts zu tun.
+            RivalGateTrim(firm);  // ↳ Verkäufe am Hoftor älter als 28 Tage entfallen.
+            if(firm.Since==F.Day)continue;  // ↳ Am Tag der Anlage ist nichts fällig.
             decimal lease=RivalFirm.LeaseRate*firm.Fields,wages=RivalFirm.WageRate*firm.Helpers;  // ↳ Pacht je Feld, Lohn je Erntehilfe.
             decimal storage=farm.Answer is {} lot&&lot.Day==F.Day&&lot.Harvest<F.Day?Euro.Round(RivalFirm.StorageRate*lot.Units):0;  // ↳ Eine Nacht im Lager für eine heute erneut angebotene Partie.
             decimal interest=monday?Euro.Round(firm.Loan*RivalFirm.InterestRate):0;  // ↳ Zinsen der vergangenen Woche.

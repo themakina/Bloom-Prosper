@@ -33,7 +33,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
     // Kasse eines Betriebs: Startkapital plus bezahlte Lieferungen minus Saatgut, mit Betriebsbuch dazu Kapital der
     // Nachfolgen und Kredit, abzüglich Tilgung und Betriebskosten (BP-086.03).
     public static decimal RivalCash(NeighbourFarm farm)=>RivalStart(farm.Id)+farm.Earned-farm.Spent+  // ↳ Nie unter null, weil Kosten und Saatgut nur mit Kasse oder Kreditrahmen bezahlt werden.
-        (farm.Firm is {} f?f.Equity+f.Borrowed-f.Repaid-f.Costs:0);  // ↳ Ohne Betriebsbuch wie in BP-086.02.
+        (farm.Firm is {} f?f.Equity+f.Borrowed-f.Repaid-f.Costs+f.GateIncome:0);  // ↳ Ohne Betriebsbuch wie in BP-086.02, mit Erlös am Hoftor (BP-086.03).
     // Eigenes Sortiment eines Betriebs, für Fenster und Proben.
     public static IReadOnlyList<string> RivalCrops(int id)=>Estates[id].Crops;  // ↳ Dieselbe Liste wie in der Kulturwahl.
     // Ausrichtung je Betrieb in Worten, aus den festen Preisfaktoren von NeighbourPrice.
