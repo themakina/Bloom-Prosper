@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/812d68810f2d21f04b654f0c7da02f0f30791b86db98de1c62815c6970c6f56c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 748 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 755 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15289 |
+| Roslyn-Einträge | 4231 | 15574 |
 | Eigene Unterfunktions-IDs | 168 | 807 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1017, neu 11199, nicht zugeordnet 13, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1017, neu 11485, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1438 | 135 | 123 / 255 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2734 | 183 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 244 | 28 | 45 / 141 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Hud | 396 / 1447 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2739 | 183 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Main | 113 / 263 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Eigenes Haus einrichten mit Möbellager und Rückkauf](https://github.com/themakina/Bloom-Prosper/blob/812d68810f2d21f04b654f0c7da02f0f30791b86db98de1c62815c6970c6f56c/docs/Weitental2/Tests31/Einrichten-S27-Linux.txt) · [Spielcode efed67b000a5](https://github.com/themakina/Bloom-Prosper/commit/efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc). Katalog mit 143 Möbeln in zehn Gruppen und 1052 Varianten, Suche, Filter und Preisfolge, Aufstellen nach Halt, Wand, Türplätzen und erreichbarer Bedienseite, Drehen, Umsetzen, Umfärben, Benennen und Hingehen, Möbellager mit kostenlosem Einlagern und Wiederaufstellen, Verkauf zum halben Katalogpreis mit anteiligem Anlagenabgang, Rückkauf beim Abbau, volle Kasse gesperrt, Laden mit abgelehnten Einträgen und eigener Preisschutz. Im Spiel Katalog, Karte mit vier Handgriffen, Lagerliste, Entf, Eingabetaste, Strg + Z, Hofsuche und F1. Ganze Meter in vier Richtungen, Verkauf Stück für Stück, Rückkauf ohne Abschlag für das Alter, Leuchten ohne Licht. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Obstblüten, Streuobst und Baumschnitt für jede Obstart](https://github.com/themakina/Bloom-Prosper/blob/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602/docs/Weitental2/Tests31/Sammlung27-Linux.txt) · [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39). Die Frostprobe liest am Apfelbaum „bis 1 Apfel weniger je Ansatz“ und „bisher 1 Apfel weniger“, am Aprikosenbaum „bis 1 Aprikose weniger je Ansatz“, die wärmeliebenden Obstarten und einen Mehrertrag von 1 bis 3 Früchten. Die Chronikprobe verlangt bei sieben Stufen, die alles versprechen, die ganze Menge und Streuobst in Früchten, die Landschaftsprobe „Kirschbaum ausgelichtet“ und die Gründe für jeden Obstbaum. Die Proben scheitern mit den alten Texten an elf Stellen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Tageskarte am Talbach auf dem Fang](https://github.com/themakina/Bloom-Prosper/blob/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602/docs/Weitental2/Tests31/Sammlung27-Linux.txt) · [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39). Die Umlandprobe fängt im Frühling am Talbach eine Bachforelle und einen Flussbarsch. Beide tragen je 2,25 €, zusammen die Tageskarte von 4,50 €, die laufenden Kosten des Tages nennen keine Karte. An einem Wintertag ohne Barsch bleibt die Karte Aufwand des Tages. Im Fachmarkt heißt es „Feine Gießbrause · schon im Einsatz.“ und „… · vom Umtausch ausgeschlossen.“ Die Proben scheitern ohne die zurückgehaltene Karte, ohne ihre Verteilung und mit den alten Gründen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Börsenmeldungen für Waren in Einzahl und Mehrzahl](https://github.com/themakina/Bloom-Prosper/blob/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602/docs/Weitental2/Tests31/Sammlung27-Linux.txt) · [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39). Ein Mitschnitt der Hofpost aus zwei Spieljahren zeigte „Saisonauftakt: erste Wassermelone sind gefragt“ und „Wiesenblumen steht an der Börse bei −4,2 %“. Auf vier Höfen über 120 Tage biegt jetzt kein Anlass der Auswahl ein Verb oder Zahlwort nach der Ware, und der Preis jeder Ware mit Kurs folgt aus der Nachfrage und genau einem Mengenfaktor, an 297 Warentagen mit Angebot und an 5792 mit Knappheit. Die Spielleitung prüft 58 Anlässe mit Ware und je einen Termin mit tiefem Kurs, Vorrat und Überangebot. Die Proben scheitern mit den alten Vorlagen und ohne oder mit doppelter Knappheit im Preis. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
