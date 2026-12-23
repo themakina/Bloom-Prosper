@@ -34,6 +34,24 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="rind"></a>
 **rind** · <https://www.genres.de/fileadmin/SITE_MASTER/content/Publikationen/TGR/TGR_buch_roteliste_2023_barrierefrei.pdf#page=72>
 
+<a id="kennhuhn"></a>
+**kennhuhn** · <https://www.mainz.de/microsite/naturhistorisches-museum/medien/bindata/Steckbrief_Bielefelder-Kennhuhn.pdf>
+
+<a id="totleger"></a>
+**totleger** · <https://www.lwl.org/westfalen-regional-download/PDF/335_Nutztierrassen.pdf>
+
+<a id="merino"></a>
+**merino** · <https://lfl.bayern.de/mam/cms07/itz/dateien/schafrassen_rassebeschr_merinolandschaf.pdf>
+
+<a id="rhoen"></a>
+**rhoen** · <https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/rhon-sheep/>
+
+<a id="heide"></a>
+**heide** · <https://lfl.bayern.de/mam/cms07/itz/dateien/schafrassen_rassebeschr_graue_gehoernte_heidschnucke.pdf>
+
+<a id="edel"></a>
+**edel** · <https://www.genres.de/fileadmin/SITE_MASTER/content/Bilder/Steckbriefe_IGW_2026/Steckbriefe_PDFs/Steckbrief_Bunte_Deutsche_Edelziege.pdf>
+
 <a id="ziege"></a>
 **ziege** · <https://tgrdeu.genres.de/fileadmin/SITE_MASTER/content/MSTR-TGRDEU/d_TGRDEU_ZP_Ziegen.pdf#page=10>
 

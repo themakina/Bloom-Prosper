@@ -115,7 +115,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal refund=0;List<Bought> receipts=[];  // ↳ Bindet die Vorschau an die ausgewählten Kaufbelege.
         foreach(var row in rows){  // ↳ Verarbeitet jedes row aus rows
             var item=RangeGoods[row.Key];  // ↳ Initialisiert item mit RangeGoods[row.Key]
-            if(!Returnable(row.Key))return Refuse($"{item.Name} ist vom Umtausch ausgeschlossen.");  // ↳ Liefert Refuse($"{item.Name} ist vom Umtausch…, falls !Returnable(row.Key)
+            if(!Returnable(row.Key))return Refuse($"{item.Name} · vom Umtausch ausgeschlossen.");  // ↳ Werkzeuge bleiben auf dem Hof. Wie „… · kein Beleg“ ohne Verb, das auch zu Saatgutsiebe passen müsste. Bis zum 23.12. „… ist vom Umtausch ausgeschlossen“.
             int open=OpenReturn(row.Key);  // ↳ Initialisiert open mit OpenReturn(row.Key)
             if(open==0)return Refuse($"{item.Name} · kein Beleg aus den letzten {ReturnDays} Tagen.");  // ↳ Liefert Refuse($"{item.Name} · kein Beleg aus den…, falls open==0
             if(row.Units>open)return Refuse($"{item.Name} · nur {open} Stück stehen auf Belegen der letzten {ReturnDays} Tage.");  // ↳ Liefert Refuse($"{item.Name} · nur {open} Stück…, falls row.Units>open

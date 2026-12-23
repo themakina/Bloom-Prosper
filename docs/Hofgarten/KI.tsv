@@ -144,6 +144,8 @@ BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
 BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-012.01	Landkarte mit Nebel rings um den Hof	space	Bloom Space	Kein Modellauftrag	–
 BP-012.02	Fundstellen mit Beute in verlassenen Orten	space	Bloom Space	Kein Modellauftrag	–
+BP-012.03	Nachbardörfer und Kleinstadt als Absatzmarkt	space	Bloom Space	Kein Modellauftrag	–
+BP-012.04	Wunsch der Woche in Nachbardörfern und Kleinstadt	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -399,7 +401,7 @@ BP-091.06	Fünf Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftr
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-103.12	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-032.17	Erfrorene Triebe und Apfelblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-032.17	Erfrorene Triebe und Obstblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.06	Vlies gegen Spätfrost	resources	Bloom Resources	Kein Modellauftrag	–
 BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
@@ -466,6 +468,9 @@ BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automatio
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
 BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
+BP-087.01	Nachrichten aus dem Dorf im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.02	Nachrichten zur Wetterlage im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.03	Echo der Lieferungen im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Indirekter Bezug	–
 BP-086.04	Höfe des Tals im Jahresvergleich	enterprise	Bloom Enterprise	Geplant	–
@@ -915,6 +920,8 @@ BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.18	Das fünfte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.19	Kapitelfolge und Briefe nach dem eigenen Hof	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.20	Urteile der Jury bei der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
@@ -929,3 +936,4 @@ BP-100.07	Fachmarkt und Fensteraufträge in der Ego-Ansicht	interaction	Bedienun
 BP-100.08	Gamepad in Hofansicht und Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.09	Zeigen aus der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-052.05	Heu aus der eigenen Mahd	population	Bloom Population	Kein Modellauftrag	–
+BP-051.03	Tierrassen vergleichen, kaufen und rein nachziehen	population	Bloom Population	Kein Modellauftrag	–

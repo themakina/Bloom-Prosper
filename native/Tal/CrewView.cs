@@ -24,14 +24,17 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             }  // ↳ Ende von Bedingung !crew.TryGetValue(w.Key,out var…
             var a=w.Body;  // ↳ Initialisiert a mit w.Body
             person.Visible=true;  // ↳ Setzt person.Visible auf true
-            person.Place(this,person.WorkPosition(v,a));  // ↳ Ruft person.Place auf
+            person.Place(this,person.BesideSmallBed(v,a,person.WorkPosition(v,a),Eye.GlobalPosition,paused?0:dt,false));  // ↳ Ort aus dem Kern, ohne Auftrag auf einem kleinen Beet am Rand (BP-136.07).
             var job=a.Jobs.FirstOrDefault();  // ↳ Initialisiert job mit den ersten Treffer oder den Standardwert aus a.Jobs
             Vector3 direction=Vector3.Zero;  // ↳ Initialisiert direction mit Vector3.Zero
             if(a.Next is Cell next)direction=Grid(next)-person.Position;  // ↳ Setzt direction auf Grid(next)-person.Position, falls a.Next is Cell next
             else if(person.Fixture is {} tap)direction=tap-person.Position;  // ↳ Sonst gilt die Bedingung person.Fixture is {} tap
             else if(job!=null&&v.By(job.Id) is {} site)direction=Locate(site)-person.Position;  // ↳ Sonst gilt die Bedingung job!=null&&v.By(job.Id) is {} site
+            else if(person.BedHeading.LengthSquared()>1e-8f)direction=person.BedHeading;  // ↳ Beim Schritt vom kleinen Beet blickt die Figur in Schrittrichtung (BP-136.07).
+            else if(person.BedLook.LengthSquared()>.04f)direction=person.BedLook;  // ↳ Am Rand des kleinen Beets schaut die Figur auf seine Mitte (BP-136.07).
             person.Prepare(v,a,direction,dt,paused);  // ↳ Ruft person.Prepare auf
             string pose=a.Action=="roots"?"water":a.Action;  // ↳ Initialisiert pose mit je nach a.Action=="roots" entweder "water" oder a.Action
+            if(pose=="idle"&&person.BedHeading.LengthSquared()>1e-8f)pose="walk";  // ↳ Den Schritt an den Rand des kleinen Beets geht die Figur (BP-136.07).
             int units=v.LoadUnits(w);  // ↳ Initialisiert units mit v.LoadUnits(w)
             bool gathering=job?.Tool=="harvest";  // ↳ Initialisiert gathering mit job?.Tool=="harvest"
             if(units>0||gathering){  // ↳ Führt den Zweig aus, wenn units>0||gathering

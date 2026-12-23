@@ -296,12 +296,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int clicks=0,waits=0;  // ↳ Legt clicks, waits vom Typ int an
         int freeBubbles=0,tightBubbles=0,besideWindow=0;float tightCover=0;  // ↳ Sprechblasen ohne und mit Überdeckung, davon neben einem Seitenfenster (BP-136.07).
         Cell meadowSpot=default;float wasWide=0,nowWide=0,heightPx=0,bedView=0;  // ↳ Erstes Beet in Pixeln vor und nach dem Heranfahren der Kamera (BP-136.07).
+        float rim=0;  // ↳ Abstand der Figur vom Rand des ersten Beets nach dem Umgraben (BP-136.07).
         bool house=false;  // ↳ Initialisiert house mit false
         var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
         var kinds=new HashSet<Hud.AimKind>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ HashSet<Hud.AimKind>
         for(int guard=0;guard<160&&!V.HasSold;guard++){  // ↳ Wiederholt den Schritt, solange guard<160&&!V.HasSold
             Must(V.F.Money==32,"Die Führung hat gebucht");  // ↳ Prüft „Die Führung hat gebucht“
             var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
+            // Nach dem Umgraben stand die Figur auf der Zelle des ersten Beets und verdeckte einen Teil davon. Ohne Auftrag tritt sie hinter das Beet (BP-136.07).
+            if(rim==0&&V.F.Tiles.Count==1&&!V.Busy&&V.Player.Jobs.Count==0&&V.Player.Next==null){  // ↳ Einmal, sobald das erste Beet fertig ist.
+                var form=V.At(V.Player.At) is {Kind:"bed"} first?first.Form:null;  // ↳ Die Figur steht im Kern weiter auf der Beetzelle.
+                Must(form!=null&&Person.Soil(form,out _,out _),"Figur steht nach dem Umgraben nicht am ersten Beet");  // ↳ Ausgangslage der Probe.
+                Person.Soil(form!,out var centre,out var reach);  // ↳ Mitte und Rand der Erde wie beim Schritt der Figur.
+                for(int i=0;i<20;i++){World.Display(V,.05f,false);yield return 0;}  // ↳ Eine Sekunde Bild, der Schritt dauert gut eine halbe.
+                var off=(World.Actor(V.Player).Position-centre) with{Y=0};var away=(centre-World.Eye.GlobalPosition) with{Y=0};  // ↳ Lage der Figur zur Beetmitte und Blick der Kamera.
+                Must(off.Length()>reach+.2f&&off.Normalized().Dot(away.Normalized())>.7f,"Figur verdeckt das erste Beet · "+off+" · Rand "+reach);  // ↳ Außerhalb der Erde und hinter dem Beet, von der Kamera aus gesehen.
+                rim=off.Length()-reach;  // ↳ Abstand vom Rand für das Protokoll.
+            }  // ↳ Ende der Prüfung nach dem Umgraben
             if(!house&&step.Stage==StartStage.Stock){  // ↳ Führt den Zweig aus, wenn !house&&step.Stage==StartStage.Stock
                 house=true;  // ↳ Setzt house auf true
                 Inspect(V.Home.Id,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
@@ -349,7 +360,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Must(nowWide>=.15f*heightPx&&nowWide>=2*wasWide,"Erstes Beet bleibt klein · "+wasWide+" → "+nowWide+" px");  // ↳ Gut ein Sechstel der Bildhöhe statt eines Flecks.
             }  // ↳ Ende der Prüfung des ersten Beets
         }  // ↳ Ende von Zählschleife
-        Must(nowWide>0,"Lernweg ohne erstes Beet");  // ↳ Die Messung hat stattgefunden.
+        Must(nowWide>0&&rim>0,"Lernweg ohne erstes Beet");  // ↳ Beide Messungen am ersten Beet haben stattgefunden.
         Must(V.HasSold&&V.F.Money>32&&house&&kinds.Count==3&&waits>=4,"Kein Erlös über die markierten Ziele");  // ↳ Prüft „Kein Erlös über die markierten Ziele“
         // Im Verlauf stehen alle Handgriffe. Ungelesen ist nur, was der Hof von sich aus meldet.
         int unread=News.Count(n=>!n.Read);  // ↳ Initialisiert unread mit News.Count(n=>!n.Read)
@@ -370,7 +381,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK SPRECHBLASE · {freeBubbles} von {freeBubbles+tightBubbles} Sprechblasen im ersten Verkauf verdecken keine Schaltfläche und keine Beschriftung · "+  // ↳ Zusammenfassung für das Protokoll (BP-136.07).
             "bei „Ausruhen“ bleiben die Knöpfe des offenen Seitenfensters frei, bei „Zum Markt bringen“ bleibt „Hofstand“ lesbar · kein Schließen-Kreuz verdeckt"+(tightBubbles>0?$" · höchstens {tightCover:0} px² verdeckt":""));  // ↳ Knappe Lagen bleiben sichtbar benannt.
         GD.Print($"OK ERSTES BEET NAH · Lernweg fährt nach „Beete anlegen“ auf {bedView:0} m an das erste Beet heran · ein Meter Beet {wasWide:0} → {nowWide:0} px bei {heightPx:0} px Bildhöhe · "+  // ↳ Zusammenfassung für das Protokoll (BP-136.07).
-            "Blickrichtung bleibt, Neigung mindestens 46° · ohne Lernweg bleibt die Kamera stehen");  // ↳ Beide Wege der Probe.
+            $"Blickrichtung bleibt, Neigung mindestens 46° · ohne Lernweg bleibt die Kamera stehen · nach dem Umgraben tritt die Figur hinter das Beet, {rim:0.00} m vom Rand");  // ↳ Beide Wege der Probe und der Schritt vom Beet.
         foreach(var frame in GrowthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GrowthChecks()
     }  // ↳ Ende von StartChecks
     // Breite eines Beets von einem Meter im Bild: zwei Punkte einen halben Meter links und rechts der Mitte, quer zur Blickrichtung.

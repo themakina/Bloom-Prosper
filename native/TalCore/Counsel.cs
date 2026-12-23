@@ -48,8 +48,43 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderBy(x=>x.Urgency).ThenBy(x=>x.Group);  // ↳ Ergänzt die Argumente von Suggestions(investment)…
     }  // ↳ Ende von Counsel
     public decimal RequiredCash=>Bank.Loan?.Next.Total??0;  // ↳ RequiredCash liefert Bank.Loan?.Next… oder ersatzweise 0
+    // Geld, das vor einer Ausgabe gebunden bleibt: die nächste Rate und die Steuern des heutigen Abends, die die Hofkasse
+    // nach der Rate einzieht (BP-071.10). Hofrat, Wegweiser und Nachtvorschau rechnen damit, vorher mit dem, was der Abend
+    // vor dem Kredit bucht (AheadOfCredit).
+    public decimal BoundCash=>RequiredCash+TaxTonight;  // ↳ Ohne Kredit und Steuern null.
     public string Spending(decimal amount)=>$"Einmalig {Euro.Show(amount)} · danach {Euro.Show(F.Money-amount)}. "+  // ↳ Spending liefert $"Einmalig {Euro.Show(amount)} · danach…
-        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.");  // ↳ Ergänzt die Deklaration von Spending
+        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.")+  // ↳ Die Rate oder kein Kredit.
+        (TaxTonight>0?$" Steuern heute Abend · {Euro.Show(TaxTonight)}.":"");  // ↳ Mit fälligen Steuern auch deren Betrag, sonst unverändert.
+    // Kurzer Hinweis nach dem Betrag einer Ausgabe im Fensterkopf von Fachmarkt, Markthalle und Baumenü (BP-131.01): zuerst
+    // fehlendes Guthaben, dann offene Löhne und Kühlstrom von heute, nach einer Vertragsstrafe die Police, danach die Steuern
+    // des Abends und die nächste Rate, sonst die Kasse danach. Die Strafe nimmt höchstens, was nach dem Kauf noch in der
+    // Kasse ist, und warnt deshalb nie allein (BP-071.10). Bis zum 23.12. kannte der Hinweis nur Steuern und Rate.
+    public string SpendingRisk(decimal amount){  // ↳ amount ist der Betrag der geplanten Ausgabe.
+        decimal after=F.Money-amount;var ahead=AheadOfCredit(null,after);  // ↳ Posten des Abends mit der Kasse nach dem Kauf.
+        decimal own=ahead[0].Amount+ahead[1].Amount,first=ahead.Sum(p=>p.Amount);  // ↳ Löhne und Kühlstrom, dann alles vor dem Kredit.
+        return after<0?"Guthaben reicht nicht":after<own?Named(ahead[..2])+" heute gefährdet":after<first?"Police heute gefährdet":  // ↳ In der Folge des Abends, die Police nur, wenn sie etwas kostet.
+            after<first+TaxTonight?"Steuern heute Abend gefährdet":after<first+BoundCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(after);  // ↳ Danach Steuern und Rate wie bisher, sonst die Kasse nach dem Kauf.
+    }  // ↳ Ende von SpendingRisk
+    // Satz der Nachtvorschau unter Kosten und Folgen: was nach Strom, offenen Löhnen, Vertragsstrafe, Police, den Steuern des
+    // Abends und der nächsten Rate bliebe, ohne weitere Buchungen (BP-131.01, BP-071.10). Ohne Löhne, Strafe und Police
+    // bleibt der Satz wie bis zum 23.12.
+    public string NightRest(decimal cooling){  // ↳ cooling ist der Kühlstrom der Nachtvorschau.
+        var ahead=AheadOfCredit(cooling);List<string> posts=["Strom"];  // ↳ Dieselben Posten wie Ruhefenster und Hofkasse, der Strom wie bisher vorn.
+        if(ahead[0].Amount>0)posts.Add("Löhnen");  // ↳ Offene Schichten von heute.
+        if(ahead[2].Amount>0)posts.Add(Penalty);  // ↳ Eine heute verpasste Vertragsabholung.
+        if(ahead[3].Amount>0)posts.Add("Police");  // ↳ Beitrag der Ernteversicherung.
+        if(TaxTonight>0)posts.Add("Steuern");  // ↳ Wie bisher nur mit fälligen Steuern.
+        return $"Nach {string.Join(", ",posts)} und nächster Rate blieben {Euro.Show(F.Money-ahead.Sum(p=>p.Amount)-BoundCash)} ohne weitere Buchungen.";  // ↳ Kasse nach allen Zahlungen des Abends und der nächsten Rate.
+    }  // ↳ Ende von NightRest
+    // Posten des Hinweises „Budget vor dem Kauf“ im Dativ: Rate und Steuern wie bisher vorn, der geschätzte Kühlstrom zuletzt.
+    string BudgetPosts((decimal Amount,string Name)[] ahead){  // ↳ ahead sind die Posten des Abends nach dem Kauf.
+        List<string> posts=["der nächsten Rate"];  // ↳ Wie bisher zuerst.
+        if(TaxTonight>0)posts.Add("den Steuern des Abends");  // ↳ Nur mit fälligen Steuern.
+        if(ahead[0].Amount>0)posts.Add("den offenen Löhnen");  // ↳ Schichten von heute, die noch nicht gebucht sind.
+        if(ahead[2].Amount>0)posts.Add("der Vertragsstrafe");  // ↳ Eine heute verpasste Vertragsabholung.
+        if(ahead[3].Amount>0)posts.Add("der Police");  // ↳ Beitrag der Ernteversicherung.
+        return string.Join(", ",posts)+" und geschätztem Kühlstrom";  // ↳ Ohne Löhne, Strafe und Police der bisherige Wortlaut.
+    }  // ↳ Ende von BudgetPosts
     public Tile? SaltyBed()=>S.Water.Quality is {} q?F.Tiles.FirstOrDefault(t=>!t.Ready&&  // ↳ SaltyBed liefert je nach S.Water.Quality is {} q entweder F.Tiles.FirstOrDe… oder null
         WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit):null;  // ↳ Ruft WaterValues.CropLimit mit t.Crop auf
     Recommendation? WaterHint(int covered){  // ↳ Sucht einen eigenen Gießhinweis neben dem bereits sichtbaren dringenden Pflanzenfall.
@@ -71,10 +106,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var night=ForecastNight();  // ↳ Initialisiert night mit ForecastNight()
         if(CreditWarning() is {} bill)  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus, falls CreditWarning() is {} bill
             yield return new(AdviceGroup.Geld,0,"bank","Kredit prüfen",bill,"Eine fällige Rate bindet Geld für den Betrieb.","Prüfe Fälligkeit, Rückzahlung und verfügbare Waren.","sale");  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus
-        decimal spend=investment??TillQuote().Cost;  // ↳ Initialisiert spend mit investment oder ersatzweise TillQuote().Cost
-        if(spend>0&&F.Money-spend<RequiredCash+night.Cost)  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus, falls spend>0&&F.Money-spend<RequiredCash…
+        decimal spend=investment??TillQuote().Cost,after=F.Money-spend;  // ↳ Betrag des Kaufs und Kasse danach.
+        var ahead=AheadOfCredit(night.Cost,after);decimal first=ahead.Sum(p=>p.Amount);  // ↳ Löhne, Kühlstrom, Vertragsstrafe und Police des Abends nach dem Kauf.
+        if(spend>0&&after<BoundCash+first)  // ↳ Warnt, wenn nach dem Kauf das Geld des Abends, die Steuern oder die nächste Rate nicht mehr gedeckt sind.
             yield return new(AdviceGroup.Geld,0,"history","Budget vor dem Kauf",Spending(spend),  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus
-                $"Nach der nächsten Rate und geschätztem Kühlstrom blieben {Euro.Show(F.Money-spend-RequiredCash-night.Cost)}. Weitere Umsätze sind offen.",  // ↳ Übergibt $"Nach der nächsten Rate und geschätztem…
+                $"Nach {BudgetPosts(ahead)} blieben {Euro.Show(after-BoundCash-first)}. Weitere Umsätze sind offen.",  // ↳ Nennt Steuern, Löhne, Strafe und Police nur, wenn heute welche fällig sind.
                 "Verkleinere den Einkauf oder verschiebe ihn bis nach dem Verkauf.","bank");  // ↳ Übergibt "Verkleinere den Einkauf oder verschiebe…
         if(night.Loss>0)  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus, falls night.Loss>0
             yield return new(AdviceGroup.Vorrat,0,"night","Verderb vor Mitternacht",  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus

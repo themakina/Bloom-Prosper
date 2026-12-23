@@ -13,7 +13,7 @@ ware.wolle · Faser · Katalogisiert · Datenstruktur vollständig · Simulation
 
 Vlies nach Sauberkeit trennen. Ausbeute nach Sortierung wiegen.
 
-**Siehe auch** [Hausschaf](tier.md#tier.schaf) · [Lotte](firma.md#firma.market) · [Wolle verspinnen](rezept.md#rezept.garn)
+**Siehe auch** [Hausschaf](tier.md#tier.schaf) · [Lotte](firma.md#firma.market) · [Merinolandschaf](rasse.md#rasse.merino) · [Wolle verspinnen](rezept.md#rezept.garn)
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · wolle · native/TalTests/PastureTests.cs · Schurwolle
 
@@ -68,7 +68,7 @@ ware.milch · Kühlware · Katalogisiert · Datenstruktur vollständig · Simula
 
 Zeitpunkt und Kühlkette am Lieferlos mitführen.
 
-**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Joghurt ansetzen](rezept.md#rezept.joghurt)
+**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Bunte Deutsche Edelziege](rasse.md#rasse.edel) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Joghurt ansetzen](rezept.md#rezept.joghurt)
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · milch · native/TalTests/PastureTests.cs · Ziegenmilch
 
@@ -222,7 +222,7 @@ ware.egg · Frischware · Katalogisiert · Datenstruktur vollständig · Simulat
 
 7,00 € Grundpreis.
 
-**Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Mila](firma.md#firma.cafe)
+**Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Mila](firma.md#firma.cafe) · [Bielefelder Kennhuhn](rasse.md#rasse.kennhuhn)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · egg · native/TalTests/FlockTests.cs · Hühnerstall Hühnerei
 

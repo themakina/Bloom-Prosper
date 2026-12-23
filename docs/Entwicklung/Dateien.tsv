@@ -132,7 +132,6 @@ docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	
 docs/Weitental2/MASTER_CONCEPT.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/MODERNISIERUNG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Pflanzenbestand.tsv	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/SPIELSPASS.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/SPIELTIPPS.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/SZENENWECHSEL.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/TESTING.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
@@ -259,6 +258,7 @@ docs/Weitental2/Tests31/Bauvergleich-Linux.txt	Referenz	Prüfprotokoll und Messd
 docs/Weitental2/Tests31/Bedienfeinschliff-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Ego-Hilfe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Ego-Hilfe-S20-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bedienung-Figur-Beet-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Gamepad-Zurueck-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Hilfe-Ruecksprung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Kurzhilfe-Fenster-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -267,6 +267,7 @@ docs/Weitental2/Tests31/Bedienung-Lernweg-Stopp-Linux.txt	Referenz	Prüfprotokol
 docs/Weitental2/Tests31/Bedienung-Pakete13bis16-S21-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Pakete67-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Pakete8bis11-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bedienung-Saat-Giessen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Tasten-Hilfe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Beetformen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Beetformen-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -284,6 +285,7 @@ docs/Weitental2/Tests31/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–
 docs/Weitental2/Tests31/Bodenarten-Weltmenue-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bodenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Cafeanlaesse-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Capsicum-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Chronik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dauerlauf-Ortsklima-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -291,14 +293,14 @@ docs/Weitental2/Tests31/Dauerlauf-Seitenfenster-Linux.txt	Referenz	Prüfprotokol
 docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dorfgeschichten-Sammlung22-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dorfkarte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests31/Dorfprojekte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests31/Dorfprojekte-Sammlung25-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Dorfnachrichten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dorfschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ehrungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einkochhof-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einmuendung-Belag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einrichtung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einstieg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Erinnerung-Plaudern-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ernteplan-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Erntereife-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Erntevorrat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -404,7 +406,9 @@ docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Inspektorordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Integritaet-Preiswege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Jury-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/KI-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kapitelfolge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kassenweg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Katalognachweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kaufmenge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -429,6 +433,7 @@ docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdate
 docs/Weitental2/Tests31/Langzeitprobe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lernweg-Beete-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferanten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Lieferecho-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Liefertermine-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Liefervertrag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -453,6 +458,7 @@ docs/Weitental2/Tests31/Modellreserve-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Modernisierung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Morgenvertrag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Nachbarbetriebe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Nachbardoerfer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Nachbarpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/NativesSpiel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Natur/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -512,6 +518,8 @@ docs/Weitental2/Tests31/Sammlung22-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Sammlung23-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung24-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung25-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sammlung26-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sammlung27-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung3-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung4-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung5-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -538,12 +546,21 @@ docs/Weitental2/Tests31/Speicherprobe-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Spielablauf-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spielgefuehl-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik10-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik11-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik12-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik13-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik14-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik15-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik16-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik2-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik3-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik4-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik5-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik6-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spiellogik7-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik8-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spiellogik9-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Spielstaende-Kopie-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sprachmodell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Stall-Aussaat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -559,6 +576,8 @@ docs/Weitental2/Tests31/Teichpflege-Linux.txt	Referenz	Prüfprotokoll und Messda
 docs/Weitental2/Tests31/Teilmeter-Erde-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Teilschritt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Terrassendetails-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Tierrassen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Tierrassen2-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Tierwertungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Topfreste-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Umland-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -583,6 +602,7 @@ docs/Weitental2/Tests31/Werkzeughinweise-Linux.txt	Referenz	Prüfprotokoll und M
 docs/Weitental2/Tests31/Werkzeugkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Werkzeugstand-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wetterketten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wetterlage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wetterpolice-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wetterstation-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -729,6 +749,8 @@ native/Tal/Bearings.cs	Quelle	Godot-Client	Client	BP-014 BP-017 BP-021 BP-018	Qu
 native/Tal/Bearings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BedService.cs	Quelle	Godot-Client	Client	BP-032 BP-081 BP-084 BP-134	Quelltext	–
 native/Tal/BedService.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BedStep.cs	Quelle	Godot-Client	Client	BP-136 BP-102	Quelltext	–
+native/Tal/BedStep.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BentoniteChecks.cs	Quelle	Godot-Client	Clienttest	BP-040 BP-105	Quelltext	–
 native/Tal/BentoniteChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BinModel.cs	Quelle	Godot-Client	Client	BP-041 BP-048	Quelltext	–
@@ -751,6 +773,10 @@ native/Tal/Botany.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103	Quelltext	�
 native/Tal/Botany.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BotanyChecks.cs	Quelle	Godot-Client	Clienttest	BP-037	Quelltext	–
 native/Tal/BotanyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BreedChecks.cs	Quelle	Godot-Client	Clienttest	BP-051 BP-050 BP-052 BP-053	Quelltext	–
+native/Tal/BreedChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BreedPage.cs	Quelle	Godot-Client	Client	BP-051 BP-050 BP-052 BP-053 BP-054	Quelltext	–
+native/Tal/BreedPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BreedingChecks.cs	Quelle	Godot-Client	Clienttest	BP-038 BP-032 BP-136 BP-134 BP-024	Quelltext	–
 native/Tal/BreedingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064 BP-094	Quelltext	–
@@ -843,6 +869,8 @@ native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
 native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
 native/Tal/EarthPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EchoChecks.cs	Quelle	Godot-Client	Clienttest	BP-087	Quelltext	–
+native/Tal/EchoChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBody.cs	Quelle	Godot-Client	Client	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBody.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBodyChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-102	Quelltext	–
@@ -1202,6 +1230,8 @@ native/Tal/NatureRules.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
 native/Tal/NatureRules.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Navigation.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134 BP-032	Quelltext	–
 native/Tal/Navigation.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/NewsChecks.cs	Quelle	Godot-Client	Clienttest	BP-087	Quelltext	–
+native/Tal/NewsChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ObjectCard.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Quelltext	–
 native/Tal/ObjectCard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Operations.cs	Quelle	Godot-Client	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Quelltext	–
@@ -1254,12 +1284,6 @@ native/Tal/PremiumChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-105 BP-106 
 native/Tal/PremiumChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ProductSheet.cs	Quelle	Godot-Client	Client	BP-139 BP-138	Quelltext	–
 native/Tal/ProductSheet.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/ProjectChecks.cs	Quelle	Godot-Client	Clienttest	BP-088 BP-058 BP-087 BP-105	Quelltext	–
-native/Tal/ProjectChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/ProjectDress.cs	Quelle	Godot-Client	Client	BP-088 BP-058 BP-087 BP-105	Quelltext	–
-native/Tal/ProjectDress.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/ProjectWindow.cs	Quelle	Godot-Client	Client	BP-088 BP-058 BP-087 BP-105	Quelltext	–
-native/Tal/ProjectWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/QualityChecks.cs	Quelle	Godot-Client	Clienttest	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Quelltext	–
 native/Tal/QualityChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/QuarterPeople.cs	Quelle	Godot-Client	Client	BP-058 BP-065 BP-102	Quelltext	–
@@ -1389,6 +1413,8 @@ native/Tal/Storefront.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quellte
 native/Tal/Storefront.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StoryChecks.cs	Quelle	Godot-Client	Clienttest	BP-094 BP-090 BP-137	Quelltext	–
 native/Tal/StoryChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StoryOrderChecks.cs	Quelle	Godot-Client	Clienttest	BP-094 BP-090 BP-137	Quelltext	–
+native/Tal/StoryOrderChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StoryPanel.cs	Quelle	Godot-Client	Client	BP-094 BP-090 BP-092 BP-137	Quelltext	–
 native/Tal/StoryPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StudyWindow.cs	Quelle	Godot-Client	Client	BP-039 BP-038	Quelltext	–
@@ -1683,6 +1709,10 @@ native/Tal/TodayPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-080	Quelltext	–
 native/Tal/TodayPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TownDetail.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/TownDetail.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TownMapChecks.cs	Quelle	Godot-Client	Clienttest	BP-012 BP-105	Quelltext	–
+native/Tal/TownMapChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TownView.cs	Quelle	Godot-Client	Client	BP-012 BP-058 BP-105 BP-138	Quelltext	–
+native/Tal/TownView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TradeSeedChecks.cs	Quelle	Godot-Client	Clienttest	BP-036 BP-038 BP-065	Quelltext	–
 native/Tal/TradeSeedChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TreeFinish.cs	Quelle	Godot-Client	Client	BP-034	Quelltext	–
@@ -1764,7 +1794,7 @@ native/Tal/project.godot	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
 native/TalCore/Activity.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	Quelltext	–
 native/TalCore/AirCargo.cs	Quelle	Hofsimulation	Kern	BP-103 BP-046 BP-106	Quelltext	–
 native/TalCore/Airflow.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106 BP-018 BP-046	Quelltext	–
-native/TalCore/Anfragen.psv	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-094	UTF-8	–
+native/TalCore/Anfragen.psv	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-087 BP-094	UTF-8	–
 native/TalCore/Apiary.cs	Quelle	Hofsimulation	Kern	BP-052 BP-046 BP-054 BP-034 BP-067	Quelltext	–
 native/TalCore/Assembly.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017 BP-018	Quelltext	–
 native/TalCore/Ausschluss.regex	Quelle	Hofsimulation	Katalog	BP-114 BP-123	UTF-8	–
@@ -1800,13 +1830,14 @@ native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064
 native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071 BP-106 BP-115	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
+native/TalCore/DeliveryEchoes.cs	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	Quelltext	–
 native/TalCore/DemandPulse.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065	Quelltext	–
 native/TalCore/DeviceBenchmark.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/DiscoverySearch.cs	Quelle	Hofsimulation	Kern	BP-138	Quelltext	–
 native/TalCore/DispatchAdvice.cs	Quelle	Hofsimulation	Kern	BP-064	Quelltext	–
 native/TalCore/DispatchPlanner.cs	Quelle	Hofsimulation	Kern	BP-064 BP-080	Quelltext	–
 native/TalCore/Doorway.cs	Quelle	Hofsimulation	Kern	BP-014	Quelltext	–
-native/TalCore/Dorfprojekte.psv	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	UTF-8	–
+native/TalCore/Dorfnachrichten.psv	Quelle	Hofsimulation	Kern	BP-087 BP-058 BP-065 BP-093 BP-103	UTF-8	–
 native/TalCore/DownpourSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091	Quelltext	–
 native/TalCore/DrySpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
 native/TalCore/Edition.cs	Quelle	Hofsimulation	Kern	BP-087 BP-091	Quelltext	–
@@ -1898,10 +1929,14 @@ native/TalCore/Inhalte/ware.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON
 native/TalCore/Inhalte/werk.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Inhalte/wild.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Irrigation.cs	Quelle	Hofsimulation	Kern	BP-042 BP-043 BP-044 BP-068	Quelltext	–
+native/TalCore/Jury.psv	Quelle	Hofsimulation	Kern	BP-094 BP-063 BP-068	UTF-8	–
+native/TalCore/JuryVerdicts.cs	Quelle	Hofsimulation	Kern	BP-094 BP-063 BP-068	Quelltext	–
+native/TalCore/Kapitelfolge.psv	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	UTF-8	–
 native/TalCore/KitchenPlan.cs	Quelle	Hofsimulation	Kern	BP-070 BP-065 BP-068 BP-071	Quelltext	–
 native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Synth.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Lieferechos.psv	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	UTF-8	–
 native/TalCore/LinearBuild.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalCore/LivingWorld.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
 native/TalCore/LocalNames.cs	Quelle	Hofsimulation	Kern	BP-058 BP-081 BP-082 BP-084	Quelltext	–
@@ -1955,7 +1990,7 @@ native/TalCore/Regalplan.psv	Quelle	Hofsimulation	Kern	BP-065 BP-062	UTF-8	–
 native/TalCore/RegionHistory.cs	Quelle	Hofsimulation	Kern	BP-093 BP-090 BP-094 BP-137	Quelltext	–
 native/TalCore/Relics.cs	Quelle	Hofsimulation	Kern	BP-012 BP-093	Quelltext	–
 native/TalCore/RepeatedRoutes.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
-native/TalCore/RequestOccasions.cs	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-094	Quelltext	–
+native/TalCore/RequestOccasions.cs	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-087 BP-094	Quelltext	–
 native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088 BP-066	Quelltext	–
 native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
 native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
@@ -1982,6 +2017,7 @@ native/TalCore/Smokery.cs	Quelle	Hofsimulation	Kern	BP-047 BP-054 BP-063 BP-066 
 native/TalCore/SnapshotRules.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014 BP-034	Quelltext	–
 native/TalCore/Soundscape.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Statements.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Quelltext	–
+native/TalCore/StoryOrder.cs	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	Quelltext	–
 native/TalCore/Storybook.cs	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	Quelltext	–
 native/TalCore/Succession.cs	Quelle	Hofsimulation	Kern	BP-032 BP-052	Quelltext	–
 native/TalCore/SupplyChain.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
@@ -1992,6 +2028,9 @@ native/TalCore/Taxes.cs	Quelle	Hofsimulation	Kern	BP-071 BP-072 BP-069 BP-122 BP
 native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/ToolTiers.cs	Quelle	Hofsimulation	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	Quelltext	–
+native/TalCore/TownTrade.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
+native/TalCore/TownWishes.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
+native/TalCore/Townships.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
 native/TalCore/Tracts.cs	Quelle	Hofsimulation	Kern	BP-012 BP-011 BP-063 BP-068 BP-093	Quelltext	–
 native/TalCore/TradeVarieties.cs	Quelle	Hofsimulation	Kern	BP-036 BP-065 BP-038 BP-032 BP-034	Quelltext	–
 native/TalCore/TreeRest.cs	Quelle	Hofsimulation	Kern	BP-103 BP-034 BP-032	Quelltext	–
@@ -2002,7 +2041,7 @@ native/TalCore/ValleyStore.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-064 BP-
 native/TalCore/VillageDays.cs	Quelle	Hofsimulation	Kern	BP-058 BP-088 BP-080 BP-103	Quelltext	–
 native/TalCore/VillageEvents.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	Quelltext	–
 native/TalCore/VillageFeasts.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	Quelltext	–
-native/TalCore/VillageProjects.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-071 BP-090 BP-093 BP-094	Quelltext	–
+native/TalCore/VillageNews.cs	Quelle	Hofsimulation	Kern	BP-087 BP-058 BP-065 BP-093 BP-103	Quelltext	–
 native/TalCore/VillageShoppers.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066	Quelltext	–
 native/TalCore/VillageShow.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	Quelltext	–
 native/TalCore/VillageStage.cs	Quelle	Hofsimulation	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	Quelltext	–
@@ -2031,6 +2070,7 @@ native/TalTests/BearingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/BentoniteTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040 BP-103	Quelltext	–
 native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkzeug	BP-117 BP-119 BP-120	Quelltext	–
 native/TalTests/BotanyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036	Quelltext	–
+native/TalTests/BreedTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-051 BP-050 BP-052 BP-053 BP-054 BP-114	Quelltext	–
 native/TalTests/BreedingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Quelltext	–
 native/TalTests/Build-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
 native/TalTests/BuildFeeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014 BP-094 BP-122	Quelltext	–
@@ -2056,6 +2096,7 @@ native/TalTests/DirectorBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/DirectorTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-080	Quelltext	–
 native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
 native/TalTests/DownpourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
+native/TalTests/EchoTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087	Quelltext	–
 native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Quelltext	–
 native/TalTests/ExpansionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-010	Quelltext	–
 native/TalTests/FarmFixtures.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	Quelltext	–
@@ -2099,6 +2140,7 @@ native/TalTests/HouseFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest
 native/TalTests/HouseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-021 BP-014 BP-017 BP-071	Quelltext	–
 native/TalTests/IntegrityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
 native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/JuryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094	Quelltext	–
 native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Quelltext	–
 native/TalTests/LogicYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-111 BP-025 BP-121	Quelltext	–
@@ -2112,6 +2154,7 @@ native/TalTests/MasterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-0
 native/TalTests/MemoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-083 BP-066 BP-025	Quelltext	–
 native/TalTests/MigrationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
 native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024 BP-115 BP-042	Quelltext	–
+native/TalTests/NewsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087	Quelltext	–
 native/TalTests/OccasionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-067	Quelltext	–
 native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
 native/TalTests/OutskirtsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	Quelltext	–
@@ -2125,7 +2168,6 @@ native/TalTests/PrecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	B
 native/TalTests/PriceGuard.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Quelltext	–
 native/TalTests/PriceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Quelltext	–
 native/TalTests/Program.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-068 BP-071 BP-115	Quelltext	–
-native/TalTests/ProjectTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-058 BP-066 BP-094 BP-115	Quelltext	–
 native/TalTests/Proven.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-123 BP-115 BP-036	Quelltext	–
 native/TalTests/ProvisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062	Quelltext	–
 native/TalTests/QuestionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-091	Quelltext	–
@@ -2160,6 +2202,7 @@ native/TalTests/StartTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-13
 native/TalTests/Startprofil-Test.ps1	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
 native/TalTests/StationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-005 BP-087	Quelltext	–
 native/TalTests/StoreTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110 BP-115	Quelltext	–
+native/TalTests/StoryOrderTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-090	Quelltext	–
 native/TalTests/StoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-090	Quelltext	–
 native/TalTests/SwardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-046	Quelltext	–
 native/TalTests/TakeoverTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-090	Quelltext	–
@@ -2169,6 +2212,7 @@ native/TalTests/TaxTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 
 native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-013	Quelltext	–
 native/TalTests/Test-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
 native/TalTests/ToolTierTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-023 BP-065 BP-025	Quelltext	–
+native/TalTests/TownTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-064 BP-066	Quelltext	–
 native/TalTests/TractTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-063 BP-068 BP-093	Quelltext	–
 native/TalTests/TradeLinkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-066 BP-064 BP-094	Quelltext	–
 native/TalTests/TradeSeedTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-036 BP-065 BP-038 BP-032	Quelltext	–

@@ -247,9 +247,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         Add("weather",WeatherTalk());  // ↳ Wetter heute und morgen
         Add("show",ShowTalk());  // ↳ Dorfschau in den nächsten Tagen
         if(PatronOf(id) is {} patron)Add("patron",PatronTalk(patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
+        Add("memory",MemoryRemark(id));  // ↳ Stärkste wirksame Erinnerung des Haushalts an Geschäfte mit dem Hof, nur mit Dorfleben (BP-083.05)
         Add("season",SeasonTalk(id));  // ↳ Lieblingsware der Jahreszeit
         Add("farm",FarmTalk());  // ↳ Was man vom Hof aus sieht
-        Add("neighbour",NeighbourTalk(id));  // ↳ Treffpunkt der Nachbarn am Gasthof
+        Add("neighbour",NeighbourTalk(id));  // ↳ Mit Dorfleben der heutige Tag der Person (BP-058.18), sonst der Treffpunkt der Nachbarn am Gasthof
         Add("project",ProjectTalk(id));  // ↳ Dorfprojekt dieses Haushalts: was fehlt, der Bau und eine Woche lang das Ergebnis (BP-088.05)
         Add("story",TaleLine(id));  // ↳ Das fällige Kapitel der Geschichte ab Nachbarschaft, sonst nichts (BP-058.19)
         return lines;  // ↳ Liefert die erlaubten Zeilen

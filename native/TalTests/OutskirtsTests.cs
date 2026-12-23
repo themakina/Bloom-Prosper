@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 // BP-093.01 · Streifzug ins Umland. Geprüft werden der Katalog der sechs Waren mit Käufern, Frist und Jahreszeiten, der
 // Wanderweg am Nordrand, ein Gang in den Talwald mit Speichern mitten im Streifzug und festen Funden, der zweite Gang am
-// selben Tag, der Talbach mit Angel und Tageskarte über das Haushaltsbuch, die Waren aller vier Jahreszeiten samt
+// selben Tag, der Talbach mit Angel und Tageskarte über das Haushaltsbuch und als Kosten auf dem Fang, die Waren aller vier Jahreszeiten samt
 // Schonzeit der Forelle, Vorrat je Jahreszeit, volles Lager, Dämmerung, laufende Arbeit, abgewiesene Aufträge während des
 // Streifzugs, ältere Spielstände ohne Umland und falsche Speicherteile. Alle Höfe entstehen aus Seed 263.
 // BP-093.02 · Wildküche: Aus dem Fund jeder Jahreszeit entsteht in der eigenen Hofküche ein Glas. Geprüft werden Katalog,
@@ -138,8 +138,12 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         var brook=v.PreviewForay(Outskirts.Brook);  // ↳ Angebot am Bach.
         Check(brook.Ok&&brook.Cost==Outskirts.Ticket&&brook.Finds=="Bachforelle, Flussbarsch"&&brook.Most<=Outskirts.DailyFish,$"Talbach im Frühling · {brook.Problem}");  // ↳ Beide Arten.
         decimal ticket=v.F.Log.Expense.GetValueOrDefault(Outskirts.Account);  // ↳ Konto vorher.
+        var stream=Outskirts.Goods.Where(g=>g.Place==Outskirts.Brook).Select(g=>g.Key).ToHashSet();int lotsBefore=v.S.Lots.Select(l=>l.Id).DefaultIfEmpty(0).Max();  // ↳ Fischarten des Bachs und letzte Charge vor dem Gang.
         (v,int fish,decimal paid)=Go(v,Outskirts.Brook,alone:true);  // ↳ Fang mit Tageskarte, auch am Bach kein zweiter Auftrag.
         Check(paid==Outskirts.Ticket&&fish<=Outskirts.DailyFish,"Tageskarte und Fanggrenze");  // ↳ Drei Fische höchstens.
+        var brookLots=v.S.Lots.Where(l=>l.Id>lotsBefore&&stream.Contains(l.K)).ToArray();  // ↳ Die Chargen dieses Fangs.
+        Check(brookLots.Sum(l=>l.N)==fish&&brookLots.Sum(v.CostOf)==Outskirts.Ticket&&v.Earnings(1).Running.All(x=>x.Name!=Outskirts.Account),  // ↳ Wie am Dorfsee trägt der Fang die Karte (BP-093.01, BP-071.01).
+            $"Tageskarte liegt auf dem Fang · {string.Join(", ",brookLots.Select(l=>$"{l.N} × {l.K} {Euro.Show(v.CostOf(l))}"))}");  // ↳ Bis zum 23.12. lief sie als Aufwand des Tages, die Fische kosteten nichts.
         v=Reload(v);  // ↳ Spielstand nach zwei Gängen.
         Check(v.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&v.S.Outskirts!.Trips==2,"Tageskarte im Haushaltsbuch");  // ↳ Laufender Aufwand.
         Check(fish>0&&v.HonourTracks().Single(t=>t.Track.Key=="fisch").Value==fish,$"Bachfische in der Wertung Fischerei · {fish}");  // ↳ Forelle und Barsch zählen wie Karpfen und Schleie.
@@ -192,6 +196,13 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             var wild=Outskirts.At(Outskirts.Forest,s).Single();  // ↳ Ware der Jahreszeit.
             Check(full.WildLeft(wild)==wild.Stock&&full.PreviewForay(Outskirts.Forest).Finds==wild.Name,$"Talwald in Jahreszeit {s}");  // ↳ Neuer Vorrat, neue Ware.
             Check(full.PreviewForay(Outskirts.Brook).Finds==(s==1?"Bachforelle, Flussbarsch":"Flussbarsch"),$"Talbach in Jahreszeit {s}");  // ↳ Schonzeit der Forelle.
+            if(s==3){  // ↳ Im Winter beißt der Barsch an manchen Tagen gar nicht.
+                var cold=FarmFixtures.Reload(full);  // ↳ Kopie für die Suche nach einem Tag ohne Fang.
+                for(int d=0;d<13&&cold.ForayFinds(Outskirts.Brook).Count>0;d++)Check(cold.Finish().Ok,"Wintertag");  // ↳ Feste Würfe aus Startwert und Tag.
+                Check(cold.F.Season==3&&cold.ForayFinds(Outskirts.Brook).Count==0,"Wintertag ohne Fang am Talbach");  // ↳ Ein Drittel der Wintertage bleibt ohne Barsch.
+                (cold,int none,decimal fee)=Go(cold,Outskirts.Brook);  // ↳ Gang mit Tageskarte, aber ohne Fisch.
+                Check(none==0&&fee==Outskirts.Ticket&&cold.Earnings(1).Running.Contains(new AmountLine(Outskirts.Account,Outskirts.Ticket)),"Ohne Fang bleibt die Tageskarte Aufwand des Tages");  // ↳ Keine Charge trägt sie (BP-093.01).
+            }  // ↳ Ende des Wintertags ohne Fang
             (full,int units,_)=Go(full,Outskirts.Forest);found+=units;names.Add(wild.Name);full=Reload(full);  // ↳ Gang und Speicherstand.
             (full,string jar,int extra)=Cook(full,kitchen,wild.Key);found+=extra;jars.Add(jar);  // ↳ Das Glas dieser Jahreszeit.
             var slope=Outskirts.At(Outskirts.Hill,s).Single();  // ↳ Ware des Hangs in dieser Jahreszeit (BP-093.04).
@@ -236,7 +247,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(ValleyStore.Decode(ValleyStore.Encode(valid)).Player.Jobs.Count==1,"Gültiger Streifzug lädt");  // ↳ Die Gegenprobe prüft nur die Fehler.
 
         Console.WriteLine($"OK UMLAND · {Outskirts.Goods.Length} Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Nordrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
-            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch und in der Wertung Fischerei · Talhang {leaves} × Löwenzahn · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
+            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch, die Karte als Kosten auf dem Fang, an einem Wintertag ohne Fang als Aufwand des Tages, in der Wertung Fischerei · Talhang {leaves} × Löwenzahn · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
             $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · {refused} Aufträge während der Streifzüge abgewiesen, Spielstand speicherbar · "+  // ↳ Einzelbesuch wie am Teich.
             $"älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
         Console.WriteLine($"OK WILDKÜCHE · {string.Join(", ",jars)} aus den Funden der vier Jahreszeiten in der eigenen Hofküche angesetzt, abgeholt und am Dorfmarkt verkauft · "+  // ↳ Meldet die Wildküche (BP-093.02).

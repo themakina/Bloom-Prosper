@@ -68,7 +68,7 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("tag","Bester Tag","€",Money:true),  // ↳ Ergänzt das Feld Tracks
         new("land","Hofgröße","Flurstücke","Flurstück",Base:1),  // ↳ Ergänzt das Feld Tracks
         new("eier","Hühnerhaltung","Eier","Ei"),  // ↳ Ergänzt das Feld Tracks
-        new("obst","Streuobst","Äpfel","Apfel"),  // ↳ Ergänzt das Feld Tracks
+        new("obst","Streuobst","Früchte","Frucht"),  // ↳ Zählt die Früchte aller Obstbäume vom Apfel bis zur Kirsche, darum Früchte statt Äpfel (bis zum 23.12. „Äpfel“).
         new("fisch","Fischerei","Fische","Fisch"),  // ↳ Ergänzt das Feld Tracks
         new("glas","Einkochküche","Gläser","Glas"),  // ↳ Ergänzt das Feld Tracks
         new("saat","Eigenes Saatgut","Portionen","Portion"),  // ↳ Ergänzt das Feld Tracks

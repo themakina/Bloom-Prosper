@@ -316,13 +316,14 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Bad(()=>a.Candles++,()=>a.Candles--,"Kerze ohne Charge");  // ↳ Mehr Kerzen als gesammelt.
         Bad(()=>{a.Candles+=10;v.F.Collection["kerze"]+=10;},()=>{a.Candles-=10;v.F.Collection["kerze"]-=10;},"Kerzen ohne Wachs");  // ↳ Mehr Wachs in Kerzen als je geerntet.
         Reload(v);  // ↳ Der zurückgesetzte Stand ist wieder gültig.
+        Check(v.GiftChoices(4).Any(c=>c.Item=="kerze"&&c.Free>0&&c.Block==""),"Kerzen als Geschenk");  // ↳ Wie jedes Hoferzeugnis frei für ein Geschenk im Dorf.
         decimal earned=0;int sold=0;  // ↳ Erlös am Dorfmarkt.
         foreach(var l in v.S.Lots.Where(l=>l.K=="kerze").ToArray())  // ↳ Kerzen anbieten.
             if(Sell(v,l) is {} t){earned+=t.Price;sold+=t.Units;}  // ↳ Verkauf mit Weg.
         Check(sold>0&&earned>0,"Kerzen am Dorfmarkt");  // ↳ Der Wochenmarkt nimmt Kerzen.
         Proven.Mark(ContentProof.Apiary,"rezept.kerze","ware.kerze");  // ↳ Kerzen gezogen, geladen und verkauft (BP-115.07).
         EnterpriseTests.Audit(v,paid);  // ↳ Hofbuch und Kasse stimmen bis auf die Einlage der Probe überein.
-        Console.WriteLine($"OK KERZEN · {first.Units} Kerzen aus {first.Plates} Wachsplatten für {Euro.Show(first.Cost)} Dochte, 80 g Restwachs im Ziehtopf, zweiter Gang {second.Units} Kerzen aus {second.Plates} Platten ohne Rest an leerer Beute, im Winter vorn im Weltmenü, volles Lager gesperrt, Heimweg nach Laden gleich, 4 Eingriffe abgelehnt, {sold} Kerzen für {Euro.Show(earned)} am Dorfmarkt");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine($"OK KERZEN · {first.Units} Kerzen aus {first.Plates} Wachsplatten für {Euro.Show(first.Cost)} Dochte, 80 g Restwachs im Ziehtopf, zweiter Gang {second.Units} Kerzen aus {second.Plates} Platten ohne Rest an leerer Beute, im Winter vorn im Weltmenü, volles Lager gesperrt, Heimweg nach Laden gleich, 4 Eingriffe abgelehnt, als Geschenk wählbar, {sold} Kerzen für {Euro.Show(earned)} am Dorfmarkt");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Candles
 
     // Zwei Jahre mit einem Volk ab dem ersten Frühlingstag: Durchsicht vor jeder Ernte ab einem Kilo, Verkauf am Dorfmarkt,

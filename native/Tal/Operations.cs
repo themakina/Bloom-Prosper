@@ -315,6 +315,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);  // ↳ Ruft Pager auf
         LinkButton(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),size:17);  // ↳ Weg zu Lieferungen und Herkunft der Chargen als Verweis ↗ (BP-105.05).
     }  // ↳ Ende von Supply
+    // Für die Clientprobe der Dorfnachrichten (BP-087.01): Zeilen einer Meldung im zuletzt gezeichneten Talboten, 0 ohne sie,
+    // und die Zeilen, die eine beliebige Meldung in dieser Spalte bräuchte.
+    internal int PaperRows(string line)=>paperLines.Find(p=>p.Line==line).Rows;  // ↳ Liest nur die gemerkten Zeilen
+    internal int PaperFit(string line)=>Math.Max(2,Rows(line,Span,16,true).Count);  // ↳ Dieselbe Messung wie beim Zeichnen
     // Zeilen dieser Ausgabe und ihr Platz. Eine Meldung, die mehr als zwei Zeilen braucht, schiebt alles darunter nach unten,
     // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).
     readonly List<(string Line,int Rows)> paperLines=[];  // ↳ Wird in jedem Bild neu gefüllt, ohne neue Liste.

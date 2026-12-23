@@ -334,14 +334,14 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 h.Checked=F.Day;Revision++;  // ↳ Die nächste Ernte gilt drei Tage als geprüft reif.
                 return Yes($"Volk durchgesehen   ·   {Apiary.Weight(h.Stores)} Vorrat   ·   {Apiary.Weight(h.Honey)} im Honigraum");  // ↳ Nennt Vorrat und Honig.
             case "bee_feed":  // ↳ Winterfutter.
-                Pay("Bienenfutter",cost);  // ↳ Eine Gabe Zuckerlösung als Tageskosten.
+                Pay("Bienenfutter",cost);  // ↳ Eine Gabe Zuckerlösung, in der Betriebsrechnung liegt sie bis zur nächsten Honigernte auf dem Volk.
                 h.Stores+=h.Honey+Apiary.FeedGrams;h.Honey=0;h.Fed=true;Revision++;  // ↳ Ein kleiner Rest aus dem Honigraum geht mit in den Brutraum.
                 return Yes($"Winterfutter gegeben   ·   Vorrat {Apiary.Weight(h.Stores)}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit neuem Vorrat.
             case "bee_give":  // ↳ Abgabe an den Imkerverein.
                 a.Given++;h.Bees=h.Stores=h.Honey=0;h.Hungry=h.Gain=h.Used=0;h.Fed=false;Revision++;  // ↳ Das Volk geht mit Vorrat und Honig.
                 return Yes("Das Volk hat beim Imkerverein ein neues Zuhause. Die Beute ist leer.");  // ↳ Kein Erlös.
             case "bee_harvest":  // ↳ Honigernte.
-                Pay("Imkereibedarf",cost,"pack.klein",units);  // ↳ Gläser mit Deckel für die Ernte.
+                Pay("Imkereibedarf",cost,"pack.klein",units);  // ↳ Gläser mit Deckel für die Ernte, die Honigcharge trägt sie mit dem Futter des Volks.
                 h.Honey-=units*Apiary.JarGrams;  // ↳ Nur der Inhalt der vollen Gläser verlässt den Honigraum.
                 HiveLot("honig",grade,units,j.Id);a.Jars+=units;  // ↳ Eine Charge mit Herkunft vom Bienenstand.
                 if(plates>0){HiveLot("wachs",1,plates,j.Id);a.Wax-=plates*Apiary.PlateGrams;a.Plates+=plates;}  // ↳ Platten aus dem Wachsrest früherer Ernten, eine eigene Ware und kein Teil des Honigs.
@@ -350,7 +350,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 return Yes($"{units} Gläser {Content.Goods["honig"].Name}"+(plates>0?$" und {plates} × {Content.Goods["wachs"].Name}":"")+  // ↳ Rückmeldung zur Ernte.
                     $"   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Mit Güte und Glaskosten.
             case "bee_candle":  // ↳ Kerzen ziehen.
-                Pay("Imkereibedarf",cost);  // ↳ Die Dochte dieses Gangs als Tageskosten wie die Gläser.
+                Pay("Imkereibedarf",cost);  // ↳ Die Dochte dieses Gangs, die neue Kerzencharge trägt sie wie der Honig seine Gläser.
                 if(plates>0){  // ↳ Geschmolzene Platten verlassen das Lager wie ein Schaustück der Dorfschau.
                     int bag=Math.Min(F.Bag["wachs"][1],plates);  // ↳ Zuerst die Platten im Korb.
                     F.Bag["wachs"][1]-=bag;F.House["wachs"][1]-=plates-bag;  // ↳ Der Rest kommt aus dem Haus.

@@ -191,7 +191,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
         if(card.Id=="schaden.frost"){  // ↳ Verknüpft das Schadensbild mit der vorhandenen Spätfrostkette.
             var blossom=V.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Nutzt dieselben Auswirkungen wie die Hofauswertung.
-            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne betroffene Apfelblüten.
+            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne erfrorene Obstblüten, die Zahl der Bäume und Früchte nennt ihre Obstart.
             Button(663,536,365,49,"Blüten prüfen",()=>OpenChain("blossom","frost"),true);  // ↳ Öffnet unmittelbar das passende Kettenglied.
         }else if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
             SiteReadingDetail(card.Id);  // ↳ Zeigt die Freilandwerte ohne zusätzliche Freischaltung.
@@ -271,6 +271,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(1155,562,236,46,"Kübel aufstellen",()=>PlantFromShelf(card.Key),stored>0?null:"Erst einen Kübel im Gartencenter kaufen und am Haus abladen.",primary:true,size:16,control:"Kübel aufstellen");  // ↳ Derselbe Weg wie am Artikel im Fachmarkt.
         }else if(card.Id.StartsWith("FL-")){  // ↳ Ende von Bedingung card.Id is "mittel.kompost" or…
             Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);  // ↳ Bietet „Eintrag im Pflanzenbuch öffnen“ als Aktion an
+        }else if(card.Breed is {} breed&&Valley.Library.Breeds.TryGetValue(card.Key,out var line)){  // ↳ Spielbare Rasse aus rasse.json (BP-051.03)
+            bool hen=line.Species=="huhn";  // ↳ Hühner leben im Hühnerstall, Schafe und Ziegen im Offenstall
+            T(breed.Short+"   ·   "+(hen?$"Henne {Euro.Show(breed.Price)}   ·   Hahn {Euro.Show(breed.Male)}":Euro.Show(breed.Price)),663,439,722,20,Green,false,true);  // ↳ Kurzname und Kaufpreise wie auf der Seite „Rassen“
+            T(breed.Origin,663,472,722,17,Ink);  // ↳ Herkunft aus dem Steckbrief
+            Hint(breed.Range,663,503,704,Fade,16,22);  // ↳ Leistung aus dem Steckbrief
+            bool built=S.Sites.Any(b=>b.Kind==(hen?"coop":Pasture.Kind)&&b.Owner==0);  // ↳ Ohne Stall führt derselbe Weg zur Bauplanung
+            Button(663,548,397,49,built?"Rasse im Stall ansehen":hen?"Hühnerstall planen":"Offenstall planen",()=>ShowBreed(line),true,size:17,control:"Rasse im Stall ansehen",  // ↳ Öffnet die Seite „Rassen“ mit dieser Rasse
+                advice:built?"Öffnet die Seite „Rassen“ im Stall mit dieser Rasse. Gekauft wird erst dort.":"Startet die Bauplanung für den passenden Stall. Die Rasse kaufst du danach im Stall.");  // ↳ Beschreibt die Wirkung vor dem Wechsel
         }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-")
             T($"Im Vorrat   {F.Amount(card.Key)}   ·   heutiger Dorfpreis   {Euro.Show(V.Game.Price(card.Key))}",663,443,730,19,Green,false,true);  // ↳ Ruft T auf
             if(card.Key=="apple"){  // ↳ Führt den Zweig aus, wenn card.Key=="apple"

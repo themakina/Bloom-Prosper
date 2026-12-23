@@ -57,10 +57,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("THEMA",571,354,130,14,Ochre);  // ↳ Spaltenkopf der Themen.
         T("BISHER",716,354,350,14,Ochre);  // ↳ Stand bei der abgebenden Person.
         T("NACH DER ÜBERGABE",1091,354,350,14,Ochre);  // ↳ Stand nach der Bestätigung.
-        const int size=15,step=20;const float bottom=688;  // ↳ Schrift, Zeilenabstand und Unterkante der Karte.
-        float y=384;TakeoverCut=false;  // ↳ Mitte der ersten Textzeile, noch nichts gekürzt.
-        foreach(var row in plan.Lines){  // ↳ Eine Zeile je Thema.
-            var before=TakeoverWrap(row.Before,350,size);var after=TakeoverWrap(row.After,350,size);  // ↳ Umbruch je Spalte.
+        const int size=15;const float top=384,bottom=688;  // ↳ Schrift, Mitte der ersten Textzeile und Unterkante der Karte.
+        var rows=plan.Lines.Select(row=>(Row:row,Before:TakeoverWrap(row.Before,350,size),After:TakeoverWrap(row.After,350,size))).ToArray();  // ↳ Umbruch je Spalte vorab.
+        int total=rows.Sum(r=>Math.Max(r.Before.Count,r.After.Count));  // ↳ Zeilen der ganzen Gegenüberstellung.
+        // Üblich sind 20 Punkte je Zeile und 10 zwischen den Themen. Viele Verpflichtungen, Tiere und ein langer Name rücken
+        // erst die Themen bis auf 6 und dann die Zeilen bis auf 17 Punkte zusammen, bevor die Karte kürzt (BP-072.04).
+        float step=20,gap=10;  // ↳ Zeilenabstand und Abstand zwischen den Themen.
+        while(top+(total-1)*step+(rows.Length-1)*gap>bottom&&step>17){if(gap>6)gap-=2;else step--;}  // ↳ So wenig enger wie nötig.
+        float y=top;TakeoverCut=false;  // ↳ Mitte der ersten Textzeile, noch nichts gekürzt.
+        foreach(var (row,before,after) in rows){  // ↳ Eine Zeile je Thema.
             int room=Math.Max(1,(int)((bottom-y)/step)+1);  // ↳ Zeilen, die bis zur Unterkante noch passen.
             int n=Math.Min(room,Math.Max(before.Count,after.Count));  // ↳ Die längere Spalte bestimmt die Höhe.
             TakeoverCut|=n<Math.Max(before.Count,after.Count);  // ↳ Die Spielprobe verlangt eine vollständige Anzeige.
@@ -69,9 +74,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Column
             T(row.Topic,571,y,135,size,Sub);  // ↳ Thema links.
             Column(before,716);Column(after,1091);  // ↳ Bisher und danach nebeneinander.
-            y+=n*step+10;  // ↳ Abstand zur nächsten Zeile.
+            y+=n*step+gap;  // ↳ Abstand zur nächsten Zeile.
             if(y>bottom){TakeoverCut|=row!=plan.Lines[^1];break;}  // ↳ Mehr passt nicht auf die Karte.
-            DrawLine(new(571,y-15),new(1441,y-15),Line,1);  // ↳ Trennlinie zwischen den Themen.
+            DrawLine(new(571,y-(step+gap)/2),new(1441,y-(step+gap)/2),Line,1);  // ↳ Trennlinie mittig zwischen den Themen, bei üblichen Abständen 15 Punkte über der nächsten Zeile.
         }  // ↳ Ende der Gegenüberstellung
         ConfirmButton(546,718,340,50,"Übergabe bestätigen",()=>HandOver(plan),blocked:plan.Ok?null:plan.Reason,primary:true,  // ↳ Die einzige Haupthandlung der Seite.
             advice:"Wechselt Name und Figur der Hofleitung. Alles Übrige bleibt beim Hof.");  // ↳ Erklärt die Wirkung vor der Bestätigung.
