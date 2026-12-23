@@ -430,7 +430,7 @@ native/TalCore/BuildFees.cs	Kern	BP-014 BP-094 BP-045 BP-068	8	–
 native/TalCore/BuildReview.cs	Kern	BP-017 BP-021 BP-131 BP-134	8	–
 native/TalCore/BuildingSupply.cs	Kern	BP-021 BP-017	20	–
 native/TalCore/Buyback.cs	Kern	BP-072 BP-007 BP-070 BP-115	11	–
-native/TalCore/BuyerChoice.cs	Kern	BP-065 BP-066	35	–
+native/TalCore/BuyerChoice.cs	Kern	BP-065 BP-066	37	–
 native/TalCore/CarePlanner.cs	Kern	BP-080 BP-032 BP-022	11	–
 native/TalCore/CashForecast.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	61	–
 native/TalCore/ChairFinish.cs	Kern	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	123	–
