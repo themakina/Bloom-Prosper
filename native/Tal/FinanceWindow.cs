@@ -51,9 +51,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         LinkButton(1327,125,139,43,"Zum Hofbuch",()=>OpenReview(0),size:16);  // ↳ Führt ins übergeordnete Hofbuch.
         var bank=V.Bank;  // ↳ Liest den gebuchten Kreditstand unabhängig von Entwürfen.
         var loan=bank.Loan;  // ↳ Nur die laufende Finanzierung ist für heute Nacht relevant.
-        decimal premium=V.CoverTonight;  // ↳ Prüft die aktuelle Police auch nach Abschluss oder Kündigung.
-        decimal risk=V.MissedPickupRisk(F.Money-cooling);  // ↳ Der heutige Abholabend liegt zwischen Kühlung und Versicherungsbeitrag.
-        decimal after=F.Money-cooling-risk-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
+        var (wages,_,risk,premium)=V.EveningCosts(cooling);  // ↳ Offene Löhne, Vertragsstrafe nach Löhnen und Kühlung, Police auch nach Abschluss oder Kündigung, wie in „Heute am Hof“ (BP-071.10).
+        decimal after=F.Money-wages-cooling-risk-premium;  // ↳ Zieht Löhne, geschätzte Kühlung, Strafe und Beitrag vor der Rate ab. Bis zum 23.12. fehlten die Löhne.
         decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
             Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
         decimal tax=V.TaxTonight;  // ↳ Heute fällige Steuern und Zuschläge, das Finanzamt kommt nach der Rate (BP-071.10).
@@ -91,16 +90,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(571,475,"Getilgt",bank.Repaid);  // ↳ Zeigt die bisherigen Tilgungen.
         Row(571,544,"Freier Fonds",bank.Funds);  // ↳ Nennt die verfügbaren Mittel des Fonds.
         T("HEUTE NACHT   ·   SCHÄTZUNG",1041,302,400,17,Ochre);  // ↳ Kennzeichnet die Beträge als Vorausschau.
-        bool taxed=V.Taxes!=null;int step=taxed?46:55,top=taxed?354:365;  // ↳ Mit Steuerbuch rückt eine vierte Zeile ein, ohne bleibt die Karte wie bisher.
-        Row(1041,top,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
-        Row(1041,top+step,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
-        Row(1041,top+2*step,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
-        if(taxed)Row(1041,top+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
+        decimal wages=V.EveningCosts(cooling).Wages;  // ↳ Offene Löhne von heute wie im Kopf, die Signatur bleibt.
+        bool taxed=V.Taxes!=null,paid=wages>0;int rows=3+(taxed?1:0)+(paid?1:0);  // ↳ Steuerbuch und offene Löhne bringen je eine Zeile.
+        int step=rows switch{3=>55,4=>46,_=>39},top=rows switch{3=>365,4=>354,_=>346};  // ↳ Drei und vier Zeilen wie bisher, fünf rücken enger bis vor die Restkasse.
+        if(paid)Row(1041,top,"Löhne",wages);  // ↳ Schichten von heute, die noch nicht gebucht sind, zuerst wie am Abend.
+        int at=paid?top+step:top;  // ↳ Die übrigen Zeilen folgen darunter.
+        Row(1041,at,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
+        Row(1041,at+step,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
+        Row(1041,at+2*step,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        if(taxed)Row(1041,at+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
         if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
-        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&tax>0&&balance<=tax?  // ↳ Die Rate ist gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
+        else Hint(premium>0&&F.Money<wages+cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&tax>0&&balance<=tax?  // ↳ Nach Löhnen und Kühlung reicht es nicht für den Beitrag. Die Rate ist gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
             "Die Steuern bleiben offen und werden an den nächsten Abenden eingezogen. Auf offene Steuern fällt je angefangenen Monat 1 % Säumniszuschlag an.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
-            "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
+            paid?"Ohne weitere Käufe und Einnahmen. Löhne, Kühlung und Versicherung werden zuerst abgerechnet.":"Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung, offene Löhne gehen am Abend zuerst ab.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
         Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.

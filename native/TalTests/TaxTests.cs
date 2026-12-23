@@ -46,6 +46,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Budget();  // ↳ Steuern des Abends bleiben vor einem Kauf gebunden (BP-091.01, BP-131.01).
         Evening();  // ↳ Rate vor den Steuern in „Heute am Hof“ und im Ruhefenster.
         Ahead();  // ↳ Löhne des Abends vor Rate und Steuern in „Heute am Hof“ und in der Kreditwarnung.
+        Pickup();  // ↳ Vertragsstrafe vor der Rate, Löhne und Strafe im Kostenhinweis vor einem Kauf.
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -401,6 +402,54 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Console.WriteLine($"OK STEUERN ABENDFOLGE · Am Vortag der Rate zählt „Heute am Hof“ Ennos Lohn von {Euro.Show(wage)} und die Nachzahlung von 214,64 € vor der Rate von {Euro.Show(rate)}, ein Cent darunter „Für die Rate fehlen 0,01 €“ wie die Kreditwarnung, der gespielte Abend lässt die Rate offen, genau darauf bezahlt · "+  // ↳ Ergebnis der Probe.
             "am Tag der Rate nennen Zeile, Kreditwarnung und Ruhefenster nach dem Lohn denselben Cent · Steuern ohne Kredit ebenso, mit „Davor gehen heute Abend … für Löhne ab“");  // ↳ Fortsetzung.
     }  // ↳ Ende von Ahead
+
+    // Eine verpasste Vertragsabholung kostet am Abend nach Löhnen und Kühlstrom eine Strafe, soweit die Kasse reicht, erst
+    // danach folgen Police, Rate und Steuern (CloseDate, DealsAtDusk). „Heute am Hof“, Kreditwarnung und Ruhefenster rechnen
+    // sie deshalb wie der Kopf der Hofkasse vor der Rate, der gespielte Abend bestätigt den Cent. Vor einem Kauf warnt der
+    // Kostenhinweis zuerst vor offenen Löhnen, Hofrat und Nachtvorschau nennen sie. Allein warnt die Strafe nie, denn sie
+    // nimmt nur, was in der Kasse ist. Bis zum 23.12. zählten Zeile, Kreditwarnung und Ruhefenster die Strafe nicht, und die
+    // Hinweise vor einem Kauf kannten nur Steuern und Rate (BP-071.10, BP-131.01).
+    static void Pickup(){  // ↳ Strafe und Lohn vor der Rate, in der Zeile und vor einem Kauf.
+        var v=Valley.Create(263);v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof wie in der Abendfolge.
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,true,false)));Good(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,24m,2)));  // ↳ Kleiner Kredit ohne Sanierung, erste Rate an Tag 8.
+        Good(v.SignDeal(v.DealQuote("radish",new(2,4))));Until(v,8);  // ↳ Radieschen-Vertrag wie in der Probe der Hofkasse, im Haus liegt keine Ware.
+        decimal rate=v.Bank.Loan!.Next.Total,fee=v.Deal!.Penalty;  // ↳ Rate und volle Strafe des heutigen Abends.
+        Check(v.Bank.Loan.Due==8&&v.Deal.Next==8&&v.DealStock("radish",v.Deal.Grade)<v.Deal.Units&&fee>0&&v.ForecastNight().Cost==0&&v.TaxTonight==0,  // ↳ Ohne Ware, Kühlstrom und Steuern.
+            $"Ausgangslage · Rate {rate} an Tag {v.Bank.Loan.Due} · Abholung an Tag {v.Deal.Next} · Strafe {fee}");  // ↳ Nennt die Lage im Fehlerfall.
+        string today=$"Rate {Euro.Show(rate)} heute fällig.";  // ↳ Anfang der Kreditwarnung am Ratentag.
+        // Am Abholabend mit Rate: Die Strafe geht vor der Rate ab, die Kasse reicht für alles bis auf einen Cent.
+        v.F.Money=fee+rate-.01m;var step=v.NextStep();  // ↳ Ohne Strafe reichte die Kasse für die Rate.
+        Check(v.EveningCosts(0)==(0m,0m,fee,0m)&&step is {Stage:StartStage.Bank,Tool:"bank",Title:"Für die Rate fehlen 0,01 €"}&&  // ↳ Die Strafe geht vor der Rate ab.
+            v.CreditWarning(true)==today+" Nach den übrigen Zahlungen des Abends fehlen 0,01 €."&&step.Detail.StartsWith(v.CreditWarning(true)!,StringComparison.Ordinal)&&  // ↳ Dieselben Worte wie im Ruhefenster.
+            v.NightBill(0)==$"Heute Abend bucht die Bank die Rate von {Euro.Show(rate)} ab. Nach den übrigen Zahlungen des Abends fehlen 0,01 €. Verkaufe vorher Ware, sonst bleibt die Rate offen.",  // ↳ Ruhefenster.
+            "Strafe vor der Rate · "+step.Title+" · "+v.CreditWarning(true));  // ↳ Nennt Zeile und Warnung im Fehlerfall.
+        var poor=Reload(v);Dusk(poor);Check(poor.Bank.Loan!.Due==8&&poor.F.Money==rate-.01m,"Nach der Strafe bleibt die Rate offen");  // ↳ Wie angekündigt.
+        v.F.Money=fee+rate;Check(v.NextStep().Tool!="bank"&&v.CreditWarning(true)==today&&v.NightBill(0)==null,"Strafe und Rate gedeckt");  // ↳ Mit dem Cent kein Fehlbetrag.
+        Check(v.SpendingRisk(0)==$"Danach {Euro.Show(fee+rate)}"&&v.SpendingRisk(.01m)=="Nächste Rate gefährdet",  // ↳ Vor einem Kauf zählt dieselbe Strafe.
+            "Kostenhinweis nach der Strafe · "+v.SpendingRisk(.01m));  // ↳ Nennt den Hinweis im Fehlerfall.
+        var paid=Reload(v);Dusk(paid);Check(paid.Bank.Loan!.Due==15&&paid.F.Money==0,"Strafe und Rate bezahlt");  // ↳ Die nächste Rate eine Woche später.
+        // Allein warnt die Strafe nicht: Sie nimmt nur, was nach dem Kauf noch in der Kasse ist.
+        var d=Valley.Create(263);Good(d.SignDeal(d.DealQuote("radish",new(2,4))));int pickup=d.Deal!.Next;Until(d,pickup);  // ↳ Derselbe Vertrag ohne Kredit, am ersten Abholabend.
+        Check(d.Bank.Loan==null&&d.Deal is {} open&&open.Next==pickup&&d.EveningCosts(0).Penalty>0&&d.SpendingRisk(d.F.Money)=="Danach 0,00 €"&&  // ↳ Ohne Rate kein Hinweis.
+            d.SpendingRisk(d.F.Money+.01m)=="Guthaben reicht nicht"&&d.NightBill(0)==null,"Strafe allein ohne Warnung · "+d.SpendingRisk(d.F.Money));  // ↳ Nur fehlendes Guthaben.
+        // Offener Lohn vor einem Kauf: Kostenhinweis, Hofrat und Nachtvorschau nennen ihn vor der nächsten Rate.
+        var w=Valley.Create(263);w.F.Money=5_000;Good(w.SetMoneyRules(new(CreditRisk.Normal,true,false)));Good(w.AcceptFinance(w.FinancePlan(CreditAction.Borrow,20,2)));  // ↳ Rate in einer Woche.
+        Good(w.Engage("enno",Contract.Aushilfe));Good(w.BookShift("enno",w.F.Day,1200,120));  // ↳ Enno arbeitet heute von 20 bis 22 Uhr.
+        decimal next=w.RequiredCash,wage=Valley.ShiftWage(w.Employee("enno")!.Rate,120);  // ↳ Nächste Rate und Lohn heute Abend.
+        static Recommendation? Hint(Valley x,decimal spend)=>x.Counsel(spend).FirstOrDefault(r=>r.Title=="Budget vor dem Kauf");  // ↳ Der Hinweis des Hofrats zum Kauf.
+        w.F.Money=wage+next+10;  // ↳ Lohn und Rate gedeckt, 10 € frei.
+        Check(w.EveningCosts(0)==(wage,0m,0m,0m)&&w.Bank.Loan!.Due>w.F.Day&&w.TaxTonight==0&&w.ForecastNight().Cost==0&&  // ↳ Nur der Lohn geht heute Abend ab.
+            w.SpendingRisk(10)==$"Danach {Euro.Show(wage+next)}"&&w.SpendingRisk(10.01m)=="Nächste Rate gefährdet"&&  // ↳ Danach die Rate wie bisher.
+            w.SpendingRisk(next+10.01m)=="Löhne heute gefährdet"&&w.SpendingRisk(wage+next+10.01m)=="Guthaben reicht nicht",  // ↳ Zuerst der Lohn.
+            $"Kostenhinweis mit Lohn {wage} · "+w.SpendingRisk(next+10.01m));  // ↳ Nennt den Hinweis im Fehlerfall.
+        Check(Hint(w,10)==null&&Hint(w,10.01m) is {Effect:var effect}&&effect==$"Nach der nächsten Rate, den offenen Löhnen und geschätztem Kühlstrom blieben {Euro.Show(-.01m)}. Weitere Umsätze sind offen.",  // ↳ Der Hofrat nennt den Lohn.
+            "Hofrat mit Lohn · "+Hint(w,10.01m)?.Effect);  // ↳ Nennt den Hinweis im Fehlerfall.
+        Check(w.NightRest(0)=="Nach Strom, Löhnen und nächster Rate blieben 10,00 € ohne weitere Buchungen.","Nachtvorschau mit Lohn · "+w.NightRest(0));  // ↳ Der Lohn steht vor der Rate.
+        var calm=Valley.Create(263);calm.F.Money=400;  // ↳ Ohne Kredit, Lohn und Steuern wie bisher.
+        Check(calm.NightRest(0)=="Nach Strom und nächster Rate blieben 400,00 € ohne weitere Buchungen."&&calm.SpendingRisk(100)=="Danach 300,00 €","Ohne Posten wie bisher");  // ↳ Alte Texte unverändert.
+        Console.WriteLine($"OK STEUERN ABHOLABEND · Am Ratentag nimmt eine verpasste Vertragsabholung {Euro.Show(fee)} Strafe vor der Rate von {Euro.Show(rate)}, ein Cent darunter nennen „Heute am Hof“, Kreditwarnung und Ruhefenster „fehlen 0,01 €“, "+  // ↳ Ergebnis der Probe.
+            $"der gespielte Abend lässt die Rate offen, genau gedeckt zahlt er Strafe und Rate · ohne Kredit warnt die Strafe nie · Ennos Lohn von {Euro.Show(wage)} vor einem Kauf: „Löhne heute gefährdet“, danach die Rate, Hofrat und Nachtvorschau nennen ihn");  // ↳ Fortsetzung.
+    }  // ↳ Ende von Pickup
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
     static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.

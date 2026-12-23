@@ -97,11 +97,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.FreightTip==$"{Euro.Show(cost)}   ·   Steuern heute Abend gefährdet   ›","Kostenhinweis warnt vor den Steuern · "+Ui.FreightTip);  // ↳ Vor der nächsten Rate.
         V.F.Money=cost+300;  // ↳ Danach bleiben die Steuern gedeckt.
         Must(Ui.FreightTip==$"{Euro.Show(cost)}   ·   Danach {Euro.Show(300)}   ›","Kostenhinweis bei gedeckten Steuern · "+Ui.FreightTip);  // ↳ Kasse nach dem Kauf.
+        // Offene Löhne gehen am Abend vor Rate und Steuern ab: Kostenhinweis, Nachtvorschau und Kassenkopf rechnen sie mit,
+        // wie „Heute am Hof“ und das Ruhefenster. Bis zum 23.12. fehlten sie in allen dreien (BP-131.01, BP-071.10).
+        V.F.Money=5_000;Must(V.Engage("enno",Contract.Aushilfe).Ok&&V.BookShift("enno",V.F.Day,1200,120).Ok,"Enno arbeitet heute Abend");  // ↳ Den Lohn bucht erst der Schichtbeginn.
+        decimal chill=V.ForecastNight().Cost,wage=V.EveningCosts(chill).Wages;  // ↳ Kühlstrom und Lohn wie im Kern.
+        V.F.Money=cost+wage+chill-.01m;  // ↳ Nach dem Kauf fehlte ein Cent für Lohn und Kühlstrom.
+        Must(wage>0&&Ui.FreightTip==$"{Euro.Show(cost)}   ·   {(chill>0?"Löhne und Kühlstrom":"Löhne")} heute gefährdet   ›","Kostenhinweis warnt zuerst vor dem Lohn · "+Ui.FreightTip);  // ↳ Vor den Steuern.
+        V.F.Money=cost+wage+chill+214.64m;  // ↳ Lohn, Kühlstrom und Steuern genau gedeckt.
+        Must(Ui.FreightTip==$"{Euro.Show(cost)}   ·   Danach {Euro.Show(wage+chill+214.64m)}   ›","Kostenhinweis mit gedecktem Lohn · "+Ui.FreightTip);  // ↳ Kasse nach dem Kauf.
         Open("");yield return 0;  // ↳ Zurück zum Hof ohne Bauauftrag.
         Ui.Explain("bank",6);yield return 0;  // ↳ Kosten und Folgen zur Hofkasse am Fälligkeitstag.
-        decimal left=V.F.Money-V.ForecastNight().Cost-214.64m;  // ↳ Was nach Strom und Steuern bliebe, ohne Kredit.
-        Must(Ui.GuideOutcome.EndsWith($"Nach Strom, Steuern und nächster Rate blieben {Euro.Show(left)} ohne weitere Buchungen.",StringComparison.Ordinal),"Nachtvorschau zieht die Steuern ab · "+Ui.GuideOutcome);  // ↳ Wie die Hofkasse am Abend.
+        decimal left=V.F.Money-V.ForecastNight().Cost-wage-214.64m;  // ↳ Was nach Strom, Ennos Lohn und Steuern bliebe, ohne Kredit.
+        Must(Ui.GuideOutcome.EndsWith($"Nach Strom, Löhnen, Steuern und nächster Rate blieben {Euro.Show(left)} ohne weitere Buchungen.",StringComparison.Ordinal),"Nachtvorschau zieht Lohn und Steuern ab · "+Ui.GuideOutcome);  // ↳ Wie die Hofkasse am Abend.
         KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining,"Hilfe nach der Nachtvorschau geschlossen");  // ↳ Zurück zum Hof.
+        V.F.Money=100;foreach(var f in Page())yield return f;Hit("Kassenstand");yield return 0;  // ↳ Kassenstand mit Lohn und Steuern.
+        Must(Ui.CashEstimate==$"Fehlbetrag geschätzt   {Euro.Show(214.64m-100+wage+V.ForecastNight().Cost)}","Kassenkopf mit Lohn · "+Ui.CashEstimate);  // ↳ Der Lohn geht vor den Steuern ab.
+        Fits("Kassenstand mit Lohn und Steuern");  // ↳ Fünf Zeilen ohne Überlagerung.
+        Open("");yield return 0;  // ↳ Zurück zum Hof.
         // Vor der Nacht nennt das Ruhefenster die Steuern des Abends, wenn die Kasse nicht reicht, und führt zur Seite Steuern.
         V.F.Money=100;Open("day");yield return 0;Hit("Morgen");yield return 0;  // ↳ Ruhe bis morgen mit zu wenig Geld.
         Must(Ui.RestInfo==V.NightBill(V.ForecastNight().Cost)&&Ui.RestInfo.StartsWith("Heute Abend verlangt das Finanzamt 214,64 €.",StringComparison.Ordinal)&&  // ↳ Derselbe Text wie im Kern.
@@ -132,6 +144,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, die Nachtvorschau zieht sie ab, das Ruhefenster nennt sie und führt zur Seite Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, mit Ennos Schicht zuerst vor dem Lohn, Nachtvorschau und Kassenkopf ziehen Lohn und Steuern ab, das Ruhefenster nennt sie und führt zur Seite Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main

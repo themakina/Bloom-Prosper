@@ -6,8 +6,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Betriebsregeln (BP-079.01): Regeln mit Auslöser, Grenze, Tageslimit und Verlauf, die zu jeder vollen Stunde
 // ihren Auslöser prüfen und sich in der Hofpost melden. Zweite Stufe: Regeln für trockene Beete, reife Ernte und
 // den leeren Brunnen können ihre Handlung vorschlagen (Gießen, Ernten, Wasserlieferung) oder sie selbst ausführen,
-// solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen und das Geld für Löhne, Kühlstrom, Police,
-// Rate und Steuern des Abends in der Kasse bleibt (EveningHeld). Ausgeführt wird immer über dieselben Befehle wie von
+// solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen und das Geld für Löhne, Kühlstrom, eine
+// Vertragsstrafe vor weiteren Zahlungen, Police, Rate und Steuern des Abends in der Kasse bleibt (EveningHeld). Ausgeführt wird immer über dieselben Befehle wie von
 // Hand. Je Handlung und Ort steht höchstens ein Vorschlag offen, deshalb bucht keine zweite Regel
 // dasselbe doppelt, und das Tageslimit verhindert Schleifen. Fehlt jemand aus dem Team, kann eine Regel die Vertretung
 // vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn). Wird der
@@ -453,9 +453,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Fallunterscheidung für o.Action
     }  // ↳ Ende von RunOffer
     // Geld, das der heutige Abend in der Reihenfolge von CloseDate verlangt: offene Löhne, Kühlstrom der Nachtvorschau,
-    // Police, Rate und Steuern, wie Ruhefenster und Kassenprognose sie rechnen (BP-071.10). What nennt die Posten über null.
+    // Vertragsstrafe, Police, Rate und Steuern, wie Ruhefenster und Kassenprognose sie rechnen (BP-071.10). What nennt die
+    // Posten über null. Die Strafe nimmt nur, was in der Kasse ist: Sie zählt allein dann, wenn danach Police, Rate oder
+    // Steuern folgen, sonst hielte eine Regel Geld nur für die Strafe zurück.
     (decimal Need,string What) EveningNeed(){  // ↳ Betrag und Posten des Abends.
-        (decimal Amount,string Name)[] parts=[..AheadOfCredit(),(RateOn(F.Day),"Rate"),(TaxTonight,"Steuern")];  // ↳ Dieselben Posten wie im Ruhefenster und in „Heute am Hof“.
+        var ahead=AheadOfCredit();decimal rate=RateOn(F.Day),tax=TaxTonight,later=ahead[^1].Amount+rate+tax;  // ↳ Posten vor dem Kredit, dazu was nach der Strafe noch abgeht.
+        (decimal Amount,string Name)[] parts=[..ahead.Where(p=>p.Name!=Penalty||later>0),(rate,"Rate"),(tax,"Steuern")];  // ↳ Dieselben Posten wie im Ruhefenster und in „Heute am Hof“.
         return (parts.Sum(p=>p.Amount),Named(parts));  // ↳ Summe und Aufzählung der fälligen Posten.
     }  // ↳ Ende von EveningNeed
     // Eine Regel, die selbst handelt, gibt nur aus, was nach dem Geld des Abends übrig ist. Sonst nennt die Meldung Betrag,
@@ -539,7 +542,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 string? why=open?"Der Vorschlag steht schon offen.":null;  // ↳ Initialisiert why mit je nach open entweder "Der Vorschlag… oder null
                 if(rule.Mode=="auto"&&!open){  // ↳ Führt den Zweig aus, wenn rule.Mode=="auto"&&!open
                     // Zuerst das Geld des Abends: Fehlt es, hilft ein höheres Kostenlimit nicht, und die Meldung nennt den wahren Grund.
-                    if(EveningHeld(plan.Cost) is {} held)why=held;  // ↳ Löhne, Kühlstrom, Police, Rate und Steuern des Abends bleiben in der Kasse, der Auftrag wird ein Vorschlag (BP-079.01).
+                    if(EveningHeld(plan.Cost) is {} held)why=held;  // ↳ Löhne, Kühlstrom, Vertragsstrafe, Police, Rate und Steuern des Abends bleiben in der Kasse, der Auftrag wird ein Vorschlag (BP-079.01).
                     else if(today+plan.Cost>rule.Budget)why=$"Das Kostenlimit von {rule.Budget} € für heute reicht nicht.";  // ↳ Setzt why auf $"Das Kostenlimit von {rule.Budget} € für…, falls today+plan.Cost>rule.Budget
                     else{  // ↳ Führt den Alternativzweig aus
                         var done=RunOffer(plan);  // ↳ Initialisiert done mit RunOffer(plan)
