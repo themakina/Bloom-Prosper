@@ -2345,12 +2345,20 @@
       "supplement": [
         "Cafeanlaesse-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
+      "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458",
+      "supplement": [
+        "Dorfnachrichten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
-  "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458",
+  "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
+  "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000",
   "supplement": [
-    "Dorfnachrichten-Linux.txt"
+    "Wetterlage-Linux.txt"
   ]
 }
