@@ -5,6 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     const string DeliveryField="well.delivery";  // ↳ Initialisiert DeliveryField mit "well.delivery"
+    internal const string StaleDelivery="Vorrat oder Preis geändert. Wähle die Menge erneut.";  // ↳ Grund einer veralteten Lieferung im Fenster und an der Bestätigung, die Probe vergleicht damit.
     int deliveryLitres;  // ↳ Legt deliveryLitres vom Typ int an
     WaterDelivery? deliveryReview;  // ↳ Legt deliveryReview vom Typ WaterDelivery? an
 
@@ -60,11 +61,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(current){  // ↳ Führt den Zweig aus, wenn current
                 T($"Danach im Brunnen   {Litres(w.Well+order.Litres)}",600,431,795,20,Green);  // ↳ Ruft T auf
                 T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",600,472,795,20,Green);  // ↳ Ruft T auf
-            }else T("Vorrat oder Preis geändert. Wähle die Menge erneut.",600,433,798,19,Rust);  // ↳ Ende von Bedingung current
+            }else T(StaleDelivery,600,433,798,19,Rust);  // ↳ Nennt im Fenster, warum die Bestellung neu gewählt werden muss.
             CancelButton(600,524,265,50,"Abbrechen",()=>CloseDeliveryReview(false),control:"Lieferung abbrechen");  // ↳ Ruft CancelButton auf
             ConfirmButton(887,524,493,50,"Für "+Euro.Show(order.Cost)+" bestellen",()=>{  // ↳ Ruft ConfirmButton auf
                 CloseDeliveryReview(App.Act(V.ConfirmWaterDelivery(order),true));  // ↳ Ruft CloseDeliveryReview auf
-            },true,current,control:"Lieferung bestätigen");  // ↳ Ende von anonyme Funktion
+            },blocked:current?null:StaleDelivery,primary:true,control:"Lieferung bestätigen");  // ↳ Ein veraltetes Angebot bleibt gesperrt und nennt am Zeiger und über F8 denselben Grund.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung deliveryReview is {} order
 

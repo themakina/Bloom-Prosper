@@ -210,6 +210,7 @@ wurzel30|Tal/LeafSurface.cs|Tal/ArtChecks.cs|Morgenspiel|OK WURZELPUNKTE ·|Crop
 hofwechsel30|Tal/Landscape.cs|Tal/GardenChecks.cs|Morgenspiel|OK HOFWECHSEL ·|RainMorningChecks
 freiland30|Tal/WorldView.cs|Tal/GardenChecks.cs|Morgenspiel|OK FREILAND ·|RainMorningChecks
 folge30|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK FOLGEWEG ·|RainMorningChecks
+heutegrund31|Tal/TodayPanel.cs|Tal/MorningChecks.cs|Heutegrundspiel|OK HEUTE SPERRGRÜNDE ·|TodayLockChecks
 auslauf30|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK UMFÜLLEN ·|TransferChecks
 abholen30|Tal/CentrePanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK ABHOLUNG ·|SwitchAtDock
 mobil30|Tal/Main.cs|Tal/ArtChecks.cs|Mobilspiel|OK DETAILANSICHT ·|DetailChecks

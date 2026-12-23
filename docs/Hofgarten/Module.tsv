@@ -263,7 +263,7 @@ native/Tal/MindDeskChecks.cs	Clienttest	BP-080 BP-083 BP-091 BP-081 BP-084	28	�
 native/Tal/MindLiveChecks.cs	Clienttest	BP-081 BP-080 BP-083 BP-091 BP-032	17	–
 native/Tal/ModelPreview.cs	Client	BP-139 BP-138	5	–
 native/Tal/ModelSetup.cs	Client	BP-081 BP-084 BP-105	30	–
-native/Tal/MorningChecks.cs	Clienttest	BP-024 BP-025 BP-071 BP-042	16	–
+native/Tal/MorningChecks.cs	Clienttest	BP-024 BP-025 BP-071 BP-042	17	–
 native/Tal/MorningPanel.cs	Client	BP-024 BP-042	11	–
 native/Tal/NatureInspector.cs	Client	BP-103 BP-106 BP-134 BP-032 BP-046 BP-018	50	–
 native/Tal/NatureRules.cs	Client	BP-106	24	–

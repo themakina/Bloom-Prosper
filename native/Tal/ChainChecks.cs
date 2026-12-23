@@ -107,6 +107,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Lieferung abbrechen");yield return 0;  // ↳ Löst „Lieferung abbrechen“ im Test aus
         Must(V.F.Money==money&&V.S.Water.Well==well&&Ui.ChainLitres==1&&Ui.ChainName=="drought","Abbruch führt ohne Buchung zur Kette zurück");  // ↳ Prüft „Abbruch führt ohne Buchung zur Kette zurück“
         Hit("Wasser liefern");yield return 0;  // ↳ Löst „Wasser liefern“ im Test aus
+        // Ändert sich die Kasse während der Prüfung, ist das Angebot veraltet. Die Bestätigung bleibt gesperrt und nennt den Grund (BP-042.04).
+        V.F.Money-=1;yield return 0;  // ↳ Verändert nur die Kasse um einen Euro, Brunnen und Preis bleiben gleich.
+        Must(!Ui.HasAction("Lieferung bestätigen")&&Ui.BlockReason("Lieferung bestätigen")==Hud.StaleDelivery&&V.S.Water.Well==well,  // ↳ Keine Buchung auf ein veraltetes Angebot.
+            "Veraltete Lieferung nennt ihren Grund · "+Ui.BlockReason("Lieferung bestätigen"));  // ↳ Nennt bei Abweichung den tatsächlich gezeigten Grund.
+        V.F.Money+=1;yield return 0;  // ↳ Mit der ursprünglichen Kasse gilt das Angebot wieder.
         Hit("Lieferung bestätigen");yield return 0;  // ↳ Löst „Lieferung bestätigen“ im Test aus
         Must(V.F.Money==money-one.Cost&&V.S.Water.Well==well+1&&V.F.Log.Expense["Wasserlieferung"]==one.Cost&&V.WaterPaid==one.Cost&&  // ↳ Prüft „Ein Liter geliefert und gebucht“
             V.WaterOffer(1).Room==room-1,"Ein Liter geliefert und gebucht");  // ↳ Verknüpft die Teilausdrücke mit ==

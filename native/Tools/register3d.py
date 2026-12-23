@@ -2532,6 +2532,13 @@ EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortrege
 # Die Regel- und Formatproben prüfen das in jedem Bild, die Belegart steht darum auf diesem Lauf.
 LOG.update(Schalterspiel="Bedienung-Sperrgrund-Linux")  # ↳ Regel-, Format- und Musterproben aus dem Lauf mit der neuen Regel.
 
+# Bedienung, Paket 27: „Wunsch prüfen“ und „Lokale Empfehlung für Schritt 1“ zeigen während der lokalen Anfrage
+# Verarbeitung, die Empfehlung, der Start in „Heute“ und die veraltete Wasserlieferung nennen ihren Sperrgrund
+# (BP-021.08, BP-024.05, BP-042.04, BP-136.01). Die Belegarten der geänderten Proben stehen darum auf diesem Lauf.
+LOG.update(Kettenspiel="Bedienung-Empfehlung-Linux", Farbspiel="Bedienung-Empfehlung-Linux", Gartenfristspiel="Bedienung-Empfehlung-Linux", Heutegrundspiel="Bedienung-Empfehlung-Linux")  # ↳ Ketten-, Sitzplatz-, Gartenfrist- und Morgenprobe aus dem Lauf mit den neuen Gründen.
+PROBE_TYPES.update(Heutegrundspiel="Spiel")  # ↳ Die Sperrgründe der Liste „Heute“ prüft der Client.
+EVIDENCE.update(Farbspiel="Bezahlte Farben an Wand und Stuhl sowie erneute Sitzplatzprüfung mit sichtbarer Verarbeitung", Gartenfristspiel="Zweizeiliger Fristvermerk im aktuellen Hof, wartende Empfehlung der Morgenrunde mit Verarbeitung, erfolgreicher Kurztest und simuliertes Dienstzeitlimit mit F1", Heutegrundspiel="Sperrgründe der Empfehlung bei ausgelassenem Beet, geänderter Pflege, eigener Auswahl und einem Schritt samt Rückweg über Beete und Profil, leere Liste sperrt den Start mit Grund, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der geänderten Proben.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

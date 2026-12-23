@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Lokale Empfehlungen zeigen Verarbeitung und nennen ihren Sperrgrund
+
+[Spielcode e46a37d09b6c](https://github.com/themakina/Bloom-Prosper/commit/e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40) · [Prüfstand bfbb69e60450](https://github.com/themakina/Bloom-Prosper/commit/bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Empfehlung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Empfehlung-Linux.txt 'Bedienung Paket 27: Verarbeitung statt Sperre an „Wunsch prüfen“ und „Lokale Empfehlung für Schritt 1“ (BP-021.08, BP-024.05), Sperrgründe der Empfehlung, des Starts in „Heute“ und der veralteten Wasserlieferung (BP-136.01, BP-042.04); Windows und persönliche Abnahme offen' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 27 der Bedienung setzt auf [Jede gesperrte Schaltfläche nennt ihren Grund](#jede-gesperrte-schaltfläche-nennt-ihren-grund) auf.
+
+- **Verarbeitung statt Sperre (BP-021.08, BP-024.05).** Bisher wurden **Wunsch prüfen** im Sitzplatz und **Lokale Empfehlung für Schritt 1** in der Morgenrunde während der lokalen Anfrage matt, mit Schloss und dem allgemeinen Ratstext am Zeiger. Jetzt zeigen beide Verarbeitung wie **Lokalen Rat fragen** am Beet und nehmen keinen zweiten Klick an. Die Verarbeitung gilt wie jede Marke noch ein Bild nach.
+- **Sperrgründe der Empfehlung (BP-024.05, BP-136.01).** Gesperrt nennt die Empfehlung, was fehlt: mindestens zwei Schritte, alle Beete statt einer eigenen Auswahl, kein ausgelassenes Beet oder das gemerkte Pflegeprofil. Die beiden letzten Gründe nennen den Weg über **Beete** oder **Profil**. Ohne ausführbaren Schritt nennt **Schritt 1 starten** denselben Satz wie die leere Liste.
+- **Veraltete Wasserlieferung (BP-042.04).** Ändern sich Vorrat, Preis oder Kasse während der Prüfung, nennt die gesperrte Bestätigung am Zeiger und über **F8** denselben Satz wie das Fenster.
+- **Bleibt.** Wann Empfehlung, Start und Lieferung möglich sind, ändert sich nicht. Die Empfehlung bleibt ein Vorschlag, Reihenfolge und Start bleiben frei, gebucht wird nur ein gültiges Angebot.
+- **Client.** `OK HEUTE SPERRGRÜNDE` am Ende der Morgenprobe spielt ausgelassenes Beet, geänderte Pflege, eigene Auswahl, einen Schritt und die leere Liste über die echten Bedienwege durch, samt Rückweg über **Beete** und **Profil**. `OK SITZWIEDERHOLUNG` verlangt während der wartenden Prüfung Verarbeitung ohne Schloss, `OK GARTENFRIST` dasselbe an der Empfehlung bei freiem Start und freien Pfeilen. `OK WIRKUNGSKETTE 3D` macht ein Lieferangebot durch eine geänderte Kasse ungültig und vergleicht den Grund.
+- **Gegenproben.** Ohne die neuen Gründe scheitert die Morgenprobe an „Ausgelassenes Beet nennt den Grund“, am Zeiger steht dann nur der allgemeine Ratstext. Ohne Grund am Start scheitert sie an „Leere Liste nennt den Grund“. Ohne Grund an der Lieferung scheitert die Kettenprobe an „Veraltete Lieferung nennt ihren Grund“. Mit der alten matten Sperre scheitert die Sitzplatzprobe an „Keine Doppelanfrage bei freier Handwahl, Verarbeitung sichtbar“, ohne Verarbeitung an der Empfehlung die Fristprobe an „Laufende Empfehlung zeigt Verarbeitung“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1511 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Jede gesperrte Schaltfläche nennt ihren Grund
 
 [Spielcode af8912e840c6](https://github.com/themakina/Bloom-Prosper/commit/af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e) · [Prüfstand 53b757c4e949](https://github.com/themakina/Bloom-Prosper/commit/53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Sperrgrund-Linux.txt)
