@@ -2437,44 +2437,52 @@
           "results": "c16b9d62dfbbc7e78a2774a3c3073edefd8eb2c1cfda0e7b958f685c63d81fdf"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55",
+      "results": "0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104",
+      "supplement": [
+        "Anlaesse-Linux.txt",
+        "Fensteroptik9-Linux.txt",
+        "Festformen-Linux.txt",
+        "Fuenftesjahr-Linux.txt",
+        "Fundstellen-Vielfalt-Linux.txt",
+        "Sammlung23-Linux.txt"
+      ],
+      "parallel": {
+        "Anlaesse-Linux.txt": {
+          "platform": "Linux",
+          "code": "626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2",
+          "results": "d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4"
+        },
+        "Fensteroptik9-Linux.txt": {
+          "platform": "Linux",
+          "code": "8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182",
+          "results": "dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f"
+        },
+        "Festformen-Linux.txt": {
+          "platform": "Linux",
+          "code": "837d602a517b43ac488b8026d25f21189e1a305bdea502f96c2b2cf7512a4be1",
+          "results": "fdfa950aeed6e4c0029cd4b550edaa8c175c86112e7a7cc4bd72b3096d4b8c40"
+        },
+        "Fuenftesjahr-Linux.txt": {
+          "platform": "Linux",
+          "code": "8cef73f4dafa08a127faf0785e3a103af187a6f9a0e07133c2ce62108db83588",
+          "results": "ba359026124a2c7459e0c98a80dff54cc05f77e001db2951135bcda13372cad8"
+        },
+        "Fundstellen-Vielfalt-Linux.txt": {
+          "platform": "Linux",
+          "code": "34393cb0ff22ccef5860233836e39ac26a9a2cfe665f8ef0824b0d72744cf05d",
+          "results": "dcc05153e867bc8e7d3ea11686ce5c6a8a3d84dc40c3d50847d3dae94028e5f4"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55",
-  "results": "0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104",
+  "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
+  "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4",
   "supplement": [
-    "Anlaesse-Linux.txt",
-    "Fensteroptik9-Linux.txt",
-    "Festformen-Linux.txt",
-    "Fuenftesjahr-Linux.txt",
-    "Fundstellen-Vielfalt-Linux.txt",
-    "Sammlung23-Linux.txt"
-  ],
-  "parallel": {
-    "Anlaesse-Linux.txt": {
-      "platform": "Linux",
-      "code": "626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2",
-      "results": "d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4"
-    },
-    "Fensteroptik9-Linux.txt": {
-      "platform": "Linux",
-      "code": "8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182",
-      "results": "dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f"
-    },
-    "Festformen-Linux.txt": {
-      "platform": "Linux",
-      "code": "837d602a517b43ac488b8026d25f21189e1a305bdea502f96c2b2cf7512a4be1",
-      "results": "fdfa950aeed6e4c0029cd4b550edaa8c175c86112e7a7cc4bd72b3096d4b8c40"
-    },
-    "Fuenftesjahr-Linux.txt": {
-      "platform": "Linux",
-      "code": "8cef73f4dafa08a127faf0785e3a103af187a6f9a0e07133c2ce62108db83588",
-      "results": "ba359026124a2c7459e0c98a80dff54cc05f77e001db2951135bcda13372cad8"
-    },
-    "Fundstellen-Vielfalt-Linux.txt": {
-      "platform": "Linux",
-      "code": "34393cb0ff22ccef5860233836e39ac26a9a2cfe665f8ef0824b0d72744cf05d",
-      "results": "dcc05153e867bc8e7d3ea11686ce5c6a8a3d84dc40c3d50847d3dae94028e5f4"
-    }
-  }
+    "Dorfprojekte-Linux.txt"
+  ]
 }
