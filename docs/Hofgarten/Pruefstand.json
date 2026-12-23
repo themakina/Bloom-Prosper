@@ -2733,50 +2733,58 @@
           "results": "ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "abd25c1a7edeeef0f22804a552399a4d11ea352e74ac3f0e015108cabac120d8",
+      "results": "65a795a4712cf03d24ca0d2fe1ff79eba0ba7a4a8789d0feacf5429caf14c0d3",
+      "supplement": [
+        "Fensteroptik11-Linux.txt",
+        "Fensteroptik12-Linux.txt",
+        "Fensteroptik13-Linux.txt",
+        "Laubgruen-Linux.txt",
+        "Sperlingshaltung-Linux.txt",
+        "Wiesenhorste-Linux.txt",
+        "Sammlung28-Linux.txt"
+      ],
+      "parallel": {
+        "Fensteroptik11-Linux.txt": {
+          "platform": "Linux",
+          "code": "f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2",
+          "results": "576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a"
+        },
+        "Fensteroptik12-Linux.txt": {
+          "platform": "Linux",
+          "code": "ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309",
+          "results": "ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0"
+        },
+        "Fensteroptik13-Linux.txt": {
+          "platform": "Linux",
+          "code": "db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2",
+          "results": "d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7"
+        },
+        "Laubgruen-Linux.txt": {
+          "platform": "Linux",
+          "code": "9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259",
+          "results": "cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109"
+        },
+        "Sperlingshaltung-Linux.txt": {
+          "platform": "Linux",
+          "code": "7e35e9c47252056b0712ec5c0d3b72152df368555a9b46ec4f5acbe92a9b4f24",
+          "results": "36a57a1de065dc0e99f6304986bb6e8b0ca83d0541557f0ea805265dc86c696b"
+        },
+        "Wiesenhorste-Linux.txt": {
+          "platform": "Linux",
+          "code": "34483c1cbe13eb6700bb48db698b15a092498d2ce8e7b8fa5ad0a6629618fd91",
+          "results": "c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "abd25c1a7edeeef0f22804a552399a4d11ea352e74ac3f0e015108cabac120d8",
-  "results": "65a795a4712cf03d24ca0d2fe1ff79eba0ba7a4a8789d0feacf5429caf14c0d3",
+  "code": "c2be87ca13bd1811a1ebcbd8f025ec01e3ee1d1547b119e911914a2af75c929f",
+  "results": "7921f71dca67817d23e027ac5b4a3a80525d896da61ea9828438c85bceb35539",
   "supplement": [
-    "Fensteroptik11-Linux.txt",
-    "Fensteroptik12-Linux.txt",
-    "Fensteroptik13-Linux.txt",
-    "Laubgruen-Linux.txt",
-    "Sperlingshaltung-Linux.txt",
-    "Wiesenhorste-Linux.txt",
-    "Sammlung28-Linux.txt"
-  ],
-  "parallel": {
-    "Fensteroptik11-Linux.txt": {
-      "platform": "Linux",
-      "code": "f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2",
-      "results": "576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a"
-    },
-    "Fensteroptik12-Linux.txt": {
-      "platform": "Linux",
-      "code": "ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309",
-      "results": "ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0"
-    },
-    "Fensteroptik13-Linux.txt": {
-      "platform": "Linux",
-      "code": "db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2",
-      "results": "d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7"
-    },
-    "Laubgruen-Linux.txt": {
-      "platform": "Linux",
-      "code": "9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259",
-      "results": "cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109"
-    },
-    "Sperlingshaltung-Linux.txt": {
-      "platform": "Linux",
-      "code": "7e35e9c47252056b0712ec5c0d3b72152df368555a9b46ec4f5acbe92a9b4f24",
-      "results": "36a57a1de065dc0e99f6304986bb6e8b0ca83d0541557f0ea805265dc86c696b"
-    },
-    "Wiesenhorste-Linux.txt": {
-      "platform": "Linux",
-      "code": "34483c1cbe13eb6700bb48db698b15a092498d2ce8e7b8fa5ad0a6629618fd91",
-      "results": "c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c"
-    }
-  }
+    "Bedienung-Ego-Ziel-Linux.txt"
+  ]
 }
