@@ -2061,7 +2061,7 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
 # TalCore/Anfragen.psv. Kern und Fenster laufen seit BP-087.03 auf dessen Lauf, weil Tabellenform und Wahl dort für die
 # Echos der Lieferungen in OccasionTable gewandert sind.
-LOG.update(Anlasskern="Lieferecho-Linux", Anlassspiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem Lauf mit der gemeinsamen Satztabelle.
+LOG.update(Anlasskern="Sammlung27-Linux", Anlassspiel="Sammlung27-Linux")  # ↳ Beide Arten aus dem Lauf mit der gemeinsamen Satztabelle.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2098,7 +2098,7 @@ LOG.update(Egopad="Sammlung25-Linux", Einstiegkern="Sammlung25-Linux", Einstiegs
 # Bedienung, Pakete 17, 18 und 20: Im offenen Fenster und im gewählten Werkzeug nennen Hinweisband und Kurzhilfe den
 # Schritt dort statt des Wegs dorthin (BP-136.01). Die Hilfeprobe prüft das in fünfzehn Fenstern samt Wasserbuch und in
 # Saatgut und Gießen, die Hilfeziele stehen darum auf diesem Lauf.
-LOG.update(Hilfezielspiel="Bedienung-Saat-Giessen-Linux")  # ↳ Hilfeziele samt Kurzhilfe im offenen Fenster und Werkzeug aus einem Lauf.
+LOG.update(Hilfezielspiel="Sammlung27-Linux")  # ↳ Hilfeziele samt Kurzhilfe im offenen Fenster und Werkzeug aus einem Lauf.
 EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in siebzehn offenen Fenstern und Werkzeugen samt Wasserbuch nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof, in der Objekthilfe eines leeren Beets und am Schlauchwagen den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
 
 # BP-021.25 bis 021.27 mit 014.03, 017.07, 100.02 und 140.01: Eigenheim nach eigenem Grundriss neben dem Landhaus. Räume, Wände,
@@ -2123,7 +2123,7 @@ EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindesten
 # BP-087.01: Nachrichten aus dem Dorf im Talboten. 158 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
 # und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
 # laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, seit BP-087.03 auf dem Lauf der Echos.
-LOG.update(Dorfnachrichtenkern="Lieferecho-Linux", Dorfnachrichtenspiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+LOG.update(Dorfnachrichtenkern="Sammlung27-Linux", Dorfnachrichtenspiel="Sammlung27-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
 EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
                 "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2133,7 +2133,7 @@ EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und
 # BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
 # Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
 # Zeile frei ist. Kern und Talbote laufen seit BP-087.03 auf dessen Lauf, weil VillageNews.cs dort das Echo vorzieht.
-LOG.update(Wetterlagekern="Lieferecho-Linux", Wetterlagespiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+LOG.update(Wetterlagekern="Sammlung27-Linux", Wetterlagespiel="Sammlung27-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Wetterlagekern="Kern", Wetterlagespiel="Spiel")  # ↳ Trennt Auswahl und Platz im Kern von der Zeile im Talboten.
 EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und möglicher Jahreszeit mindestens fünf, an 67 % der Lagetage ein Satz zur Lage, "
                 "nie zwei Tage nacheinander derselbe, an 80 Morgen mit Preis, Hofküche, Ernte und Wetter weicht nur die Erntezeile, echte Ernte mit Erntezeile in der Einzahl, "
@@ -2184,7 +2184,7 @@ EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anle
 # BP-087.03: Echo der Lieferungen im Talboten. 221 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
 # Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
 # aus dem Dorf. Kern und Talbote sind neue Arten auf dem eigenen Lauf.
-LOG.update(Echokern="Lieferecho-Linux", Echospiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+LOG.update(Echokern="Sammlung27-Linux", Echospiel="Sammlung27-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
 PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
 EVIDENCE.update(Echokern="221 Sätze für vier Betriebe, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, Verteilung genau nach Gewicht, "
                 "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
@@ -2194,7 +2194,7 @@ EVIDENCE.update(Echokern="221 Sätze für vier Betriebe, je gefragter Ware, Jahr
 
 # Erinnerung im Plaudern (BP-058.15 mit BP-083.05). Die stärkste wirksame Erinnerung eines Haushalts ist eine eigene
 # Gesprächszeile. Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets.
-LOG.update(Freundschaftkern="Erinnerung-Plaudern-Linux", Freundschaftspiel="Erinnerung-Plaudern-Linux")  # ↳ Plaudern samt Erinnerung und das Fenster der Freundschaft aus einem Lauf.
+LOG.update(Freundschaftkern="Sammlung27-Linux", Freundschaftspiel="Sammlung27-Linux")  # ↳ Plaudern samt Erinnerung und das Fenster der Freundschaft aus einem Lauf.
 EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden im Linux-Kern")  # ↳ Ergänzt die Erinnerung im Gespräch.
 
 # BP-012.03 und BP-012.04: Nachbardörfer und Kleinstadt auf der Landkarte mit dem Wunsch der Woche. Zwölf Dorfarten und eine
@@ -2202,10 +2202,10 @@ EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubte
 # gemeinsamen Verkaufsweg ohne Talmarkt, ein Viertel mehr für die gewünschte Menge einer Woche. Die Pakete ändern Zeichen,
 # Zeiger und Auswahl der Landkarte, die Meldung nach dem Erkunden, das Schild am Hofrand, die Hilfe zur Landkarte und die
 # Erfahrung im Handel. Darum stehen Landkarte, Fundstellen, Umland, Fensterhilfe und Fertigkeiten auf demselben Lauf.
-LOG.update(Nachbardorfkern="Nachbardoerfer-Linux", Nachbardorfspiel="Nachbardoerfer-Linux", Dorfwunschkern="Nachbardoerfer-Linux",  # ↳ Ein Lauf für Dörfer und Wünsche,
-           Dorfwunschspiel="Nachbardoerfer-Linux", Landkartekern="Nachbardoerfer-Linux", Landkartespiel="Nachbardoerfer-Linux",  # ↳ für die Landkarte,
-           Fundstellenspiel="Nachbardoerfer-Linux", Umlandkern="Nachbardoerfer-Linux", Umlandspiel="Nachbardoerfer-Linux",  # ↳ die Fundstellen und das Umland,
-           Fensterhilfekern="Nachbardoerfer-Linux", Fensterhilfespiel="Nachbardoerfer-Linux", Fertigkeitskern="Nachbardoerfer-Linux")  # ↳ die Hilfe und die Erfahrung im Handel.
+LOG.update(Nachbardorfkern="Sammlung27-Linux", Nachbardorfspiel="Sammlung27-Linux", Dorfwunschkern="Sammlung27-Linux",  # ↳ Ein Lauf für Dörfer und Wünsche,
+           Dorfwunschspiel="Sammlung27-Linux", Landkartekern="Sammlung27-Linux", Landkartespiel="Sammlung27-Linux",  # ↳ für die Landkarte,
+           Fundstellenspiel="Sammlung27-Linux", Umlandkern="Sammlung27-Linux", Umlandspiel="Sammlung27-Linux",  # ↳ die Fundstellen und das Umland,
+           Fensterhilfekern="Sammlung27-Linux", Fensterhilfespiel="Sammlung27-Linux", Fertigkeitskern="Sammlung27-Linux")  # ↳ die Hilfe und die Erfahrung im Handel.
 PROBE_TYPES.update(Nachbardorfkern="Kern", Nachbardorfspiel="Spiel", Dorfwunschkern="Kern", Dorfwunschspiel="Spiel")  # ↳ Trennt Erzeugung, Handel, Spielstand und Preisschutz von den Bedienproben.
 EVIDENCE.update(Nachbardorfkern="Zwölf Dorfarten mit je drei Geschichten, 22 Läden und zehn Warengruppen, Dörfer und genau eine Kleinstadt fest je Startwert in fünf Gegenden mit Abständen und Reichweite, Gang mit Speichern unterwegs, gebundener Ware und Erlös erst nach der Rückkehr ohne Talmarkt, Beleg, Tagebuch und Erfahrung, Nachwirkung über vier Tage, ein Gang je Ort und Tag, Abbruch gibt frei, Kleinstadt mit langem Weg, Aufträge unterwegs abgewiesen, elf manipulierte Spielstände, Preisschutz mit Vorschau ohne Wirkung und genauem Erlös im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Nachbardorfspiel="Texte aller Orte aus 30 Gegenden, Kleinstadt als Gerücht im Nebel, Dorf erst als Dächer und nach dem Gang entdeckt, Dorfansicht mit Läden und Leuten am Zeiger, Waren auf zwei Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl, Losgehen mit Speichern unterwegs und genauem Erlös, danach bis morgen gesperrt, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
@@ -2214,50 +2214,50 @@ EVIDENCE.update(Dorfwunschkern="Vier Anlässe je Warengruppe, Wünsche fest je S
 
 # Spiellogik beim Durchspielen, Paket 8: Ein Kauf hält die Steuern des Abends frei, „Heute am Hof“ und Ruhefenster rechnen die
 # Kreditrate vor den Steuern (BP-071.10, BP-091.01, BP-131.01, BP-136.10).
-LOG.update(Steuerkern="Spiellogik8-Linux", Steuerspiel="Spiellogik8-Linux")  # ↳ Rate und Steuern des Abends in Kern und Client aus einem Lauf.
+LOG.update(Steuerkern="Sammlung27-Linux", Steuerspiel="Sammlung27-Linux")  # ↳ Rate und Steuern des Abends in Kern und Client aus einem Lauf.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik8-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik8-Linux.
 
 # Spiellogik beim Durchspielen, Paket 9: Die Hofübergabe nennt Weidetiere, Bienenvölker und die Steuern beim Finanzamt
 # (BP-072.04, BP-071.10, BP-052.01, BP-052.02).
-LOG.update(Hofuebergabekern="Spiellogik9-Linux", Hofuebergabespiel="Spiellogik9-Linux")  # ↳ Tiere und Steuern in der Hofübergabe in Kern und Client aus einem Lauf.
+LOG.update(Hofuebergabekern="Sammlung27-Linux", Hofuebergabespiel="Sammlung27-Linux")  # ↳ Tiere und Steuern in der Hofübergabe in Kern und Client aus einem Lauf.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling, Weidetiere, Bienenvölker und Steuern in der Gegenüberstellung")  # ↳ Ergänzt den Nachweis aus Spiellogik9-Linux.
 EVIDENCE.update(Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung, volle Gegenüberstellung mit Steuern und Tieren ohne Kürzung")  # ↳ Ergänzt den Nachweis aus Spiellogik9-Linux.
 
 # Spiellogik beim Durchspielen, Paket 10: Futter, Heu, Gläser, Dochte, Lab, Kultur und Späne gehen in die Kosten von Honig, Kerzen,
 # Wolle, Milch, Garn, Käse, Joghurt und Räucherfisch (BP-071.01, BP-052.01, BP-052.02, BP-052.04, BP-054.01, BP-047.13).
-LOG.update(Weidekern="Spiellogik10-Linux", Betriebkern="Spiellogik10-Linux", Raeucherkammerkern="Spiellogik10-Linux")  # ↳ Kosten von Bienenstand, Offenstall und Räucherkammer in der Betriebsrechnung aus einem Lauf.
+LOG.update(Weidekern="Sammlung27-Linux", Betriebkern="Sammlung27-Linux", Raeucherkammerkern="Sammlung27-Linux")  # ↳ Kosten von Bienenstand, Offenstall und Räucherkammer in der Betriebsrechnung aus einem Lauf.
 EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser, Heu als Vorrat der Betriebsrechnung und aussortierter Ballen mit Buchwert unter Verderb im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik10-Linux.
 EVIDENCE.update(Betriebkern="Betriebsrechnung mit Kosten von Bienenstand, Offenstall und Räucherkammer in Honig, Kerzen, Wolle, Milch, Garn, Käse, Joghurt und Räucherfisch im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik10-Linux vollständig.
 EVIDENCE.update(Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten von Fang und Spänen auf dem Räucherfisch, Schleie, Forelle und Barsch über das Weltmenü, Verkauf aller vier Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der fünf Karten und Preisschutz im Linux-Kern")  # ↳ Berichtigt den Nachweis aus Spiellogik10-Linux.
 
 # Spiellogik beim Durchspielen, Paket 11: Betriebsregeln, die selbst handeln, lassen Löhne, Kühlstrom, Police, Rate und Steuern
 # des Abends in der Kasse, sonst wird der Auftrag ein Vorschlag (BP-079.01, BP-071.10).
-LOG.update(Regelkern="Spiellogik11-Linux")  # ↳ Betriebsregeln mit dem Geld des Abends aus einem Lauf.
+LOG.update(Regelkern="Sammlung27-Linux")  # ↳ Betriebsregeln mit dem Geld des Abends aus einem Lauf.
 EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends in der Kasse lassen, im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik11-Linux vollständig.
 
 # Spiellogik beim Durchspielen, Paket 12: „Heute am Hof“ und Kreditwarnung rechnen Löhne, Kühlstrom und Police des Abends
 # vor Rate und Steuern ein wie das Ruhefenster (BP-071.10, BP-136.10).
-LOG.update(Steuerkern="Spiellogik12-Linux")  # ↳ Geld des Abends vor Rate und Steuern aus einem Lauf.
+LOG.update(Steuerkern="Sammlung27-Linux")  # ↳ Geld des Abends vor Rate und Steuern aus einem Lauf.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik12-Linux.
 
 # Spiellogik beim Durchspielen, Paket 13: Hofkasse, „Heute am Hof“, Kreditwarnung, Ruhefenster, Betriebsregeln, Kostenhinweis,
 # Hofrat und Nachtvorschau rechnen Löhne, Kühlstrom, Vertragsstrafe und Police des Abends gleich (BP-071.10, BP-131.01, BP-079.01, BP-072.01).
-LOG.update(Steuerkern="Spiellogik13-Linux", Steuerspiel="Spiellogik13-Linux", Regelkern="Spiellogik13-Linux")  # ↳ Vertragsstrafe und Löhne im Geld des Abends aus einem Lauf.
+LOG.update(Steuerkern="Sammlung27-Linux", Steuerspiel="Sammlung27-Linux", Regelkern="Sammlung27-Linux")  # ↳ Vertragsstrafe und Löhne im Geld des Abends aus einem Lauf.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung, Vertragsstrafe vor der Rate, offene Löhne im Kostenhinweis, Hofrat und Nachtvorschau im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik13-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends, Kassenkopf und Kassenstand mit Lohn, Kostenhinweis zuerst vor dem Lohn im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik13-Linux.
 EVIDENCE.update(Regelkern="Betriebsregeln, die das Geld des Abends samt Vertragsstrafe in der Kasse lassen, im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik13-Linux vollständig.
 
 # Spiellogik beim Durchspielen, Paket 14: Marktmeldungen der Börse und Anlässe der Spielleitung passen zu Waren in Einzahl und
 # Mehrzahl, der Preis folgt aus Kurs, Liefermenge und Knappheit genau einmal (BP-066.11, BP-088.03).
-LOG.update(Boersekern="Spiellogik14-Linux", Spielleitungkern="Spiellogik14-Linux", Spielleitungspiel="Spiellogik14-Linux")  # ↳ Börse und Spielleitung aus einem Lauf.
+LOG.update(Boersekern="Sammlung27-Linux", Spielleitungkern="Sammlung27-Linux", Spielleitungspiel="Sammlung27-Linux")  # ↳ Börse und Spielleitung aus einem Lauf.
 EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen im Wortlaut für Waren in Einzahl und Mehrzahl, Preis aus Kurs, Liefermenge und Knappheit, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen")  # ↳ Nennt den Nachweis aus Spiellogik14-Linux vollständig.
 EVIDENCE.update(Spielleitungkern="120 Tage mit Bloom Dynamics täglich automatisch, Termine mit Abstand zu Festen, Anlässe für Waren in Einzahl und Mehrzahl, tiefer Kurs, Vorrat und Überangebot als Anlass, Modellwahl samt Rückfall, Rückgabe an den Dorfrat, Laden und beschädigte Spielstände")  # ↳ Nennt den Nachweis aus Spiellogik14-Linux vollständig.
 EVIDENCE.update(Spielleitungspiel="Fußzeile im Dorfkalender, Anlass am Termintag im neuen Wortlaut, Rückgabe an den Dorfrat, Breiten aller Texte und Bedienregeln")  # ↳ Nennt den Nachweis aus Spiellogik14-Linux vollständig.
 
 # Spiellogik beim Durchspielen, Paket 15: Die Tageskarte am Talbach liegt wie am Dorfsee auf dem Fang, zwei Gründe im Fachmarkt
 # passen zu Werkzeugnamen in der Mehrzahl (BP-093.01, BP-071.01, BP-065.23).
-LOG.update(Umlandkern="Spiellogik15-Linux", Rueckgabekern="Spiellogik15-Linux", Sortimentkern="Spiellogik15-Linux", Betriebkern="Spiellogik15-Linux")  # ↳ Umland, Betriebsrechnung, Rückgabe und Werkzeugkauf aus einem Lauf.
+LOG.update(Umlandkern="Sammlung27-Linux", Rueckgabekern="Sammlung27-Linux", Sortimentkern="Sammlung27-Linux", Betriebkern="Sammlung27-Linux")  # ↳ Umland, Betriebsrechnung, Rückgabe und Werkzeugkauf aus einem Lauf.
 EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach und Talhang mit Speichern unterwegs, Tageskarte im Haushaltsbuch und als Kosten auf dem Fang, Wintertag ohne Fang, Verkauf am Dorfmarkt, vier Jahreszeiten an Wald und Hang, Sperren, Altstand, Preisschutz mit drei Orten und Gegenproben im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik15-Linux vollständig.
 EVIDENCE.update(Rueckgabekern="Erstattung und Bestand im Linux-Kernlauf, Werkzeuge mit Grund vom Umtausch ausgeschlossen")  # ↳ Nennt den Nachweis aus Spiellogik15-Linux vollständig.
 EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss, Doppelkauf eines Werkzeugs mit Grund im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik15-Linux vollständig.
@@ -2266,7 +2266,7 @@ EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss
 # die alles versprechen, verlangen alles (BP-032.17, BP-094.01, BP-034.01, BP-034.03).
 # Der Blütenfrost an Apfel und Aprikose belegt 034.03 seither über einen Verweis von obstfrost31 auf frostbluete31, weil beide
 # Arten jetzt auf denselben Lauf zeigen und eine OK-Zeile nur einen Nachweis trägt.
-LOG.update(Chronikkern="Spiellogik16-Linux", Kettenkern="Spiellogik16-Linux", Obstkern="Spiellogik16-Linux")  # ↳ Spätfrost, Hofchronik und Obstschnitt aus einem Lauf.
+LOG.update(Chronikkern="Sammlung27-Linux", Kettenkern="Sammlung27-Linux", Obstkern="Sammlung27-Linux")  # ↳ Spätfrost, Hofchronik und Obstschnitt aus einem Lauf.
 EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung, Stufen, die alles versprechen, verlangen alles, Streuobst ohne einzelne Obstart")  # ↳ Ergänzt den Nachweis aus Spiellogik16-Linux.
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.

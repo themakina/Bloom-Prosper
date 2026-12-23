@@ -2587,62 +2587,150 @@
           "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "a80a081b96e38a423348cf717d64ed203b2674f0d649fe36129acf985367e443",
+      "results": "a84152c66d816ca5b45ed49d461be20bade22b2fc391a72864685a8a39408c35",
+      "supplement": [
+        "Bedienung-Figur-Beet-Linux.txt",
+        "Cafeanlaesse-Linux.txt",
+        "Dorfnachrichten-Linux.txt",
+        "Jury-Linux.txt",
+        "Kapitelfolge-Linux.txt",
+        "Tierrassen-Linux.txt",
+        "Tierrassen2-Linux.txt",
+        "Wetterlage-Linux.txt",
+        "Sammlung26-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Figur-Beet-Linux.txt": {
+          "platform": "Linux",
+          "code": "ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286",
+          "results": "c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea"
+        },
+        "Cafeanlaesse-Linux.txt": {
+          "platform": "Linux",
+          "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
+          "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464"
+        },
+        "Dorfnachrichten-Linux.txt": {
+          "platform": "Linux",
+          "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
+          "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458"
+        },
+        "Jury-Linux.txt": {
+          "platform": "Linux",
+          "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
+          "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746"
+        },
+        "Kapitelfolge-Linux.txt": {
+          "platform": "Linux",
+          "code": "423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b",
+          "results": "d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f"
+        },
+        "Tierrassen-Linux.txt": {
+          "platform": "Linux",
+          "code": "ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1",
+          "results": "0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2"
+        },
+        "Tierrassen2-Linux.txt": {
+          "platform": "Linux",
+          "code": "c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3",
+          "results": "b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff"
+        },
+        "Wetterlage-Linux.txt": {
+          "platform": "Linux",
+          "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
+          "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "a80a081b96e38a423348cf717d64ed203b2674f0d649fe36129acf985367e443",
-  "results": "a84152c66d816ca5b45ed49d461be20bade22b2fc391a72864685a8a39408c35",
+  "code": "0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39",
+  "results": "4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602",
   "supplement": [
-    "Bedienung-Figur-Beet-Linux.txt",
-    "Cafeanlaesse-Linux.txt",
-    "Dorfnachrichten-Linux.txt",
-    "Jury-Linux.txt",
-    "Kapitelfolge-Linux.txt",
-    "Tierrassen-Linux.txt",
-    "Tierrassen2-Linux.txt",
-    "Wetterlage-Linux.txt",
-    "Sammlung26-Linux.txt"
+    "Bedienung-Saat-Giessen-Linux.txt",
+    "Erinnerung-Plaudern-Linux.txt",
+    "Lieferecho-Linux.txt",
+    "Nachbardoerfer-Linux.txt",
+    "Spiellogik10-Linux.txt",
+    "Spiellogik11-Linux.txt",
+    "Spiellogik12-Linux.txt",
+    "Spiellogik13-Linux.txt",
+    "Spiellogik14-Linux.txt",
+    "Spiellogik15-Linux.txt",
+    "Spiellogik16-Linux.txt",
+    "Spiellogik8-Linux.txt",
+    "Spiellogik9-Linux.txt",
+    "Sammlung27-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Figur-Beet-Linux.txt": {
+    "Bedienung-Saat-Giessen-Linux.txt": {
       "platform": "Linux",
-      "code": "ce5c687692e95062c83e02407b6c029622c2963c3e522c6ce57cf089d7f26286",
-      "results": "c0bf1829975cd0207bd386d724fa811808ad4f021f7e90b68bfa5b79fc714aea"
+      "code": "b0771c3d1515720624e3873931f0b719153c1bae749be8acc2c34dde81fe67c7",
+      "results": "96fed476226ebdbca46383989b51cae343e3bfdc6ab922be75084e41ff6996c4"
     },
-    "Cafeanlaesse-Linux.txt": {
+    "Erinnerung-Plaudern-Linux.txt": {
       "platform": "Linux",
-      "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
-      "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464"
+      "code": "8b1c8278231e154030610aac15a32bf4e0c5cfaa9428caaf4a817a2e8626b720",
+      "results": "34b273ac1e05780c9ccd44677532c3be9c023c0c9ca747a784bd71e8ea17eee1"
     },
-    "Dorfnachrichten-Linux.txt": {
+    "Lieferecho-Linux.txt": {
       "platform": "Linux",
-      "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
-      "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458"
+      "code": "0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0",
+      "results": "d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518"
     },
-    "Jury-Linux.txt": {
+    "Nachbardoerfer-Linux.txt": {
       "platform": "Linux",
-      "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
-      "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746"
+      "code": "4f309a7edbf423b08cbb967d7c03e405824cac31719ef057d69e12406836cbb0",
+      "results": "1baab9ace26e65e04dbe5d40e8bab0cd9abcd0324ad1ea48f88d74e6add40631"
     },
-    "Kapitelfolge-Linux.txt": {
+    "Spiellogik10-Linux.txt": {
       "platform": "Linux",
-      "code": "423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b",
-      "results": "d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f"
+      "code": "5b3f7772742c767e535b78791ec06b3455f443b3ddbb55f677a1eb649dc60f90",
+      "results": "bbe4ca2900e8a44b0e85189345f28d752184809bcacd2533d3d17258dc342088"
     },
-    "Tierrassen-Linux.txt": {
+    "Spiellogik11-Linux.txt": {
       "platform": "Linux",
-      "code": "ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1",
-      "results": "0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2"
+      "code": "468e75e96a69ea23695bc43be1631cb9b2393751af30f12a923ab2176ade41a3",
+      "results": "9f00dcd1f7bee4bb9b274f2be311391efa01ffc0f2000e084e8a96068651c731"
     },
-    "Tierrassen2-Linux.txt": {
+    "Spiellogik12-Linux.txt": {
       "platform": "Linux",
-      "code": "c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3",
-      "results": "b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff"
+      "code": "744cc37bc3a0c95087e15bbb82d8a57c16e95626315dd1a258873feaf239bb1f",
+      "results": "a2d5f49ccd3c381d229188ffe38a71ba321b0bf370d80e1ccf85ada3a01755b7"
     },
-    "Wetterlage-Linux.txt": {
+    "Spiellogik13-Linux.txt": {
       "platform": "Linux",
-      "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
-      "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000"
+      "code": "138ac3dac4b772a78a11d27c3e7c65fe7e541aab954da8c273569a367936d398",
+      "results": "da415278ca8f1e6655e706a76fff11d5fe9444300c4ce806bbaa64bddaf6b2c6"
+    },
+    "Spiellogik14-Linux.txt": {
+      "platform": "Linux",
+      "code": "df75dd1dbbb5c0dc57d0ccd676875de63e5266bbfa982abac60b2e0f751b5246",
+      "results": "65fa840db5d77b20ef8d1d87b96c78be40dd4c82104d027611699efdf737264e"
+    },
+    "Spiellogik15-Linux.txt": {
+      "platform": "Linux",
+      "code": "2ec34038085d99c460f217570bcbc860c6d3cefebb19732efd0b2a56cb6a0f8a",
+      "results": "69fc798214e05372e77440e5282a6111429e34de52ad31daf47e749af065ba24"
+    },
+    "Spiellogik16-Linux.txt": {
+      "platform": "Linux",
+      "code": "84cf710c1ff9b5bc53d90f56aed41f40546a5b394064e01b5f78fdd6de4e32c2",
+      "results": "4dc1557c115fa4b7f06e1e0fd81e3d1fe91dde7f4307c707766419e37579b813"
+    },
+    "Spiellogik8-Linux.txt": {
+      "platform": "Linux",
+      "code": "d727bebdeace69e14d13d014894eee082cf55b3256468cbdf9296e06205e1116",
+      "results": "c9b3329be60b22476446a19c66312c588a39143619cd696e83eb5c2947413ede"
+    },
+    "Spiellogik9-Linux.txt": {
+      "platform": "Linux",
+      "code": "1506de096bd752b30ee6aad7a6d75b067eee0a33510228826617100ee28d59c3",
+      "results": "ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099"
     }
   }
 }
