@@ -96,9 +96,9 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Pan(Vector2 last,Vector2 current)  // ↳ Definiert die Aktion Pan
     {  // ↳ Beginn von Pan
-        if(Ego)return;  // ↳ Verschieben gibt es nur in der Hofansicht.
         var pixels=last-current;  // ↳ Initialisiert pixels mit last-current
         if(pixels.LengthSquared()<.0001f)return;  // ↳ Beendet den Aufruf, falls pixels.LengthSquared()<.0001f
+        if(PanRefused(pixels.Length()))return;  // ↳ Verschieben gibt es nur in der Hofansicht. In der Ego-Ansicht nennt ein echter Zug einmal je Besuch den Weg dorthin (BP-100.03).
         Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
         // Project both samples through the same actual camera, not its eventual pose.
         // Bound very long ground rays at grazing angles, and allow drags on the sky.

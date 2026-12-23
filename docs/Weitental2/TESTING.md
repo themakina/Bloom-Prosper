@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Verschieben in der Ego-Ansicht nennt den Weg zur Hofansicht
+
+[Spielcode c1d9b1d6aa30](https://github.com/themakina/Bloom-Prosper/commit/c1d9b1d6aa30b052a11a086294489ebd3b224cc58e19a2cc2dd0e5791ae5114c) · [Prüfstand f698f205ab07](https://github.com/themakina/Bloom-Prosper/commit/f698f205ab0739adb3f25cd3c3a2cbf18373c481596656bcbd70fbe9c8d8b7be) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Egoverschieben-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Egoverschieben-Linux.txt 'Bedienung Paket 28: Rechts ziehen mit freiem Zeiger in der Ego-Ansicht nennt nach einem echten Zug einmal je Besuch den Weg zur Hofansicht (BP-100.03); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 28 der Bedienung setzt auf [Zoomhinweis in der Ego-Ansicht und Kamerakurs von vorn](#zoomhinweis-in-der-ego-ansicht-und-kamerakurs-von-vorn) auf.
+
+- **Verschiebehinweis (BP-100.03).** Bisher blieb Ziehen mit gedrückter rechter Maustaste in der Ego-Ansicht stumm, wenn der Mausblick abgeschaltet war oder **Alt** den Zeiger zeigte. In der Hofansicht verschiebt derselbe Zug die Kamera. Jetzt nennt die Meldungszeile nach 16 Bildpunkten Zug einmal je Besuch „Ego-Ansicht · Verschieben geht nur in der Hofansicht, Y führt zurück.“ Statt **Y** steht dort die unter **F4** belegte Taste.
+- **Bleibt.** Die Kamera bleibt im Kopf der Hofperson. Ein Rechtsklick ohne Zug bleibt still, auf Objekten öffnet er wie bisher die Handgriffe. Im Mausblick lenkt die Maus weiter den Blick. In der Hofansicht verschiebt der Zug wie bisher. Der Hinweis ändert den Spielstand nicht.
+- **Client.** `OK EGOANSICHT` (`--tal-check --tal-ego`) drückt ohne Mausblick die rechte Maustaste über freiem Himmel, zuckt um 4 Bildpunkte, zieht weiter, lässt los und wiederholt den Zug in einem neuen Besuch, alles über den echten Eingabeweg.
+- **Gegenproben.** Ohne den Hinweis scheitert die Probe an „Rechts ziehen nennt den Weg zur Hofansicht“, ohne Schwelle an „Rechtsklick mit kurzem Zucken bleibt still“, mit Hinweis bei jedem Zug an „Der Hinweis zum Verschieben kommt je Besuch nur einmal“, ohne Neubeginn je Besuch an „Rechts ziehen nennt im neuen Besuch den Weg zur Hofansicht“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1466 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows mit echter Maus und Touchpad und die persönliche Abnahme stehen aus.
+
 ## Lokale Empfehlungen zeigen Verarbeitung und nennen ihren Sperrgrund
 
 [Spielcode e46a37d09b6c](https://github.com/themakina/Bloom-Prosper/commit/e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40) · [Prüfstand bfbb69e60450](https://github.com/themakina/Bloom-Prosper/commit/bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Empfehlung-Linux.txt)
