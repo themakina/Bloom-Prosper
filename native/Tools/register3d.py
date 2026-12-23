@@ -2025,6 +2025,15 @@ EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach 
 EVIDENCE.update(Rueckgabekern="Erstattung und Bestand im Linux-Kernlauf, Werkzeuge mit Grund vom Umtausch ausgeschlossen")  # ↳ Nennt den Nachweis aus Spiellogik15-Linux vollständig.
 EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss, Doppelkauf eines Werkzeugs mit Grund im Linux-Kern")  # ↳ Nennt den Nachweis aus Spiellogik15-Linux vollständig.
 
+# Spiellogik beim Durchspielen, Paket 16: Spätfrostkette, Hofchronik, Baumschnitt und Pflücken sprechen von jedem Obstbaum, Stufen,
+# die alles versprechen, verlangen alles (BP-032.17, BP-094.01, BP-034.01, BP-034.03).
+# Der Blütenfrost an Apfel und Aprikose belegt 034.03 seither über einen Verweis von obstfrost31 auf frostbluete31, weil beide
+# Arten jetzt auf denselben Lauf zeigen und eine OK-Zeile nur einen Nachweis trägt.
+LOG.update(Chronikkern="Spiellogik16-Linux", Kettenkern="Spiellogik16-Linux", Obstkern="Spiellogik16-Linux")  # ↳ Spätfrost, Hofchronik und Obstschnitt aus einem Lauf.
+EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung, Stufen, die alles versprechen, verlangen alles, Streuobst ohne einzelne Obstart")  # ↳ Ergänzt den Nachweis aus Spiellogik16-Linux.
+EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
+EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
