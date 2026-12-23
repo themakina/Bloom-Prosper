@@ -2555,6 +2555,13 @@ EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 215 Fas
                 Dorfgeschichtenspiel="Alle 522 Titel, Bitten und Ankündigungen in einer Zeile, alle 215 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
                 "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
 
+# BP-021.41, BP-021.29 und BP-021.38: Wohnen im Eigenheim als Stufe 4 des Hausbaus. Umzug ins Eigenheim, Schlaf am Bett,
+# Kochen, Trinken und Pausen an den Möbeln, Raumnutzung aus der erreichbaren Einrichtung und Raumwirkung auf die Erholung.
+LOG.update(Wohnkern="Wohnen-Linux", Wohnspiel="Wohnen-Linux")  # ↳ Kern- und Spielprobe des Wohnens aus einem Lauf.
+PROBE_TYPES.update(Wohnkern="Kern", Wohnspiel="Spiel")  # ↳ Trennt Regeln, Buchung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Wohnkern="Raumnutzung aus der erreichbaren Einrichtung in vier Räumen mit Wanne vor Dusche, fehlender Kühlschrank, Arbeitsfläche, Herd, Spüle, Stuhl, Bücherregal, Dusche und Wanne je mit Grund und Anschluss, Trinken am Waschbecken und Lesen ohne Spüle, zur Wand gedrehter Sessel nicht erreichbar, Raumnamen mit Nummer für gleiche und leere Räume, Raumwirkung in sechs Stufen von trist mit −12 % bis prächtig mit +18 % aus Größe, Licht, Belägen und Wohnschmuck samt Tipps, Umzug erst mit Bett, Schlaf am Bett mit +8 % statt vor dem Landhaus, Laden im Schlaf, Morgen am Bett, Kochen für 3,00 € über Verpflegung mit Essen am Tisch, Trinken an der Spüle ohne Brunnenwasser, Lesen, Duschen, Baden und Wäsche, Weltmenü am Eigenheim, Umbau ohne Bett und Abbau gesperrt, vier verdorbene Spielstände abgelehnt und Preisschutz auf drei Höfen ohne Gewinn im Linux-Kern",
+                Wohnspiel="Hofsuche „Wohnen“ ohne Haus, Rohbau mit Grund je Handgriff und gesperrtem Umzug, Reiter „Wohnen“ am Eigenheim auch bei 120 % Schrift, Räume mit Wirkung auf zwei Seiten, Wahl in Liste und Karte, Esc, Hier wohnen mit Doppelbett +8 %, Ruhefenster mit Weg zum Bett und Leitungswasser bei leerem Brunnen, Kochen am Herd, Essen auf dem Stuhl und Lesen im Ohrensessel mit Sitzhöhe vor und nach dem Laden, Dusche ohne sichtbare Figur, Wäsche, F1 und Auszug zurück zu Landhaus und Brunnen im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt beide Nachweise.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

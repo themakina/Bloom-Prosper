@@ -6,6 +6,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Böden, Wandbeläge, Fassade, Dachform, Neigung und Deckung wählen (BP-021.33). Alles bleibt Entwurf, bis „Bauen“ den Kostenvoranschlag des Kerns bestätigt
 // (Valley.QuoteHome und BuildHome in TalCore/HomeBuilding.cs). Das 3D-Modell entsteht in HouseModel.cs.
 // Wege hinein: Verweis „Eigenheim“ am Landhaus, „Umbauen“ am Eigenheim, Möglichkeiten, Hofsuche und Hilfe F1 „hausbau“.
+// Drei Reiter: „Bauen“ hier, „Einrichten“ in FurnishTool.cs und „Wohnen“ in LivingTool.cs (BP-021.41, 021.29, 021.38).
 // Der Entwurf bleibt bis zum Spielende erhalten, solange sich das gebaute Haus nicht ändert. Er wird nicht gespeichert.
 
 public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
@@ -25,7 +26,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     HomeQuote? houseQuote;int houseQuoteKey;  // ↳ Letzter Kostenvoranschlag und sein Weltstand.
     (HousePlan Base,string Mode,(int,int) A,(int,int) B,HousePlan Plan)? houseGhost;  // ↳ Vorschau des gerade gezogenen Raums oder der gezogenen Wand.
 
-    internal HouseView HouseShownView=>HouseFurnish?(HouseLow&&!FurnishHigh?HouseView.Low:HouseView.Open):HouseMode=="dach"?HouseView.Full:HouseLow?HouseView.Low:HouseView.Open;  // ↳ Beim Dach das ganze Haus, beim Einrichten mit hohen Wänden für Hängendes, sonst offen oder niedrig.
+    internal HouseView HouseShownView=>HouseLiving?HouseView.Open:HouseFurnish?(HouseLow&&!FurnishHigh?HouseView.Low:HouseView.Open):HouseMode=="dach"?HouseView.Full:HouseLow?HouseView.Low:HouseView.Open;  // ↳ Beim Dach das ganze Haus, beim Einrichten mit hohen Wänden für Hängendes, sonst offen oder niedrig.
     internal bool CanUndoHouse=>houseUndo.Count>0;  // ↳ Ob ein Schritt zurück möglich ist.
     internal bool CanRedoHouse=>houseRedo.Count>0;  // ↳ Ob ein zurückgenommener Schritt wiederholbar ist.
     internal bool HouseChanged=>V.OwnHouse?.House is {} built?!built.Same(HouseDraft):HouseDraft.WallKeys.Count>0;  // ↳ Ob der Entwurf vom gebauten Haus abweicht.
@@ -37,6 +38,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         return houseQuote;  // ↳ Der Kern prüft beim Bauen erneut.
     }}  // ↳ Ende von HouseQuote
     internal HousePlan HouseShown{get{  // ↳ Was die Welt gerade zeigt: Entwurf oder Entwurf mit laufendem Zug.
+        if(HouseLiving)return LivingPlan;  // ↳ Beim Wohnen das gebaute Haus, der Entwurf bleibt unberührt.
         if(HouseFurnish)return FurnishShown;  // ↳ Beim Einrichten mit dem Stück am Zeiger.
         if(HouseFrom is not {} a||HouseCorner is not {} b||a==b||HouseMode is not ("raum" or "wand" or "abriss"))return HouseDraft;  // ↳ Ohne Zug der Entwurf selbst.
         if(houseGhost is {} g&&ReferenceEquals(g.Base,HouseDraft)&&g.Mode==HouseMode&&g.A==a&&g.B==b)return g.Plan;  // ↳ Unveränderter Zug.
@@ -49,7 +51,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         var built=V.OwnHouse?.House;string sign=built?.Signature??"";  // ↳ Gebautes Haus oder keines.
         if(sign!=houseBase||!HouseChanged){HouseDraft=built??HousePlan.Empty;houseUndo.Clear();houseRedo.Clear();houseBase=sign;}  // ↳ Neuer Entwurf, wenn sich das Haus inzwischen geändert hat.
         else Tell("Dein Entwurf ist noch da. „Verwerfen“ setzt ihn auf das gebaute Haus zurück.");  // ↳ Hinweis auf den behaltenen Entwurf.
-        HouseFrom=null;HouseCellFrom=null;houseQuote=null;houseGhost=null;HouseFurnish=false;DropFurnish();  // ↳ Kein alter Zug, kein alter Voranschlag, Beginn im Reiter „Bauen“.
+        HouseFrom=null;HouseCellFrom=null;houseQuote=null;houseGhost=null;HouseFurnish=HouseLiving=false;DropFurnish();  // ↳ Kein alter Zug, kein alter Voranschlag, Beginn im Reiter „Bauen“.
         if(V.OwnHouse is {} home)World.Focus(WorldView.Locate(home),Math.Max(14,Math.Max(home.Width,home.Depth)*1.7f));  // ↳ Kamera zum bestehenden Haus.
         World.Pitch=Math.Max(World.Pitch,.95f);  // ↳ Steiler Blick von oben in die Räume.
     }  // ↳ Ende von OpenHouse
@@ -58,6 +60,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="tapete.creme";HouseFacade=HouseCatalog.Outer;HouseRoofing=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
         HouseFrom=HouseCorner=null;HouseCellFrom=HouseCell=null;HouseAim=null;  // ↳ Kein Ziel aus dem vorigen Hof.
         HouseFurnish=false;FurnishQuery="";FurnishGroup=FurnishRoom=FurnishUse=FurnishOrder=FurnishPage=FurnishFacing=0;DropFurnish();  // ↳ Einrichten beginnt mit leerer Hand und allen Stücken.
+        HouseLiving=false;LivingRoom=-1;LivingPage=0;  // ↳ Wohnen ohne gewählten Raum des vorigen Hofs.
     }  // ↳ Ende von ForgetHouse
     internal void CloseHouse(){HouseFrom=null;HouseCellFrom=null;HouseAim=null;DropFurnish();World.ShowHomeDraft(null,HouseView.Full);}  // ↳ Zeigt wieder das gebaute Haus, die Hand ist leer.
     internal void SetHouseMode(string mode){HouseMode=mode;HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt das Werkzeug und verwirft einen halben Zug.
@@ -111,9 +114,10 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         return hit;  // ↳ Wandseite oder nichts.
     }  // ↳ Ende von AimWall
 
-    internal void HousePress(Vector2 at){AimHouse(at);if(HouseFurnish)return;HouseFrom=HouseCorner;HouseCellFrom=HouseCell;houseGhost=null;}  // ↳ Merkt Anfangsecke und Anfangszelle, beim Einrichten zählt nur das Loslassen.
+    internal void HousePress(Vector2 at){AimHouse(at);if(HouseFurnish||HouseLiving)return;HouseFrom=HouseCorner;HouseCellFrom=HouseCell;houseGhost=null;}  // ↳ Merkt Anfangsecke und Anfangszelle, beim Einrichten und Wohnen zählt nur das Loslassen.
     internal void HouseRelease(Vector2 at,bool more=false){  // ↳ Führt den Schritt des gewählten Werkzeugs aus, more ist die Umschalttaste beim Loslassen.
         AimHouse(at);var from=HouseFrom;var cellFrom=HouseCellFrom;HouseFrom=null;HouseCellFrom=null;houseGhost=null;  // ↳ Zug beenden.
+        if(HouseLiving){LivingRelease();return;}  // ↳ Im Reiter „Wohnen“ wählt ein Klick den Raum.
         if(HouseFurnish){FurnishRelease(at,more);return;}  // ↳ Im Reiter „Einrichten“ stellt ein Klick auf oder wählt.
         var plan=HouseDraft;  // ↳ Grundlage des Schritts.
         switch(HouseMode){  // ↳ Je Werkzeug.
@@ -219,16 +223,18 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         return rows;  // ↳ Leere Abrechnung ohne Zeilen.
     }  // ↳ Ende von HouseRows
 
-    void HouseHead(bool built,int height){  // ↳ Kopf beider Reiter: Titel, Rückweg zur Bauplanung und die Reiter „Bauen“ und „Einrichten“.
-        Side("Hof    /    Eigenheim",App.HouseFurnish?"Einrichten":built?"Umbau":"Hausbau",height);  // ↳ Titel nach Reiter und Baustand.
+    void HouseHead(bool built,int height){  // ↳ Kopf aller Reiter: Titel, Rückweg zur Bauplanung und die Reiter „Bauen“, „Einrichten“ und „Wohnen“.
+        Side("Hof    /    Eigenheim",App.HouseLiving?"Wohnen":App.HouseFurnish?"Einrichten":built?"Umbau":"Hausbau",height);  // ↳ Titel nach Reiter und Baustand.
         string back="Zum Bauen   "+App.Shortcut("build");float reach=LinkFit(back,16);  // ↳ Rückweg zur Bauplanung mit Taste.
         LinkButton(Left+Span-reach,162,reach,36,back,()=>App.SwitchTool("build"),size:16,control:"Zum Bauen",advice:"Zurück zur Bauplanung. Der Entwurf bleibt bis zum nächsten Öffnen erhalten.");  // ↳ Rechtsbündig in der Titelzeile.
-        TabButton(Left,222,171,36,"Bauen",()=>App.SetFurnish(false),!App.HouseFurnish,size:16,control:"Reiter Bauen",advice:"Räume, Wände, Türen, Fenster, Böden, Wandbeläge, Fassade und Dach.");  // ↳ Grundriss und Beläge.
-        TabButton(Left+176,222,171,36,"Einrichten",()=>App.SetFurnish(true),App.HouseFurnish,size:16,control:"Reiter Einrichten",advice:"Möbel, Küche, Bad, Leuchten, Pflanzen und Wandschmuck aufstellen.");  // ↳ Katalog mit 143 Stücken.
+        TabButton(Left,222,111,36,"Bauen",()=>App.SetFurnish(false),!App.HouseFurnish&&!App.HouseLiving,size:16,control:"Reiter Bauen",advice:"Räume, Wände, Türen, Fenster, Böden, Wandbeläge, Fassade und Dach.");  // ↳ Grundriss und Beläge, drei Reiter wie die Werkzeuge darunter.
+        TabButton(Left+118,222,111,36,"Einrichten",()=>App.SetFurnish(true),App.HouseFurnish,size:16,control:"Reiter Einrichten",advice:"Möbel, Küche, Bad, Leuchten, Pflanzen und Wandschmuck aufstellen.");  // ↳ Katalog mit 143 Stücken.
+        TabButton(Left+236,222,111,36,"Wohnen",App.SetLiving,App.HouseLiving,size:16,control:"Reiter Wohnen",advice:"Einziehen, Räume mit Nutzung und Wirkung, Kochen, Lesen, Duschen und Baden im Haus.");  // ↳ Gebautes Haus im Alltag (LivingTool.cs).
     }  // ↳ Ende von HouseHead
 
     void HousePanel(){  // ↳ Seitenfenster des Hausbaus.
         var plan=App.HouseDraft;var q=App.HouseQuote;bool built=V.OwnHouse!=null;string mode=App.HouseMode;  // ↳ Entwurf, Voranschlag und Werkzeug.
+        if(App.HouseLiving){LivingPanel(built);return;}  // ↳ Reiter „Wohnen“ in LivingTool.cs, ohne Voranschlag.
         if(App.HouseFurnish){FurnishPanel(q,built);return;}  // ↳ Reiter „Einrichten“ in FurnishTool.cs.
         var rows=HouseRows(q.Bill);  // ↳ Abrechnung zuerst, damit das Fenster genau so hoch wird wie sein Inhalt.
         string status=q.Ok?$"{(plan.RoomCount==1?"1 Raum":$"{plan.RoomCount} Räume")}   ·   {plan.Cells.Count} m² Wohnfläche":q.Reason;  // ↳ Ergebnis oder Sperrgrund.
@@ -270,6 +276,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
     }  // ↳ Ende von HousePanel
 
     void HouseMarks(){  // ↳ Rechteck, Linie und Ziel unter dem Zeiger auf der Karte.
+        if(App.HouseLiving){LivingMarks();return;}  // ↳ Beim Wohnen Raumnamen und Wirkung.
         if(App.HouseFurnish){FurnishMarks();return;}  // ↳ Beim Einrichten Standflächen statt Raster.
         var plan=App.HouseDraft;string mode=App.HouseMode;var at=App.HouseCorner;var from=App.HouseFrom;  // ↳ Entwurf, Werkzeug und Ecken.
         if(mode is "raum" or "wand" or "abriss"&&at is {} c){  // ↳ Werkzeuge mit Ecken.
@@ -299,13 +306,15 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         if(mode=="boden"&&App.HouseCell is {} cell){  // ↳ Fläche des Bodens.
             if(App.HouseCellFrom is {} start&&start!=cell)Boundary(Math.Min(start.X,cell.X),Math.Min(start.Z,cell.Z),Math.Abs(start.X-cell.X)+1,Math.Abs(start.Z-cell.Z)+1,Mint,.16f,2,.05f);  // ↳ Gezogenes Rechteck.
             else if(App.HouseWhole&&plan.RoomAt(cell) is int room and >=0){  // ↳ Ganzer Raum unter dem Zeiger.
-                var cells=plan.RoomCells(room);  // ↳ Zellen des Raums.
-                foreach(var r in cells){  // ↳ Nur der äußere Umriss als Linie.
-                    int edges=(plan.RoomAt(r.Offset(0,-1))==room?0:1)|(plan.RoomAt(r.Offset(1,0))==room?0:2)|(plan.RoomAt(r.Offset(0,1))==room?0:4)|(plan.RoomAt(r.Offset(-1,0))==room?0:8);  // ↳ Kanten zu anderen Räumen oder nach draußen.
-                    Boundary(r.X,r.Z,1,1,Mint,.16f,2,.05f,edges);  // ↳ Fläche und Rand.
-                }  // ↳ Ende des Raums.
+                var cells=plan.RoomCells(room);RoomOutline(plan,room,Mint,.16f);  // ↳ Zellen des Raums, Fläche und äußerer Umriss.
                 Mark(new((float)cells.Average(r=>r.X)+.5f,1.2f,(float)cells.Average(r=>r.Z)+.5f),plan.Size(room),Pine,Milk,96);  // ↳ Größe des Raums.
             }else Boundary(cell.X,cell.Z,1,1,plan.Inside(cell)?Mint:Coral,.16f,2,.05f);  // ↳ Einzelner Meter.
         }  // ↳ Ende des Bodens.
     }  // ↳ Ende von HouseMarks
+    void RoomOutline(HousePlan plan,int room,Color c,float fill){  // ↳ Fläche eines Raums mit Rand nur zu anderen Räumen und nach draußen, für Boden und Wohnen.
+        foreach(var r in plan.RoomCells(room)){  // ↳ Jeder Meter des Raums.
+            int edges=(plan.RoomAt(r.Offset(0,-1))==room?0:1)|(plan.RoomAt(r.Offset(1,0))==room?0:2)|(plan.RoomAt(r.Offset(0,1))==room?0:4)|(plan.RoomAt(r.Offset(-1,0))==room?0:8);  // ↳ Kanten zu anderen Räumen oder nach draußen.
+            Boundary(r.X,r.Z,1,1,c,fill,2,.05f,edges);  // ↳ Fläche und Rand.
+        }  // ↳ Ende des Raums.
+    }  // ↳ Ende von RoomOutline
 }  // ↳ Ende der Hausbauanzeige.

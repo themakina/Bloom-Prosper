@@ -54,7 +54,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Einrichtens.
 
     internal void OpenFurnish(){Open(HouseTool);SetFurnish(true);}  // ↳ Hausbau direkt im Reiter „Einrichten“.
     internal void OpenFurnishStore(){OpenFurnish();FurnishGroup=FurnishStore;FurnishPage=0;}  // ↳ Reiter „Einrichten“ mit der Liste des Möbellagers (BP-021.37).
-    internal void SetFurnish(bool on){HouseFurnish=on;DropFurnish();HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt den Reiter und legt Gehaltenes ab.
+    internal void SetFurnish(bool on){HouseFurnish=on;HouseLiving=false;DropFurnish();HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt zwischen „Bauen“ und „Einrichten“, verlässt „Wohnen“ und legt Gehaltenes ab.
     internal void DropFurnish(){FurnishHeld=null;FurnishMoving=0;FurnishPick=0;FurnishNaming=null;furnishTry=null;}  // ↳ Hand leeren und Wahl aufheben.
     internal void FilterFurnish(Action change){change();FurnishPage=0;}  // ↳ Jeder neue Filter beginnt auf der ersten Seite.
     internal void TakeStored(HouseItem item){FurnishMoving=item.Id;FurnishFacing=item.Facing;FurnishHeld=null;FurnishPick=0;FurnishNaming=null;}  // ↳ Stück aus dem Möbellager folgt dem Zeiger wie beim Umsetzen.
