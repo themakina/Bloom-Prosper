@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 755 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15658 |
+| Roslyn-Einträge | 4231 | 15659 |
 | Eigene Unterfunktions-IDs | 168 | 807 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1021, neu 11569, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1021, neu 11570, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Lokale Empfehlungen zeigen Verarbeitung und nennen ihren Sperrgrund](https://github.com/themakina/Bloom-Prosper/blob/bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224/docs/Weitental2/Tests31/Bedienung-Empfehlung-Linux.txt) · [Spielcode e46a37d09b6c](https://github.com/themakina/Bloom-Prosper/commit/e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40). Sitzplatz und Morgenrunde zeigen während der lokalen Anfrage Verarbeitung. Die Empfehlung, der Start in „Heute“ und die veraltete Wasserlieferung nennen ihren Sperrgrund, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Jede gesperrte Schaltfläche nennt ihren Grund](https://github.com/themakina/Bloom-Prosper/blob/53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb/docs/Weitental2/Tests31/Bedienung-Sperrgrund-Linux.txt) · [Spielcode af8912e840c6](https://github.com/themakina/Bloom-Prosper/commit/af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e). Die Regelprüfung verlangt in allen besuchten Ansichten zu jeder gesperrten Schaltfläche einen Grund am Zeiger, Modellfenster, Wirkungsketten, Ernteplan, Morgenrunde und Beetrat nennen ihn, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Zoomhinweis in der Ego-Ansicht und Kamerakurs von vorn](https://github.com/themakina/Bloom-Prosper/blob/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17/docs/Weitental2/Tests31/Sammlung31-Linux.txt) · [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534). Mausrad mit und ohne Mausblick, Zoomtasten und RT nennen in der Ego-Ansicht einmal je Besuch die Hofansicht, der Kamerakurs verlangt nach Wiederholen und Von vorn üben den Zoom erneut und kommt aus der Ego-Ansicht weiter, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Schiefer mit Flechten wie im Zielbild](https://github.com/themakina/Bloom-Prosper/blob/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17/docs/Weitental2/Tests31/Sammlung31-Linux.txt) · [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534). Plattengröße, Schieferfarbe und Oberkante am Modell des Hühnerstalls, Regeln für Flechten und Moos im Shader und ihre Nachrechnung auf allen Schieferflächen, im Linux-Client ohne Bildausgabe. Das Bild selbst prüft die Probe nicht, der Vergleich mit dem Zielbild stammt aus der Startansicht mit Softwaredarstellung. Die Grafikprobe des Sammellaufs zeigt Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel auch mit dem neuen Schiefer grün. Die Sichtprüfung auf einer Grafikkarte unter Windows steht aus.

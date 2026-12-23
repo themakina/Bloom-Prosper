@@ -2929,12 +2929,20 @@
           "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
+      "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb",
+      "supplement": [
+        "Bedienung-Sperrgrund-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
-  "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb",
+  "code": "e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40",
+  "results": "bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224",
   "supplement": [
-    "Bedienung-Sperrgrund-Linux.txt"
+    "Bedienung-Empfehlung-Linux.txt"
   ]
 }

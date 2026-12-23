@@ -2779,12 +2779,12 @@ neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.Module(string,string)	62	–	B
 neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.VillageApproval()	68	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
 neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.WithdrawDailyDevice()	92	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
 neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.SeatRetry()	116	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.GardenDeadlineChecks()	154	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.DeviceTabs()	194	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks()	220	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().MeasureProfile(bool)	245	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().ProfileGuide(bool)	321	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
-neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().Plan(string)	404	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.GardenDeadlineChecks()	155	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.DeviceTabs()	204	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks()	230	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().MeasureProfile(bool)	255	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().ProfileGuide(bool)	331	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
+neu	–	–	native/Tal/MindDeskChecks.cs	Tal.Main.MindDeskChecks().Plan(string)	414	–	BP-080 BP-083 BP-091 BP-081 BP-084	Fachvergleich offen
 neu	–	–	native/Tal/MindLiveChecks.cs	Tal.Hud.NamePreview	8	–	BP-081 BP-080 BP-083 BP-091 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/MindLiveChecks.cs	Tal.Hud.GardenSample.ctor(string,int,ReplyKind,long,string,ModelTimes,string,bool ?)	9	–	BP-081 BP-080 BP-083 BP-091 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/MindLiveChecks.cs	Tal.Hud.GardenFinished.get	11	–	BP-081 BP-080 BP-083 BP-091 BP-032	Fachvergleich offen
@@ -2839,19 +2839,20 @@ neu	–	–	native/Tal/ModelSetup.cs	Tal.ModelSetup.OwnsPort(SafeFileHandle,int)
 neu	–	–	native/Tal/ModelSetup.cs	Tal.ModelSetup.CheckCommands()	230	–	BP-081 BP-084 BP-105	Fachvergleich offen
 geändert	native/Tal/MorningChecks.cs	Tal.Main.MorningChecks()	native/Tal/MorningChecks.cs	Tal.Main.MorningChecks()	35	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
 neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareTrafficChecks()	6	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks()	74	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Tomorrow(bool,bool,bool)	81	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Tomorrow(bool,bool,bool).Row(string,int,decimal,bool)	83	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().BookFromTeam(string)	100	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Press(string)	126	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Planned()	138	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks()	195	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks().Press(string)	208	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks().Done()	253	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks()	268	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks().FocusBeds()	269	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks().Select(int,bool)	272	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
-neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.DrySelectionChecks()	335	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.TodayLockChecks()	76	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks()	106	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Tomorrow(bool,bool,bool)	113	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Tomorrow(bool,bool,bool).Row(string,int,decimal,bool)	115	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().BookFromTeam(string)	132	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Press(string)	158	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.NextShiftChecks().Planned()	170	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks()	227	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks().Press(string)	240	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CareComparisonChecks().Done()	285	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks()	300	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks().FocusBeds()	301	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.CarePointChecks().Select(int,bool)	304	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
+neu	–	–	native/Tal/MorningChecks.cs	Tal.Main.DrySelectionChecks()	367	–	BP-024 BP-025 BP-071 BP-042	Fachvergleich offen
 geändert	native/Tal/MorningPanel.cs	Tal.Hud.RefreshMorning(CareSettings)	native/Tal/MorningPanel.cs	Tal.Hud.RefreshMorning(CareSettings)	27	–	BP-024 BP-042	Fachvergleich offen
 geändert	native/Tal/MorningPanel.cs	Tal.Hud.MorningPanel()	native/Tal/MorningPanel.cs	Tal.Hud.MorningPanel()	82	–	BP-024 BP-042	Fachvergleich offen
 neu	–	–	native/Tal/MorningPanel.cs	Tal.Hud.ShowWaterArea(WaterArea)	47	–	BP-024 BP-042	Fachvergleich offen
@@ -4109,7 +4110,7 @@ neu	–	–	native/Tal/TitleScreen.cs	Tal.Main.SlotOverview(int)	207	–	BP-006 
 neu	–	–	native/Tal/TitleScreen.cs	Tal.Main.TitleWaiting	211	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/TitleScreen.cs	Tal.Main.TitleWay(string)	212	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/TitleScreen.cs	Tal.Main.PlayOn()	221	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
-geändert	native/Tal/TodayPanel.cs	Tal.Hud.TodayPanel(MorningRound)	native/Tal/TodayPanel.cs	Tal.Hud.TodayPanel(MorningRound)	86	–	BP-024 BP-080	Fachvergleich offen
+geändert	native/Tal/TodayPanel.cs	Tal.Hud.TodayPanel(MorningRound)	native/Tal/TodayPanel.cs	Tal.Hud.TodayPanel(MorningRound)	92	–	BP-024 BP-080	Fachvergleich offen
 neu	–	–	native/Tal/TownMapChecks.cs	Tal.Main.TownMapChecks()	13	–	BP-012 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TownMapChecks.cs	Tal.Main.TownMapChecks().Fits(string,int,float,string,bool)	18	–	BP-012 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TownMapChecks.cs	Tal.Main.TownMapChecks().Lines(string,int,float,int,string)	21	–	BP-012 BP-105	Fachvergleich offen
@@ -4319,10 +4320,10 @@ geändert	native/Tal/WeatherChecks.cs	Tal.Main.SceneryChecks(Valley)	native/Tal/
 geändert	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	native/Tal/WeatherChecks.cs	Tal.Main.WeatherChecks()	89	–	BP-101 BP-103 BP-120	Fachvergleich offen
 neu	–	–	native/Tal/WeatherChecks.cs	Tal.Main.SparrowPostureChecks()	62	–	BP-101 BP-103 BP-120	Fachvergleich offen
 neu	–	–	native/Tal/WeatherChecks.cs	Tal.Main.SparrowPostureChecks().Sit(Vector3,float,float)	67	–	BP-101 BP-103 BP-120	Fachvergleich offen
-neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CheckChainDelivery(WaterDelivery)	12	–	BP-042 BP-089	Fachvergleich offen
-neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CloseDeliveryReview(bool)	18	–	BP-042 BP-089	Fachvergleich offen
-neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.OpenWellSupply()	28	–	BP-042 BP-089	Fachvergleich offen
-neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.WellSupply()	36	–	BP-042 BP-089	Fachvergleich offen
+neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CheckChainDelivery(WaterDelivery)	13	–	BP-042 BP-089	Fachvergleich offen
+neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.CloseDeliveryReview(bool)	19	–	BP-042 BP-089	Fachvergleich offen
+neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.OpenWellSupply()	29	–	BP-042 BP-089	Fachvergleich offen
+neu	–	–	native/Tal/WellSupply.cs	Tal.Hud.WellSupply()	37	–	BP-042 BP-089	Fachvergleich offen
 neu	–	–	native/Tal/WetChecks.cs	Tal.Main.WetChecks()	11	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/WetChecks.cs	Tal.Main.WetChecks().Do(Result)	36	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/WetChecks.cs	Tal.Main.WetChecks().Bed(int)	37	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen

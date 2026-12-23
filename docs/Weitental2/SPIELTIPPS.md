@@ -1322,7 +1322,7 @@ Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl au
 
 **Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
 
-**Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
+**Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Während der Prüfung zeigt **Wunsch prüfen** den offenen Kreis (*in Entwicklung auf main*). Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 
 ## Bauen und Material einkaufen
 
@@ -2427,7 +2427,7 @@ Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege ver
 
 Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers die Kennung und den Port unter **Lokales Modell → Verbindung** ab. Aktiviere **Lokale Anfragen zulassen** und wähle **Geräteprofil speichern**. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
 
-**Wer wählt den ersten Schritt?** Unter **Esc → Bloom Intelligence → Bereiche → Arbeitsplanung** lässt **Nur lesen** die Reihenfolge der Morgenrunde in deiner Hand. Mit **Analyse → Vorschläge** und einem freigegebenen lokalen Modell kannst du in einer passenden Runde mit mehreren Schritten eine **Lokale Empfehlung für Schritt 1** anfordern. Du kannst danach umsortieren und startest die Arbeit selbst.
+**Wer wählt den ersten Schritt?** Unter **Esc → Bloom Intelligence → Bereiche → Arbeitsplanung** lässt **Nur lesen** die Reihenfolge der Morgenrunde in deiner Hand. Mit **Analyse → Vorschläge** und einem freigegebenen lokalen Modell kannst du in einer passenden Runde mit mehreren Schritten eine **Lokale Empfehlung für Schritt 1** anfordern. Du kannst danach umsortieren und startest die Arbeit selbst. Solange die Anfrage läuft, zeigt die Schaltfläche den offenen Kreis. Ist sie gesperrt, steht am Zeiger, was fehlt: mindestens zwei Schritte, alle Beete, kein ausgelassenes Beet oder das gemerkte Pflegeprofil. *In Entwicklung auf main*
 
 Unter **Bloom Advisor** kannst du mit **Vorschläge** die Hinweise des Hofrats in der Tagesplanung vergleichen. Willst du einen davon öffnen, führt **Freigabe prüfen** zur Einstellung **Hinweis nach Zustimmung öffnen**. Wähle dazu **Klassisch** oder **Entscheidung**. Das Öffnen startet keine Arbeit.
 
@@ -2550,6 +2550,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 | Schieber links neben dem Text | An oder aus. Steht der Knopf rechts, ist die Einstellung an |
 | Rotbraun mit Warndreieck | Löschen, abbauen oder vergessen |
 | Schloss | Gerade nicht möglich. Ein Klick nennt den Grund, **F8** springt von Sperre zu Sperre |
+| Offener Kreis vor der Beschriftung | Das Spiel rechnet noch, etwa an einer lokalen Empfehlung. Ein weiterer Klick startet nichts Neues |
 | Punkt oder Stern an der Ecke | Hier steht etwas an, oder die Schaltfläche ist neu freigeschaltet |
 
 > **In Entwicklung auf main · Schloss auf schmalen Schaltflächen** · In 1.6.0.0 steht das Schloss einer schmalen Schaltfläche immer in ihrer rechten oberen Ecke und kann dort das Ende einer langen Beschriftung berühren. Ab der nächsten Ausgabe sitzt es dann als kleine Marke auf der Oberkante der Schaltfläche. Ist dort kein Platz, steht es vor der Beschriftung. Warndreieck und Haken folgen derselben Regel.
