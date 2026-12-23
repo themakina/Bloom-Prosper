@@ -7,6 +7,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Gebaut wird in einem Zug wie ein Bauauftrag: Der Entwurf wird geprüft, der Kostenvoranschlag bestätigt und dann sofort gebaut.
 // Ein Umbau vergleicht den Entwurf mit dem gebauten Haus. Nur neue Wände, Öffnungen, Böden, Beläge und Dachflächen kosten,
 // Abriss kostet nichts und bringt nichts zurück. Die Wände sperren im Wegnetz nur die Kanten, die Räume bleiben begehbar.
+// Die Einrichtung (BP-021.28, 021.36) läuft über denselben Voranschlag: neue oder umgefärbte Stücke kosten den Katalogpreis,
+// Umstellen und Entfernen kosten nichts und bringen nichts zurück. Stehende Möbel sperren ihre Zellen, niemand wird zugestellt.
 
 /// <summary>Kostenvoranschlag für einen Entwurf. Gilt nur für denselben Tag, Weltstand und Kassenstand.</summary>
 public sealed record HomeQuote(int Day,int Revision,decimal Cash,int Site,HouseBill Bill,string Reason)  // ↳ Wie Angebote an Kasse und Schlauchwagen.
@@ -38,7 +40,9 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
         if(conflict!=null)return No($"Überschneidung mit {conflict.Spec.Name}. Verschiebe den Grundriss.");  // ↳ Benennt das Hindernis.
         if(rest.Any(proposed.BlocksEntrance))return No("Eingang freihalten. Das Haus steht vor einem Zugang.");  // ↳ Kein fremder Laufpunkt in der Wohnfläche.
         if(rest.Any(x=>x.BlocksEntrance(proposed)))return No("Vor der Haustür steht etwas. Setze die Tür an eine freie Stelle.");  // ↳ Der Laufpunkt vor der Haustür bleibt frei.
-        var all=rest.Append(proposed).ToList();var map=MapFor(all);  // ↳ Wegnetz mit den neuen Wänden.
+        var fresh=proposed.House!.Blocked.Where(c=>OwnHouse?.House?.Blocked.Contains(c)!=true).ToHashSet();  // ↳ Zellen, auf die ein Möbel neu gestellt wird.
+        if(S.People.Any(a=>fresh.Contains(a.At)||a.Next is Cell next&&fresh.Contains(next))||CrewCells().Any(fresh.Contains))return No("Dort steht gerade jemand. Warte, bis der Platz frei ist.");  // ↳ Niemand wird zugestellt.
+        var all=rest.Append(proposed).ToList();var map=MapFor(all);  // ↳ Wegnetz mit den neuen Wänden und Möbeln.
         if(!Accessible(map,all))return No("Der Bau versperrt einen Zugang oder laufenden Weg oder schließt jemanden ein.");  // ↳ Niemand wird eingeschlossen (BP-014.03).
         if(S.Staff?.Crew.Any(w=>w.OnDuty&&w.Body.Next is Cell step&&!map.Edge(w.Body.At,step))==true)return No("Jemand geht gerade durch die neue Wand. Warte einen Schritt.");  // ↳ Auch Angestellte beenden ihren begonnenen Schritt ohne Wand dazwischen.
         return Yes(proposed.Spec.Name);  // ↳ Lage und Zugang passen.
@@ -69,7 +73,17 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
         if(old!=null)S.Sites.Remove(old);else F.Next++;  // ↳ Ein Umbau ersetzt das Haus, ein Neubau erhält eine neue Nummer.
         Install(obj,old);  // ↳ Behält den Bautag des ersten Baus und baut das Wegnetz neu.
         string cost=fresh.Cost>0?$"   ·   −{Euro.Show(fresh.Cost)}":"";  // ↳ Reiner Abriss kostet nichts.
+        if(old!=null&&!fresh.Bill.Shell)return Yes($"Eingerichtet   ·   {Furnished(plan.Furniture.Count)}{cost}");  // ↳ Nur die Einrichtung hat sich geändert.
         return Yes(old==null?$"Eigenheim gebaut   ·   {Rooms(plan.RoomCount)}{cost}":$"Umbau fertig   ·   {Rooms(plan.RoomCount)}{cost}");  // ↳ Bestätigung im Statusbereich.
     }  // ↳ Ende von BuildHome
+    static string Furnished(int n)=>n==1?"1 Stück im Haus":$"{n} Stücke im Haus";  // ↳ Einzahl und Mehrzahl.
+
+    // „Hingehen“ zu einem aufgestellten Stück: Die Figur geht zum ersten erreichbaren Platz an der Bedienseite (BP-021.28).
+    public Result VisitPiece(int id){  // ↳ Gewöhnlicher Gehauftrag zum richtigen Stück, auch bei gleichen Stücken.
+        if(OwnHouse?.House?.Item(id) is not {} item)return No("Dieses Stück steht noch nicht im Haus. Übernimm zuerst die Einrichtung.");  // ↳ Nur gebaute Einrichtung.
+        if(item.Kind.Access==FurnitureAccess.None)return No(item.Label+" wird nicht von einem Platz aus benutzt.");  // ↳ Bilder, Teppiche und Leuchten.
+        if(OwnHouse!.House!.UseSpot(item) is not {} spot)return No(item.Label+" ist nicht erreichbar. Drehe das Stück oder stelle den Platz davor frei.");  // ↳ Zur Wand gedreht oder zugestellt.
+        return Order("walk",spot);  // ↳ Derselbe Weg wie ein Klick in den Raum.
+    }  // ↳ Ende von VisitPiece
     static string Rooms(int n)=>n==1?"1 Raum":$"{n} Räume";  // ↳ Einzahl und Mehrzahl.
 }  // ↳ Ende von Valley
