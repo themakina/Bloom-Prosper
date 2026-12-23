@@ -44,7 +44,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
     public static int Worst(string text)=>Holes.Keys.Aggregate(text,(t,h)=>t.Replace(h,"")).Length+  // ↳ Text ohne Platzhalter
         Holes.Keys.Sum(h=>(text.Length-text.Replace(h,"").Length)/h.Length)*NameLength;  // ↳ plus je Vorkommen ein langer Name
     // Ein Text der Tabelle: nur erlaubte Platzhalter, keine Trenner, mit langen Namen höchstens limit Zeichen.
-    static bool Text(string text,int low,int limit){  // ↳ Prüft Text, Titel oder Bitte
+    internal static bool Text(string text,int low,int limit){  // ↳ Prüft Text, Titel oder Bitte, auch die eigenen Sätze beim Plaudern (FriendCards)
         string rest=Holes.Keys.Aggregate(text,(t,h)=>t.Replace(h,""));  // ↳ Text ohne erlaubte Platzhalter
         return rest.Length>=low&&!rest.Contains('{')&&!rest.Contains('}')&&!rest.Contains('·')&&!rest.Any(char.IsControl)&&Worst(text)<=limit;  // ↳ Länge und Zeichen
     }  // ↳ Ende von Text

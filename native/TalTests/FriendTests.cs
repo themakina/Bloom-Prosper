@@ -90,7 +90,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         At(v,930);var guest=v.Buyers.FirstOrDefault(v.AtEvent);  // ↳ Nachmittags auf dem Fest.
         Check(guest!=null,"Haushalt beim Fest");Meet(v,guest!.Id);before=v.FriendPoints(guest.Id);  // ↳ Begegnung auf dem Festplatz.
         Check(v.FeastTalk(guest.Id)&&v.ChatGain(guest.Id)==2*Valley.FriendTalk&&  // ↳ Doppelte Punkte am Fest.
-            v.ChatLines(guest.Id).Any(l=>l.Id=="feast"&&l.Text==$"Schön, dass du zum {fest.Name} gekommen bist!"),"Zeile zum Fest");  // ↳ Eigene Zeile zum Fest.
+            v.ChatLines(guest.Id).Any(l=>l.Id=="feast"&&l.Text==v.Voice(guest.Id,"feast|today",fest:fest.Name)&&l.Text.Contains("zum "+fest.Name,StringComparison.OrdinalIgnoreCase)),"Zeile zum Fest");  // ↳ Eigene Zeile zum Fest mit seinem Namen (BP-058.15).
         Check(v.Chat(guest.Id) is {Ok:true} party&&party.Message.Contains($"+{2*Valley.FriendTalk} Freundschaft am Fest",StringComparison.Ordinal)&&  // ↳ Meldung nennt den Anlass.
             v.FriendPoints(guest.Id)-before==2*Valley.FriendTalk&&v.ChatBlock(guest.Id)!="","Gespräch am Fest · "+v.Friendship(guest.Id).Line);  // ↳ Punkte gutgeschrieben.
         int feast=v.FriendPoints(guest.Id)-before;  // ↳ Punkte am Fest.
@@ -368,10 +368,56 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             r.FriendPoints(2)==Valley.FriendTalk&&r.Friendship(2).Line==remark&&Business(r)==calm,"Gespräch über die Erinnerung");  // ↳ Gleiche Punkte, Geschäft unverändert.
         var old=Valley.Create(263);old.Memorize(Valley.HomeCircle,"2","abgesagt","tomato");Sleep(old);  // ↳ Hof ohne Dorfleben mit demselben Anlass.
         Check(old.ChatLines(2).All(l=>l.Id!="memory"),"Ohne Dorfleben keine Erinnerung im Gespräch");  // ↳ Ältere Höfe plaudern wie bisher.
+        // Eigene Stimme beim Plaudern (BP-058.15): Geburtstag, Fest, Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt
+        // jede Person mit eigenen Sätzen aus Freundschaft.psv. Kein Satz gehört zwei Personen, je Anlass stehen mindestens zwei, und sie
+        // wechseln Tag für Tag der Reihe nach. Bis zum 23.12. sagten alle vier dieselben Sätze, und ein Beet hieß „1 Beete in Kultur“.
+        int voices=0;  // ↳ Zahl der eigenen Sätze aller Personen.
+        foreach(var c in FriendCards.All.Values){  // ↳ Je Person.
+            Check(FriendCards.Voices.All(v=>c.Voice[v.Key].Count>=2),$"Mindestens zwei eigene Sätze je Anlass bei {c.Id}");  // ↳ Abwechslung in jedem Fall.
+            Check(c.Voice["season|any"].All(t=>t.EndsWith(" {ware}.",StringComparison.Ordinal)),$"Ware am Satzende bei {c.Id}");  // ↳ So bleibt der Hinweis auf ein Geschenk deutlich.
+            Check(c.Voice["birthday|today"].All(t=>t.StartsWith("Heute habe ich Geburtstag. ",StringComparison.Ordinal)),$"Geburtstag zuerst genannt bei {c.Id}");  // ↳ Der Anlass steht vorn.
+            voices+=c.Voice.Values.Sum(l=>l.Count);  // ↳ Zählt die Sätze.
+        }  // ↳ Ende der Personen
+        var spoken=FriendCards.All.Values.SelectMany(c=>c.Voice.Values.SelectMany(l=>l)).ToArray();  // ↳ Alle Sätze aller Personen.
+        Check(spoken.Distinct().Count()==spoken.Length&&spoken.Length==voices,"Kein Satz gehört zwei Personen");  // ↳ Jede Person klingt anders.
+        var talk=Valley.Create(263);  // ↳ Hof ohne Dorfleben, die eigene Stimme gilt auf jedem Hof.
+        string Said(int id,string key)=>talk.ChatLines(id).SingleOrDefault(l=>l.Id==key)?.Text??"";  // ↳ Die heutige Zeile eines Themas.
+        HashSet<string> Own(int id,string key)=>FriendCards.Card(id).Voice[key].Select(talk.TaleText).ToHashSet();  // ↳ Eigene Sätze mit den Namen im Spielstand.
+        List<string> heard=[];  // ↳ Regensätze der Mühle an drei Tagen.
+        for(int day=0;day<3;day++){  // ↳ Drei Regentage ohne Wechsel.
+            if(day>0)Sleep(talk);  // ↳ Nächster Tag.
+            talk.F.Weather=talk.F.Forecast="rain";  // ↳ Heute und morgen Regen.
+            var rain=Enumerable.Range(2,4).Select(id=>Said(id,"weather")).ToArray();  // ↳ Wetterzeile aller vier Personen.
+            Check(rain.Distinct().Count()==4&&Enumerable.Range(2,4).All(id=>Own(id,"weather|rain").Contains(rain[id-2])),$"Regen in eigenen Worten an Tag {talk.F.Day}");  // ↳ Vier verschiedene eigene Sätze.
+            heard.Add(rain[1]);  // ↳ Satz der Mühle.
+        }  // ↳ Ende der Regentage
+        Check(heard.Count==3&&heard.ToHashSet().SetEquals(Own(3,"weather|rain")),"Sätze wechseln Tag für Tag der Reihe nach");  // ↳ In drei Tagen jeder der drei Regensätze einmal.
+        talk.F.Forecast="sun";  // ↳ Morgen Sonne.
+        Check(Said(3,"weather")==heard[^1]+" "+FriendCards.Tomorrow["sun"],"Ansage für morgen hinter dem eigenen Satz");  // ↳ Die Ansage ist für alle gleich.
+        for(int i=0;i<60&&talk.NextShow-talk.F.Day!=2;i++)Sleep(talk);  // ↳ Zwei Tage vor der nächsten Dorfschau.
+        string show=talk.ShowName(talk.NextShow);  // ↳ Name der Schau.
+        Check(talk.NextShow-talk.F.Day==2&&Enumerable.Range(2,4).All(id=>Said(id,"show") is var said&&said==talk.Voice(id,"show|soon",2,show)&&  // ↳ Eigener Satz zur Schau.
+            said.Contains(show,StringComparison.Ordinal)&&said.Contains('2')&&!said.Contains('{')),"Dorfschau in zwei Tagen in eigenen Worten");  // ↳ Name und Tage stehen darin.
+        int seasons=0;  // ↳ Personen mit einer Zeile zur Jahreszeit.
+        for(int id=2;id<=5;id++){  // ↳ Alle vier Haushalte.
+            if(Said(id,"season") is not {Length:>0} seasonLine)continue;  // ↳ Ohne Saisonware kein Thema.
+            Check(seasonLine.StartsWith(talk.Voice(id,"season|any",ware:"")[..^1],StringComparison.Ordinal),"Jahreszeit in eigenen Worten bei "+id);  // ↳ Eigener Satz bis zur Ware am Ende.
+            seasons++;  // ↳ Zählt die geprüften Zeilen.
+        }  // ↳ Ende der Haushalte
+        Check(seasons>=1&&talk.Voice(5,"patron|days",17) is var days&&days.Contains("17",StringComparison.Ordinal)&&!days.Contains('{'),"Einkaufstage in eigenen Worten");  // ↳ Zahl eingesetzt.
+        foreach(var t in talk.F.Tiles){t.Crop="";t.Age=0;}  // ↳ Nichts in Kultur, ab hier ohne weiteren Tag.
+        Check(Said(2,"farm")=="","Ohne Kultur kein Blick auf den Hof");  // ↳ Wie bisher kein Thema.
+        Bloom.Tile[] beds=[new(){Crop="tomato"},new(){Crop="tomato"}];  // ↳ Zwei Beete wie in GuideTests, nur für diese Abfragen.
+        talk.F.Tiles.Add(beds[0]);string one=Said(2,"farm");  // ↳ Ein Beet in Kultur.
+        talk.F.Tiles.Add(beds[1]);string two=Said(2,"farm");  // ↳ Zwei Beete in Kultur.
+        beds[0].Age=beds[0].Definition.Days;string ripe=Said(2,"farm");  // ↳ Eines davon reif.
+        Check(Own(2,"farm|growing1").Contains(one)&&two==talk.Voice(2,"farm|growing",2)&&two.Contains('2')&&Own(2,"farm|ripe1").Contains(ripe),  // ↳ Einzahl und Mehrzahl.
+            $"Ein Beet in der Einzahl · {one} · {two} · {ripe}");  // ↳ Nennt die Sätze.
         var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked} auch für Eingemachtes daraus, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
+            $"eigene Stimme beim Plaudern mit {voices} Sätzen in {FriendCards.Voices.Length} Anlässen, je Person und Anlass mindestens zwei im Wechsel von Tag zu Tag, ein Beet in der Einzahl · "+  // ↳ Eigene Sätze je Person.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
             "Erinnerung eines Haushalts ab dem Morgen danach als eigene Zeile mit gleichen Punkten, ohne Dorfleben keine · "+  // ↳ Erinnerung im Gespräch.

@@ -49,13 +49,37 @@ public sealed class FriendLedger  // ↳ Speicherteil der Freundschaften im Spie
 }  // ↳ Ende von FriendLedger
 
 // Feste Angaben je Dorfhaushalt aus Freundschaft.psv: Vorstellung, Geburtstag, Lieblingsgeschenke, Abneigung, Gegengeschenk,
-// Tipp, Briefe, Kapitel der Geschichte. Die Lieblingsgeschenke sind bewusst wenige, damit sie im Spiel etwas Besonderes bleiben.
+// Tipp, Briefe, Kapitel der Geschichte und die eigenen Sätze beim Plaudern. Die Lieblingsgeschenke sind bewusst wenige, damit
+// sie im Spiel etwas Besonderes bleiben.
 public sealed record NeighbourCard(int Id,string Hello,int BirthSeason,int BirthPart,IReadOnlyList<string> Loves,IReadOnlyList<string> Dislikes,  // ↳ Datenzeile einer Person
-    string DislikeReason,string Seed,string Tip,IReadOnlyList<string> Letters,IReadOnlyList<IReadOnlyList<TaleRow>> Tales);  // ↳ Briefe für Stufe 1 bis 5, Fassungen der Kapitel 1 bis 15
+    string DislikeReason,string Seed,string Tip,IReadOnlyList<string> Letters,IReadOnlyList<IReadOnlyList<TaleRow>> Tales,  // ↳ Briefe für Stufe 1 bis 5, Fassungen der Kapitel 1 bis 15
+    IReadOnlyDictionary<string,IReadOnlyList<string>> Voice);  // ↳ Eigene Sätze je Anlass wie „weather|rain“ (BP-058.15)
 
 public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfhaushalte
 {  // ↳ Beginn von FriendCards
     public static readonly string[] Tips=["wunsch","wetter","haustuer","markt"];  // ↳ Erlaubte Arten des Tipps ab Stufe 2
+    // Anlässe der eigenen Stimme beim Plaudern (BP-058.15): Kennung der Gesprächszeile, Fall und die Platzhalter, die jeder Satz nennt.
+    public static readonly (string Key,string[] Holes)[] Voices=[("birthday|today",[]),("feast|today",["{fest}"]),("weather|sun",[]),("weather|cloud",[]),("weather|mist",[]),("weather|rain",[]),("weather|snow",[]),  // ↳ Geburtstag, Fest und Wetter von heute
+        ("season|any",["{zeit}","{ware}"]),("farm|ripe1",[]),("farm|ripe",["{n}"]),("farm|growing1",[]),("farm|growing",["{n}"]),  // ↳ Jahreszeit mit Ware und der Blick auf den Hof
+        ("patron|today",[]),("patron|yesterday",[]),("patron|days",["{n}"]),("show|today",["{schau}"]),("show|tomorrow",["{schau}"]),("show|soon",["{schau}","{n}"])];  // ↳ Einkauf und Dorfschau
+    public static int VoiceIndex(string key)=>Array.FindIndex(Voices,v=>v.Key==key);  // ↳ Stelle des Anlasses in der Liste, −1 für einen unbekannten
+    // Ansage für morgen hinter dem Wettersatz. Sie ist für alle Personen gleich, nur der Satz zum heutigen Wetter ist eigen.
+    public static readonly IReadOnlyDictionary<string,string> Tomorrow=new Dictionary<string,string>{["rain"]="Morgen soll es regnen.",["snow"]="Morgen soll es schneien.",  // ↳ Regen oder Schnee
+        ["mist"]="Morgen früh soll Nebel aufziehen.",["cloud"]="Morgen soll es bewölkt sein.",["sun"]="Morgen soll die Sonne scheinen."};  // ↳ Nebel, Wolken oder Sonne
+    // Setzt Zahl, Dorfschau, Jahreszeit, Ware und Fest ein. Die Namen der Personen setzt Valley.TaleText danach ein.
+    public static string Fill(string text,int n,string show,string season,string ware,string fest)=>text.Replace("{n}",n.ToString(CultureInfo.InvariantCulture))  // ↳ Zahl der Beete, Tage oder Einkaufstage
+        .Replace("{schau}",show).Replace("{zeit}",season).Replace("{ware}",ware).Replace("{fest}",fest);  // ↳ Name der Schau, Jahreszeit, Ware und Fest
+    // Ein Satz mit den längsten möglichen Angaben, für die Längenprüfung beim Laden und die Breitenprobe des Fensters.
+    public static string Longest(string text)=>Fill(text,9999,ShowBook.Names.MaxBy(n=>n.Length)!,Valley.Content.Seasons.MaxBy(n=>n.Length)!,  // ↳ Vierstellige Zahl, längste Schau und Jahreszeit
+        Valley.Content.Goods.Values.Select(g=>g.Name).MaxBy(n=>n.Length)!,Valley.EventCatalog.Where(e=>e.Fixed).Select(e=>e.Name).MaxBy(n=>n.Length)!);  // ↳ längster Warenname und längstes Fest
+    // Prüft eine Zeile stimme|Haushalt|Thema|Fall|Satz: bekannter Anlass, jeder seiner Platzhalter, sonst nur Namen wie bei den
+    // Kapiteln. Mit den längsten Angaben bleibt der Satz eine Gesprächszeile, beim Wetter samt der längsten Ansage für morgen.
+    static bool Spoken(string[] a){  // ↳ Den Haushalt prüft der Aufrufer
+        int at=VoiceIndex(a[2]+"|"+a[3]);  // ↳ Thema und Fall
+        if(a.Length!=5||at<0||!Voices[at].Holes.All(a[4].Contains))return false;  // ↳ Fünf Felder, bekannter Anlass, alle seine Platzhalter
+        int room=Valley.FriendLineLength-(a[2]=="weather"?1+Tomorrow.Values.Max(t=>t.Length):0);  // ↳ Beim Wetter bleibt Platz für die Ansage
+        return FriendTales.Text(Longest(a[4]),8,room);  // ↳ Nur Namen als weitere Platzhalter, keine Trenner, längste Fassung passt
+    }  // ↳ Ende von Spoken
     public static readonly IReadOnlyDictionary<int,NeighbourCard> All=Read();  // ↳ Wird einmal beim ersten Zugriff gelesen und geprüft
     public static NeighbourCard Card(int id)=>All[id];  // ↳ Liefert die Angaben eines Haushalts 2 bis 5
     static bool Text(string s)=>s.Length is >=8 and <=Valley.FriendLineLength&&!s.Contains('·')&&!s.Contains('|')&&!s.Any(char.IsControl);  // ↳ Texte passen in eine Gesprächszeile und enthalten keine Trenner
@@ -68,6 +92,12 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
         Dictionary<(int,int),string> letters=[];  // ↳ Briefe je Haushalt und Stufe
         List<TaleRow> tales=[];  // ↳ Fassungen der Kapitel aller Haushalte in Tabellenfolge
         bool Keep(TaleRow tale){tales.Add(tale);return true;}  // ↳ Merkt eine geprüfte Fassung
+        Dictionary<(int,string),List<string>> voices=[];  // ↳ Eigene Sätze je Haushalt und Anlass in Tabellenfolge
+        bool Say(int id,string[] a){  // ↳ Merkt einen geprüften Satz der eigenen Stimme
+            if(!Spoken(a))return false;  // ↳ Unbekannter Anlass, fehlender Platzhalter oder zu lang
+            if(!voices.TryGetValue((id,a[2]+"|"+a[3]),out var said))voices[(id,a[2]+"|"+a[3])]=said=[];  // ↳ Erster Satz zu diesem Anlass
+            if(said.Contains(a[4]))return false;said.Add(a[4]);return true;  // ↳ Derselbe Satz zweimal ist ein Fehler
+        }  // ↳ Ende von Say
         while(file.ReadLine() is {} raw){  // ↳ Geht jede Zeile durch
             string line=raw.Trim();  // ↳ Entfernt Leerraum am Rand
             if(line.Length==0||line[0]=='#')continue;  // ↳ Überspringt Leerzeilen und Erläuterungen
@@ -78,6 +108,7 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
                 "person"=>a.Length==10&&people.TryAdd(id,a),  // ↳ Eine Personenzeile je Haushalt
                 "brief"=>a.Length==4&&Text(a[3])&&letters.TryAdd((id,Number(a[2],1,5)),a[3]),  // ↳ Ein Brief je Haushalt und Stufe
                 "kapitel"=>Keep(FriendTales.Row(a,line)),  // ↳ Fassung eines Kapitels (BP-058.19), doppelte Kennungen prüft FriendTales.Book
+                "stimme"=>Say(id,a),  // ↳ Eigener Satz beim Plaudern (BP-058.15)
                 _=>false};  // ↳ Unbekannte Arten sind ein Fehler
             if(!added)throw new InvalidDataException("Freundschaft · unbekannte oder doppelte Zeile "+line);  // ↳ Doppelte oder fehlerhafte Zeilen brechen ab
         }  // ↳ Ende der Zeilen
@@ -91,7 +122,9 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >4||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
                !Valley.Content.Crop(p[7])||!Tips.Contains(p[8]))throw new InvalidDataException("Freundschaft · Person unvollständig "+id);  // ↳ Gegengeschenk ist eine Kultur, der Tipp eine bekannte Art
             var mail=Enumerable.Range(1,5).Select(n=>letters.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Brief {n} fehlt bei {id}")).ToArray();  // ↳ Für jede Stufe ein Brief
-            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,FriendTales.Book(id,tales));  // ↳ Legt die geprüfte Karte mit allen 15 Kapiteln ab
+            var voice=Voices.ToDictionary(v=>v.Key,v=>(IReadOnlyList<string>)(voices.TryGetValue((id,v.Key),out var said)?said:  // ↳ Zu jedem Anlass mindestens ein eigener Satz
+                throw new InvalidDataException($"Freundschaft · Stimme {v.Key} fehlt bei {id}")));  // ↳ Sonst bricht der Start ab
+            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,FriendTales.Book(id,tales),voice);  // ↳ Legt die geprüfte Karte mit allen 15 Kapiteln und der eigenen Stimme ab
         }  // ↳ Ende der Haushalte
         return all;  // ↳ Liefert die vier Karten
     }  // ↳ Ende von Read
@@ -233,21 +266,22 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         return Map.Find(Player.Next??Player.At,draft[^1].Goal)==null?"Kein Zugang zu diesem Ziel.":"";  // ↳ Den Weg prüft der Gehauftrag nur in der eigenen Liste, hier eigens.
     }  // ↳ Ende von MeetWalkBlock
 
-    // Gesprächszeilen aus dem tatsächlichen Spielstand. Das lokale Modell darf nur unter diesen Zeilen wählen.
+    // Gesprächszeilen aus dem tatsächlichen Spielstand. Das lokale Modell darf nur unter diesen Zeilen wählen. Geburtstag, Fest,
+    // Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt jede Person mit eigenen Sätzen aus Freundschaft.psv (BP-058.15).
     public IReadOnlyList<ChatLine> ChatLines(int id){  // ↳ Alle heute erlaubten Zeilen einer Person
         if(id is <2 or >5||id>=S.People.Count)return [];  // ↳ Nur die vier Dorfhaushalte
         var card=FriendCards.Card(id);var f=FriendOf(id);  // ↳ Angaben und Stand der Freundschaft
         List<ChatLine> lines=[];  // ↳ Sammelt die Zeilen
         void Add(string key,string? text){if(text is {Length:>0 and <=FriendLineLength})lines.Add(new(key,text));}  // ↳ Nur vorhandene Zeilen passender Länge
-        if(BirthdayToday(id))Add("birthday","Heute habe ich Geburtstag. Schön, dass du an mich denkst.");  // ↳ Am Geburtstag zuerst
+        if(BirthdayToday(id))Add("birthday",Voice(id,"birthday|today"));  // ↳ Am Geburtstag zuerst, in eigenen Worten
         if(f is not {Contact:>0})Add("hello","Schön, dich kennenzulernen. "+card.Hello);  // ↳ Vorstellung beim ersten Gespräch
-        if(FeastTalk(id))Add("feast",$"Schön, dass du zum {EventToday!.Name} gekommen bist!");  // ↳ Auf dem Fest, alle vier Festnamen stehen mit „zum“
-        Add("weather",WeatherTalk());  // ↳ Wetter heute und morgen
-        Add("show",ShowTalk());  // ↳ Dorfschau in den nächsten Tagen
-        if(PatronOf(id) is {} patron)Add("patron",PatronTalk(patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
+        if(FeastTalk(id))Add("feast",Voice(id,"feast|today",fest:EventToday!.Name));  // ↳ Auf dem Fest in eigenen Worten, alle vier Festnamen stehen mit „zum“
+        Add("weather",WeatherTalk(id));  // ↳ Wetter heute in eigenen Worten und die Ansage für morgen
+        Add("show",ShowTalk(id));  // ↳ Dorfschau in den nächsten Tagen
+        if(PatronOf(id) is {} patron)Add("patron",PatronTalk(id,patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
         Add("memory",MemoryRemark(id));  // ↳ Stärkste wirksame Erinnerung des Haushalts an Geschäfte mit dem Hof, nur mit Dorfleben (BP-083.05)
         Add("season",SeasonTalk(id));  // ↳ Lieblingsware der Jahreszeit
-        Add("farm",FarmTalk());  // ↳ Was man vom Hof aus sieht
+        Add("farm",FarmTalk(id));  // ↳ Was die Person vom Hof sieht
         Add("neighbour",NeighbourTalk(id));  // ↳ Mit Dorfleben der heutige Tag der Person (BP-058.18), sonst der Treffpunkt der Nachbarn am Gasthof
         Add("story",TaleLine(id));  // ↳ Das fällige Kapitel der Geschichte ab Nachbarschaft, sonst nichts (BP-058.19)
         return lines;  // ↳ Liefert die erlaubten Zeilen
@@ -258,32 +292,37 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast" or "story") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge, das Kapitel nach dem Fest
         return lines[(int)(Mix(S.Seed,unchecked(F.Day*31+id))%(uint)lines.Count)];  // ↳ Festes Tagesthema je Person und Spielstand
     }  // ↳ Ende von NativeChat
-    string WeatherTalk(){  // ↳ Wetter heute und Ansage für morgen
-        string today=F.Weather switch{"rain"=>"Bei diesem Regen bleibe ich nicht lange draußen.","snow"=>"Schnee im Tal! Pass gut auf deine Beete auf.",  // ↳ Satz zum heutigen Wetter
-            "mist"=>"Der Morgennebel hängt heute lange über den Wiesen.","cloud"=>"Grauer Himmel heute, aber es bleibt trocken.",_=>"Was für ein sonniger Tag."};  // ↳ Nebel, Wolken oder Sonne
+    // Eigener Satz der Person zu einem Anlass (BP-058.15). Die Sätze eines Anlasses kommen Tag für Tag der Reihe nach, wo die
+    // Reihe beginnt, legt der Spielstand je Person und Anlass fest. So klingt jede Person anders und dasselbe Wetter morgen neu.
+    internal string Voice(int id,string key,int n=0,string show="",string ware="",string fest=""){  // ↳ Satz mit den Angaben von heute
+        var said=FriendCards.Card(id).Voice[key];  // ↳ Sätze der Person zu diesem Anlass
+        int start=(int)(Mix(S.Seed,unchecked(id*97+FriendCards.VoiceIndex(key)))%(uint)said.Count);  // ↳ Anfang der Reihe je Spielstand, Person und Anlass
+        return TaleText(FriendCards.Fill(said[(start+F.Day)%said.Count],n,show,Content.Seasons[F.Season],ware,fest));  // ↳ Satz von heute mit Zahl, Schau, Jahreszeit, Ware, Fest und Namen
+    }  // ↳ Ende von Voice
+    string WeatherTalk(int id){  // ↳ Wetter heute in eigenen Worten und Ansage für morgen
+        string today=Voice(id,"weather|"+(F.Weather is "rain" or "snow" or "mist" or "cloud"?F.Weather:"sun"));  // ↳ Satz zum heutigen Wetter, Unbekanntes zählt wie bisher als Sonne
         if(F.Forecast==F.Weather||F.Forecast=="")return today;  // ↳ Ohne Wechsel genügt ein Satz
-        return today+" "+F.Forecast switch{"rain"=>"Morgen soll es regnen.","snow"=>"Morgen soll es schneien.","mist"=>"Morgen früh soll Nebel aufziehen.",  // ↳ Ansage für morgen
-            "cloud"=>"Morgen soll es bewölkt sein.",_=>"Morgen soll die Sonne scheinen."};  // ↳ Wolken oder Sonne
+        return today+" "+(FriendCards.Tomorrow.TryGetValue(F.Forecast,out var next)?next:FriendCards.Tomorrow["sun"]);  // ↳ Ansage für morgen, Unbekanntes wie bisher als Sonne
     }  // ↳ Ende von WeatherTalk
-    string? ShowTalk(){  // ↳ Erinnerung an die Dorfschau
+    string? ShowTalk(int id){  // ↳ Erinnerung an die Dorfschau
         int days=NextShow-F.Day;  // ↳ Tage bis zur nächsten Schau
-        return days switch{0=>$"Heute ist {ShowName(F.Day)}. Hast du etwas eingereicht?",1=>$"Morgen ist {ShowName(NextShow)}. Ich bin gespannt auf die Jury.",  // ↳ Heute oder morgen
-            2 or 3=>$"In {days} Tagen ist {ShowName(NextShow)}.",_=>null};  // ↳ Kurz davor, sonst kein Thema
+        return days switch{0=>Voice(id,"show|today",0,ShowName(F.Day)),1=>Voice(id,"show|tomorrow",1,ShowName(NextShow)),  // ↳ Heute oder morgen
+            2 or 3=>Voice(id,"show|soon",days,ShowName(NextShow)),_=>null};  // ↳ Kurz davor, sonst kein Thema
     }  // ↳ Ende von ShowTalk
-    string? PatronTalk(Patron p)=>F.Day==p.Last?"Danke für den Einkauf heute. Alles war frisch.":F.Day-1==p.Last?"Danke für deine Ware von gestern.":  // ↳ Einkauf heute oder gestern
-        p.Days>=Patron.Known?$"Ich kaufe gern bei dir ein, schon an {p.Days} Tagen.":null;  // ↳ Sonst die Zahl der Einkaufstage
+    string? PatronTalk(int id,Patron p)=>F.Day==p.Last?Voice(id,"patron|today"):F.Day-1==p.Last?Voice(id,"patron|yesterday"):  // ↳ Einkauf heute oder gestern
+        p.Days>=Patron.Known?Voice(id,"patron|days",p.Days):null;  // ↳ Sonst die Zahl der Einkaufstage
     string? SeasonTalk(int id){  // ↳ Eine Lieblingsware der Person, die jetzt Saison hat
         var season=Content.Goods.Where(g=>g.Value.Season.Contains(F.Season)).Select(g=>g.Key).Order(StringComparer.Ordinal).ToArray();  // ↳ Waren, die jetzt Saison haben
         var fresh=season.Where(FriendCards.Card(id).Loves.Contains).ToArray();  // ↳ Zuerst ein Lieblingsgeschenk, so weist das Gespräch auf ein passendes Geschenk hin
         if(fresh.Length==0)fresh=season.Where(k=>Favorite(id,k)).ToArray();  // ↳ Sonst eine Ware, die der Haushalt an der Haustür gern kauft
         if(fresh.Length==0)return null;  // ↳ Ohne Saisonware kein Thema
         string pick=fresh[(int)(Mix(S.Seed,unchecked(F.Day*7+id))%(uint)fresh.Length)];  // ↳ Feste Wahl je Tag
-        return $"Im {Content.Seasons[F.Season]} freue ich mich immer auf {Content.Goods[pick].Name}.";  // ↳ Nennt die Ware mit Namen
+        return Voice(id,"season|any",ware:Content.Goods[pick].Name);  // ↳ Nennt Jahreszeit und Ware in eigenen Worten, die Ware am Satzende
     }  // ↳ Ende von SeasonTalk
-    string? FarmTalk(){  // ↳ Was man vom Weg aus auf dem Hof sieht
+    string? FarmTalk(int id){  // ↳ Was die Person vom Weg aus auf dem Hof sieht
         int ripe=F.Tiles.Count(t=>t.Ready),growing=F.Tiles.Count(t=>t.Crop!="");  // ↳ Erntereife und bestellte Beete
-        if(ripe>0)return ripe==1?"Bei dir ist ein Beet erntereif. Das sieht man schon von der Straße.":$"Bei dir sind {ripe} Beete erntereif. Das sieht man schon von der Straße.";  // ↳ Erntereife zuerst
-        return growing>0?$"Auf deinem Hof stehen gerade {growing} Beete in Kultur.":null;  // ↳ Sonst die bestellten Beete
+        if(ripe>0)return Voice(id,ripe==1?"farm|ripe1":"farm|ripe",ripe);  // ↳ Erntereife zuerst
+        return growing>0?Voice(id,growing==1?"farm|growing1":"farm|growing",growing):null;  // ↳ Sonst die bestellten Beete, ein einzelnes in der Einzahl (bis zum 23.12. „1 Beete in Kultur“)
     }  // ↳ Ende von FarmTalk
     string NeighbourTalk(int id)=>VillageLife&&DayTalk(id) is {} day?day:  // ↳ Mit Dorfplatz erzählt die Person von ihrem heutigen Tag (BP-058.18).
         id==2?$"Mittags kommen {Who(3)}, {Who(4)} und {Who(5)} gern zu mir in den Gasthof.":  // ↳ Im Gasthof sieht man alle beim Mittag
