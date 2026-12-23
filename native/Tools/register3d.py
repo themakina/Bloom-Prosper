@@ -2457,6 +2457,16 @@ EVIDENCE.update(Jahresvergleichkern="Gespielter Hof über vier Jahre mit Börse 
                 Jahresvergleichspiel="Hofsuche ohne vollständiges Jahr mit Erklärung, Zeile im Talboten mit Verweis zur Seite, gezeichnete Werte gleich dem Kern, Breite aller Zeilen mit längsten Namen und größten Beträgen, Reiter zwischen zwei Jahren, Rückwege, Fensterwechsel, Hofsuche nach der ersten Woche, Bedienregeln und Ansehen ohne Wirkung im Linux-Client")  # ↳ Was die beiden Proben belegen.
 EVIDENCE.update(Dorfnachrichtenkern=EVIDENCE["Dorfnachrichtenkern"].removesuffix(" im Linux-Kern")+", Jahresvergleich nur in einer freien Kopfzeile unter Wetterlage und Jahreszeit im Linux-Kern")  # ↳ Ergänzt den Umfang um den Platz des Jahresvergleichs.
 
+# Geschichten erzählen von Dorfprojekten (BP-058.19 mit BP-088.05). Sieben Fassungen zu sechs eingeweihten Vorhaben.
+# Kern und Fenster der Geschichten stehen auf dem Lauf dieses Pakets, die Dorfprojekte selbst weiter auf dem Sammellauf 32.
+LOG.update(Dorfgeschichtenkern="Dorfprojekte-Geschichten-Linux", Dorfgeschichtenspiel="Dorfprojekte-Geschichten-Linux")  # ↳ Tabelle, Dorfprojekte und Seite Geschichte aus einem Lauf.
+EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 215 Fassungen und 66 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, der vierte Bogen eine Woche nach Kapitel 15, "
+                "Tomaten und Verkauf ändern die Kapitel 3 und 5, Lauch das Kapitel 18, 16 Bedingungen aus dem Spielstand, 32 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, "
+                "7 Fassungen zu 6 Dorfprojekten hinter den Rückbezügen und mit der Bitte der Grundfassung, Leons Kapitel 6 vor der Einweihung der Markthütten in der Grundfassung und danach von den Hütten ohne Buchung, "
+                "ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen samt unbekanntem Vorhaben und Bitte nach einem Dorfprojekt abgewiesen, falsche Speicherteile abgewiesen, 80 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit den Dorfprojekten.
+                Dorfgeschichtenspiel="Alle 522 Titel, Bitten und Ankündigungen in einer Zeile, alle 215 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
+                "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
