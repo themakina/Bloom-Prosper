@@ -331,8 +331,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // The evening before and the morning of the show. Nothing has to be entered.
     string? ShowNotice(){  // ↳ Definiert ShowNotice mit Rückgabetyp string?
         int n=F.Options.Length;  // ↳ Initialisiert n mit F.Options.Length
-        if(F.Day%n==0)return $"Dorfschau · Heute ist {ShowName(F.Day)} · Reiche bis zum Abend je Klasse ein Stück aus dem Hoflager ein. Die Wertung steht sofort in der Hofchronik."+FestivalSentence(F.Day);  // ↳ Liefert $"Dorfschau · Heute ist {ShowName(F.Day)}…, falls F.Day%n==0
-        if((F.Day+1)%n==0)return $"Dorfschau · Morgen ist {ShowName(F.Day+1)} · Frische Ernte, hohe Güte und Saisonware bringen die meisten Punkte."+FestivalSentence(F.Day+1);  // ↳ Liefert $"Dorfschau · Morgen ist {ShowName(F.Day+1…, falls (F.Day+1)%n==0
+        if(F.Day%n==0)return $"Dorfschau · Heute ist {ShowName(F.Day)} · Reiche bis zum Abend je Klasse ein Stück aus dem Hoflager ein. Die Wertung steht sofort in der Hofchronik."+FestivalSentence(F.Day)+FestCall(F.Day);  // ↳ Liefert $"Dorfschau · Heute ist {ShowName(F.Day)}…, falls F.Day%n==0. Dahinter Fest und Festaufgabe (BP-088.07, BP-088.06).
+        if((F.Day+1)%n==0)return $"Dorfschau · Morgen ist {ShowName(F.Day+1)} · Frische Ernte, hohe Güte und Saisonware bringen die meisten Punkte."+FestivalSentence(F.Day+1)+FestCall(F.Day+1);  // ↳ Liefert $"Dorfschau · Morgen ist {ShowName(F.Day+1…, falls (F.Day+1)%n==0. Dahinter Fest und Festaufgabe (BP-088.07, BP-088.06).
         return null;  // ↳ Liefert null
     }  // ↳ Ende von ShowNotice
 }  // ↳ Ende von Valley

@@ -144,7 +144,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         // Am Vortag des Schautags nennt die Dorfschau das Fest, eine eigene Meldung gibt es nicht.
         Until(v,13);  // ↳ Morgen von Tag 13.
         var show=Notes(v,"Dorfschau · Morgen ist Frühjahrsschau · ").Single();  // ↳ Ankündigung der Dorfschau.
-        Check(show.Text.EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen.")&&Notes(v,"Dorfleben · ").All(n=>n.Day!=13)&&  // ↳ Prüft „Fest am Vortag“
+        Check(show.Text.EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Zum Mitmachen: Kranz für den Maibaum.")&&Notes(v,"Dorfleben · ").All(n=>n.Day!=13)&&  // ↳ Fest am Vortag, dahinter die Festaufgabe (BP-088.06).
             v.Buyers.All(a=>a.LastPay is {Day:12,Boost:null}),"Fest in der Ankündigung · "+show.Text);  // ↳ Tag 12 ohne Gästetag.
         Night(v);  // ↳ Morgen von Tag 14, Schautag.
         Check(v.GuestDayTonight==125&&v.S.GuestDay is {Cause:"Frühlingsfest"}&&Notes(v,"Dorfschau · Heute ist Frühjahrsschau · ").Single().Text.Contains("Dazu ist Frühlingsfest")&&  // ↳ Prüft „Fest“
@@ -225,10 +225,11 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             gross.FeastOf(14)==new FeastPlan(14,"gross",60,"")&&still.FeastOf(14)==new FeastPlan(14,"still",0,"duerre")&&dank.FeastOf(14)==new FeastPlan(14,"dank",30,"duerre"),  // ↳ Drei Formen.
             $"Formen am Vorabend · {still.S.Dry?.Days} · {gross.FeastOf(14)} · {still.FeastOf(14)} · {dank.FeastOf(14)}");  // ↳ Nennt den Stand.
         string Eve(Valley w)=>Notes(w,"Dorfschau · Morgen ist Frühjahrsschau · ").Single().Text;  // ↳ Ankündigung der Dorfschau.
-        Check(Eve(gross).EndsWith(" Dazu ist großes Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert.")&&  // ↳ Groß mit Grund.
-            Eve(still).EndsWith(" Dazu ist stilles Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Wegen der Dürre feiert das Dorf im kleinen Kreis.")&&  // ↳ Still mit Grund.
-            Eve(dank).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt.")&&  // ↳ Wie gewohnt mit Dank.
-            Eve(plain).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."),"Hofpost am Vorabend · "+Eve(gross)+" | "+Eve(still)+" | "+Eve(dank));  // ↳ Ohne Form wie bisher.
+        const string Task=" Zum Mitmachen: Kranz für den Maibaum.";  // ↳ Satz der Festaufgabe hinter jeder Form (BP-088.06).
+        Check(Eve(gross).EndsWith(" Dazu ist großes Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."+Task)&&  // ↳ Groß mit Grund, dahinter die Festaufgabe.
+            Eve(still).EndsWith(" Dazu ist stilles Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Wegen der Dürre feiert das Dorf im kleinen Kreis."+Task)&&  // ↳ Still mit Grund.
+            Eve(dank).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt."+Task)&&  // ↳ Wie gewohnt mit Dank.
+            Eve(plain).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."+Task),"Hofpost am Vorabend · "+Eve(gross)+" | "+Eve(still)+" | "+Eve(dank));  // ↳ Ohne Form wie bisher.
         Check(gross.FeastLine(14)=="Morgen großes Frühlingsfest. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."&&  // ↳ Kalender groß.
             still.FeastLine(14)=="Morgen stilles Frühlingsfest. Wegen der Dürre feiert das Dorf im kleinen Kreis."&&  // ↳ Kalender still.
             dank.FeastLine(14)=="Morgen Frühlingsfest wie gewohnt. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt."&&plain.FeastLine(14)=="Morgen Frühlingsfest wie gewohnt."&&  // ↳ Kalender mit Dank und ohne Form.

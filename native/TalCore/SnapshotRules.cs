@@ -419,6 +419,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 if(Smokery.Job(job.Tool)){  // ↳ Räuchern an der Räucherkammer (BP-047.13).
                     Require(i==0&&a.Jobs.Count==1&&v.ValidSmokeWork(job),"Räucherkammer");continue;  // ↳ Nur die Spielfigur, allein und genau in der vorgemerkten Form.
                 }  // ↳ Ende der Räucherkammer.
+                if(FestTasks.Job(job.Tool)){  // ↳ Mitmachen beim Jahreszeitenfest (BP-088.06).
+                    Require(i==0&&a.Jobs.Count==1&&v.ValidFestWork(job),"Mitmachen beim Fest");continue;  // ↳ Nur die Spielfigur, allein, am Festtag und vor dem Eintrag im Festbuch.
+                }  // ↳ Ende des Mitmachens.
                 if(job.Tool==Outskirts.Tool){  // ↳ Streifzug ins Umland (BP-093.01) oder in ein Gebiet der Landkarte (BP-012.01).
                     Require(i==0&&a.Jobs.Count==1&&v.ValidForay(job),"Streifzug ins Umland");continue;  // ↳ Nur die Spielfigur, allein und in der vorgemerkten Form.
                 }  // ↳ Ende des Streifzugs.

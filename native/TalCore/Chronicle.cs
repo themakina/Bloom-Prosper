@@ -171,6 +171,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FocusEntry>? Focus;  // ↳ Legt Focus vom Typ List<FocusEntry>? an
     // Kapitel und Anliegen der Talgeschichte (BP-094.14). Fehlt auf Höfen ohne Geschichte, ältere Stände behalten ihre Felder.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StoryBook? Story;  // ↳ Offenes Kapitel und abgeschlossene Seiten.
+    // Festbuch: je Teilnahme an einem Jahreszeitenfest ein Eintrag (BP-088.06). Fehlt ohne Teilnahme, ältere Stände behalten ihre Felder.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FestJoin>? Joined;  // ↳ Tag, Aufgabe, Güte, Ware und Gewicht je Fest.
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{  // ↳ Initialisiert RecordNames mit ein neues Objekt vom Typ Dictionary<string,string>
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",  // ↳ Setzt ["gewinn"] auf "Bestes Tagesergebnis"
@@ -351,6 +353,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
         // After the distinctions, whose days open the places of a focus.
         if(!FocusBook.Valid(c,f))return false;  // ↳ Liefert false, falls !FocusBook.Valid(c,f)
         if(!StoryCatalogue.Valid(s,c))return false;  // ↳ Kapitel, Jahreszeiten und Anliegen der Talgeschichte passen zu den Zählern des Hofs.
+        if(!FestTasks.Valid(s,c))return false;  // ↳ Je Jahreszeitenfest höchstens eine Teilnahme mit passender Ware (BP-088.06).
         int span=4*f.Options.Length,last=0;  // ↳ Legt span, last vom Typ int an
         foreach(var y in c.Years){  // ↳ Verarbeitet jedes y aus c.Years
             if(y==null||y.Year<=last||y.Year>=f.Year||y.Harvest<0||y.Sold<0||y.Prime<0||y.Income<0||y.Cost<0||  // ↳ Liefert false, falls y==null||y.Year<=last||y.Year>=f.Year||y…
@@ -482,6 +485,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         lines.AddRange(StoryLines(Year));  // ↳ Eine Zeile je abgeschlossenem Kapitel der Talgeschichte.
         lines.AddRange(SkillLines(Year));  // ↳ Je erreichter Fertigkeitsstufe eine Zeile mit ihrem Tag (BP-056.08).
         lines.AddRange(RegionLines(Year));  // ↳ Je entdecktem Ort aus der Geschichte der Region eine Zeile mit Tag und Eigentümer (BP-093.03).
+        lines.AddRange(FestLines(Year));  // ↳ Je Teilnahme an einem Jahreszeitenfest eine Zeile mit Aufgabe, Ware und Dank (BP-088.06).
         var tokens=DiscoverySearch.Prepare(query);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(query)
         return lines.Select((line,index)=>(line,index))  // ↳ Liefert ein Array aus lines.Select((line,index)=>(line,index))…
             .Where(x=>(year==0||x.line.Year==year)&&(tokens.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(x.line.Title),  // ↳ Ergänzt die Argumente von lines.Select((line,index)=>…

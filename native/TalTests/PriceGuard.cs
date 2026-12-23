@@ -1477,6 +1477,49 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine("OK DORFPROJEKTE IM PREISSCHUTZ · 8 Vorschauen ohne Wirkung, 4 Gaben nach Laden gleich, Geld genau einmal auf dem Konto „Dorfprojekte“, Ware genau einmal aus dem Hoflager, 8 ungültige Gaben ohne Buchung, keine Rückzahlung");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
     }  // ↳ Ende von Donated.
+    // Mitmachen beim Fest (BP-088.06): Hofware verlässt den Hof als Beitrag zur Festaufgabe, Geld fließt keines. Vorschau,
+    // Fest des Tages, freie Ware und Hofchronik ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben Hof,
+    // vor der Ankunft bucht nichts, am Festplatz verlässt genau die verlangte Menge das Lager und die Kasse bleibt gleich.
+    // Ein zweites Mitmachen, eines vor Beginn und eines ohne Ware buchen nichts.
+    static void Feasted(Probe p)  // ↳ Neuer Hof mit Dorfplatz am Frühlingsfest.
+    {  // ↳ Beginn von Feasted.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Valley.NewFarm(11, "Probe", false); v.BeginObserving();  // ↳ Derselbe Hof wie in der Kernprobe des Mitmachens.
+        if (!v.LeadEvents(true).Ok) throw new InvalidOperationException("Preisschutz · Spielleitung für den Dorfkalender");  // ↳ Kein Termin des Dorfrats stört die Probe.
+        int length = Math.Max(1, v.F.Options.Length);  // ↳ Tage je Jahreszeit, der erste Schautag ist das Frühlingsfest.
+        for (int i = 0; i < 40 && v.F.Day < length; i++) { if (!v.Finish().Ok) throw new InvalidOperationException("Preisschutz · Tageswechsel vor dem Fest"); v.Observe(); }  // ↳ Bis zum Morgen des Fests.
+        var early = Load(Save(v)); early.F.Minutes = Math.Max(early.F.Minutes, 600);  // ↳ Kopie am Vormittag, vor Beginn des Fests.
+        var bare = Load(Save(v)); bare.F.Minutes = 840;  // ↳ Kopie in der Festzeit ohne Kräuter im Hoflager.
+        v.F.Minutes = 840; Stock(v, "chive", 3); v = Load(Save(v));  // ↳ Beginn des Fests mit drei Stück Schnittlauch, als gültiger Spielstand.
+        if (v.FestToday is not var (_, task) || task.Key != "kranz") throw new InvalidOperationException("Preisschutz · kein Frühlingsfest an Tag " + v.F.Day);  // ↳ Die Aufgabe des Tages.
+        Previewed(p, v, "Mitmachen", [  // ↳ Alles, was Fenster, Dorfkalender, Hofrat und Hofchronik lesen.
+            ("Vorschau", x => x.PreviewFest() is var q ? new { q.Problem, q.Grade, q.Gain, Pick = q.Pick.Select(t => $"{t.Lot.Id}:{t.N}").ToArray() } : null),  // ↳ Sperrgrund, Güte, Punkte und Chargen.
+            ("Fest heute", x => x.FestToday?.Task.Key),  // ↳ Aufgabe des Tages.
+            ("Nächstes Fest", x => x.FestNext?.Task.Key),  // ↳ Ausblick im Fenster.
+            ("Freie Ware", x => x.FestFree(task)),  // ↳ Freie Stück, wie das Mitmachen sie nimmt.
+            ("Festbuch", x => x.ChronicleLines().Where(l => l.Kind == "Fest").ToArray()),  // ↳ Zeilen der Hofchronik.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Mitmachen", [("Gang zum Festplatz", x => x.JoinFest())]);  // ↳ Derselbe Gang auf zwei geladenen Kopien.
+        var y = Load(Save(v)); decimal cash = y.F.Money; int units = Units(y);  // ↳ Kasse und Ware vorher.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!y.JoinFest().Ok) p.Note("P0 Mitmachen lehnt einen gültigen Gang ab", y.PreviewFest().Problem);  // ↳ Der Gang muss angenommen sein.
+        else  // ↳ Gang vorgemerkt.
+        {  // ↳ Beginn der Buchungsprüfung.
+            if (y.F.Money != cash || Units(y) != units) p.Note("P0 Mitmachen bucht vor der Ankunft", $"{cash} € → {y.F.Money} € · {units} → {Units(y)} Stück");  // ↳ Vor der Ankunft verlässt nichts den Hof.
+            for (int i = 0; i < 180 && y.Player.Jobs.Count > 0; i++) y.Advance(1 / Valley.ClockRate);  // ↳ Weg und Arbeit am Festplatz, minutenweise.
+            if (y.FestJoinOn(y.F.Day) is not { } join || y.F.Money != cash || Units(y) != units - task.Count || join.Wares.Values.Sum() != task.Count)  // ↳ Genau die verlangte Menge, kein Geld.
+                p.Note("P0 Mitmachen vermehrt oder verliert Ware oder Geld", $"{cash} € → {y.F.Money} € · {units} − {task.Count} ≠ {Units(y)}");  // ↳ Nennt Kasse und Bestand.
+            if (Consistent(y) is { Length: > 0 } broken) p.Note("P0 Beitrag zum Fest ohne eindeutige Charge", broken);  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende der Buchungsprüfung.
+        foreach (var (name, z) in new (string, Valley)[] { ("zweites Mitmachen", Load(Save(y))), ("vor Beginn", early), ("ohne Ware", bare) })  // ↳ Ungültige Gänge auf je eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            string before = State(z);  // ↳ Zustand vor dem Versuch.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (z.JoinFest().Ok || State(z) != before) p.Note("P0 Mitmachen nimmt einen ungültigen Gang", name);  // ↳ Abgelehnt und ohne Spur.
+        }  // ↳ Ende von Schleife.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK MITMACHEN IM PREISSCHUTZ · 5 Vorschauen ohne Wirkung, der Gang zum Festplatz nach Laden gleich, vor der Ankunft keine Buchung, am Festplatz genau {task.Count} Stück aus dem Hoflager und kein Geld, 3 ungültige Gänge ohne Buchung");  // ↳ Meldet die geprüften Grenzen.
+    }  // ↳ Ende von Feasted.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1533,6 +1576,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Nachbardörfer", () => Towns(p));  // ↳ Ware verlässt den Hof im Nachbardorf, das Geld kommt genau mit der Rückkehr (BP-012.03).
         Step("Dorfwünsche", () => Wishes(p));  // ↳ Der Aufschlag des Wunschs der Woche gilt nur für die volle Menge, einmal je Woche und Ort (BP-012.04).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
+        Step("Mitmachen beim Fest", () => Feasted(p));  // ↳ Hofware verlässt den Hof als Beitrag zur Festaufgabe, Geld fließt keines (BP-088.06).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
