@@ -131,11 +131,11 @@ native/Tal/EgoBody.cs	Client	BP-100 BP-102	12	–
 native/Tal/EgoBodyChecks.cs	Clienttest	BP-100 BP-102	7	–
 native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
 native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	3	–
-native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	11	–
+native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	14	–
 native/Tal/EgoLookChecks.cs	Clienttest	BP-100	5	–
 native/Tal/EgoPad.cs	Client	BP-100 BP-105	15	–
 native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	9	–
-native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	4	–
+native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	7	–
 native/Tal/EgoShowChecks.cs	Clienttest	BP-100 BP-105 BP-134	6	–
 native/Tal/EgoSlideChecks.cs	Clienttest	BP-100 BP-024	10	–
 native/Tal/EgoView.cs	Client	BP-100 BP-024 BP-134	13	–

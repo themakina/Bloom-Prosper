@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ring am gezeigten Ziel in der Ego-Ansicht
+
+[Spielcode c2be87ca13bd](https://github.com/themakina/Bloom-Prosper/commit/c2be87ca13bd1811a1ebcbd8f025ec01e3ee1d1547b119e911914a2af75c929f) · [Prüfstand 7921f71dca67](https://github.com/themakina/Bloom-Prosper/commit/7921f71dca67817d23e027ac5b4a3a80525d896da61ea9828438c85bceb35539) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Ego-Ziel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Ego-Ziel-Linux.txt 'Bedienung Paket 24: Ring am gezeigten Ziel in der Ego-Ansicht (BP-100.09); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 24 der Bedienung setzt auf [Gleiten, Fachmarkt, Gamepad und Zeigen in der Ego-Ansicht](#gleiten-fachmarkt-gamepad-und-zeigen-in-der-ego-ansicht) auf.
+
+- **Ring am Ziel (BP-100.09).** Bisher drehten **Zentrieren**, **Zeigen**, **H** und die Minikarte in der Ego-Ansicht nur den Blick in die Richtung des Ziels. Stand eine Wand oder Hecke davor, fehlte eine Markierung. Jetzt zeichnet die Oberfläche vier Sekunden lang einen ockerfarbenen Ring mit einem Strich darüber am Ziel. Er liegt über dem Bild und bleibt darum auch hinter Wänden und Hecken sichtbar. In der letzten Sekunde blendet er aus.
+- **Bleibt.** Ferne Ziele zeigt die Hofansicht wie bisher, dort gibt es keinen Ring. Beim Verlassen und neuen Betreten der Ego-Ansicht verschwindet er. Zeigen ändert den Spielstand nicht.
+- **Client.** `OK EGOZEIGEN` (`--tal-check --tal-egozeigen`) prüft nach **Zentrieren** im Fenster des Brunnens den Ring in der Bildmitte, dass er nach zwei Sekunden noch steht und nach vier verschwunden ist, den Ring am Wohnhaus nach der Taste für den Hof und dass ein Sprung in die Hofansicht einen frischen Ring entfernt.
+- **Gegenproben.** Ohne den Ring in `EgoFace` scheitert die Probe an „Ring am gezeigten Objekt in der Bildmitte“, ohne `EgoMarkTick` an „Nach vier Sekunden verschwindet der Ring“, ohne die Bedingung der Ego-Ansicht in `EgoMark` an „Kein Ring in der Hofansicht“.
+- **Bildprobe.** Mit `--tal-view --tal-diagnose=ego-ring` entsteht unter Linux ein Bild des Rings am Brunnen im Prüfordner. Es dient nur der internen Kontrolle und wird nicht abgelegt.
+- **Übrige Prüfzeilen.** Der Lauf hat 1449 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Folgen der eigenen Figur in der Ego-Ansicht
 
 [Spielcode 1654914e6320](https://github.com/themakina/Bloom-Prosper/commit/1654914e6320952302cbc127f17a1242df11f1ee7c67a1f327bbb6ec1102b231) · [Prüfstand 592f2d4ec638](https://github.com/themakina/Bloom-Prosper/commit/592f2d4ec638e8388b228cbcb44e4469d8fc3ef65c030a27ab81f5fe8312c288) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Ego-Folgen-Linux.txt)

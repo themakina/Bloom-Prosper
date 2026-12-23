@@ -1084,9 +1084,12 @@ neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLookWanted	25	–	BP-100 BP-105 BP
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.UpdateEgoLook()	30	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLookInput(InputEvent)	41	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCrosshair()	59	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.CrosshairShown	69	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.ShowsField(string)	72	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCameraPanel()	75	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoTargetMark()	70	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoMarkAt.get	84	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoMarkAt.set	84	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.CrosshairShown	87	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.ShowsField(string)	90	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCameraPanel()	93	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks()	10	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks().Look(Vector2)	19	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks().Hold(Key,bool)	20	–	BP-100	Fachvergleich offen
@@ -1116,10 +1119,13 @@ neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Look()	22	–	BP-
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Pad(JoyButton,bool)	23	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Mouse()	24	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Aim(Vector3)	98	–	BP-100 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoFace(Vector3,float)	16	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoFace(Site)	31	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.Show(Vector3,float,float)	34	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.ShowShelf(Cell)	37	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoMark	17	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoMarkFade	18	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoMarkTick(float)	19	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoFace(Vector3,float)	23	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.EgoFace(Site)	39	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.Show(Vector3,float,float)	42	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoShow.cs	Tal.WorldView.ShowShelf(Cell)	45	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoShowChecks.cs	Tal.Main.EgoShowChecks()	10	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoShowChecks.cs	Tal.Main.EgoShowChecks().Frame()	19	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoShowChecks.cs	Tal.Main.EgoShowChecks().Feet()	20	–	BP-100 BP-105 BP-134	Fachvergleich offen
@@ -1142,13 +1148,13 @@ neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoGoal.get	12	–	BP-100 BP-024
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoGoal.set	12	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.ToggleEgo()	21	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EnterEgo()	23	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.LeaveEgo()	33	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoTurn(float,float)	45	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWalk(Vector2,float)	53	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoDirect(Agent,Cell)	90	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWays(Vector2,Vector3)	98	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoCamera(Valley,float,bool)	108	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.FollowPath(Valley,Agent,Vector3,float,bool)	131	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.LeaveEgo()	34	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoTurn(float,float)	46	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWalk(Vector2,float)	54	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoDirect(Agent,Cell)	91	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWays(Vector2,Vector3)	99	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoCamera(Valley,float,bool)	109	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.FollowPath(Valley,Agent,Vector3,float,bool)	133	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ])	10	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ]).Apples()	14	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ]).Back(int,byte [  ])	22	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen

@@ -2357,6 +2357,11 @@ EVIDENCE.update(Einstiegkern="Einstieg, Hofaufbau und Hofalltag im Linux-Kern, d
 LOG.update(Egohalle="Bedienung-Ego-Folgen-Linux")  # ↳ Hallenprobe samt Folgen der eigenen Figur aus einem Lauf.
 EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur nach einem Auftrag bleibt, Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ansicht wie F, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# Bedienung, Paket 24: Ring am gezeigten Ziel in der Ego-Ansicht, auch hinter Wänden und Hecken (BP-100.09). Die Zeigeprobe
+# prüft Ring, Dauer und Hofansicht, die Belegart steht darum auf diesem Lauf.
+LOG.update(Egozeigen="Bedienung-Ego-Ziel-Linux")  # ↳ Zeigeprobe samt Ring aus einem Lauf.
+EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, ein Ring markiert ihn in der Bildmitte und verschwindet nach vier Sekunden, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus und setzt den Ring dort, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht ohne Ring, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
