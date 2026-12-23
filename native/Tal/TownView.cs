@@ -9,7 +9,9 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // dem Preis dort und am Talmarkt, bis zu drei Waren mit Minus und Plus und „Losgehen“. Zahlen, Sperrgründe und Start
 // stammen aus TownTrade.cs im Spielkern, das Fenster rechnet nichts selbst. BP-012.04 ergänzt den Wunsch der Woche: ein
 // Streifen über der Warenliste nennt Menge, Person und Anlass, die Auswahl zeigt, ob sie ihn erfüllt, und auf der Karte trägt
-// ein Dorf mit offenem Wunsch einen goldenen Punkt.
+// ein Dorf mit offenem Wunsch einen goldenen Punkt. BP-012.06 ergänzt das Gedächtnis der Orte: sobald eine Erinnerung an den
+// Hof wirkt, steht die Stimmung als Wort neben dem Namen und in der Auswahl auf der Karte, am Zeiger mit Haltung und Wirkung
+// auf die Preise. In Wochen ohne Wunsch zeigt der Streifen, woran sich der Ort erinnert und was eine Person dazu sagt.
 public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
 {  // ↳ Beginn von Hud
     internal bool landTown;  // ↳ Rechts die Dorfansicht statt Steuerung, Legende und Gebiet.
@@ -63,7 +65,9 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     void TownChoice(Township town){  // ↳ Anstelle der Zeilen eines gewöhnlichen Gebiets.
         var t=town.At;var gate=V.Gate(t);int walk=gate is {} g?Townships.Walk(t,g):0;bool market=Valley.TownMarket(town,F.Day);  // ↳ Weg und Markttag.
         T(town.Name,LandX,504,LandW,24,Ink,false,true);T(TownSub(town),LandX,530,LandW,15,Green);Paragraph(town.Story,LandX,554,LandW,Ink,2,15,20);  // ↳ Kopf und Geschichte.
-        TownSign(new(LandX+9,600),18,town.Town,1);T(market?$"Heute ist Markttag in {town.Name}":$"Markttag am {town.MarketName}",LandX+24,600,LandW-24,17,Ink,false,true);  // ↳ Zeichen und Markttag.
+        var mood=TownMood(town);  // ↳ Stimmung, sobald eine Erinnerung an den Hof wirkt (BP-012.06).
+        TownSign(new(LandX+9,600),18,town.Town,1);T(market?$"Heute ist Markttag in {town.Name}":$"Markttag am {town.MarketName}",LandX+24,600,LandW-24-(mood!=null?MoodRoom:0),17,Ink,false,true);  // ↳ Zeichen und Markttag, mit Stimmung etwas schmaler.
+        if(mood is {} m){T(m.Word,LandX+LandW-MoodRoom,600,MoodRoom,15,m.Tone,false,false,true);hints.Add((new Rect2(LandX+LandW-MoodRoom,588,MoodRoom,24),"Stimmung im Ort",true,m.Tip));}  // ↳ Wort rechts, Haltung und Wirkung am Zeiger.
         Paragraph(TownAsks(town),LandX,622,LandW,Fade,2,14,18);  // ↳ Wonach der Ort fragt und welche Läden er hat.
         var wares=V.TownWares(town);  // ↳ Passende Ware im Haus.
         T(V.TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":wares.Count==0?$"Im Haus liegt nichts, wonach {town.Name} fragt.":  // ↳ Was heute geht.
@@ -112,6 +116,10 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         if(V.TownIn(t) is not {} town||!V.TownKnown(town)){landTown=false;LandControls(LandSpans[landZoom]);LandLegend();LandChoice(V.TractInfo(landPick));return;}  // ↳ Ohne erkundeten Ort die gewöhnliche Seite.
         bool market=Valley.TownMarket(town,F.Day);  // ↳ Heute Markt?
         T(town.Name,LandX,234,LandW-190,24,Ink,false,true);  // ↳ Name.
+        if(TownMood(town) is {} mood){  // ↳ Stimmung als Abzeichen gleich hinter dem Namen (BP-012.06).
+            var box=MoodBadge(town.Name,mood.Word);DrawRect(box,new Color(mood.Tone,.16f));DrawRect(box,new Color(mood.Tone,.6f),false,1);  // ↳ Zarte Fläche in der Farbe der Haltung.
+            T(mood.Word,box.Position.X,234,box.Size.X,14,mood.Tone,true);hints.Add((box,"Stimmung im Ort",true,mood.Tip));  // ↳ Wort in der Mitte, Haltung und Wirkung am Zeiger.
+        }  // ↳ Ende des Abzeichens
         T(market?"Heute Markttag":$"Markttag am {town.MarketName}",LandX+LandW-190,234,190,15,market?Green:Fade,false,false,true);  // ↳ Markttag rechts.
         T(TownSub(town),LandX,260,LandW,15,Green);Paragraph(town.Story,LandX,286,LandW,Ink,2,14,18);  // ↳ Art, Größe, Abstand und Geschichte.
         foreach(var c in TownChips(town)){  // ↳ Kärtchen der Läden und Leute in zwei Reihen.
@@ -122,9 +130,13 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         var wares=V.TownWares(town);  // ↳ Passende Ware im Haus.
         foreach(var p in townPick.ToArray())if(wares.FirstOrDefault(w=>w.K==p.K&&w.Q==p.Q) is not {} w)SetPick(p.K,p.Q,0);else if(p.N>w.Free)SetPick(p.K,p.Q,w.Free);  // ↳ Verkaufte oder gebundene Ware fällt heraus.
         var quote=V.PreviewTown(t,[..townPick]);  // ↳ Angebot aus dem Kern für Wunschstreifen, Summe und „Losgehen“. Klicks wirken erst nach dem Bild.
-        var (head,line,tip,granted)=TownWishText(town,quote.Wished>0);  // ↳ Wunsch der Woche in zwei Zeilen.
-        T(head,LandX,405,LandW,15,granted||quote.Wished>0?Green:Ink,false,true);T(line,LandX,424,LandW,14,Fade);  // ↳ Menge und Aufschlag, darunter Person und Anlass.
-        hints.Add((new Rect2(LandX,395,LandW,38),"Wunsch der Woche",true,tip));  // ↳ Ganzer Text am Zeiger.
+        var (head,line,tip,granted)=TownWishText(town,quote.Wished>0);string strip="Wunsch der Woche";  // ↳ Wunsch der Woche in zwei Zeilen.
+        if(V.TownWishOn(town,F.Day)==null){  // ↳ Woche ohne Wunsch: Platz für das, was der Ort sich merkt (BP-012.06).
+            if(V.TownVoice(town) is {} voice){(head,line,tip)=VoiceText(town,voice,V.TownEffect(town),V.TownRecollections(town).Where(x=>x.Active).OrderByDescending(x=>Math.Abs(x.Strength)).Take(3).Select(MemoryLineText));strip="Was man im Ort sagt";}  // ↳ Wirkung, Satz und die stärksten Erinnerungen.
+            else if(V.TownRemembers(town)){line=$"Dein Besuch spricht sich bis morgen in {town.Name} herum.";tip+=" Was du heute gebracht hast, merken sich die Leute ab morgen.";}  // ↳ Erinnerungen von heute wirken erst morgen.
+        }  // ↳ Ende der Woche ohne Wunsch
+        T(head,LandX,405,LandW,15,granted||quote.Wished>0?Green:Ink,false,true);T(line,LandX,424,LandW,14,Fade);  // ↳ Menge und Aufschlag oder Wirkung, darunter Person und Anlass oder Satz.
+        hints.Add((new Rect2(LandX,395,LandW,38),strip,true,tip));  // ↳ Ganzer Text am Zeiger.
         int pages=Math.Max(1,(wares.Count+TownRows-1)/TownRows);townPage=Math.Clamp(townPage,0,pages-1);  // ↳ Seiten der Liste.
         T("Heute gefragt",LandX,450,260,17,Ink,false,true);  // ↳ Kopf der Liste.
         if(pages>1){  // ↳ Blättern nur bei mehr Waren als Zeilen.
@@ -155,6 +167,37 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
             blocked:quote.Ok?null:quote.Problem,primary:quote.Ok,size:17,control:"Ins Dorf losgehen",  // ↳ Sperrgrund aus dem Kern.
             advice:$"Mit {units} Stück nach {town.Name} gehen und dort an die Läden verkaufen. Die Ware bleibt bis zur Rückkehr gebunden.");  // ↳ Was der Gang bringt.
     }  // ↳ Ende von TownView
+    // BP-012.06 · Platz für das Wort der Stimmung rechts in der Markttagszeile der Auswahl auf der Karte.
+    internal const int MoodRoom=120;  // ↳ Breiter als das längste Wort „enttäuscht“ in 15 Punkten.
+    // Stimmung eines Orts, der sich an den Hof erinnert: Wort und Farbe wie in der Hofchronik, am Zeiger Haltung, Wirkung auf
+    // die Preise und die Regel für Beginn und Verfall. Null, solange keine Erinnerung wirkt, also auch am Tag des ersten Gangs.
+    internal (string Word,Color Tone,string Tip)? TownMood(Township town){  // ↳ Für Kopf der Dorfansicht, Auswahl auf der Karte und Probe.
+        if(V.TownVoice(town)==null)return null;  // ↳ Erst ab dem Morgen nach dem ersten Gang.
+        int a=V.TownAttitude(town);string word=Valley.MoodWord(a);  // ↳ Haltung und Wort.
+        return (word,MemoryTone(a,true),MoodTip(town,word,a,V.TownEffect(town)));  // ↳ Wort, Farbe und Erklärung.
+    }  // ↳ Ende von TownMood
+    // Erklärung der Stimmung am Zeiger, auch für die Probe ohne Spielstand.
+    internal static string MoodTip(Township town,string word,int attitude,string effect)=>  // ↳ Reine Textregel.
+        $"Stimmung in {town.Name}: {word}, Haltung {MemoryPoints(attitude)}   ·   {effect}   ·   Neue Erinnerungen wirken ab dem nächsten Morgen "+  // ↳ Stand und Wirkung.
+        "und verblassen mit der Zeit, die Preise im Ort ändern sich höchstens um 6 %.";  // ↳ Regel.
+    // Fläche des Abzeichens hinter dem Namen in der Dorfansicht.
+    internal Rect2 MoodBadge(string name,string word){float x=LandX+SkyWidth(name,24,true)+14,w=SkyWidth(word,14)+20;return new(x,222,w,24);}  // ↳ Gleich hinter dem Namen, für Ansicht und Probe.
+    // Satz in Anführungszeichen, eingebettete Anführungszeichen werden zu einfachen.
+    internal static string Quoted(string said)=>"„"+said.Replace('„','‚').Replace('“','‘')+"“";  // ↳ Etwa „Bei ‚Hühnerei‘ hattest du zuletzt beste Ware dabei.“
+    // Streifen der Dorfansicht in Wochen ohne Wunsch, wenn der Ort sich erinnert: Kopf mit der Wirkung auf die Preise, darunter
+    // der Satz der Person, die über die stärkste Erinnerung spricht, am Zeiger dazu bis zu drei Erinnerungen, so viele in vier
+    // Zeilen passen. Zu breite Zeilen lassen erst den Beruf, dann den Vornamen weg, der Kopf erst „an deinen Hof“, dann den
+    // Namen. Auch für die Probe.
+    internal (string Head,string Line,string Tip) VoiceText(Township town,(Townsfolk Person,string Saying,string Line) voice,string effect,IEnumerable<string> lines){  // ↳ Reine Textregel.
+        string head=$"{town.Name} erinnert sich an deinen Hof   ·   {effect}";  // ↳ Ort und Wirkung.
+        if(SkyWidth(head,15,true)>LandW)head=$"{town.Name} erinnert sich   ·   {effect}";if(SkyWidth(head,15,true)>LandW)head=effect;  // ↳ Kürzer, wenn der Kopf nicht passt.
+        string first=voice.Person.Name.Split(' ')[0],said=Quoted(voice.Saying),line=$"{first}, {voice.Person.Job}: {said}";  // ↳ Vorname, Beruf und Satz.
+        if(SkyWidth(line,14)>LandW)line=$"{first}: {said}";if(SkyWidth(line,14)>LandW)line=said;  // ↳ Kürzer, wenn die Zeile nicht passt.
+        var told=lines.ToList();string tip;  // ↳ Erinnerungen in Reihenfolge der Stärke.
+        do{tip=$"{voice.Person.Name}, {voice.Person.Job}: {said}"+(told.Count>0?$"   ·   In Erinnerung: {string.Join("; ",told)}":"");if(told.Count>0)told.RemoveAt(told.Count-1);}  // ↳ Wer spricht und woran sich der Ort erinnert.
+        while(Rows(tip,490,15).Count>4&&tip.Contains("In Erinnerung: ",StringComparison.Ordinal));  // ↳ Die schwächste fällt weg, bis der Text am Zeiger in vier Zeilen passt.
+        return (head,line,tip);  // ↳ Für Streifen und Probe.
+    }  // ↳ Ende von VoiceText
     // Kärtchen der Dorfansicht: erst die Läden, im Dorf dann die übrigen Leute mit Vorname und Beruf in der zweiten Reihe. Was über
     // zwei Reihen hinausginge, bekommt Reihe 2 und bleibt unsichtbar, die Probe lehnt das für jeden erzeugten Ort ab.
     internal (string Text,string Label,string Tip,int Row,float X,float W)[] TownChips(Township town){  // ↳ Lage relativ zum linken Rand der Spalte.
@@ -171,7 +214,7 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         return [..chips];  // ↳ In Lesereihenfolge.
     }  // ↳ Ende von TownChips
     // Erklärung eines Ladens: wer ihn führt, was die Person sagt und wonach der Laden fragt.
-    internal static string TownShopTip(TownShop s,Townsfolk p)=>$"{p.Name}, {p.Job}: „{p.Line}“   ·   fragt nach {Joined(s.Wants.Select(Townships.GroupName))}";  // ↳ Für Zeiger und Probe.
+    internal static string TownShopTip(TownShop s,Townsfolk p)=>$"{p.Name}, {p.Job}: „{p.Line}“   ·   "+(s.Wants.Length>0?$"fragt nach {Joined(s.Wants.Select(Townships.GroupName))}":"kauft nichts vom Hof");  // ↳ Für Zeiger und Probe, ein Laden ohne Warengruppe ohne leeres „fragt nach“.
     // Was der Ort heute noch nimmt, je Gruppe, besonders gefragte zuerst. Die Probe misst die Zeile mit dem größten Bedarf.
     internal static string TownDemand(Township town,Func<string,int> room)=>"Nimmt heute noch:   "+string.Join("   ·   ",town.Groups.OrderByDescending(g=>town.Factor(g,false))  // ↳ Gruppe und Stück.
         .Select(g=>room(g) is var n&&n>0?$"{Townships.GroupName(g)} {n}":$"{Townships.GroupName(g)} satt"));  // ↳ Satt, wenn heute nichts mehr geht.

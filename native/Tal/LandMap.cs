@@ -24,7 +24,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     internal Rect2 landArea;  // ↳ Fläche der Karte im Bild, für Mausrad und Probe.
     internal bool landFinds;  // ↳ Rechts die Fundstücke statt Legende und Gebiet (BP-012.02).
     internal int landShelf;  // ↳ Seite der Fundstücke, auf der ersten steht die Ausrüstung.
-    const float LandX=792,LandW=602;  // ↳ Linker Rand und Breite der rechten Spalte.
+    internal const float LandX=792,LandW=602;  // ↳ Linker Rand und Breite der rechten Spalte, auch für die Breitenproben.
     static readonly Color Haze=new("33433e"),HazeLight=new("44564f"),Farmland=new("e2c78f"),Townland=new("c98f5e");  // ↳ Nebel in zwei Tönen, Hof und Dorf.
 
     // Öffnet die Landkarte. Ohne Vorgabe ist das schnellste unerkundete Gebiet am Nebelrand gewählt, der Hof liegt

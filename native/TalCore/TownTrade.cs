@@ -10,7 +10,8 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Faktor des Orts, und fällt mit jedem Stück, das der Ort an einem Tag schon bekommen hat, um bis zu 35 Prozent. Ein Gang
 // je Ort und Tag, zurück vor der Dämmerung wie bei jedem Gang ins Gelände. Den Wunsch der Woche (BP-012.04, TownWishes.cs)
 // rechnet dieselbe Preisfolge mit: Bringt ein Gang die gewünschte Menge der Gruppe, zahlen die Leute für genau diese Stück
-// ein Viertel mehr, und das Buch merkt sich die Woche als erfüllt.
+// ein Viertel mehr, und das Buch merkt sich die Woche als erfüllt. Seit BP-012.06 (TownMemory.cs) erinnert sich der Ort an
+// die Gänge: Seine Haltung ändert den Preis jedes Stücks um höchstens sechs Prozent, in Vorschau und Abrechnung gleich.
 
 // Spielstand der Handelsgänge. Fehlt bis zum ersten Aufbruch in einen Ort.
 public sealed class TownBook  // ↳ Besuche, Erlöse und der laufende Gang.
@@ -83,11 +84,12 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         return g.Base*Decimals.From(m.Interest)*(g.Season.Contains(F.Season)?1.12m:1);  // ↳ Dieselben Faktoren wie am Talmarkt vor dem Angebot.
     }  // ↳ Ende von FarBasis
     // Preis eines Stücks, wenn an diesem Tag schon sold Stück der Gruppe dort sind: bei vollem Bedarf 35 % weniger. Ein
-    // gewünschtes Stück bringt ein Viertel mehr, aufgeschlagen vor Güte und Centrundung.
+    // gewünschtes Stück bringt ein Viertel mehr, die Haltung des Orts bis zu sechs Prozent mehr oder weniger, beides
+    // aufgeschlagen vor Güte und Centrundung.
     decimal TownUnit(Township town,string k,int q,int sold,int cap,bool market,bool wished=false){  // ↳ Ein Stück nach dem anderen.
         decimal fall=1-.35m*Math.Min(1m,(decimal)sold/Math.Max(1,cap));  // ↳ Je satter der Ort, desto weniger zahlt er.
         decimal bonus=wished?TownWishes.Bonus:1;  // ↳ Aufschlag nur für Stück des Wunschs.
-        return Game.GradedPrice(FarBasis(k)*town.Factor(Townships.Group(k)!,market)*fall*bonus,q);  // ↳ Güte und Centrundung wie am Talmarkt.
+        return Game.GradedPrice(FarBasis(k)*town.Factor(Townships.Group(k)!,market)*fall*bonus*TownFavour(town,k),q);  // ↳ Güte und Centrundung wie am Talmarkt, die Haltung des Orts gilt den ganzen Tag gleich (BP-012.06).
     }  // ↳ Ende von TownUnit
     // Erlös von n Stück, wenn vorher schon sold Stück derselben Gruppe dort sind. Die ersten wished Stück erfüllen den Wunsch.
     decimal TownValue(Township town,string k,int q,int n,int sold,int day,int wished=0){  // ↳ Summe der Stückpreise.
@@ -228,13 +230,16 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         if(!Game.CanCreditSale(total,units))return No("Der Erlös lässt sich heute nicht mehr buchen.");  // ↳ Wie bei jedem Verkauf vor der ersten Buchung.
         for(int i=0;i<lines.Count;i++){var (line,n)=lines[i];var r=Game.BookSale(line.K,line.Q,n,values[i],regional:false);if(!r.Ok)return r;}  // ↳ Gemeinsamer Buchungsweg, ohne den Talmarkt zu füllen.
         var items=lines.SelectMany(x=>x.Line.Lots.GroupBy(id=>id).Select(g=>(FindLot(g.Key)!,g.Count()))).ToArray();  // ↳ Je Charge die Stückzahl.
+        var kept=items.Select(x=>(x.Item1.K,x.Item1.Q,x.Item2,x.Item1.Until)).ToArray();  // ↳ Ware, Güte, Stück und Frist je Charge für das Gedächtnis des Orts, bevor die Chargen abgehen.
         Receipt(town.Town?"Kleinstadt":"Nachbardorf",0,0,0,total,items);  // ↳ Beleg, Warenkosten und Hofchronik vor dem Abgang der Chargen.
         Consume([..lines.SelectMany(x=>x.Line.Lots)]);  // ↳ Die Stücke verlassen das Lager.
         var sold=new Dictionary<string,int>();  // ↳ Nachwirkung je Gruppe ab heute.
         foreach(string g in town.Groups){int n=TownSold(town,g,run.Day)+used.GetValueOrDefault(g);if(n>0)sold[g]=n;}  // ↳ Alter Rest und neuer Verkauf.
+        int before=book.Visits.TryGetValue(town.Id,out var known)?known.Last:0;  // ↳ Tag des vorigen Verkaufs dort, 0 beim ersten.
         if(!book.Visits.TryGetValue(town.Id,out var visit))book.Visits[town.Id]=visit=new(){First=run.Day};  // ↳ Erster Verkauf in diesem Ort.
         visit.Sold=sold;visit.Last=run.Day;visit.Trips++;visit.Revenue+=total;book.Trips++;book.Revenue+=total;Revision++;  // ↳ Buch fortschreiben.
         if(wish!=null)visit.Granted.Add(wish.Week);  // ↳ Wunsch der Woche erfüllt, in dieser Woche bringt er nichts mehr.
+        MemorizeTown(town,run.Day,before,wish!=null,kept);  // ↳ Der Ort merkt sich den Gang, wirksam ab morgen (BP-012.06).
         string what=string.Join(", ",lines.Select(x=>$"{x.N} × {Content.Goods[x.Line.K].Name}"));  // ↳ Was verkauft wurde.
         string thanks=wish!=null?$"   ·   Wunsch von {wish.Person.Name.Split(' ')[0]} erfüllt":"";  // ↳ Dank mit Vornamen.
         return Yes($"{town.Name}   ·   {what}   ·   {Euro.Show(total,true)}{thanks}");  // ↳ Rückmeldung für Tagebuch und Meldung.

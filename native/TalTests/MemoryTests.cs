@@ -31,7 +31,7 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
         string firms=Firms();  // ↳ Lieferverträge und Sperre.
         string crew=Crew();  // ↳ Angestellte und Überstunden.
         string size=TenYears();  // ↳ Speicherbedarf über zehn Spieljahre.
-        Console.WriteLine($"OK GEDÄCHTNIS · 18 Arten in drei Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {size}");  // ↳ Ergebnis in einer Zeile.
+        Console.WriteLine($"OK GEDÄCHTNIS · 26 Arten in vier Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {size}");  // ↳ Ergebnis in einer Zeile.
     }  // ↳ Ende von Run
 
     // Für den Preisschutz: ein neuer Hof mit Dorfleben, Hofstand, Ware und wirksamen Erinnerungen in allen drei Kreisen.
@@ -68,8 +68,8 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
     static void Catalog()  // ↳ Stammdaten ohne Spielhandlung.
     {  // ↳ Beginn von Catalog
         var kinds=MemoryCatalog.Kinds;  // ↳ Alle Arten nach Schlüssel.
-        Check(kinds.Count==18&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==6&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Sechs Haushalts-, fünf Betriebs- und sieben Personalarten.
-            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7,"Achtzehn Arten in drei Kreisen");  // ↳ Drei getrennte Kreise.
+        Check(kinds.Count==26&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==6&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Sechs Haushalts-, fünf Betriebs-, sieben Personal- und acht Ortsarten.
+            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7&&kinds.Values.Count(k=>k.Circle==Valley.TownCircle)==8,"Sechsundzwanzig Arten in vier Kreisen");  // ↳ Vier getrennte Kreise, die Nachbarorte seit BP-012.06.
         int longest=Valley.Content.Goods.Values.Max(g=>g.Name.Length);  // ↳ Längster Warenname im Katalog.
         Check(kinds.Values.All(k=>k.Saying.Replace("{ware}","",StringComparison.Ordinal).Length+(k.Ware?longest:0)<=Valley.FriendLineLength),"Sätze passen in eine Gesprächszeile");  // ↳ Auch mit langem Namen.
         var premium=new Recollection(10,"premium",3);  // ↳ Drei Punkte, Halbwertszeit zwanzig Tage.

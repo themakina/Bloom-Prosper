@@ -1421,6 +1421,42 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Console.WriteLine($"OK DORFWÜNSCHE IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, ein Gang nach {town.Name} nach Laden gleich, {wish.Units - 1} Stück ohne Aufschlag, {wish.Units} Stück für genau {Euro.Show(quote.Total)}, " +  // ↳ Meldet den Vorgang.
                 $"{more} Stück mit Aufschlag nur auf {wish.Units}, nach der Rückkehr erfüllt, kein zweiter Aufschlag in derselben Woche");  // ↳ Grenzen.
     }  // ↳ Ende von Wishes.
+    // Dorfgedächtnis (BP-012.06): Ein Ort, der sich an den Hof erinnert, zahlt dort höchstens 6 % mehr oder weniger als ohne
+    // Erinnerung. Haltung, Stimme, Erinnerungen, Waren und Angebot ändern beim Ansehen nichts, derselbe Gang führt auf zwei
+    // geladenen Kopien zum selben Hof, mehr Stück bringen je Stück nie mehr Geld, die Rückkehr zahlt genau das Angebot mit
+    // Erinnerung, und was der Gang neu in Erinnerung ruft, wirkt erst ab dem nächsten Morgen.
+    static void Recalled(Probe p)  // ↳ Hof mit Dorfleben am Morgen nach einem Gang mit Premiumeiern.
+    {  // ↳ Beginn von Recalled.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var (v, town) = TownMemoryTests.Remembered();  // ↳ Der Ort erinnert sich schon.
+        int units = Math.Min(4, v.TownRoom(town, "eier", v.F.Day)); TownPick[] pick = [new("egg", 2, units)];  // ↳ Premiumeier, so viele der Ort heute nimmt.
+        Previewed(p, v, "Dorfgedächtnis", [  // ↳ Alle Vorschauen mit Erinnerung.
+            ("Haltung des Orts", x => $"{x.TownAttitude(town)} {x.TownEffect(town)}"),  // ↳ Haltung und Wirkung in Worten.
+            ("Stimme des Orts", x => x.TownVoice(town) is { } s ? $"{s.Person.Name} {s.Saying} {s.Line}" : null),  // ↳ Wer spricht und was.
+            ("Erinnerungen des Orts", x => x.TownRecollections(town)),  // ↳ Die Liste.
+            ("Waren im Dorf", x => x.TownWares(town)),  // ↳ Preise mit Erinnerung.
+            ("Gang ins Dorf", x => x.PreviewTown(town.At, pick)),  // ↳ Angebot mit Erinnerung.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Dorfgedächtnis", [("Gang ins Dorf", x => x.GoToTown(x.PreviewTown(town.At, pick)))]);  // ↳ Derselbe Gang auf geladenen Kopien.
+        var y = Load(Save(v)); decimal cash = y.F.Money; int points = y.TownPoints(town, "egg");  // ↳ Kasse und Prozentpunkte vorher.
+        var quote = y.PreviewTown(town.At, pick); var one = y.PreviewTown(town.At, [new("egg", 2, 1)]); var plain = TownMemoryTests.Plain(y).PreviewTown(town.At, pick);  // ↳ Angebot, erstes Stück, derselbe Hof ohne Erinnerung.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (points == 0) p.Note("P1 Dorfgedächtnis wirkt im Preisschutz nicht", town.Name);  // ↳ Der Ausgangshof muss sich erinnern.
+        if (Math.Abs(points) > 6 || quote.Total > plain.Total * 1.06m + .01m * units || quote.Total < plain.Total * .94m - .01m * units) p.Note("P0 Dorfgedächtnis verschiebt den Preis um mehr als 6 %", $"{town.Name} · {points} Punkte · {plain.Total} → {quote.Total}");  // ↳ Höchstens sechs Prozentpunkte.
+        if (quote.Ok && one.Ok && quote.Lines[0].Value > one.Total * units) p.Note("P0 Dorfgedächtnis zahlt für mehr Stück mehr je Stück", $"{town.Name} · {quote.Lines[0].Value} € > {units} × {one.Total} €");  // ↳ Menge senkt den Preis.
+        if (!quote.Ok || !y.GoToTown(quote).Ok) p.Note("P0 Dorfgedächtnis lehnt einen gültigen Gang ab", $"{town.Name} · {quote.Problem}");  // ↳ Der Gang ist hier zulässig.
+        else  // ↳ Gang bis zum Ende.
+        {  // ↳ Beginn des Gangs.
+            if (y.F.Money != cash) p.Note("P0 Dorfgedächtnis zahlt vor der Rückkehr", town.Name);  // ↳ Geld erst am Ende.
+            Drain(y);  // ↳ Gang und Heimweg abschließen.
+            if (y.F.Money != cash + quote.Total) p.Note("P0 Dorfgedächtnis zahlt anders als angekündigt", $"{town.Name} · {cash} + {quote.Total} ≠ {y.F.Money}");  // ↳ Genau das Angebot.
+            if (y.TownPoints(town, "egg") != points) p.Note("P0 Dorfgedächtnis wirkt schon am Tag des Gangs", $"{town.Name} · {points} → {y.TownPoints(town, "egg")}");  // ↳ Neue Erinnerungen erst ab morgen.
+            if (Consistent(y) is { Length: > 0 } broken) p.Note("P0 Ware nach dem Gang mit Dorfgedächtnis ohne eindeutige Charge", $"{town.Name} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende des Gangs.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK DORFGEDÄCHTNIS IM PREISSCHUTZ · 5 Vorschauen ohne Wirkung, ein Gang nach {town.Name} nach Laden gleich, {units} Premiumeier mit {points:+0;−0} % aus der Erinnerung für genau {Euro.Show(quote.Total)} statt {Euro.Show(plain.Total)}, " +  // ↳ Meldet den Vorgang.
+                "höchstens 6 % Abstand, mehr Stück nie teurer je Stück, neue Erinnerungen erst ab dem nächsten Morgen");  // ↳ Grenzen.
+    }  // ↳ Ende von Recalled.
     // Außenflächen (BP-012.05): Geld verlässt den Hof nur für Kauf und Weg in genau der angezeigten Höhe. Heu, das nicht auf
     // einen Heuboden passt, bringt genau 18 Cent je kg und wird nie zu Ware, Obst kommt ohne Geld ins Lager, und die Pacht
     // kommt einmal am ersten Morgen ihrer Jahreszeit. Angebote, Weg, Gang und Pacht ändern beim Ansehen nichts, Kauf, Gang und
@@ -1604,6 +1640,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Gedächtnis", () => { var mem = MemoryTests.Remembered(); Previewed(p, mem, "Gedächtnis", MemoryTests.Views(mem)); Reloaded(p, mem, "Gedächtnis", MemoryTests.Decisions(mem)); });  // ↳ Erinnerungen der Menschen im Tal ändern in der Vorschau nichts und gehen nach dem Laden gleich aus (BP-083.05).
         Step("Nachbardörfer", () => Towns(p));  // ↳ Ware verlässt den Hof im Nachbardorf, das Geld kommt genau mit der Rückkehr (BP-012.03).
         Step("Dorfwünsche", () => Wishes(p));  // ↳ Der Aufschlag des Wunschs der Woche gilt nur für die volle Menge, einmal je Woche und Ort (BP-012.04).
+        Step("Dorfgedächtnis", () => Recalled(p));  // ↳ Die Erinnerung eines Orts verschiebt seinen Preis höchstens um 6 %, das Geld kommt genau wie angekündigt (BP-012.06).
         Step("Außenflächen", () => OwnLand(p));  // ↳ Geld nur für Kauf, Weg, Heu und Pacht in angezeigter Höhe, Obst ohne Geld ins Lager (BP-012.05).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
