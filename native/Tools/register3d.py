@@ -1986,6 +1986,19 @@ PROBE_TYPES.update(Fundstellenkern="Kern", Fundstellenspiel="Spiel")  # ↳ Tren
 EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fassungen ihrer Geschichte und 70 Fundstücke in elf Sammlungen und vier Teilen Ausrüstung, Lage fest je Startwert auch nach einer neuen Art, Kleinkram und Seltenheit nach Abstand, echter Gang mit vollem Rucksack und Rest am nächsten Tag, letzte Sammlung mit sieben Stufen der Hofchronik, Wirkung von Laterne, Stiefeln, Kraxe und Fernglas, Altstand, falsche Speicherteile und Preisschutz ohne Geld und Ware im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# BP-012.03: Nachbardörfer und Kleinstadt auf der Landkarte. Zwölf Dorfarten und eine Kleinstadt fest je Startwert, Handelsgang
+# mit bis zu drei Waren, die bis zur Rückkehr gebunden bleiben, Buchung über den gemeinsamen Verkaufsweg ohne Talmarkt. Das
+# Paket ändert Zeichen, Zeiger und Auswahl der Landkarte, die Meldung nach dem Erkunden, das Schild am Hofrand, die Hilfe zur
+# Landkarte und die Erfahrung im Handel. Darum stehen Landkarte, Fundstellen, Umland, Fensterhilfe und Fertigkeiten auf
+# demselben Lauf.
+LOG.update(Nachbardorfkern="Nachbardoerfer-Linux", Nachbardorfspiel="Nachbardoerfer-Linux", Landkartekern="Nachbardoerfer-Linux",  # ↳ Ein Lauf für Dörfer und Landkarte,
+           Landkartespiel="Nachbardoerfer-Linux", Fundstellenspiel="Nachbardoerfer-Linux", Umlandkern="Nachbardoerfer-Linux",  # ↳ für die Fundstellen und das Umland,
+           Umlandspiel="Nachbardoerfer-Linux", Fensterhilfekern="Nachbardoerfer-Linux", Fensterhilfespiel="Nachbardoerfer-Linux",  # ↳ für die Hilfe zur Landkarte
+           Fertigkeitskern="Nachbardoerfer-Linux")  # ↳ und die Erfahrung im Handel.
+PROBE_TYPES.update(Nachbardorfkern="Kern", Nachbardorfspiel="Spiel")  # ↳ Trennt Erzeugung, Handel, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Nachbardorfkern="Zwölf Dorfarten mit je drei Geschichten, 22 Läden und zehn Warengruppen, Dörfer und genau eine Kleinstadt fest je Startwert in fünf Gegenden mit Abständen und Reichweite, Gang mit Speichern unterwegs, gebundener Ware und Erlös erst nach der Rückkehr ohne Talmarkt, Beleg, Tagebuch und Erfahrung, Nachwirkung über vier Tage, ein Gang je Ort und Tag, Abbruch gibt frei, Kleinstadt mit langem Weg, Aufträge unterwegs abgewiesen, elf manipulierte Spielstände, Preisschutz mit Vorschau ohne Wirkung und genauem Erlös im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Nachbardorfspiel="Texte aller Orte aus 30 Gegenden, Kleinstadt als Gerücht im Nebel, Dorf erst als Dächer und nach dem Gang entdeckt, Dorfansicht mit Läden und Leuten am Zeiger, Waren auf zwei Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl, Losgehen mit Speichern unterwegs und genauem Erlös, danach bis morgen gesperrt, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -225,7 +225,8 @@ public static class Townships  // ↳ Katalog und Erzeugung.
 
     // Alle Nachbarorte bis zur Reichweite eines Spielstands, fest je Startwert. Gerechnet beim ersten Zugriff und für den
     // letzten Startwert gemerkt, denn Karte und Kern fragen viele Gebiete ab.
-    static (uint Seed,Dictionary<Tract,Township> Map)? cache;  // ↳ Letzte Gegend.
+    sealed record Area(uint Seed,Dictionary<Tract,Township> Map);  // ↳ Startwert und seine Orte als ein Objekt.
+    static Area? cache;  // ↳ Letzte Gegend. Ein Verweis wird als Ganzes gelesen, so passen Startwert und Orte auch bei einem zweiten Faden zusammen.
     public static IReadOnlyDictionary<Tract,Township> All(uint seed){  // ↳ Für Karte, Fenster, Proben und Ladeprüfung.
         if(cache is {} kept&&kept.Seed==seed)return kept.Map;  // ↳ Schon gerechnet.
         var map=new Dictionary<Tract,Township>();  // ↳ Neue Gegend.
@@ -243,7 +244,7 @@ public static class Townships  // ↳ Katalog und Erzeugung.
             var kind=KindAt(seed,t);if(kind==null)continue;  // ↳ Passende Art.
             map[t]=Make(seed,t,kind,false,names);names.Add(map[t].Name);  // ↳ Dorf mit eindeutigem Namen.
         }  // ↳ Ende der Dörfer
-        cache=(seed,map);  // ↳ Für den nächsten Zugriff.
+        cache=new(seed,map);  // ↳ Für den nächsten Zugriff.
         return map;  // ↳ Fertige Gegend.
     }  // ↳ Ende von All
     // Nachbarort in einem Gebiet oder null.
