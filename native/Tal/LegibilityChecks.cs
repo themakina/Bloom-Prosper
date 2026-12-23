@@ -99,8 +99,29 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         for(int c=0;c<=water.WellCapacity*100;c++)need[3]=Math.Max(need[3],HeadWidth(3,c/100m));  // ↳ Jeder Stand des Brunnens.
         for(int i=0;i<need.Length;i++)Must(need[i]<=Hud.HeadRoom(i),$"Kopfleiste in 22 Punkten · Spalte {i} · {need[i]:0} > {Hud.HeadRoom(i)}");  // ↳ Jede Spalte fasst ihren breitesten Wert.
         float HeadWidth(int i,decimal value,int of=0)=>Ui.TextWidth(Hud.HeadValue(i,value,of),22,true);  // ↳ Breite in der Schrift der Kopfleiste.
+        // Titel im Seitenfenster (BP-105.06): Ein langer Name steht in zwei Zeilen zu 20 Punkten statt in einer Zeile zu 15. Ein Bruch wie
+        // „0 / 3“ trennt nicht, ein Wort mit Bindestrich teilt sich danach, ein Name, der in 20 Punkten passt, bleibt einzeilig. Jeder Name
+        // von Obstsorte, Ware, Bauwerk und Pflanze im Kübel passt so in die Breite des Titels im Inspektor.
+        var (quinceHead,quinceTail)=Ui.TitleOf("Konstantinopeler Apfelquitte",208,20);var (shedHead,shedTail)=Ui.TitleOf("Geräteschuppen   0 / 3",208,20);  // ↳ Baum und Bauwerk im Bau.
+        var (pomegranateHead,pomegranateTail)=Ui.TitleOf("Granatapfel Provence",208,20);var (pansyHead,pansyTail)=Ui.TitleOf("Garten-Stiefmütterchen",208,20);  // ↳ Passt in 20 Punkten, Wort mit Bindestrich.
+        Must(quinceHead=="Konstantinopeler"&&quinceTail=="Apfelquitte"&&shedHead=="Geräteschuppen"&&shedTail=="0 / 3"&&pomegranateTail==null&&pansyHead=="Garten-"&&pansyTail=="Stiefmütterchen",  // ↳ Zwei Zeilen nur, wo nötig.
+            $"Titel in zwei Zeilen · {quinceHead} / {quinceTail} · {shedHead} / {shedTail} · {pomegranateHead} / {pomegranateTail} · {pansyHead} / {pansyTail}");  // ↳ Nennt die Zeilen im Fehlerfall.
+        int titleNames=0,titleFolds=0;  // ↳ Geprüfte Namen und Namen in zwei Zeilen.
+        foreach(var name in TitleNames()){  // ↳ Jeder Name, der im Titel des Inspektors stehen kann.
+            var (titleHead,titleTail)=Ui.TitleOf(name,208,20);titleNames++;if(titleTail!=null)titleFolds++;  // ↳ Zeilen wie im Spiel.
+            Must(Ui.TextWidth(titleHead,20,true)<=208&&(titleTail==null||Ui.TextWidth(titleTail,20,true)<=208),$"Titel passt nicht in 20 Punkte · {name}");  // ↳ Keine Zeile unter 20 Punkten.
+        }  // ↳ Ende der Namen
         var (shed,size)=Ui.BriefWrap("Neuer Schuppen mit 4 × 3 m",Ui.TextWidth("Neuer Schuppen mit 4 ×",15)+1,15);  // ↳ Kurzangabe mit Maß, die Breite reicht bis zum Malzeichen.
         Must(shed=="Neuer Schuppen mit"&&size=="4 × 3 m","Kurzangabe trennt vor dem Maß · "+shed+" / "+size);  // ↳ Auch Kurzangaben halten das Maß zusammen.
+
+        // Titel im Inspektor eines frisch gepflanzten Quittenbaums: Das Fenster zeichnet „Konstantinopeler“ und „Apfelquitte“ in zwei gleich
+        // großen Zeilen zu mindestens 20 Punkten. Die Regelprüfung am Ende von Abschnitt 5 zählt dieses Fenster mit (BP-105.06).
+        LoadWorld(Valley.Create(263));Open("");yield return 0;V.F.Money=500;  // ↳ Frischer Hof mit freiem Platz für den Baum.
+        var quince=Valley.Library.Varieties.Values.First(c=>c.Name=="Konstantinopeler Apfelquitte");  // ↳ Längster Sortenname der Baumschule.
+        Must(Act(V.BuildSite(new Site(0,"apple",new Cell(-4,1),0,0){Cultivar=quince.Id})),"Quittenbaum pflanzen");Drain();  // ↳ Wie ein Auftrag der Baumschule.
+        Inspect(V.S.Trees.Single().Id,false);yield return 0;yield return 0;  // ↳ Inspektor des eigenen Baums ohne Kennzeichen.
+        int[] titleInk=Ui.TitleInk();Open("");yield return 0;  // ↳ Schriftgrößen der gezeichneten Titelzeilen, danach Fenster zu.
+        Must(titleInk is [>=20 and var upper,var lower]&&upper==lower,"Titel im Inspektor · "+string.Join(" / ",titleInk)+" Punkte");  // ↳ Vorher eine Zeile zu 15 Punkten.
 
         // 3 · Erklärungen beim Zeigen: Mehr und Kartenansicht nennen eigene Sätze, kein Eintrag zeigt den allgemeinen Hinweis zur Auswahl.
         LoadWorld(Example());World.MorningView(V);Open("");yield return 0;yield return 0;  // ↳ Schaugarten am Landhaus, keine Fenster offen.
@@ -147,7 +168,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · "+  // ↳ Zweiter Teil der Zusammenfassung.
             "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · "+  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
             "Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · "+  // ↳ Wasserquelle im Beetfenster und Witwenregel im Umbruch (BP-105.06).
-            "lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten");  // ↳ Meldungen und Kopfleiste in gleichbleibender Größe (BP-105.06).
+            "lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten · "+  // ↳ Meldungen und Kopfleiste in gleichbleibender Größe (BP-105.06).
+            $"Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, {titleFolds} von {titleNames} Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu {titleInk[0]} Punkten");  // ↳ Lange Titel im Seitenfenster (BP-105.06).
 
         // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
         // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.
@@ -161,11 +183,26 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 
+// Namen, die im Titel des Inspektors stehen können: Obstsorten, Waren, Bauwerke auch im Eigenbau mit Fortschritt, Pflanzen im Kübel (BP-105.06).
+public partial class Main  // ↳ Namensliste für die Titelprobe.
+{  // ↳ Beginn von Main
+    static IEnumerable<string> TitleNames()=>Valley.Library.Varieties.Values.Select(c=>c.Name).Concat(Valley.Content.Goods.Values.Select(g=>g.Name))  // ↳ Obstsorten und Waren.
+        .Concat(Spec.All.Values.Select(s=>s.Name)).Concat(Spec.All.Values.Select(s=>s.Name+"   99 / 99")).Concat(Valley.Pots.Keys.Select(k=>Valley.Atlas.Names[k].Name))  // ↳ Bauwerke, Eigenbau mit Fortschritt und Kübelpflanzen.
+        .Append("Pflasterweg").Distinct();  // ↳ Jeder Name einmal.
+}  // ↳ Ende von Main
 public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeiger.
 {  // ↳ Beginn von Hud
     internal float TextWidth(string text,int size,bool serif=false)=>(serif?display:Body).GetStringSize(text,fontSize:size).X;  // ↳ Breite mit der Schrift der Fließtexte, mit serif in der Schrift der Namen wie bei T.
     internal (string first,string? rest) BriefWrap(string text,float w,int size)=>Wrapped(text,w,size);  // ↳ Umbruch der Kurzangaben im Hinweis.
     internal (string first,string? rest) FoldOf(string text,float w,int size)=>Fold(text,w,size);  // ↳ Zeilen einer Meldung wie in Twofold bei Textgröße 100.
+    internal (string first,string? rest) TitleOf(string title,float w,int size)=>Fold(title,w,size,true);  // ↳ Zeilen eines Titels wie in PanelTitle bei Textgröße 100.
+    // Schriftgrößen der Zeilen, die das Seitenfenster im letzten Bild in seine Titelzeile links vom Kennzeichen gezeichnet hat, von oben
+    // nach unten (BP-105.06). Es zählen nur Zeilen des Fensters, ohne Namen der Hofansicht dahinter und ohne Zeigerschicht.
+    internal int[] TitleInk(){  // ↳ Für die Lesbarkeitsprobe.
+        var band=Project(new Rect2(Left,160,208,46));  // ↳ Zwischen Kopfzeile und Trennlinie.
+        return [..inked.Take(Math.Min(inked.Count,overlayInk)).Skip(paneInk).Where(r=>band.HasPoint(r.GetCenter())).OrderBy(r=>r.Position.Y)  // ↳ Zeilen des Fensters in der Titelzeile.
+            .Select(r=>(int)Math.Round(r.Size.Y/(1.1f*panelScale)))];  // ↳ Schriftgröße aus der Höhe der Zeile.
+    }  // ↳ Ende von TitleInk
     // Wert der Spalte i der Kopfleiste wie im Spiel: Kasse, Vorrat, Gießkanne oder Brunnen (BP-105.06).
     internal static string HeadValue(int i,decimal value,int of=0)=>i switch{0=>Euro.Show(value),1=>StockText((int)value,of),2=>CanText(value,of),_=>Litres(value)};  // ↳ Dieselben Texte wie in Header.
     internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.
