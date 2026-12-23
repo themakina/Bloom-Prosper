@@ -390,7 +390,8 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         for(int i=0;i<6;i++){cherry.F.Weather="sun";cherry.S.Trees.Single().Moisture=3;Accept(cherry.Finish());}  // ↳ Sechs feuchte Wachstumstage bis zur schnittreifen Krone.
         Work(cherry,cherry.Order("prune",cherry.By(cherry.S.Trees.Single().Id)!.At));  // ↳ Schnitt am echten Arbeitsort.
         Check(cherry.Message=="Kirschbaum ausgelichtet · die Krone treibt nach.","Schnitt am Kirschbaum · "+cherry.Message);  // ↳ Die Meldung nennt den Baum nach seiner Frucht.
-        Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt am Apfel- und Kirschbaum mit Gründen für jeden Obstbaum und deterministischer Neustart");  // ↳ Gibt "OK LANDSCHAFT · Windschutz,… aus
+        Console.WriteLine("OK OBSTSCHNITT · Kirschbaum ausgelichtet, Pflücken ohne Baum und Schnitt am Brunnen mit Gründen für jeden Obstbaum");  // ↳ Eigener Nachweis für BP-034.01, seit dem 23.12.
+        Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");  // ↳ Gibt "OK LANDSCHAFT · Windschutz,… aus
     }  // ↳ Ende von Run
 
     static void WindReadings()  // ↳ Definiert die Aktion WindReadings
