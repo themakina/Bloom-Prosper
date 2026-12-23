@@ -94,7 +94,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Aim(a.X+6.5f,a.Z+.5f);  // ↳ An der Nordwand der Küche.
         Must(FurnishTry.Reason==""&&Ui.FurnishAdvice=="Passt. Klicke zum Aufstellen.   Wasser an der Rückwand."&&HouseShown.Furniture.Count==1,"Spüle passt · "+Ui.FurnishAdvice);  // ↳ Vorschau im Entwurf.
         World.ShowHomeDraft(HouseShown,HouseShownView);Must(World.HomeDraftModel?.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {Mesh:not null},"Spüle in der Vorschau");  // ↳ Das Stück steht schon im Bild.
-        Shot("einrichtenhand");Click(At(a.X+6.5f,a.Z+.5f));yield return 0;  // ↳ Aufstellen.
+        yield return 0;Shot("einrichtenhand");Click(At(a.X+6.5f,a.Z+.5f));yield return 0;  // ↳ Bildprobe mit der Spüle am Zeiger, dann aufstellen.
         Must(HouseDraft.Item(1) is {Piece:"spuele.salbei",Facing:0} placed&&placed.At==a.Offset(6,0)&&FurnishPick==1&&FurnishHand==null,"Spüle aufgestellt");  // ↳ Danach gewählt, die Hand ist leer.
         var quote=HouseQuote;  // ↳ Voranschlag.
         Must(quote.Ok&&quote.Cost==sink.Price&&quote.Bill.Pieces==1&&!quote.Bill.Shell&&!Ui.Locked("Haus bauen"),$"Voranschlag Spüle · {quote.Reason} · {quote.Cost}");  // ↳ Genau der Katalogpreis.
@@ -148,7 +148,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Must(V.OwnHouse!.House!.Item(2) is {Name:null,Facing:0} first&&V.OwnHouse.House.UseSpot(first)==a.Offset(0,1),"Erste Werkbank unverändert");  // ↳ Name und Platz bleiben.
         Open("");World.Display(V,0,false);yield return 0;  // ↳ Fenster zu, gebautes Haus mit Möbeln.
         Must(World.HomeRoofLifted&&World.HomeModel?.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {Mesh:not null},"Dach über der Figur abgehoben");  // ↳ Blick in die Räume.
-        World.Focus(new(a.X+3.5f,0,a.Z+1.5f),12);World.Pitch=.9f;World.Yaw=.7f;World.Camera(V,0,true);yield return 0;Shot("eingerichtet");  // ↳ Bildprobe der Einrichtung.
+        World.Focus(new(a.X+3.5f,0,a.Z+1.5f),11);World.Pitch=1.15f;World.Yaw=-.35f;World.Camera(V,0,true);yield return 0;Shot("eingerichtet");  // ↳ Bildprobe der Einrichtung von Süden.
 
         // 8 · Umsetzen, Umfärben und Entf jeweils mit Strg + Z, ein Bild an der Wand mit Umschalt, Rechtsklick und Esc.
         Inspect(home,false);yield return 0;Hit("Haus einrichten");yield return 0;Overhead();yield return 0;  // ↳ Zurück in den Reiter.

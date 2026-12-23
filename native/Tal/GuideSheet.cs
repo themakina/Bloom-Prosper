@@ -180,6 +180,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
         if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
+        if(key==Main.HouseTool&&App.HouseFurnish)return "Wähle ein Stück in der Liste und klicke in einen Raum";  // ↳ Im Reiter „Einrichten“ der erste Schritt mit Möbeln statt mit Räumen.
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
             string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
