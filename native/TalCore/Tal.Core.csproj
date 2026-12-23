@@ -5,6 +5,7 @@
   <ItemGroup><EmbeddedResource Include="Wegweiser.psv" LogicalName="Wegweiser.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Ehrungen.psv" LogicalName="Ehrungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Talgeschichte.psv" LogicalName="Talgeschichte.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Kapitelfolge.psv" LogicalName="Kapitelfolge.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Personal.psv" LogicalName="Personal.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Freundschaft.psv" LogicalName="Freundschaft.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Anfragen.psv" LogicalName="Anfragen.psv" /></ItemGroup>

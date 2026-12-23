@@ -1,5 +1,18 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kapitelfolge der Talgeschichte nach dem Hof
+
+[Spielcode 423e4d1f5c58](https://github.com/themakina/Bloom-Prosper/commit/423e4d1f5c58d4625e589c67db3d7b9ee510eaa0660630d9d8ccc233c295ef0b) · [Prüfstand d1cc22f632c5](https://github.com/themakina/Bloom-Prosper/commit/d1cc22f632c5a9a5cd424d83e2f13c890dec232691a4fdf8abf9bfc3c399619f) · [Vollständiger Prüflauf unter Linux](Tests31/Kapitelfolge-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kapitelfolge-Linux.txt 'Kapitelfolge BP-094.19: Talgeschichte folgt dem Hof, Kapitel 2 bis 11 rücken in festen Fenstern vor, wenn der Hof ihr Thema schon begonnen hat, und bringen eine eigene Fassung des Briefs, ab Kapitel 2 Bezug auf ein besonderes Jahreszeitenfest oder die beste Medaille, Übersicht, Hofpost, Dank und Chronik nach Stellen, ältere Spielstände bytegleich; Windows-Prüfung und persönliche Spielabnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.19 aus [PR 272](https://github.com/themakina/Bloom-Prosper/pull/272) auf dem Stand nach der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne) zusammen mit den [Festformen](#festformen-der-jahreszeitenfeste). Er hat 1392 OK-Zeilen, zwei mehr als Kern-, Client- und Hilfelauf der Sammellandung 22 mit 1390, die Grafikprobe läuft hier nicht mit. Neue Markierungen sind `OK TALGESCHICHTE FOLGE` und `OK TALGESCHICHTE FOLGE IM FENSTER`.
+
+- **Folge im Kern.** `OK TALGESCHICHTE FOLGE` prüft zehn bewegliche Kapitel in festen Fenstern: 1610 verschiedene Folgen aus 1024 Signalmengen und 3000 wechselnden, jede vollständig. Auf einem Hof mit Hühnerstall rückt Kapitel 6 an Stelle 4 und bringt die eigene Fassung, die erste Dorfschau holt Kapitel 3 an Stelle 2, Medaille und stilles Fest stehen im nächsten Brief hinter der Anrede. Speichern und Laden ändern kein Byte, 15 veränderte Spielstände weist das Laden ab. `OK TALGESCHICHTE IM SPIEL` zählt auf zwei gespielten Höfen in 112 Tagen 9 statt 8 begonnene Kapitel und 20 statt 18 erfüllte Anliegen.
+- **Bedienung.** `OK TALGESCHICHTE FOLGE IM FENSTER` setzt 1120 Briefe mit Fassung und Bezug in höchstens sieben Zeilen. Nach dem Hühnerstall zeigt die Übersicht Kapitel 6 an Stelle 4, die Hofpostkarte nennt „Kapitel 4 von 16“, Brief, Dank und Übersicht führen zu Stelle 4, und Blättern geht nach Stellen. Alle 137 Bedienflächen bleiben ohne Überlagerung, Ansehen ändert den Spielstand nicht.
+
 ## Nachrichten aus dem Dorf im Talboten
 
 [Spielcode c93e320d3bc8](https://github.com/themakina/Bloom-Prosper/commit/c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f) · [Prüfstand 5c8472fb889f](https://github.com/themakina/Bloom-Prosper/commit/5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfnachrichten-Linux.txt)

@@ -356,6 +356,8 @@ Die Talgeschichte (BP-094.14, in Entwicklung auf main) gibt den ersten drei Jahr
 
 Die Zucht von Erbse und Buschbohne verbindet Saatposten, Kreuzung, Auslese, Stammbaum und Hofsorte. Reservierte Saat schützen (BP-038.17). Neue Erbanlagen nur anhängen, ihre gespeicherte Bedeutung erhalten. Für BP-038.09 Geschmack, Seltenheit und Sortenname über Dorfrunde, Stand, Markt, Nachfrage und Prognose hinweg prüfen. Danach weitere Kulturen, Zuchtlinien und Sortentausch im Dorf ergänzen.
 
+In Entwicklung auf main folgt die Talgeschichte dem Hof (BP-094.19): Kapitel 2 bis 11 rücken in festen Fenstern vor, wenn der Hof ihr Thema schon begonnen hat, und erzählen dann in eigener Fassung davon. Ab Kapitel 2 greift der Brief ein großes, stilles oder dankbares Jahreszeitenfest (BP-088.07) oder die beste Medaille der letzten Dorfschau auf. Nächste Schritte sind Ersatz für Anliegen, die der Hof nicht mehr erfüllen kann, etwa ein weiteres Flurstück, wenn alle gekauft sind, Wahl und Briefe nach Freundschaften und Erinnerungen der Dorfbewohner (BP-083.05) und eine Folge nach dem Hof auch ab dem vierten Jahr. Neue bewegliche Kapitel brauchen eine Zeile in [Kapitelfolge.psv](native/TalCore/Kapitelfolge.psv), die Kernprobe prüft, dass alle Fenster zusammen machbar bleiben.
+
 ## Mehr Vielfalt im Anbau
 
 Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihrer Nutzung und Prüfung. Der [Sortimentsplan](docs/Entwicklung/Sortiment.md) verbindet Saatgut, Werkzeuge, Materialien und Dienstleistungen mit überprüfbaren Entscheidungen. Jede Ergänzung braucht Herkunft, Nutzen, Kosten, Bedienweg und eine Probe von der Beschaffung bis zur Wirkung.

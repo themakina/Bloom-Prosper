@@ -402,6 +402,7 @@ docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdate
 docs/Weitental2/Tests31/Inspektorordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Integritaet-Preiswege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/KI-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kapitelfolge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kassenweg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Katalognachweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kaufmenge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1380,6 +1381,8 @@ native/Tal/Storefront.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quellte
 native/Tal/Storefront.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StoryChecks.cs	Quelle	Godot-Client	Clienttest	BP-094 BP-090 BP-137	Quelltext	–
 native/Tal/StoryChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StoryOrderChecks.cs	Quelle	Godot-Client	Clienttest	BP-094 BP-090 BP-137	Quelltext	–
+native/Tal/StoryOrderChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StoryPanel.cs	Quelle	Godot-Client	Client	BP-094 BP-090 BP-092 BP-137	Quelltext	–
 native/Tal/StoryPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StudyWindow.cs	Quelle	Godot-Client	Client	BP-039 BP-038	Quelltext	–
@@ -1888,6 +1891,7 @@ native/TalCore/Inhalte/ware.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON
 native/TalCore/Inhalte/werk.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Inhalte/wild.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Irrigation.cs	Quelle	Hofsimulation	Kern	BP-042 BP-043 BP-044 BP-068	Quelltext	–
+native/TalCore/Kapitelfolge.psv	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	UTF-8	–
 native/TalCore/KitchenPlan.cs	Quelle	Hofsimulation	Kern	BP-070 BP-065 BP-068 BP-071	Quelltext	–
 native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
@@ -1972,6 +1976,7 @@ native/TalCore/Smokery.cs	Quelle	Hofsimulation	Kern	BP-047 BP-054 BP-063 BP-066 
 native/TalCore/SnapshotRules.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014 BP-034	Quelltext	–
 native/TalCore/Soundscape.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Statements.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Quelltext	–
+native/TalCore/StoryOrder.cs	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	Quelltext	–
 native/TalCore/Storybook.cs	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	Quelltext	–
 native/TalCore/Succession.cs	Quelle	Hofsimulation	Kern	BP-032 BP-052	Quelltext	–
 native/TalCore/SupplyChain.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
@@ -2148,6 +2153,7 @@ native/TalTests/StartTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-13
 native/TalTests/Startprofil-Test.ps1	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
 native/TalTests/StationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-005 BP-087	Quelltext	–
 native/TalTests/StoreTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110 BP-115	Quelltext	–
+native/TalTests/StoryOrderTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-090	Quelltext	–
 native/TalTests/StoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-090	Quelltext	–
 native/TalTests/SwardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-046	Quelltext	–
 native/TalTests/TakeoverTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-090	Quelltext	–
