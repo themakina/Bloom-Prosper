@@ -2733,26 +2733,34 @@
           "results": "ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
+      "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5",
+      "supplement": [
+        "Dorfprojekte-Linux.txt",
+        "Dorfprojekte-Sammlung25-Linux.txt",
+        "Dorfprojekte-Sammlung27-Linux.txt"
+      ],
+      "parallel": {
+        "Dorfprojekte-Linux.txt": {
+          "platform": "Linux",
+          "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
+          "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4"
+        },
+        "Dorfprojekte-Sammlung25-Linux.txt": {
+          "platform": "Linux",
+          "code": "807e6989951f1637cc456091a5f151d6aa59191504e35fd95bf2563e3421c7ad",
+          "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
-  "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5",
+  "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
+  "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e",
   "supplement": [
-    "Dorfprojekte-Linux.txt",
-    "Dorfprojekte-Sammlung25-Linux.txt",
-    "Dorfprojekte-Sammlung27-Linux.txt"
-  ],
-  "parallel": {
-    "Dorfprojekte-Linux.txt": {
-      "platform": "Linux",
-      "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
-      "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4"
-    },
-    "Dorfprojekte-Sammlung25-Linux.txt": {
-      "platform": "Linux",
-      "code": "807e6989951f1637cc456091a5f151d6aa59191504e35fd95bf2563e3421c7ad",
-      "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
-    }
-  }
+    "Fischarten-Linux.txt"
+  ]
 }

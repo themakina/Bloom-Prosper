@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 753 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15404 |
+| Roslyn-Einträge | 4231 | 15422 |
 | Eigene Unterfunktions-IDs | 168 | 814 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1017, neu 11314, nicht zugeordnet 13, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1017, neu 11332, nicht zugeordnet 13, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1445 | 136 | 123 / 255 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2772 | 184 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1448 | 136 | 123 / 255 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2775 | 184 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 244 | 28 | 45 / 141 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Fischarten nach Tageszeit und Wetter](https://github.com/themakina/Bloom-Prosper/blob/4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e/docs/Weitental2/Tests31/Fischarten-Linux.txt) · [Spielcode 8db02d9a72b2](https://github.com/themakina/Bloom-Prosper/commit/8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210). Fünf neue Arten mit Schonzeit, Preis, Käufer, Tierkarte, Räucherware, Dorfschau und Weltmarkt, 75 Beißregeln, Tageszeit im Auftrag auch nach dem Laden, Vorrang der Arten mit Beißzeit, seltener Wels, Wertung Fischarten und neun Räucherwaren im Linux-Kern. Im Spiel Zeilen des Talbachs für jede Jahreszeit, Tageszeit und jedes Wetter, Abendfang über das Fenster und die Auslage aller neun Räucherfische, alles auf den Dorfprojekten nach der Sammellandung 27. Windows und persönliche Abnahme offen.
 - [Dorfprojekte mit Beitrag des Hofs](https://github.com/themakina/Bloom-Prosper/blob/0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5/docs/Weitental2/Tests31/Dorfprojekte-Sammlung27-Linux.txt) · [Spielcode 98572e6ee316](https://github.com/themakina/Bloom-Prosper/commit/98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6). Sieben Vorhaben mit Teilgaben, Sperren, Bau, Einweihung und Wirkungen, Markttag im Regen unter den Hütten, drei Hütten mit Abstand, Leon in einer Hütte und Festtafel neben den Hütten in sechs Dörfern, Hofchronik mit „Seele des Dorfes“ für alle sieben Vorhaben, manipulierte Spielstände und Preisschutz im Linux-Kern. Im Spiel Fenster, Hofpost-Karte, Talbote, Dorfkalender, Hofsuche, Gaben und alle Bauten im Dorf, alles auf dem Stand nach der Sammellandung 27. Windows und persönliche Abnahme offen.
 - [Obstblüten, Streuobst und Baumschnitt für jede Obstart](https://github.com/themakina/Bloom-Prosper/blob/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602/docs/Weitental2/Tests31/Sammlung27-Linux.txt) · [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39). Die Frostprobe liest am Apfelbaum „bis 1 Apfel weniger je Ansatz“ und „bisher 1 Apfel weniger“, am Aprikosenbaum „bis 1 Aprikose weniger je Ansatz“, die wärmeliebenden Obstarten und einen Mehrertrag von 1 bis 3 Früchten. Die Chronikprobe verlangt bei sieben Stufen, die alles versprechen, die ganze Menge und Streuobst in Früchten, die Landschaftsprobe „Kirschbaum ausgelichtet“ und die Gründe für jeden Obstbaum. Die Proben scheitern mit den alten Texten an elf Stellen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Tageskarte am Talbach auf dem Fang](https://github.com/themakina/Bloom-Prosper/blob/4cb6238b975cefee844d9f8c8f8bd6ca90ea97c8bfac4d35b52f3f202eb5f602/docs/Weitental2/Tests31/Sammlung27-Linux.txt) · [Spielcode 0b297655317f](https://github.com/themakina/Bloom-Prosper/commit/0b297655317f0a0e9883d0845f6282c61902fb23ff7805495eac448be3581a39). Die Umlandprobe fängt im Frühling am Talbach eine Bachforelle und einen Flussbarsch. Beide tragen je 2,25 €, zusammen die Tageskarte von 4,50 €, die laufenden Kosten des Tages nennen keine Karte. An einem Wintertag ohne Barsch bleibt die Karte Aufwand des Tages. Im Fachmarkt heißt es „Feine Gießbrause · schon im Einsatz.“ und „… · vom Umtausch ausgeschlossen.“ Die Proben scheitern ohne die zurückgehaltene Karte, ohne ihre Verteilung und mit den alten Gründen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
