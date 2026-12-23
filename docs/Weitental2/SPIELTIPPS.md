@@ -621,6 +621,8 @@ So kommst du gut durch den Frühling:
 
 Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz. Treffen Trockenstress, Fäulnis und Frost dieselbe Ernte, zählt nur die größte Einbuße.
 
+> **In Entwicklung auf main · Obstblüten** · Das siebte Feld heißt **Erfrorene Obstblüten** und gilt für jeden Obstbaum. Bei Aprikose, Pfirsich und Granatapfel erfrieren die Blüten schon in einer einfachen Frostnacht, bei Apfel, Quitte, Zwetschge, Birne und Kirsche ab Spätfrost. Das Feld nennt Bäume und Früchte nach ihrer Art, etwa „1 von 1 Aprikosenbäumen mit Blütenfrost · bis 1 Aprikose weniger je Ansatz“, bei verschiedenen Obstarten „Früchte“. Ein passender Pollenspender derselben Frucht in der Nähe bringt je nach Sorte eine bis drei Früchte mehr je Ansatz. Den Wert jeder Sorte nennt **Handel → Hofatlas → Sorten** unter „bei Fremdbestäubung“.
+
 **Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Ebenen → Vegetation → Spielregeln → Spätfrost** eine Stufe. Sie gilt sofort.
 
 | Stufe | Wirkung |
@@ -1884,6 +1886,8 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 > | Streifzüge | Aufbruch ins Umland · 1 Gang | Wanderer im Tal · 25 Gänge | Kenner des Umlands · 100 Gänge |
 >
 > Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
+
+> **In Entwicklung auf main · Streuobst und Vielfalt** · **Streuobst** zählt die Früchte aller Obstbäume, nicht nur Äpfel. Die Stufen heißen **Erste Baumfrucht**, **Streuobstwiese** und **Obstreich** und verlangen weiter 1, 100 und 600 Früchte. Die höchste Stufe der Vielfalt heißt **Breit aufgestellt** und verlangt 22 verschiedene Erzeugnisse, die dritte Stufe des Hofausbaus **Vielseitiger Betrieb** acht verschiedene Anlagen. Bereits erreichte Auszeichnungen bleiben mit ihrem Tag eingetragen.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
