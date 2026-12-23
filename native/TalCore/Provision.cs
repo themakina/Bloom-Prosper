@@ -243,7 +243,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Sold+=l.Units;stock.Income+=l.Price;  // ↳ Ergänzt stock.Sold um l.Units
         }  // ↳ Ende von Schleife über q.Lines
         shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
-        shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],q.Yard)
+        KeepEstablished();shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Der neue Zettel ersetzt einen zurückgegebenen Einkauf, ein laufender Hof bleibt laufend (BP-136.09).
         KeepReceipt(shop,q.Lines);  // ↳ Ruft KeepReceipt auf
         // A project has its own bill of materials. A personal list counts outstanding packs,
         // even when a walk picked them in a different order or only one cartload fitted.

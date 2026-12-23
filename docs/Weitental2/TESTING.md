@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Laufender Hof nach dem Abbau eines Beets
+
+[Spielcode 7f552df95e6c](https://github.com/themakina/Bloom-Prosper/commit/7f552df95e6ce896a3263cc29048eef867eabb02a703b9f81077077f9885c3e1) · [Prüfstand c4302286a0f0](https://github.com/themakina/Bloom-Prosper/commit/c4302286a0f0ab84222123b93a301dbe22fcd40acb13b2ceea4fd4d3006d22c5) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Hof-Laeuft-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Hof-Laeuft-Linux.txt 'Bedienung Paket 22: Der laufende Hof bleibt laufend, wenn ein Beet wegfällt oder Ware zurückgeht (BP-136.09); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 22 der Bedienung setzt auf [Lernweg nach „Stopp“ zurück zu den Beeten](#lernweg-nach-stopp-zurück-zu-den-beeten) auf.
+
+- **Laufender Hof (BP-136.09).** Bisher galt ein Hof unter zwölf verkauften Stück nur mit drei Beeten, einem abgeholten Einkauf und vier verkauften Stück als laufend. Baute der Spieler danach ein Beet ab, nannte die Zeile wieder die drei Ziele statt **Heute am Hof**, und Hinweise wie der auf eine Frostnacht fielen weg. Jetzt hält das Feld `Settled` vor dem Abbau den Tag fest und der Hof bleibt laufend. Dasselbe gilt beim Vereinen von Teilflächen, bei einem neuen Einkaufszettel und bei der Rückgabe von Ware.
+- **Spielstand.** `Settled` fehlt, solange es 0 ist. Das Laden lehnt einen Tag nach heute, einen negativen Tag und einen laufenden Hof ohne Verkauf ab.
+- **Vor dem Hofaufbau.** Wer vor dem laufenden Hof ein Beet abbaut, bekommt wie bisher den Beetschritt.
+- **Kern.** `OK HOFAUFBAU` (`Tal.Tests --start`) baut auf dem laufenden Hof ein leeres Beet ab, lädt den Stand neu, vereint geteilte Teilflächen, kauft neu ein und prüft die abgelehnten Spielstände und den Abbau vor dem Hofaufbau.
+- **Client.** `OK HOFAUFBAU 3D` (`--tal-check --tal-einstieg`) wählt auf dem laufenden Hof ein leeres Beet, klickt **Abbauen** und **Bestätigen** und erwartet die Zeile beim Alltag, ohne Karte und ohne Lernweg.
+- **Gegenproben.** Ohne den festgehaltenen Tag in `Established` scheitert der Kern an „Laufender Hof nach dem Abbau eines Beets · Expand · Lege ein weiteres Beet an“ und der Client an „Zeile nach dem Abbau eines Beets · BEETE 2/3 · ✓ EINKAUF · ✓ VERKAUFT · Lege ein weiteres Beet an“. Ohne den Aufruf in `JoinBed` oder beim Einkauf scheitert der Kern an „Vereinen und Einkauf halten den laufenden Hof fest“, ohne die Ladeprüfung an „Verfälschter Tag des laufenden Hofs“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1427 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus. Das Bezahlen einer Vorbestellung und die Rückgabe halten den Tag auf demselben Weg fest, haben aber keine eigene Probe.
+
 ## Tierrassen und Rinder im Stall
 
 [Spielcode 700a29c84c96](https://github.com/themakina/Bloom-Prosper/commit/700a29c84c96c10d7d7d066ef92163a5eb3f6f56e2e5577ca5bbf68843570536) · [Prüfstand 388a330b967c](https://github.com/themakina/Bloom-Prosper/commit/388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e) · [Vollständiger Prüflauf unter Linux](Tests31/Tierrassen5-Linux.txt)
