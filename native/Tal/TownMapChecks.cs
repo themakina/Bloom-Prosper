@@ -43,7 +43,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
             Fits(Valley.Content.Goods[k].Name,15,220,"Ware");Fits($"{Valley.Content.Goods[k].Name} in Güte Premium",14,602,"Ware im Sperrgrund");  // ↳ Name in der Zeile.
         }  // ↳ Ende der Waren
         Fits("Güte Premium   ·   24 frei",13,220,"Güte");Fits($"{Euro.Show(999.99m)} je Stück",15,170,"Preis");Fits($"Talmarkt {Euro.Show(999.99m)}",13,170,"Talmarkt");Fits("ohne Talmarktpreis",13,170,"Ohne Talmarkt");  // ↳ Spalten der Zeile.
-        Fits($"Losgehen   ·   {2*far+Townships.TownStay} Min.",17,560,"Schaltfläche");  // ↳ Längste Schaltfläche.
+        Fits($"Losgehen   ·   {2*far+Townships.TownStay} Min.",17,Hud.LandW-Hud.TownSwitch-8-42,"Schaltfläche");  // ↳ Längste Schaltfläche, rechts daneben der Wechsel zur Fuhre (BP-012.07).
         Must(wide.Count==0,"Text passt nicht\n"+string.Join("\n",wide));  // ↳ Alle Befunde auf einmal.
 
         // 2 · Die Kleinstadt im Nebel: Gerücht mit Name, Richtung und Abstand, ohne „Ins Dorf“.

@@ -186,6 +186,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         BulletinKind.Market when n.Path=="projekt"=>n.Day==F.Day,  // ↳ Die Karte zu Aufruf, letztem Bautag oder Einweihung eines Dorfprojekts gilt nur an ihrem Tag, die Hofpost behält sie (BP-088.05).
         BulletinKind.Market when n.Path=="stock"=>S.Lots.Any(l=>l.Until==F.Day),  // ↳ Für BulletinKind.Market gilt ob es einen Treffer in S.Lots gibt
         BulletinKind.Market when n.Path=="season"=>n.Day==F.Day,  // ↳ Die Karte zur neuen Jahreszeit gilt nur an ihrem ersten Tag, die Hofpost behält sie.
+        BulletinKind.Market or BulletinKind.Warning when n.Path==CarterPath=>n.Day==F.Day,  // ↳ Die Rückkehr des Fuhrmanns erscheint nur an ihrem Tag als Karte (BP-012.07).
         // Die Ankündigung der Dorfschau spricht von heute und morgen.
         BulletinKind.Honour when n.Text.StartsWith("Dorfschau · Heute ist ")||n.Text.StartsWith("Dorfschau · Morgen ist ")=>n.Day==F.Day,  // ↳ Für BulletinKind.Honour gilt n.Day==F.Day
         _=>true  // ↳ Für _ gilt true

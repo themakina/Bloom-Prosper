@@ -785,6 +785,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             F.Minutes+=dt*ClockRate;F.Played+=dt;  // ↳ Ergänzt F.Minutes um dt*ClockRate
             VillageShoppingBetween(clock,F.Minutes);  // ↳ Ruft VillageShoppingBetween auf
             RulesBetween(clock,F.Minutes);  // ↳ Ruft RulesBetween auf
+            CarterReturn();  // ↳ Der Fuhrmann kommt zurück, sobald die Uhr seine Rückkehr erreicht (BP-012.07).
             HallTick(atStop);  // ↳ Das Regal und die Kasse zählen nur die Zeit seit der Ankunft.
             S.Body=S.Body.After(dt*ClockRate,asleep);  // ↳ Setzt S.Body auf S.Body.After(dt*ClockRate,asleep)
             if(F.Minutes>=1440-1e-8){  // ↳ Führt den Zweig aus, wenn F.Minutes>=1440-1e-8
@@ -921,6 +922,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         string weather=F.Weather;  // ↳ Wetter des endenden Tages für Weide und Tränke, Game.Finish stellt schon den nächsten Tag ein.
+        CarterAtDusk();  // ↳ Eine noch offene Fuhre kommt vor der Wertung des Tages zurück, ihr Erlös zählt in dessen Bücher (BP-012.07).
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals

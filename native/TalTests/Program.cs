@@ -156,6 +156,7 @@ if(args.Contains("--doerfer")){TownTests.Run();TownTests.Wishes();return;}  // �
 if(args.Contains("--wuensche")){TownTests.Wishes();return;}  // ↳ Prüft nur den Wunsch der Woche: Erzeugung, Aufschlag nur mit voller Menge, einmal je Woche und Speicherstand (BP-012.04).
 if(args.Contains("--aussenflaechen")){OutfieldTests.Run();return;}  // ↳ Prüft nur die Außenflächen: Katalog, Erzeugung je Startwert, Kauf nach dem Erkunden, Weg, Heu, Obst, Wald, Weiher, Pacht und Speicherstand (BP-012.05).
 if(args.Contains("--fischarten")){OutskirtsTests.Fishes();return;}  // ↳ Prüft nur die neuen Fischarten an Talbach und Auensee (BP-047.14).
+if(args.Contains("--fuhrmann")){TownCarterTests.Run();return;}  // ↳ Prüft nur den Fuhrmann: volle Fuhre in die Stadt, Fuhrlohn vorab, Rückkehr zur angekündigten Minute, Sperren und Speicherteile (BP-012.07).
 if(args.Contains("--dorfgedaechtnis")){TownMemoryTests.Run();return;}  // ↳ Prüft nur das Gedächtnis der Nachbarorte: acht Anlässe beim Handelsgang, Wirkung ab dem nächsten Morgen, Preis im Ort, Verfall und Speicherstand (BP-012.06).
 if(args.Contains("--umland")){OutskirtsTests.Run();RegionTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
@@ -237,6 +238,7 @@ TownTests.Run();  // ↳ Prüft Nachbardörfer, Kleinstadt und den Handelsgang d
 TownTests.Wishes();  // ↳ Prüft den Wunsch der Woche in Dörfern und Stadt (BP-012.04).
 OutfieldTests.Run();  // ↳ Prüft Kauf, Weg, Ertrag und Pacht der Außenflächen (BP-012.05).
 TownMemoryTests.Run();  // ↳ Prüft das Gedächtnis der Nachbarorte und seine Wirkung auf den Preis im Ort (BP-012.06).
+TownCarterTests.Run();  // ↳ Prüft den Fuhrmann, der Ware gegen Fuhrlohn in die Orte bringt (BP-012.07).
 RegionTests.Run();  // ↳ Prüft die Geschichte der Region mit acht Orten, Hofchronik und Auszeichnungen (BP-093.03).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf

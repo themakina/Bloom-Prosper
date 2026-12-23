@@ -12,14 +12,20 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // rechnet dieselbe Preisfolge mit: Bringt ein Gang die gewünschte Menge der Gruppe, zahlen die Leute für genau diese Stück
 // ein Viertel mehr, und das Buch merkt sich die Woche als erfüllt. Seit BP-012.06 (TownMemory.cs) erinnert sich der Ort an
 // die Gänge: Seine Haltung ändert den Preis jedes Stücks um höchstens sechs Prozent, in Vorschau und Abrechnung gleich.
+// Seit BP-012.07 (TownCarter.cs) bringt auch der Fuhrmann Ware in die Orte. Seine Fuhre zählt als Lieferung des Tages und
+// wird am Abend über dieselbe Abrechnung SettleTown gebucht wie die Rückkehr der Hofperson.
 
 // Spielstand der Handelsgänge. Fehlt bis zum ersten Aufbruch in einen Ort.
 public sealed class TownBook  // ↳ Besuche, Erlöse und der laufende Gang.
 {  // ↳ Beginn von TownBook
-    public int Since,Trips;  // ↳ Tag des ersten Aufbruchs und Zahl der abgeschlossenen Gänge mit Verkauf.
+    public int Since,Trips;  // ↳ Tag des ersten Aufbruchs und Zahl der abgeschlossenen Gänge mit Verkauf, die Fuhren eingeschlossen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Carts;  // ↳ Davon vom Fuhrmann gebracht (BP-012.07), fehlt ohne Fuhre.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CartDay;  // ↳ Tag der letzten Fahrt des Fuhrmanns, fehlt ohne Fahrt.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? CartTo;  // ↳ Gebiet des Orts dieser Fahrt, „x,z“, auch nach der Rückkehr, fehlt ohne Fahrt.
     public decimal Revenue;  // ↳ Erlös aus allen Nachbarorten zusammen.
     public Dictionary<string,TownVisit> Visits=[];  // ↳ Je Ort, Schlüssel „x,z“ wie beim Gebiet.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TownTrip? Trip;  // ↳ Laufender Gang, fehlt sonst.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TownCart? Cart;  // ↳ Fuhre des Tages bis zur Abrechnung am Abend, fehlt sonst.
 }  // ↳ Ende von TownBook
 // Was ein Ort vom Hof bekommen hat.
 public sealed class TownVisit  // ↳ Je Ort ein Eintrag.
@@ -47,6 +53,8 @@ public sealed record TownWare(string K,int Q,string Name,string Group,int Free,d
 public sealed record TownOffer(string K,int Q,int N,decimal Value,decimal Home,int Wish);  // ↳ Für Vorschau und Vergleich.
 // Auswahl im Fenster: Ware, Güte und Menge.
 public readonly record struct TownPick(string K,int Q,int N);  // ↳ Eingabe der Vorschau.
+// Ergebnis einer Abrechnung: Erlös, Stück, Text der Posten, erfüllter Wunsch und Stück in Premiumgüte.
+public sealed record TownSale(decimal Total,int Units,string What,TownWish? Wish,int Premium);  // ↳ Für die Meldungen von Hofperson und Fuhrmann.
 // Angebot eines Gangs mit Auftrag, Ort, Posten, Summen, Dauer in Spielminuten und erstem Sperrgrund.
 public sealed record TownQuote(TaskOrder Order,string Town,TownOffer[] Lines,decimal Total,decimal Home,int Minutes,string Problem)  // ↳ Wie das Angebot eines Streifzugs.
 {  // ↳ Beginn von TownQuote
@@ -67,8 +75,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
     public static bool TownMarket(Township town,int day)=>Weekday(day)==town.MarketDay;  // ↳ Montag ist 0.
     // Laufender Handelsgang oder null. Er bindet nur, solange sein Auftrag läuft.
     public TownTrip? TownRun=>S.Towns?.Trip is {} run&&Player.Jobs.Count>0&&Player.Jobs[0].Tool==Outskirts.Tool&&Player.Jobs[0].K==Townships.TradePrefix+run.At?run:null;  // ↳ Ein abgebrochener Gang hält nichts fest.
-    // Heute schon dort verkauft?
-    public bool TownToday(Township town)=>S.Towns?.Visits.GetValueOrDefault(town.Id)?.Last==F.Day;  // ↳ Ein Gang je Ort und Tag.
+    // Heute schon dort verkauft, oder ist der Fuhrmann mit Ware dorthin unterwegs?
+    public bool TownToday(Township town)=>S.Towns?.Visits.GetValueOrDefault(town.Id)?.Last==F.Day||CarterWent(town);  // ↳ Eine Lieferung je Ort und Tag, ob zu Fuß oder mit dem Fuhrmann.
     // Stück einer Warengruppe, die vom letzten Besuch an einem Tag noch nachwirken. Je Tag fällt die Hälfte des Bedarfs weg.
     public int TownSold(Township town,string group,int day){  // ↳ Gleich für Vorschau, Abrechnung und Fenster.
         if(S.Towns?.Visits.GetValueOrDefault(town.Id) is not {} v||!v.Sold.TryGetValue(group,out int n))return 0;  // ↳ Noch nichts gebracht.
@@ -147,14 +155,17 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         var (values,wished,_)=TownPrices(town,[..lines.Select(p=>(p.K,p.Q,p.N))],F.Day);  // ↳ Erlöse mit Wunsch der Woche.
         return [..lines.Select((p,i)=>new TownOffer(p.K,p.Q,p.N,values[i],F.Market.ContainsKey(p.K)?Game.Value(p.K,p.Q,p.N):0,wished[i]))];  // ↳ Erlös dort und Vergleich mit dem Talmarkt.
     }  // ↳ Ende von TownLines
-    // Sperrgrund, der an der Auswahl selbst liegt: zu viele Waren, eine fehlerhafte Zeile oder mehr Stück, als die Hofperson trägt.
-    string PickIssue(IReadOnlyList<TownPick> pick,string issue,int units)=>  // ↳ Reihenfolge wie in der Vorschau.
-        pick.Count>Townships.Wares?$"Höchstens {Townships.Wares} Waren je Gang.":issue!=""?issue:units>LoadLimit?$"Mehr als {LoadLimit} Stück passen nicht {LoadWhere}.":"";  // ↳ Leer, wenn die Auswahl passt.
+    // Sperrgrund, der an der Auswahl selbst liegt: zu viele Waren, eine fehlerhafte Zeile oder mehr Stück, als die Hofperson
+    // trägt oder auf den Wagen des Fuhrmanns passen.
+    string PickIssue(IReadOnlyList<TownPick> pick,string issue,int units,bool cart=false)=>  // ↳ Reihenfolge wie in der Vorschau.
+        pick.Count>Townships.Wares?$"Höchstens {Townships.Wares} Waren je {(cart?"Fuhre":"Gang")}.":issue!=""?issue:  // ↳ Zu viele Waren oder eine fehlerhafte Zeile.
+        cart?(units>CarterLimit?$"Mehr als {CarterLimit} Stück passen nicht auf den Wagen.":""):  // ↳ Der Wagen trägt zwei Schubkarren (BP-012.07).
+        units>LoadLimit?$"Mehr als {LoadLimit} Stück passen nicht {LoadWhere}.":"";  // ↳ Leer, wenn die Auswahl passt.
     // Grund, warum eine Auswahl für einen Ort nicht geht, ohne Tageszeit, laufende Arbeit oder schon erledigten Gang. Das Fenster
     // sperrt damit das Plus einer Ware, bevor die Auswahl ungültig würde.
-    public string TownPickIssue(Tract t,IReadOnlyList<TownPick> pick){  // ↳ Leer, wenn die Auswahl passt.
+    public string TownPickIssue(Tract t,IReadOnlyList<TownPick> pick,bool cart=false){  // ↳ Leer, wenn die Auswahl passt, mit cart für den Fuhrmann.
         if(TownIn(t) is not {} town)return "Hier liegt kein Dorf.";  // ↳ Kein Ort in diesem Gebiet.
-        var lines=TownLines(town,pick,out string issue);return PickIssue(pick,issue,lines.Sum(l=>l.N));  // ↳ Gleiche Rechnung wie die Vorschau.
+        var lines=TownLines(town,pick,out string issue);return PickIssue(pick,issue,lines.Sum(l=>l.N),cart);  // ↳ Gleiche Rechnung wie die Vorschau.
     }  // ↳ Ende von TownPickIssue
 
     // Vorschau eines Gangs in den Ort eines Gebiets mit der gewählten Ware. Sie ändert nichts am Hof.
@@ -168,6 +179,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
             FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Handel.
             !TownKnown(town)?"Erkunde zuerst das Gebiet, in dem der Ort liegt.":  // ↳ Erst hingehen und umsehen.
+            CarterWent(town)?CarterRun?.At==town.Id?$"{CarterSubject} bringt heute schon Ware nach {town.Name}. Morgen wieder.":  // ↳ Die Fuhre zählt als Lieferung des Tages (BP-012.07), unterwegs
+                $"{CarterSubject} war heute schon in {town.Name}. Morgen wieder.":  // ↳ und nach der Rückkehr.
             TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
             pick.Count==0?"Wähle mindestens eine Ware.":  // ↳ Leerer Korb.
             PickIssue(pick,issue,units) is {Length:>0} bad?bad:  // ↳ Zu viele Waren, Fehler einer Zeile oder Traglast.
@@ -195,10 +208,11 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         Player.Jobs.Add(live.Order);Revision++;  // ↳ Die Hofperson geht zum Ausgang.
         return Yes($"Gang nach {live.Town}   ·   {live.Units} Stück für {Euro.Show(live.Total)}");  // ↳ Bestätigt Ziel, Menge und Erlös.
     }  // ↳ Ende von GoToTown
-    // Stücke einer Charge, die der laufende Handelsgang bindet. Aufruf aus Uncommitted.
+    // Stücke einer Charge, die der laufende Handelsgang und die Fuhre des Tages binden. Aufruf aus Uncommitted.
     int TownUnits(int lot){  // ↳ Wie die Ladung eines Verkaufs.
-        if(TownRun is not {} run)return 0;  // ↳ Kein laufender Gang.
-        int n=0;foreach(var line in run.Lines)foreach(int id in line.Lots)if(id==lot)n++;  // ↳ Zählt jedes Stück.
+        int n=0;  // ↳ Gebundene Stücke.
+        if(TownRun is {} run)foreach(var line in run.Lines)foreach(int id in line.Lots)if(id==lot)n++;  // ↳ Im Korb der Hofperson.
+        if(S.Towns?.Cart is {} cart)foreach(var line in cart.Lines)foreach(int id in line.Lots)if(id==lot)n++;  // ↳ Auf dem Wagen des Fuhrmanns (BP-012.07).
         return n;  // ↳ Gebundene Menge.
     }  // ↳ Ende von TownUnits
     // Abbruch: Die Ware ist wieder frei, verkauft wird nichts. Aufruf aus Halt.
@@ -218,13 +232,23 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         if(book==null||run==null||run.At!=t.Id)return No("Kein Handelsgang offen.");  // ↳ Ohne Gang nichts abzurechnen.
         if(Player.At!=j.Goal)return No("Hofrand nicht erreicht.");  // ↳ Nur die eigene Figur am Ausgang.
         if(TownIn(t) is not {} town)return No("Hier liegt kein Dorf.");  // ↳ Kommt bei gültigem Stand nicht vor.
+        var done=SettleTown(book,town,run.Lines,run.Day,false,out var sale);  // ↳ Gemeinsame Abrechnung mit der Fuhre (BP-012.07).
+        if(!done.Ok||sale==null)return done;  // ↳ Verdorben oder nicht buchbar, Meldung wie bisher.
+        string thanks=sale.Wish!=null?$"   ·   Wunsch von {sale.Wish.Person.Name.Split(' ')[0]} erfüllt":"";  // ↳ Dank mit Vornamen.
+        return Yes($"{town.Name}   ·   {sale.What}   ·   {Euro.Show(sale.Total,true)}{thanks}");  // ↳ Rückmeldung für Tagebuch und Meldung.
+    }  // ↳ Ende von FinishTown
+    // Abrechnung einer Lieferung in einen Ort, für die Rückkehr der Hofperson und die Fuhre am Abend gleich: Verkauf mit den
+    // Preisen des Liefertags buchen, Beleg schreiben, Ware abgeben, Buch fortschreiben und den Ort sich erinnern lassen.
+    // Posten, deren Stücke nicht mehr vollständig da sind, fallen heraus. Ohne verkaufbaren Posten bleibt sale leer.
+    Result SettleTown(TownBook book,Township town,List<TownLine> load,int day,bool cart,out TownSale? sale){  // ↳ Ein Buchungsweg für beide Lieferarten.
+        sale=null;  // ↳ Noch nichts verkauft.
         var lines=new List<(TownLine Line,int N)>();  // ↳ Posten, deren Stücke noch vollständig da sind.
-        foreach(var line in run.Lines){  // ↳ Jede mitgenommene Ware.
+        foreach(var line in load){  // ↳ Jede mitgenommene Ware.
             bool whole=line.Lots.Count>0&&line.Lots.GroupBy(x=>x).All(g=>FindLot(g.Key) is {} l&&l.K==line.K&&l.Q==line.Q&&l.Store==0&&l.N>=g.Count());  // ↳ Charge da, gleiche Ware, genug Stück.
             if(whole)lines.Add((line,line.Lots.Count));  // ↳ Kommt zum Verkauf.
         }  // ↳ Ende der Posten
         if(lines.Count==0)return Yes($"{town.Name}   ·   Die Ware ist unterwegs verdorben, nichts verkauft.");  // ↳ Nur nach einer Nacht unterwegs möglich.
-        var (values,_,wish)=TownPrices(town,[..lines.Select(x=>(x.Line.K,x.Line.Q,x.N))],run.Day);  // ↳ Dieselbe Rechnung wie in der Vorschau, mit den Preisen und dem Wunsch des Aufbruchtags.
+        var (values,_,wish)=TownPrices(town,[..lines.Select(x=>(x.Line.K,x.Line.Q,x.N))],day);  // ↳ Dieselbe Rechnung wie in der Vorschau, mit den Preisen und dem Wunsch des Liefertags.
         decimal total=values.Sum();int units=lines.Sum(x=>x.N);var used=new Dictionary<string,int>();  // ↳ Summen und Stück je Gruppe.
         foreach(var (line,n) in lines){string g=Townships.Group(line.K)!;used[g]=used.GetValueOrDefault(g)+n;}  // ↳ Für die Nachwirkung.
         if(!Game.CanCreditSale(total,units))return No("Der Erlös lässt sich heute nicht mehr buchen.");  // ↳ Wie bei jedem Verkauf vor der ersten Buchung.
@@ -233,17 +257,17 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         var kept=items.Select(x=>(x.Item1.K,x.Item1.Q,x.Item2,x.Item1.Until)).ToArray();  // ↳ Ware, Güte, Stück und Frist je Charge für das Gedächtnis des Orts, bevor die Chargen abgehen.
         Receipt(town.Town?"Kleinstadt":"Nachbardorf",0,0,0,total,items);  // ↳ Beleg, Warenkosten und Hofchronik vor dem Abgang der Chargen.
         Consume([..lines.SelectMany(x=>x.Line.Lots)]);  // ↳ Die Stücke verlassen das Lager.
-        var sold=new Dictionary<string,int>();  // ↳ Nachwirkung je Gruppe ab heute.
-        foreach(string g in town.Groups){int n=TownSold(town,g,run.Day)+used.GetValueOrDefault(g);if(n>0)sold[g]=n;}  // ↳ Alter Rest und neuer Verkauf.
+        var sold=new Dictionary<string,int>();  // ↳ Nachwirkung je Gruppe ab dem Liefertag.
+        foreach(string g in town.Groups){int n=TownSold(town,g,day)+used.GetValueOrDefault(g);if(n>0)sold[g]=n;}  // ↳ Alter Rest und neuer Verkauf.
         int before=book.Visits.TryGetValue(town.Id,out var known)?known.Last:0;  // ↳ Tag des vorigen Verkaufs dort, 0 beim ersten.
-        if(!book.Visits.TryGetValue(town.Id,out var visit))book.Visits[town.Id]=visit=new(){First=run.Day};  // ↳ Erster Verkauf in diesem Ort.
-        visit.Sold=sold;visit.Last=run.Day;visit.Trips++;visit.Revenue+=total;book.Trips++;book.Revenue+=total;Revision++;  // ↳ Buch fortschreiben.
+        if(!book.Visits.TryGetValue(town.Id,out var visit))book.Visits[town.Id]=visit=new(){First=day};  // ↳ Erster Verkauf in diesem Ort.
+        visit.Sold=sold;visit.Last=day;visit.Trips++;visit.Revenue+=total;book.Trips++;book.Revenue+=total;Revision++;  // ↳ Buch fortschreiben.
+        if(cart)book.Carts++;  // ↳ Fuhren zählen zusätzlich für sich.
         if(wish!=null)visit.Granted.Add(wish.Week);  // ↳ Wunsch der Woche erfüllt, in dieser Woche bringt er nichts mehr.
-        MemorizeTown(town,run.Day,before,wish!=null,kept);  // ↳ Der Ort merkt sich den Gang, wirksam ab morgen (BP-012.06).
+        MemorizeTown(town,day,before,wish!=null,kept);  // ↳ Der Ort merkt sich die Lieferung, wirksam ab morgen (BP-012.06).
         string what=string.Join(", ",lines.Select(x=>$"{x.N} × {Content.Goods[x.Line.K].Name}"));  // ↳ Was verkauft wurde.
-        string thanks=wish!=null?$"   ·   Wunsch von {wish.Person.Name.Split(' ')[0]} erfüllt":"";  // ↳ Dank mit Vornamen.
-        return Yes($"{town.Name}   ·   {what}   ·   {Euro.Show(total,true)}{thanks}");  // ↳ Rückmeldung für Tagebuch und Meldung.
-    }  // ↳ Ende von FinishTown
+        sale=new(total,units,what,wish,lines.Where(x=>x.Line.Q==2).Sum(x=>x.N));return Yes("");  // ↳ Ergebnis für die Meldung.
+    }  // ↳ Ende von SettleTown
     // Ladeprüfung eines laufenden Handelsgangs: Form des Auftrags, Ort und passendes Buch.
     bool ValidTownOrder(TaskOrder j)=>Townships.FromKey(j.K) is {} t&&TownIn(t)!=null&&S.Towns?.Trip?.At==t.Id&&Rim(j.Goal);  // ↳ Form prüft ValidForay.
     // Dauer eines Handelsgangs ab seinem Ausgang in Spielminuten, 0 bei jedem anderen Auftrag.
@@ -265,6 +289,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             trips+=v.Trips;revenue+=v.Revenue;  // ↳ Summen.
         }  // ↳ Ende der Orte
         if(trips!=b.Trips||revenue!=b.Revenue)return false;  // ↳ Summen stimmen.
+        if(!ValidCarter(b))return false;  // ↳ Fuhre des Tages und ihre Zähler (BP-012.07, TownCarter.cs).
         if(b.Trip is not {} run)return !trading;  // ↳ Kein Auftrag ohne Gang.
         if(Tract.Parse(run.At) is not {} at||at.Id!=run.At||TownIn(at) is not {} place||!TownKnown(place)||run.Day<b.Since||run.Day>f.Day||run.Lines.Count>Townships.Wares)return false;  // ↳ Ziel und Tag.
         if(TownRun!=run)return !trading;  // ↳ Ohne seinen Auftrag bindet der Gang nichts mehr und wird beim nächsten Aufbruch ersetzt.

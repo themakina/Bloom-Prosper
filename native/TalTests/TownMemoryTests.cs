@@ -20,7 +20,7 @@ public static class TownMemoryTests  // ↳ Kurzlauf Tal.Tests --dorfgedaechtnis
     static bool Refused(Valley v){try{ValleyStore.Decode(ValleyStore.Encode(v));return false;}catch(InvalidDataException){return true;}}  // ↳ Ein ungültiges Gedächtnis darf weder speichern noch laden.
     static string[] Kinds(Valley v,Township t)=>[..v.TownRecollections(t).Select(x=>x.Kind+(x.Ware is {} k?"/"+k:"")).Order(StringComparer.Ordinal)];  // ↳ Art und Ware jeder Erinnerung eines Orts.
     // Vorratschargen einer Güte, die vor ago Tagen geerntet wurden und darum entsprechend früher verderben.
-    static void Stock(Valley v,string k,int q,int n,int ago=0){  // ↳ Gültige Chargen wie aus der eigenen Ernte.
+    internal static void Stock(Valley v,string k,int q,int n,int ago=0){  // ↳ Gültige Chargen wie aus der eigenen Ernte, auch für die Probe des Fuhrmanns.
         var good=Valley.Content.Goods[k];int most=Valley.Content.Crop(k)?Planting.For(good,1).Yield+Valley.YieldRoom(k):Math.Max(1,good.Yield);  // ↳ Größte zulässige Charge.
         v.F.House[k][q]+=Math.Max(0,n);int day=v.F.Day-ago;  // ↳ Hausbestand und Erntetag.
         for(;n>0;n-=most)v.S.Lots.Add(new(v.F.Next++,k,q,Math.Min(most,n),day,day+Valley.ShelfLife(k)-1));  // ↳ Frist nach dem Erntetag.

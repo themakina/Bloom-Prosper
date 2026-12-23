@@ -208,6 +208,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-wuensche")){foreach(var frame in TownWishChecks())yield return frame;yield break;}  // ↳ Prüft nur den Wunsch der Woche in Karte und Dorfansicht (BP-012.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-aussenflaechen")){foreach(var frame in OutfieldMapChecks())yield return frame;yield break;}  // ↳ Prüft nur Kauf, Weg, Gang und Pacht der Außenflächen auf der Landkarte (BP-012.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfgedaechtnis")){foreach(var frame in TownMemoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Gedächtnis der Nachbarorte in Karte und Dorfansicht (BP-012.06).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fuhrmann")){foreach(var frame in TownCarterChecks())yield return frame;yield break;}  // ↳ Prüft nur den Fuhrmann in Dorfansicht, Landkarte und Hofpost (BP-012.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -466,6 +467,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in TownWishChecks())yield return frame;  // ↳ Prüft den Wunsch der Woche in Karte und Dorfansicht (BP-012.04).
         foreach(var frame in OutfieldMapChecks())yield return frame;  // ↳ Prüft Kauf, Weg, Gang und Pacht der Außenflächen auf der Landkarte (BP-012.05).
         foreach(var frame in TownMemoryChecks())yield return frame;  // ↳ Prüft Stimmung, Satz und Preis der Nachbarorte, die sich an den Hof erinnern (BP-012.06).
+        foreach(var frame in TownCarterChecks())yield return frame;  // ↳ Prüft Fuhre, Rückkehr und Karte der Hofpost des Fuhrmanns (BP-012.07).
         foreach(var frame in HouseChecks())yield return frame;  // ↳ Prüft den Hausbau nach der Landkarte (BP-021.25 bis 021.27).
         foreach(var frame in FurnishChecks())yield return frame;  // ↳ Prüft danach das Einrichten des Eigenheims (BP-021.28, BP-021.36).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
