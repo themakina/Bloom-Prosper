@@ -129,6 +129,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal wage=ShiftWage(w.Rate,minutes);  // ↳ Initialisiert wage mit ShiftWage(w.Rate,minutes)
         if(F.Money<wage){  // ↳ Führt den Zweig aus, wenn F.Money<wage
             w.Content=Math.Max(0,w.Content-12);w.Mood=Math.Max(0,w.Mood-10);Revision++;  // ↳ Setzt w.Content auf den größeren Wert aus (0,w.Content-12)
+            Memorize(CrewCircle,w.Key,"lohn_aus");  // ↳ Ausgebliebener Lohn bleibt lange in Erinnerung (BP-083.05).
             AddNotice(plan.Kind=="Schicht"?$"{w.Name} konnte die Schicht nicht antreten. Für den Lohn fehlten {Euro.Show(wage-F.Money)}.":  // ↳ Ruft AddNotice auf
                 $"Die Lohnfortzahlung für {w.Name} blieb aus. Es fehlten {Euro.Show(wage-F.Money)}.",BulletinKind.Warning,0,"crew");  // ↳ Ergänzt die Argumente von AddNotice
             return;  // ↳ Beendet den Aufruf
@@ -161,6 +162,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(OvertimeToday(w)+OvertimeStep>OvertimeLimit)return $"{first} macht heute schon {OvertimeLimit/60} Überstunden.";  // ↳ Liefert $"{first} macht heute schon…, falls OvertimeToday(w)+OvertimeStep>OvertimeLi…
         if(w.Until+OvertimeStep>1320)return "Die Schicht muss bis 22:00 Uhr enden.";  // ↳ Liefert "Die Schicht muss bis 22:00 Uhr enden.", falls w.Until+OvertimeStep>1320
         if(w.Until-w.From+OvertimeStep>600)return "Mehr als zehn Stunden am Tag sind nicht erlaubt.";  // ↳ Liefert "Mehr als zehn Stunden am Tag sind nicht…, falls w.Until-w.From+OvertimeStep>600
+        if(CrewRefusal(w) is {Length:>0} refusal)return refusal;  // ↳ Wer verstimmt ist oder zuletzt oft länger blieb, lehnt ab (BP-083.05).
         if(F.Money<OvertimeCost(w))return $"Eine Überstunde kostet {Euro.Show(OvertimeCost(w))}.";  // ↳ Liefert $"Eine Überstunde kostet {Euro.Show…, falls F.Money<OvertimeCost(w)
         return "";  // ↳ Liefert ""
     }  // ↳ Ende von OvertimeBlock
@@ -170,6 +172,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(block!="")return No(block);  // ↳ Ruft No mit block auf, falls block!=""
         decimal cost=OvertimeCost(w);  // ↳ Initialisiert cost mit OvertimeCost(w)
         Pay("Löhne",cost);Slip(w,OvertimeStep,cost,"Überstunden");  // ↳ Ruft Pay auf
+        Memorize(CrewCircle,w.Key,"ueberstunde");  // ↳ Jede Überstunde bleibt einige Tage als Last in Erinnerung (BP-083.05).
         w.Until+=OvertimeStep;  // ↳ Ergänzt w.Until um OvertimeStep
         w.Content=Math.Max(0,w.Content-(w.Card.Trait=="ausdauernd"?1:2));Revision++;  // ↳ Setzt w.Content auf den größeren Wert aus (0,w.Content-(w.Card.Trait=…
         return Yes($"{w.Name} bleibt eine Stunde länger bis {Clock(w.Until)} Uhr   ·   Überstunde mit Zuschlag {Euro.Show(cost)} gebucht");  // ↳ Ruft Yes auf
@@ -219,7 +222,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Qualify(w,course.Field,level-1);  // ↳ Ruft Qualify auf
                 AddNotice($"{w.Name} hat die Fortbildung abgeschlossen · {FieldName(course.Field)} Stufe {level} ({LevelNames[level]}).",BulletinKind.Farm,0,"crew");  // ↳ Ruft AddNotice auf
             }  // ↳ Ende von Bedingung w.Study is {} course&&course…
-            if(w.Wish!=0&&w.Wish<=next){w.Wish=0;change-=4;}  // ↳ Führt den Zweig aus, wenn w.Wish!=0&&w.Wish<=next
+            if(w.Wish!=0&&w.Wish<=next){w.Wish=0;change-=4;Memorize(CrewCircle,w.Key,"urlaub_nein");}  // ↳ Ein unbeantworteter Wunschtag verfällt und bleibt als verweigerter Urlaub in Erinnerung (BP-083.05).
+            change+=CrewMood(w.Key);  // ↳ Gute oder schlechte Erinnerungen ändern die Zufriedenheit um einen Punkt je Nacht (BP-083.05).
             w.Content=Math.Clamp(w.Content+change,0,100);  // ↳ Setzt w.Content auf den begrenzten Wert aus (w.Content+change,0,100)
             w.Mood=Math.Clamp(w.Mood+(int)Math.Round((w.Content-w.Mood)/4.0,MidpointRounding.AwayFromZero),0,100);  // ↳ Setzt w.Mood auf den begrenzten Wert aus (w.Mood+(int)Math.Round((w.Content-w.Mood…
             w.Sour=w.Content<15?w.Sour+1:0;  // ↳ Setzt w.Sour auf je nach w.Content<15 entweder w.Sour+1 oder 0

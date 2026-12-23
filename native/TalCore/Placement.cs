@@ -46,7 +46,7 @@ public sealed partial record Site  // ↳ Verbindet die Konturen aus Bauplanung,
     public static bool FreePosition(string kind)=>Rotatable(kind)||kind is "lamp" or "pot" or "apple";  // ↳ Bei Obstbäumen ist nur der Pflanzort frei wählbar. Verwurzelte Bäume bleiben stehen.
     internal const double Passage=.25;  // ↳ Hält für die Figur einen halben Meter Durchgang frei.
     internal bool Closes(Cell cell)=>Fence!=null?FenceCloses(cell):Has(cell)&&(Pivot==null||Shape.Contains(cell.X+.5,cell.Z+.5,Passage));  // ↳ Eine freie Ecke im Randfeld kann begehbar bleiben.
-    internal IEnumerable<Cell> Obstacles()=>Pivot==null&&Fence==null?Cells():Cells().Where(Closes);  // ↳ Erhält die bisherige Begehbarkeit der alten Rasterobjekte.
+    internal IEnumerable<Cell> Obstacles()=>House!=null?[]:Pivot==null&&Fence==null?Cells():Cells().Where(Closes);  // ↳ Räume des Eigenheims bleiben begehbar, seine Wände sperren nur Kanten im Wegnetz.
     internal bool BlocksEntrance(Site building){  // ↳ Schützt den Laufpunkt und den kurzen Weg von dort zur Tür.
         if(Kind=="path"||!building.Entrance)return false;  // ↳ Wege vor der Tür bleiben möglich.
         var door=building.Door;  // ↳ Nutzt denselben Zielpunkt wie Personal und Spieler.
@@ -69,6 +69,8 @@ public sealed partial record Site  // ↳ Verbindet die Konturen aus Bauplanung,
         if(Fence!=null)return FenceIntersects(other);  // ↳ Nutzt den schmalen Verlauf statt der umgebenden Meterzellen.
         if(other.Fence!=null)return other.FenceIntersects(this);  // ↳ Dasselbe Ergebnis bei umgekehrter Baureihenfolge.
         if(Arc is {} a)return other.CutsArc(a,At);  // ↳ Prüft nur das gebaute Bogenstück, auch nach Teilrückbau.
+        if(House is {} home)return home.Cells.Any(other.Has);  // ↳ Die Wohnfläche des Eigenheims folgt dem tatsächlichen Grundriss statt seinem Rechteck.
+        if(other.House is {} house)return house.Cells.Any(Has);  // ↳ Dasselbe Ergebnis bei umgekehrter Baureihenfolge.
         if(other.Arc is {} b)return CutsArc(b,other.At);  // ↳ Das Ergebnis ist unabhängig von der Baureihenfolge.
         if(Form is {} left)return other.Angled?other.Shape.Intersects(left.Rim):left.Cells.Any(other.Has);  // ↳ Die freie Bebauung folgt der tatsächlichen Beetkante.
         if(other.Form is {} right)return Angled?Shape.Intersects(right.Rim):right.Cells.Any(Has);  // ↳ Das Anlegen eines Beets respektiert bestehende freie Wände.

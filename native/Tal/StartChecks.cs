@@ -818,12 +818,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         bool fetched=false,away=false;  // ↳ Legt fetched, away vom Typ bool an
         var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
         int ahead=0;  // ↳ Zählt Bilder, in denen der Lernweg schon während der Beetarbeit bei der Aussaat steht (BP-136.09).
+        bool stopped=false;  // ↳ Einmal bricht die Probe die bestellten Beete mit „Stopp“ ab (BP-136.09).
         for(int guard=0;guard<400&&!V.Established;guard++){  // ↳ Wiederholt den Schritt, solange guard<400&&!V.Established
             var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
             var aim=Ui.Pointer;  // ↳ Initialisiert aim mit Ui.Pointer
             // Lernband und Zeiger widersprechen sich nicht: Zeigt der Pfeil auf „Saatgut“, verlangt der Lernweg keine Beete mehr.
             Must(!(V.Lesson?.Topic=="garden"&&aim is {Kind:Hud.AimKind.Control,Label:"Saatgut"}),"Lernweg verlangt Beete, während der Zeiger zur Aussaat führt");  // ↳ Das Band oben nennt sonst noch „weitere Beete“.
             if(V.Lesson?.Topic=="sow"&&V.F.Tiles.Count<Valley.StarterBeds)ahead++;  // ↳ Bestellte Beete werden noch gegraben, der Lernweg steht schon bei der Aussaat.
+            if(!stopped&&ahead>0&&Ui.HasAction("Stopp")){  // ↳ Beim ersten Mal bricht die Probe die bestellten Beete neben der Hofperson ab.
+                stopped=true;decimal held=V.F.Money;  // ↳ Kasse vor dem Abbruch.
+                Hit("Stopp");yield return 0;yield return 0;  // ↳ Wie ein Klick auf „Stopp“.
+                Must(V.Lesson?.Topic=="garden"&&!V.Player.Jobs.Any(j=>j.Tool=="hoe")&&V.NextStep().Tool=="hoe"&&V.F.Money==held,"Nach „Stopp“ nennt der Lernweg wieder die Beete · "+V.Lesson?.Topic);  // ↳ Lernweg und Zeile verlangen wieder Beete, gebucht wird nichts.
+                NoteTime=0;yield return 0;yield return 0;  // ↳ Die Rückmeldung zum Abbruch weicht dem Band.
+                Must(Ui.HasAction("Lernschritt")&&!(Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Saatgut"}),"Band und Zeiger nach „Stopp“ · "+Ui.Pointer.Label);  // ↳ Das Band nennt den Beetschritt, der Zeiger führt nicht zur Aussaat.
+                continue;  // ↳ Danach legt die Probe die Beete erneut über die markierten Ziele an.
+            }  // ↳ Ende des Abbruchs
             if(aim.Kind==Hud.AimKind.None||!Ui.PointerBounds.HasArea()){  // ↳ Führt den Zweig aus, wenn aim.Kind==Hud.AimKind.None||!Ui…
                 // Ein Beet außerhalb des Bildes oder unter der Hinweiszeile: Die Zeile bietet an, es zu zeigen.
                 if(Ui.PointerHidden){  // ↳ Führt den Zweig aus, wenn Ui.PointerHidden
@@ -870,6 +879,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Zählschleife
         Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");  // ↳ Prüft „Kein laufender Hof über die markierten Ziele“
         Must(ahead>0,"Lernweg wartet auf fertige Beete");  // ↳ Mit den bestellten Beeten geht der Lernweg wie die Zeile zur Aussaat (BP-136.09).
+        Must(stopped,"Abbruch der bestellten Beete nicht geprüft");  // ↳ „Stopp“ stand während der Beetarbeit bereit (BP-136.09).
         foreach(string must in new[]{"Beete","Wiese","Beete anlegen","Saatgut","Beet","Handel","Einkauf radish","Fachmarkt bezahlen","Abholung starten","Ausruhen","Ernten","Zum Markt bringen"})  // ↳ Verarbeitet jedes must aus new[]{"Beete","Wiese","Beete anlegen"…
             Must(path.Contains(must),"Weg ohne "+must+" · "+string.Join(" › ",path));  // ↳ Prüft path.Contains(must)
         for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<12&&V.Lesson!=null
@@ -959,6 +969,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");  // ↳ Prüft „Zeile wieder eingeschaltet“
         GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",  // ↳ Gibt $"OK HOFAUFBAU 3D · {clicks}… aus
             $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",  // ↳ Übergibt $"Kasse {Euro.Show(start)} → {Euro.Show…
-            "zweiter Lernweg geht mit den bestellten Beeten wie der Zeiger zur Aussaat, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt die geprüften Bedienwege, zuerst den zweiten Lernweg mit den bestellten Beeten.
+            "zweiter Lernweg geht mit den bestellten Beeten wie der Zeiger zur Aussaat und nach „Stopp“ zurück zu den Beeten, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt die geprüften Bedienwege, zuerst den zweiten Lernweg mit den bestellten und den abgebrochenen Beeten.
     }  // ↳ Ende von GrowthChecks
 }  // ↳ Ende von Main

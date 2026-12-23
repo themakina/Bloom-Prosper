@@ -42,6 +42,8 @@ Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede 
 
 > **In Entwicklung auf main · Börse im Tal** · Auf einem neuen Hof bestimmt der Kurs der Ware in der [Börse im Tal](SPIELTIPPS.md#wie-bewegen-sich-die-preise-im-tal) die Zeile **Nachfrage am Markt**. Der Kurs ändert sich nur über Nacht, je Nacht höchstens um 6 % und insgesamt höchstens 18 % über oder unter dem Mittel. Freitags, samstags und montags kommt bei den meisten Waren der Wochenmarkt hinzu.
 
+> **In Entwicklung auf main · Einkäufe bei Nachbarhöfen** · Kauft ein Haushalt am Hoftor eines Nachbarhofs, steht der Betrag links in einer eigenen Spalte **Nachbarhöfe** und im **Wochenvergleich** in der Zeile **Bei Nachbarhöfen**. Der Satz unter dem Buch fasst Fachmarkt und Nachbarhöfe dann als „anderswo ausgegeben“ zusammen. Unter **Frische & Wege → Haushalte** nennt die Zeile **Dorf gesamt** auch die Stück, die das Dorf bei Nachbarhöfen gekauft hat. [Wann ein Haushalt bei einem Nachbarhof kauft](SPIELTIPPS.md#wer-verkauft-noch-am-regionalmarkt)
+
 **Für … planen** übernimmt den gewählten Haushalt in **Tour planen**. Das Buch selbst bucht nichts. Ältere Spielstände beginnen ihr Buch am nächsten Morgen.
 
 ## Wenn die Ernte bis morgen bleiben soll

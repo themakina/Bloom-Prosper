@@ -3,8 +3,9 @@ using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Seite "Haushaltsbuch" unter Frische & Wege › Haushalte (BP-066.03). Links stehen Lohn, Ausgaben bei
-// dir und im Fachmarkt und der Etat eines Haushalts für die letzten sieben Tage, rechts, was das Dorf
-// heute von jeder Ware kaufen würde. Die Seite liest nur das Haushaltsbuch des Kerns und bucht nichts.
+// dir und im Fachmarkt und der Etat eines Haushalts für die letzten sieben Tage, nach einem Einkauf am
+// Hoftor auch die Ausgaben bei Nachbarhöfen (BP-086.03), rechts, was das Dorf heute von jeder Ware kaufen
+// würde. Die Seite liest nur das Haushaltsbuch des Kerns und bucht nichts.
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     bool comparingBudget;  // ↳ Wechselt zwischen Tagesliste und Vergleich, auch wenn ein anderer Haushalt gewählt wird.
@@ -53,12 +54,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return DoorBottom-DoorLine*Math.Max(0,lines-DoorLines);  // ↳ Liefert DoorBottom-DoorLine*Math.Max(0…
     }  // ↳ Ende von DoorTop
     // Gäste im Tal (BP-094.13): Die Erklärung unter einer vollen Woche bleibt mit Gästetag in drei Zeilen über dem
-    // Aufschlag an der Haustür. Gemessen mit den größten Beträgen und einem Anlass von 24 Zeichen.
+    // Aufschlag an der Haustür. Gemessen mit den größten Beträgen und einem Anlass von 24 Zeichen, mit und ohne
+    // Einkauf am Hoftor eines Nachbarhofs (BP-086.03).
     internal string BudgetMisfit(){  // ↳ Liefert den Text, der nicht passt, sonst "".
         decimal most=Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost);  // ↳ Höchster Lohn von auswärts mit Gästen und Gästetag.
         var week=new BudgetDay(7,3,0m,7*12m,5*most,999.99m,999.99m);  // ↳ Volle Woche mit fünf Lohntagen und dreistelligen Ausgaben.
-        string text=Valley.BudgetSentence(week,new PaySlip(1,0m,12m,most,Valley.MostGuests,Valley.GuestDayMost),most-39.50m,"Erntedankfest im Dorftal");  // ↳ Längster Anlass.
-        return Wrapped(text,578,15,4)>3?text:"";  // ↳ Vier Zeilen reichen bis an den Aufschlag an der Haustür.
+        foreach(var shown in new[]{week,week with{Rival=999.99m}}){  // ↳ Ohne und mit Ausgaben bei Nachbarhöfen.
+            string text=Valley.BudgetSentence(shown,new PaySlip(1,0m,12m,most,Valley.MostGuests,Valley.GuestDayMost),most-39.50m,"Erntedankfest im Dorftal");  // ↳ Längster Anlass.
+            if(Wrapped(text,578,15,4)>3)return text;  // ↳ Vier Zeilen reichen bis an den Aufschlag an der Haustür.
+        }  // ↳ Ende beider Fassungen
+        return "";  // ↳ Beide Fassungen passen.
     }  // ↳ Ende von BudgetMisfit
     (string Text,float Top) ShownDoor(int id){  // ↳ Definiert ShownDoor mit Rückgabetyp (string Text,float Top)
         ShownDemand();  // ↳ Ruft ShownDemand auf
@@ -134,10 +139,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Die untere Leiste bleibt der Freigabe des Entwurfs vorbehalten.
     }  // ↳ Ende von PriceBreakdown
     void BudgetDays(int id){  // ↳ Zeichnet die Tagesliste und erklärt den Aufschlag für den gewählten Haushalt.
-        string[] heads=["Tag","Lohn","bei dir","Fachmarkt","Etat"];  // ↳ Initialisiert heads mit ["Tag","Lohn","bei dir","Fachmarkt","Etat"…
-        int[] hx=[190,350,450,555,665],hw=[150,90,95,100,103];  // ↳ Legt hx, hw vom Typ int[] an
-        for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],368,hw[i],14,Fade,false,false,i>0);  // ↳ Wiederholt den Schritt, solange i<heads.Length
         var (days,week,explanation)=V.BudgetPage(id);  // ↳ Verwendet dieselbe Abfrage für Tagesliste, Summe und Erläuterung.
+        bool rival=week.Rival>0;  // ↳ Eine Spalte für die Nachbarhöfe erst nach einem Einkauf am Hoftor in diesen sieben Tagen (BP-086.03).
+        string[] heads=rival?["Tag","Lohn","bei dir","Fachmarkt","Nachbarhöfe","Etat"]:["Tag","Lohn","bei dir","Fachmarkt","Etat"];  // ↳ Spaltenköpfe.
+        int[] hx=rival?[190,300,395,485,575,675]:[190,350,450,555,665],hw=rival?[105,85,85,85,95,93]:[150,90,95,100,103];  // ↳ Sechs schmalere oder fünf breite Spalten bis zum selben rechten Rand.
+        int last=heads.Length-1;  // ↳ Der Etat steht immer ganz rechts.
+        for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],368,hw[i],14,Fade,false,false,i>0);  // ↳ Wiederholt den Schritt, solange i<heads.Length
         budgetRows=days.Length;  // ↳ Setzt budgetRows auf days.Length
         int y=398;  // ↳ Initialisiert y mit 398
         foreach(var d in days){  // ↳ Verarbeitet jedes d aus days
@@ -146,7 +153,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(d.Income==0?"–":Euro.Show(d.Income),hx[1],y,hw[1],15,Ink,false,false,true);  // ↳ Ruft T auf
             T(d.Farm==0?"–":Euro.Show(d.Farm),hx[2],y,hw[2],15,d.Farm==0?Ink:Green,false,false,true);  // ↳ Ruft T auf
             T(d.Shop==0?"–":Euro.Show(d.Shop),hx[3],y,hw[3],15,Ink,false,false,true);  // ↳ Ruft T auf
-            T(Euro.Show(d.Closing),hx[4],y,hw[4],15,Ink,false,false,true);  // ↳ Ruft T auf
+            if(rival)T(d.Rival==0?"–":Euro.Show(d.Rival),hx[4],y,hw[4],15,Ink,false,false,true);  // ↳ Bezahlt am Hoftor eines Nachbarhofs.
+            T(Euro.Show(d.Closing),hx[last],y,hw[last],15,Ink,false,false,true);  // ↳ Etat am Abend nach allen Ausgaben.
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Schleife über days
         if(days.Length>0){  // ↳ Führt den Zweig aus, wenn days.Length>0
@@ -155,6 +163,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(Euro.Show(week.Income),hx[1],y,hw[1],15,Green,false,true,true);  // ↳ Ruft T auf
             T(Euro.Show(week.Farm),hx[2],y,hw[2],15,Green,false,true,true);  // ↳ Ruft T auf
             T(Euro.Show(week.Shop),hx[3],y,hw[3],15,Green,false,true,true);  // ↳ Ruft T auf
+            if(rival)T(Euro.Show(week.Rival),hx[4],y,hw[4],15,Green,false,true,true);  // ↳ Summe am Hoftor der Nachbarhöfe.
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Bedingung days.Length>0
         Hint(explanation,190,Math.Max(y+16,420),578,Fade,15,20);  // ↳ Ruft Hint auf
@@ -168,19 +177,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Davor · {view.Previous.Day}/7",388,368,170,15,Fade,false,false,true);  // ↳ Nennt die erfassten Tage des vorherigen Fensters.
         T($"Bis heute · {view.Current.Day}/7",568,368,200,15,Fade,false,false,true);  // ↳ Bezieht den noch laufenden Tag ein.
         int y=398;  // ↳ Beginnt die Geldbewegungen unter den Zeiträumen.
+        bool rival=view.Current.Rival>0||view.Previous.Rival>0;  // ↳ Eine Zeile für die Nachbarhöfe erst nach einem Einkauf am Hoftor (BP-086.03).
+        int step=rival?25:28;  // ↳ Acht Zeilen rücken enger zusammen und enden über dem Hinweis zu den sieben Tagen.
         void Row(string title,Func<BudgetDay,decimal> amount,bool change=false){  // ↳ Verwendet dieselbe Kennzahl in beiden Spalten.
             string Value(BudgetDay w)=>w.Day==0?"–":change?Cash(amount(w)):Euro.Show(amount(w));  // ↳ Fehlt das Buch ganz, erscheint ein Strich anstelle einer erfundenen Null.
             DrawLine(new(184,y-14),new(774,y-14),Line,1);  // ↳ Trennt die Positionen über beide Zeiträume.
             T(title,190,y,190,15,Ink);  // ↳ Benennt die jeweilige Buchungsart.
             T(Value(view.Previous),388,y,170,15,Fade,false,false,true);  // ↳ Richtet den vorigen Wert am rechten Spaltenrand aus.
             T(Value(view.Current),568,y,200,15,Ink,false,false,true);  // ↳ Zeigt den derzeit gebuchten Wert daneben.
-            y+=28;  // ↳ Rückt um eine Tabellenzeile weiter.
+            y+=step;  // ↳ Rückt um eine Tabellenzeile weiter.
         }  // ↳ Ende der Vergleichszeile.
         Row("Anfangsetat",w=>w.Opening);  // ↳ Beginnt vor der ersten belegten Lohnzahlung.
         Row("Lohn aus Hofausbau",w=>w.Local);  // ↳ Trennt die am Hof finanzierten Anteile ab.
         Row("Lohn von auswärts",w=>w.External);  // ↳ Zeigt nur den tatsächlich gutgeschriebenen Auswärtslohn.
         Row("Bei dir ausgegeben",w=>w.Farm);  // ↳ Zeigt Käufe beim Hof.
         Row("Im Fachmarkt",w=>w.Shop);  // ↳ Zeigt getrennt die Zahlungen an der Fachmarktkasse.
+        if(rival)Row("Bei Nachbarhöfen",w=>w.Rival);  // ↳ Zahlungen am Hoftor der Nachbarhöfe.
         Row("Änderung des Etats",w=>w.Closing-w.Opening,true);  // ↳ Zeigt das Vorzeichen, ohne die Differenz als Sparbetrag zu deuten.
         Row("Endetat",w=>w.Closing);  // ↳ Schließt mit dem Etat nach den erfassten Bewegungen.
         T("Je sieben Tage. Heute läuft noch. Ein Strich bedeutet fehlende Einträge.",190,602,578,14,Fade);  // ↳ Warnt vor dem Vergleich ungleicher Beobachtungszeiten.

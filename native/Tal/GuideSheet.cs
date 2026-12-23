@@ -39,9 +39,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
             "inbox"=>"post","paper"=>"paper",  // ↳ Hofpost und Talbote. Wetterstation und Regenmesser erklären jetzt sich selbst statt des Talboten.
-            "story" or "events" or "friends" or "boerse" or "rivals" or "umland" or "mixed" or "retreat" or "sky" or "rain" or "settlement" or "farm" or "karte"=>App.Panel,  // ↳ Diese Fenster tragen ein gleichnamiges Hilfethema, auch Wetterstation, Regenmesser, Ortsentwicklung und die Betriebsübersicht. F1 und Hilfeband erklären das Fenster statt der allgemeinen Hilfe (BP-136.01), auch die Landkarte (BP-012.01).
+            "story" or "events" or "friends" or "boerse" or "rivals" or "umland" or "mixed" or "retreat" or "sky" or "rain" or "settlement" or "farm" or "karte" or Main.HouseTool=>App.Panel,  // ↳ Diese Fenster tragen ein gleichnamiges Hilfethema, auch Wetterstation, Regenmesser, Ortsentwicklung und die Betriebsübersicht. F1 und Hilfeband erklären das Fenster statt der allgemeinen Hilfe (BP-136.01), auch die Landkarte (BP-012.01).
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
-                "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
+                "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",Valley.HouseKind=>Main.HouseTool,  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
                 _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},  // ↳ Für _ gilt named
             "" when View.Ego&&App.Tool=="look"=>"ego",  // ↳ Ohne Fenster und Werkzeug erklärt F1 die Ego-Ansicht statt der ersten Schritte. Werkzeuge ohne Fenster wie Jäten behalten ihr Thema.
@@ -193,8 +193,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(ColdTab==1)return room.Solar?"Ertrag vom Dach und Netzbezug für die Nacht vergleichen":"Solardach prüfen · der Speicher braucht ein Dach";  // ↳ Speicher ist erst nach der Montage nutzbar.
             return "Stufen vergleichen · welche Ware bleibt bis morgen frisch?";  // ↳ Der Betrieb zeigt die Folgen für die eingelagerten Chargen.
         }  // ↳ Für andere Ansichten gilt die allgemeine Kurzhilfe.
-        return Explanation.All[key].Steps.Split(". ")[0];  // ↳ Liefert Explanation.All[key].Steps.Split(". ")[0]
+        return HereStep(key);  // ↳ Erster Schritt, im offenen Fenster des Themas ohne den Weg dorthin (BP-136.01).
     }  // ↳ Ende von ShortContext
+    // Bisher stand etwa in der offenen Hofchronik „Öffne das Hofbuch und wähle „Hofchronik““. In „Möglichkeiten am Hof“ und ohne Fenster bleibt der Weg (BP-136.01).
+    string HereStep(string key){  // ↳ Erster Satz der Anleitung für Kurzhilfe und Hinweisband.
+        var e=Explanation.All[key];  // ↳ Anleitung des Themas.
+        bool open=App.Panel switch{""=>false,"help"=>waterBook,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg.
+        bool here=e.Path!=""&&open&&ContextTopic()==key;  // ↳ Das Fenster des Themas ist offen, im Wasserbuch etwa die Seite „Boden“.
+        return (here?e.Here:e.Steps).Split(". ")[0];  // ↳ Im Fenster der Schritt dort, sonst der Weg.
+    }  // ↳ Ende von HereStep
     static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];  // ↳ Initialisiert RibbonCuts mit [220.5f,1107.5f,1332.5f]
     void GuideRibbon(){  // ↳ Definiert die Aktion GuideRibbon
         if(App.MustChoose||App.Field.Visible||App.Photo)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
@@ -247,7 +254,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string title=App.Panel=="inbox"?"Hofrat   ·   Dringlichkeit und Lösungen":App.Panel=="info"?"Objekthilfe   ·   Zustand und nächste Schritte":ShortContext(key);  // ↳ Initialisiert title mit je nach App.Panel=="inbox" entweder "Hofrat ·… oder App.Panel=…
             Button(577,118,553,45,"?   "+title+"    F1",()=>Explain(key,App.Panel=="inbox"?5:App.Panel is "info" or "build"||App.Panel=="hall"&&hallTab==2?6:0),false,true,true,16,"Kontexthilfe");return;  // ↳ Bietet „Kontexthilfe“ als Aktion an
         }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic() is not ("basics" or "ego")){  // ↳ Kontext für Werkzeuge und Fenster. Auf dem freien Hof und in der Ego-Ansicht bleiben Rat und Warnungen.
-            key=ContextTopic();caption=Explanation.All[key].Steps.Split(". ")[0]+" ›";  // ↳ Setzt key auf ContextTopic()
+            key=ContextTopic();caption=HereStep(key)+" ›";  // ↳ Thema des offenen Fensters, das Band nennt den ersten Schritt dort (BP-136.01).
         }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.CreditWarning()!=null||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){  // ↳ Ende von Bedingung h.Prompt&&h.Level==HelpLevel…
             (key,caption)=Advice();  // ↳ Setzt (key,caption) auf Advice()
         }else if(h.Prompt&&F.Tiles.Count==0&&F.Day==1&&h.Read.Count==0&&h.Steps.Count==0&&App.Panel==""&&!App.Drawing&&App.Tool=="look"){  // ↳ Ende von Bedingung h.Advice&&(h.Level==HelpLevel…

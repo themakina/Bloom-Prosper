@@ -82,9 +82,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" || ChairFinish.Linked(site.Kind) || Valley.Plannable(site.Kind))), "Bauobjekt");  // ↳ Neue Bauten nur aus Bauplänen samt Bienenstand und Offenstall. Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
+                    (site.Kind is "bed" or "yard" or "pot" or Valley.HouseKind || ChairFinish.Linked(site.Kind) || Valley.Plannable(site.Kind))), "Bauobjekt");  // ↳ Neue Bauten nur aus Bauplänen samt Bienenstand und Offenstall. Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
-            if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
+            if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"||site.House!=null))  // ↳ Lampen haben keine Tür. Die Haustür des Eigenheims führt ebenfalls auf eigenes Land.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
             foreach (var c in site.Cells()){  // ↳ Hält Grundstücksgrenzen unabhängig von der freien Position ein.
                 Require(c.Inside&&(site.Owner!=0||joined.Contains(Valley.Plot(c))),"Baufläche");  // ↳ Prüft jeden vom Umriss berührten Meter.
@@ -96,7 +96,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         foreach(var mast in s.Sites.Where(x=>x.Kind=="parasol"))  // ↳ Erst nach der Prüfung aller Maße und Winkel die überstehenden Dächer abgleichen.
             Require(!s.Sites.Any(x=>x.Id!=mast.Id&&mast.ParasolHits(x)),"Freier Platz für das Schirmdach");  // ↳ Dachkollisionen können auch über voneinander getrennten Bodenzellen auftreten.
         Require(FenceTrace.ConsistentMoves(s.Sites),"Einheitliche Lage der freien Zaunlinie");  // ↳ Ein Umzug betrifft alle verbliebenen Stücke desselben Auftrags.
-        foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
+        Require(s.Sites.Count(x=>x.Kind==Valley.HouseKind)<=1,"Eigenheim");  // ↳ Ein Hof hat höchstens ein Eigenheim (BP-021.25).
+        foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null||s.House!=null))  // ↳ Bezieht frei gebaute Objekte und das Eigenheim in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
                 (s.Water.Reserve == 0 && s.Water.Program==null || s.Sites.Any(x => x.Kind == "pump")), "Regenstation");  // ↳ Ergänzt die Argumente von Require
@@ -146,6 +147,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse, Marktmeldungen oder Weltmarkt");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11) sowie die Lesung des Weltmarkts (BP-066.12).
         Require(s.Director==null||s.VillageEdition==2&&s.Director.Valid(s.Farm.Day),"Spielleitung, Vorschläge oder Verlauf");  // ↳ Nur mit Dorfleben, Vorschläge im Fenster des Dorfkalenders (BP-088.03).
         Require(s.Friends==null||s.Friends.Valid(s.Farm.Day),"Freundschaften im Dorf");  // ↳ Prüft Punkte, Stufen, Gespräche und Geschenke der Freundschaften.
+        Require(valley.ValidMemory(),"Erinnerungen im Tal");  // ↳ Prüft Kreise, Personen, Arten, Gewichte, Tage und Obergrenzen der Erinnerungen (BP-083.05).
         Require(s.Gauges==null||s.Gauges.Valid(s.Farm.Day,s.Farm.Next),"Regenmesser, Plätze oder Ablesungen");  // ↳ Prüft Plätze, Inhalt und Rückschau der Regenmesser (BP-103.14).
         Require(s.Water.Soaked<=s.Farm.Day,"Regen im Boden");  // ↳ Die Teilgabe aus Regen liegt nicht in der Zukunft.
         Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).
@@ -194,6 +196,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");  // ↳ Prüft „Ernteversicherung, Beitrag oder Erstattung“
         Require(TaxBook.Valid(s),"Steuern, Vorauszahlung oder Erstattung");  // ↳ Zahlungen gleich Tagesbuch, jeder Bescheid folgt aus seinem Steuerjahr (BP-071.10).
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
+        Require(Valley.ValidGate(s),"Hoftor der Nachbarhöfe");  // ↳ Haushaltsbuch, Vorrat und Betriebsbücher nennen dieselben Käufe am Hoftor (BP-086.03).
         Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
         Require(SkillBook.Valid(s),"Fertigkeiten der Hofleitung");  // ↳ Erfahrung und Tage der Fertigkeitsstufen (BP-056.08). Freischaltungen folgen daraus und werden nicht gespeichert.

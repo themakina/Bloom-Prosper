@@ -117,7 +117,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         OpenReview(ChronicleTab);  // ↳ Ruft OpenReview mit ChronicleTab auf
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
-        chronicleTab=tab;  // ↳ Setzt chronicleTab auf tab
+        chronicleTab=tab;memoryShown=false;  // ↳ Setzt chronicleTab auf tab, die Stammkunden beginnen mit der Treue.
         if(HonourBook.ById.TryGetValue(honour,out var def)){  // ↳ Führt den Zweig aus, wenn HonourBook.ById.TryGetValue(honour,out…
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));  // ↳ Setzt honourChoice auf den größeren Wert aus (0,HonourBook.Tracks.ToList().IndexOf(def…
             honourPage=honourChoice/TracksPerPage;  // ↳ Setzt honourPage auf honourChoice/TracksPerPage
@@ -165,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int origin=tab==1?menuOrigin:0;  // ↳ Bewahrt das Ziel nur bei direkter Rückkehr zur Chronik.
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
-        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;  // ↳ Neue Abschnitte beginnen auf der ersten Seite.
+        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;memoryShown=false;  // ↳ Neue Abschnitte beginnen auf der ersten Seite, die Stammkunden mit der Treue.
         if(origin>0){  // ↳ Nur der Rückweg von einer angewählten Gasthauszeile benötigt die erneute Suche.
             var rows=V.ChronicleLines(chronicleQuery,chronicleYear);  // ↳ Der aktuelle Filter bestimmt die heute gültige Reihenfolge.
             for(int i=0;i<rows.Count;i++)if(rows[i].InnLine==origin){chroniclePage=i/ChronicleRows;break;}  // ↳ Ohne Treffer bleibt die erste gültige Seite sichtbar.
@@ -213,14 +213,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Der übliche Zugang zu allen Briefen bleibt erhalten.
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
-        }else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
+        }else if(chronicleTab==3&&V.MemoryOn)Button(178,663,300,42,memoryShown?"Treue der Haushalte":"Erinnerungen im Tal",()=>memoryShown=!memoryShown,dark:true,size:16,control:"Erinnerungen",  // ↳ Umschalter im Reiter Stammkunden (BP-083.05).
+            advice:memoryShown?"Kauftage, Vertrauen und Treueaufschlag je Haushalt.":"Was Haushalte und Betriebe vom Hof in Erinnerung behalten und was daraus heute folgt.");  // ↳ Nennt die andere Ansicht.
+        else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
         // Wege zu Hofkasse und Haushalten sind Verweise ↗ wie im übrigen Hofbuch, keine Platten (BP-105.05).
         LinkButton(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Verweis zur Hofkasse.
         LinkButton(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Verweis zu den Haushalten im Dorf.
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
             case 1:ChronicleList();break;  // ↳ Behandelt den Wert 1
             case 2:YearBook(book);break;  // ↳ Behandelt den Wert 2
-            case 3:PatronBoard();break;  // ↳ Behandelt den Wert 3
+            case 3:if(MemoryShown)MemoryBoard();else PatronBoard();break;  // ↳ Treue der Haushalte oder Erinnerungen im Tal (BP-083.05).
             case ShowTab:if(menuOpen)MenuBoard();else if(innLine!=0)InnBoard();else ShowBoard();break;  // ↳ Hält die drei Wege unter derselben Schauklasse zusammen.
             case FocusTab:FocusBoard();break;  // ↳ Behandelt den Wert FocusTab
             case SkillTab:SkillBoard();break;  // ↳ Fertigkeiten und Freischaltungen.

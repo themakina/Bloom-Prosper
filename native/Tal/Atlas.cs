@@ -20,7 +20,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ["S"]="Süden",["SW"]="Südwesten",["W"]="Westen",["NW"]="Nordwesten"};  // ↳ Dieselben acht Abschnitte wie beim Wind.
     // Der Hinweis erklärt die beiden Zahlen neben dem Kompass: Blickrichtung im Uhrzeigersinn ab Norden und Neigung nach unten (BP-105.06).
     internal static string CameraTip(Key key,int heading,int tilt)=>  // ↳ Liefert den Hinweis zur Kamera am Kompass.
-        $"Blickrichtung {heading:000}° nach {Compass[Wind.Compass(heading)]}, Neigung {tilt}° nach unten. Drehen, Neigung und Verfolgerkamera.   {key}";  // ↳ Erklärt „032° / 33°“ in Worten.
+        $"Blickrichtung {heading:000}° nach {Compass[Wind.Compass(heading)]}, Neigung {tilt}° nach unten. Drehen, Neigung und Verfolgerkamera.   {KeyName(key)}";  // ↳ Erklärt „032° / 33°“ in Worten, die Taste wie in der Tastenübersicht (BP-105.07).
     ((int,int),string?) bearingText;  // ↳ Legt bearingText vom Typ ((int,int),string?) an
     readonly Vector2[] three=new Vector2[3];  // ↳ Initialisiert three mit new Vector2[3]
     Vector2[] Three(Vector2 a,Vector2 b,Vector2 c){three[0]=a;three[1]=b;three[2]=c;return three;}  // ↳ Definiert Three mit Rückgabetyp Vector2[]
