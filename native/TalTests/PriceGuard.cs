@@ -768,8 +768,9 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von Housed.
 
     // Einrichtung des Eigenheims (BP-021.36, 021.28): Möbel kosten genau den Voranschlag, Umstellen und Drehen kosten nichts,
-    // Umfärben kostet wie ein neues Stück, Entfernen und Abbau bringen nichts zurück. Haus und Einrichtung gehen auch in einem Zug.
-    static void Furnished(Probe p, Valley v, string where)  // ↳ Verfolgt Kauf, Umstellen, Umfärben, Entfernen und Wiederaufstellen von Möbeln.
+    // Umfärben kostet wie ein neues Stück. Haus und Einrichtung gehen auch in einem Zug. Möbellager (BP-021.37): Einlagern und
+    // Wiederaufstellen kosten nichts, Verkauf und Abbau bringen genau den halben Katalogpreis, nie mehr, als der Kauf gekostet hat.
+    static void Furnished(Probe p, Valley v, string where)  // ↳ Verfolgt Kauf, Umstellen, Umfärben, Einlagern, Verkauf und Wiederaufstellen von Möbeln.
     {  // ↳ Beginn von Furnished.
         var y = Load(Save(v)); y.F.Money = 3000;  // ↳ Eigene Kopie mit genug Geld für Haus und Einrichtung, unabhängig von früheren Schritten.
         if (HouseTests.Lot(y) is not { } lot) { p.Note("P2 Kein Bauplatz für das Eigenheim", where); return; }  // ↳ Freie, ebene Lage auf eigenem Land.
@@ -805,18 +806,34 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var dyed = x.BuildHome(recoloured, tint);  // ↳ Bestätigt das Umfärben.
         if (!dyed.Ok) p.Note("P2 Umfärben nicht ausführbar", $"{where} · {dyed.Message}");  // ↳ Der Weg bleibt offen.
         else if (tint.Cost != table || paid - x.F.Money != table) p.Note("P1 Umfärben bucht nicht den Katalogpreis", $"{where} · zugesagt {tint.Cost} €, gebucht {paid - x.F.Money} €");  // ↳ Wie ein neues Stück.
-        decimal kept = x.F.Money;  // ↳ Kasse vor dem Entfernen.
-        var stripped = x.OwnHouse!.House!.WithoutItem(1).WithoutItem(5);  // ↳ Spüle und Esstisch samt Lampe entfernen.
-        var removed = x.BuildHome(stripped, x.QuoteHome(stripped));  // ↳ Bestätigt das Entfernen.
-        if (!removed.Ok) p.Note("P2 Entfernen nicht ausführbar", $"{where} · {removed.Message}");  // ↳ Der Weg bleibt offen.
-        else if (x.F.Money != kept) p.Note("P0 Entfernen bucht Geld", $"{where} · {x.F.Money - kept} €");  // ↳ Kein Erlös für entfernte Möbel.
+        decimal kept = x.F.Money;  // ↳ Kasse vor dem Einlagern.
+        var stowed = x.OwnHouse!.House!.Stowed(3, out _); var store = x.QuoteHome(stowed);  // ↳ Werkbank ins Möbellager.
+        var stocked = x.BuildHome(stowed, store);  // ↳ Bestätigt das Einlagern.
+        if (!stocked.Ok) p.Note("P2 Einlagern nicht ausführbar", $"{where} · {stocked.Message}");  // ↳ Der Weg bleibt offen.
+        else if (x.F.Money != kept || store.Cost != 0 || store.Refund != 0) p.Note("P0 Einlagern bucht Geld", $"{where} · {x.F.Money - kept} €");  // ↳ Einlagern ist kostenlos.
+        var unpacked = x.OwnHouse!.House!.Moved(3, lot.Offset(4, 0), 0, out _); var unpack = x.QuoteHome(unpacked);  // ↳ Werkbank wieder unter das Fenster.
+        var placed = x.BuildHome(unpacked, unpack);  // ↳ Bestätigt das Aufstellen aus dem Lager.
+        if (!placed.Ok) p.Note("P2 Aufstellen aus dem Lager nicht ausführbar", $"{where} · {placed.Message}");  // ↳ Der Weg bleibt offen.
+        else if (x.F.Money != kept || unpack.Cost != 0) p.Note("P0 Aufstellen aus dem Lager kostet Geld", $"{where} · {x.F.Money - kept} €");  // ↳ Wiederaufstellen ist kostenlos.
+        var stripped = x.OwnHouse!.House!.WithoutItem(1).WithoutItem(5);  // ↳ Spüle und Esstisch verkaufen, die Lampe kommt ins Lager.
+        decimal refund = FurnitureCatalog.Resale(FurnitureCatalog.Find("spuele")!) + FurnitureCatalog.Resale(FurnitureCatalog.Find("esstisch")!);  // ↳ Halbe Katalogpreise.
+        Previewed(p, x, where + " Verkauf", [("Möbel verkaufen", y => y.QuoteHome(stripped))]);  // ↳ Der Voranschlag für den Verkauf ändert nichts.
+        Reloaded(p, x, where + " Verkauf", [("Möbel verkaufen", y => y.BuildHome(stripped, y.QuoteHome(stripped)))]);  // ↳ Der Verkauf auf zwei geladenen Kopien gleich.
+        Overnight(p, x, where + " Verkauf", [("Möbel verkaufen", y => y.QuoteHome(stripped), (y, q) => y.BuildHome(stripped, (HomeQuote)q!))]);  // ↳ Ein Verkauf vom Vorabend bucht nicht.
+        var sale = x.QuoteHome(stripped); var removed = x.BuildHome(stripped, sale);  // ↳ Bestätigt den Verkauf.
+        if (!removed.Ok) p.Note("P2 Verkauf nicht ausführbar", $"{where} · {removed.Message}");  // ↳ Der Weg bleibt offen.
+        else if (sale.Refund != refund || x.F.Money != kept + refund) p.Note("P0 Verkauf bucht anderen Betrag", $"{where} · zugesagt {sale.Refund} €, gebucht {x.F.Money - kept} €, Katalog {refund} €");  // ↳ Genau die halben Katalogpreise.
+        decimal sold = x.F.Money;  // ↳ Kasse nach dem Verkauf.
+        if (x.BuildHome(stripped, sale).Ok || x.BuildHome(stripped, x.QuoteHome(stripped)).Ok || x.F.Money != sold) p.Note("P0 Derselbe Verkauf bucht zweimal", where);  // ↳ Kein zweiter Rückkauf.
         var again = x.OwnHouse!.House!.WithItem("spuele.salbei", lot.Offset(6, 0), 0, out _); var back = x.QuoteHome(again);  // ↳ Die Spüle wieder aufstellen.
-        if (back.Cost != FurnitureCatalog.Find("spuele")!.Price) p.Note("P0 Entferntes Stück kommt kostenlos zurück", $"{where} · {back.Cost} €");  // ↳ Wer entfernt, kauft neu.
+        if (back.Cost != FurnitureCatalog.Find("spuele")!.Price) p.Note("P0 Verkauftes Stück kommt günstiger zurück", $"{where} · {back.Cost} €");  // ↳ Wer verkauft, kauft neu zum vollen Preis.
         if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Einrichten bringt Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
+        decimal rest = Valley.HomeResale(x.OwnHouse);  // ↳ Rückkauf aller übrigen Möbel samt Lampe im Lager.
         var razed = x.Dismantle(x.OwnHouse!.Id);  // ↳ Abbau samt Einrichtung.
-        p.Say($"{where} · Einrichtung · Kauf {fresh.Cost} € · Umstellen 0 € · Umfärben {tint.Cost} € · Entfernen ohne Erlös · Wiederaufstellen {back.Cost} € · {(razed.Ok ? "Abbau ohne Erlös" : razed.Message)}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        p.Say($"{where} · Einrichtung · Kauf {fresh.Cost} € · Umstellen 0 € · Umfärben {tint.Cost} € · Einlagern und Aufstellen 0 € · Verkauf {sale.Refund} € · Wiederaufstellen {back.Cost} € · {(razed.Ok ? $"Abbau mit Rückkauf {rest} €" : razed.Message)}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
         if (!razed.Ok) p.Note("P2 Abbau des eingerichteten Eigenheims nicht ausführbar", $"{where} · {razed.Message}");  // ↳ Das Haus bleibt abbaubar.
-        else if (x.F.Money != kept) p.Note("P0 Abbau mit Einrichtung bucht Geld", $"{where} · {x.F.Money - kept} €");  // ↳ Möbel bringen beim Abriss nichts zurück.
+        else if (x.F.Money != sold + rest) p.Note("P0 Abbau mit Einrichtung bucht anderen Betrag", $"{where} · {x.F.Money - sold} € statt {rest} €");  // ↳ Genau der halbe Katalogpreis der übrigen Möbel.
+        if (Profit(start, x.F.Money) is { Length: > 0 } all) p.Note("P0 Einrichten und Abbau bringen Gewinn", $"{where} · {all}");  // ↳ Auch mit Rückkauf bleibt ein Verlust.
     }  // ↳ Ende von Furnished.
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -1316,7 +1333,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
             Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         if (furnished == 3)  // ↳ Eigene Zeile für das Einrichten, nur wenn alle drei Höfe ohne Befund bleiben.
-            Console.WriteLine($"OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für {Euro.Show(FurnishTests.SetPrice)} in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Entfernen und Abbau ohne Erlös, entferntes Stück kostet beim Wiederaufstellen erneut");  // ↳ Nachweis im Kernlauf.
+            Console.WriteLine($"OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für {Euro.Show(FurnishTests.SetPrice)} in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Einlagern und Aufstellen aus dem Lager kostenlos, Verkauf dreimal ohne Wirkung im Voranschlag, auf zwei geladenen Kopien gleich, vom Vorabend abgelehnt, genau zum halben Katalogpreis und kein zweites Mal, verkauftes Stück kostet beim Wiederaufstellen den vollen Preis, Abbau mit Rückkauf der übrigen Möbel ohne Gewinn");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.

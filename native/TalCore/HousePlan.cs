@@ -7,6 +7,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Wandstücke, Türen, Fenster und abweichende Beläge. Räume, Grundfläche, Haustür und Kosten folgen beim Laden daraus.
 // Stufe 2 (BP-021.28, 021.36) ergänzt die Einrichtung: aufgestellte Stücke aus dem Katalog in TalCore/Furniture.cs mit Regeln für
 // Raum, Wand, Ablage, Türbereich und Anschlüsse. Stehende Möbel sperren ihre Zellen im Wegnetz, die Bedienseite wird nur markiert.
+// Stufe 3 (BP-021.37) ergänzt das Möbellager: Eingelagerte Stücke gehören weiter zum Haus, stehen aber nirgends. Einlagern und
+// Wiederaufstellen kosten nichts, ein verkauftes Stück bringt beim Bestätigen den halben Katalogpreis (FurnitureCatalog.Resale).
 
 /// <summary>Ein Wandstück von einem Meter zwischen zwei Rasterecken.</summary>
 public readonly record struct WallKey(int X,int Z,bool AlongX)  // ↳ Ecke (X,Z) ist der westliche oder nördliche Anfang des Stücks.
@@ -104,12 +106,13 @@ public static class HouseCatalog  // ↳ Ein Katalog für Vorschau, Abrechnung, 
 
 /// <summary>Kosten eines Entwurfs gegenüber dem gebauten Stand. Nur Geändertes kostet (BP-021.27).</summary>
 public sealed record HouseBill(int Walls,int Removed,int Doors,int Windows,int FloorArea,decimal FloorCost,decimal CoverArea,decimal CoverCost,int RoofArea,decimal RoofCost,  // ↳ Mengen und Beträge je Posten.
-    int Pieces=0,decimal PieceCost=0,int Moved=0,int Dropped=0)  // ↳ Neue oder umgefärbte Stücke mit Preis, umgestellte und entfernte Stücke kostenlos (BP-021.36).
+    int Pieces=0,decimal PieceCost=0,int Moved=0,int Sold=0,decimal Refund=0,int Stowed=0)  // ↳ Neue oder umgefärbte Stücke mit Preis, umgestellte kostenlos (BP-021.36), verkaufte mit Rückkauf, eingelagerte kostenlos (BP-021.37).
 {  // ↳ Beginn von HouseBill
     public decimal WallCost=>Walls*HouseCatalog.WallPrice;  // ↳ Neue Wandmeter mit Grundputz.
     public decimal OpeningCost=>Doors*HouseCatalog.DoorPrice+Windows*HouseCatalog.WindowPrice;  // ↳ Neue oder getauschte Türen und Fenster.
-    public decimal Total=>WallCost+OpeningCost+FloorCost+CoverCost+RoofCost+PieceCost;  // ↳ Gesamtbetrag des Umbaus samt Einrichtung.
-    public bool Changes=>Walls+Removed+Doors+Windows+FloorArea+RoofArea+Pieces+Moved+Dropped>0||CoverArea>0;  // ↳ Ob der Entwurf überhaupt etwas ändert.
+    public decimal Total=>WallCost+OpeningCost+FloorCost+CoverCost+RoofCost+PieceCost;  // ↳ Gesamtbetrag des Umbaus samt Einrichtung, ohne Rückkauf.
+    public decimal Net=>Total-Refund;  // ↳ Was die Kasse nach Kauf und Rückkauf zusammen verliert, negativ bei mehr Rückkauf als Kauf.
+    public bool Changes=>Walls+Removed+Doors+Windows+FloorArea+RoofArea+Pieces+Moved+Sold+Stowed>0||CoverArea>0;  // ↳ Ob der Entwurf überhaupt etwas ändert.
     public bool Shell=>Walls+Removed+Doors+Windows+FloorArea+RoofArea>0||CoverArea>0;  // ↳ Ob sich am Haus selbst etwas ändert, nicht nur an der Einrichtung.
 }  // ↳ Ende von HouseBill
 
@@ -123,6 +126,7 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,string>? Sides {get;private init;}  // ↳ Abweichende Beläge je Wandseite.
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Roof {get;private init;}  // ↳ Abweichende Dachdeckung.
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseItem[]? Items {get;private init;}  // ↳ Aufgestellte Stücke nach Kennung geordnet (BP-021.28).
+    [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseItem[]? Stored {get;private init;}  // ↳ Eingelagerte Stücke nach Kennung geordnet (BP-021.37).
 
     readonly HashSet<WallKey> wallSet=[];  // ↳ Schneller Zugriff auf die Wandstücke.
     readonly Dictionary<WallKey,HouseOpening> openings=[];  // ↳ Türen und Fenster je Wandstück.
@@ -144,15 +148,18 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     [JsonIgnore] public bool Tidy {get;}=true;  // ↳ Ohne Böden für Zellen außerhalb der Räume, wie es ein gebautes Haus verlangt.
     [JsonIgnore] public string RoofMaterial=>Roof??HouseCatalog.Roof;  // ↳ Dachdeckung mit Vorgabe.
     [JsonIgnore] public IReadOnlyList<HouseItem> Furniture=>Items??[];  // ↳ Aufgestellte Stücke, leer ohne Einrichtung.
+    [JsonIgnore] public IReadOnlyList<HouseItem> Storage=>Stored??[];  // ↳ Eingelagerte Stücke, leer bei leerem Möbellager (BP-021.37).
+    [JsonIgnore] public IEnumerable<HouseItem> AllItems=>Furniture.Concat(Storage);  // ↳ Alles, was zum Haus gehört, für Abrechnung und Rückkauf.
     [JsonIgnore] public IReadOnlyCollection<Cell> Blocked=>blocked;  // ↳ Zellen stehender Möbel für das Wegnetz.
     [JsonIgnore] public IReadOnlyCollection<Cell> Swing=>swing;  // ↳ Plätze beiderseits jeder Tür, die frei bleiben.
     public static HousePlan Empty=>new([]);  // ↳ Leerer Entwurf ohne Wände.
 
     [JsonConstructor]  // ↳ Der Spielstand liefert nur die Eingaben, alles Übrige wird neu berechnet.
-    public HousePlan(string[] walls,string[]? doors=null,string[]? windows=null,Dictionary<string,string>? floors=null,Dictionary<string,string>? sides=null,string? roof=null,HouseItem[]? items=null)  // ↳ Liest einen Grundriss aus Spielstand oder Bearbeitung.
+    public HousePlan(string[] walls,string[]? doors=null,string[]? windows=null,Dictionary<string,string>? floors=null,Dictionary<string,string>? sides=null,string? roof=null,HouseItem[]? items=null,HouseItem[]? stored=null)  // ↳ Liest einen Grundriss aus Spielstand oder Bearbeitung.
     {  // ↳ Beginn des Konstruktors
         Walls=walls??[];Doors=doors is {Length:>0}?doors:null;Windows=windows is {Length:>0}?windows:null;  // ↳ Leere Listen werden nicht gespeichert.
         Floors=floors is {Count:>0}?floors:null;Sides=sides is {Count:>0}?sides:null;Roof=roof;Items=items is {Length:>0}?items:null;  // ↳ Nur Abweichungen von den Vorgaben und vorhandene Stücke.
+        Stored=stored is {Length:>0}?stored:null;  // ↳ Ein leeres Möbellager wird nicht gespeichert.
         Problem="Ungültiger Grundriss.";  // ↳ Gilt, bis alle Angaben geprüft sind.
         if(Walls.Length>HouseCatalog.MaxWalls||Walls.Any(w=>w==null))return;  // ↳ Begrenzt die Arbeit beim Laden fremder Spielstände.
         foreach(var code in Walls){  // ↳ Jedes Wandstück muss lesbar, eindeutig und auf dem Hof sein.
@@ -169,15 +176,8 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
             if(!WallSide.TryParse(key,out var side)||!wallSet.Contains(side.Wall)||HouseCatalog.Find(HouseCatalog.Coverings,id)==null)return;  // ↳ Nur Seiten vorhandener Wände mit bekanntem Belag.
             sideAt[side]=id;  // ↳ Merkt den Belag für Darstellung und Kosten.
         }  // ↳ Ende der Belagprüfung.
-        if(Items!=null){  // ↳ Aufgestellte Stücke aus dem Spielstand.
-            if(Items.Length>FurnitureCatalog.MaxItems)return;  // ↳ Begrenzt die Arbeit beim Laden.
-            int last=0;  // ↳ Kennungen steigen streng an.
-            foreach(var item in Items){  // ↳ Jedes Stück für sich.
-                if(item==null||item.Id<=last||item.Id>999999||item.Facing is <0 or >3||!FurnitureCatalog.TryParse(item.Piece,out _,out _))return;  // ↳ Eindeutige Kennung, Richtung und bekannte Variante.
-                if(item.Name!=null&&SiteMark.Canonical(item.Name)!=item.Name||!item.Cells().All(c=>c.Inside))return;  // ↳ Bereinigter eigener Name und Lage auf dem Hof.
-                last=item.Id;  // ↳ Nächste Kennung muss größer sein.
-            }  // ↳ Ende der Stücke.
-        }  // ↳ Ende der Einrichtung.
+        if(Furniture.Count+Storage.Count>FurnitureCatalog.MaxItems)return;  // ↳ Begrenzt die Arbeit beim Laden, aufgestellt und eingelagert zusammen.
+        if(!Sound(Furniture)||!Sound(Storage)||Storage.Any(s=>Item(s.Id)!=null))return;  // ↳ Gültige Stücke und keine Kennung zugleich im Haus und im Lager.
         FindRooms();  // ↳ Räume aus den geschlossenen Umrissen.
         Cells=roomOf.Keys.OrderBy(c=>c.Z).ThenBy(c=>c.X).ToArray();  // ↳ Wohnfläche in fester Reihenfolge.
         if(Cells.Count>0){  // ↳ Nur mit Räumen gibt es eine Grundfläche.
@@ -193,6 +193,16 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         Reach();  // ↳ Erreichbare Zellen für die Bedienseiten.
         Problem=Check();  // ↳ Baufähigkeit des Entwurfs.
     }  // ↳ Ende des Konstruktors
+
+    static bool Sound(IReadOnlyList<HouseItem> list){  // ↳ Prüft Stücke aus dem Spielstand, aufgestellt oder eingelagert.
+        int last=0;  // ↳ Kennungen steigen streng an.
+        foreach(var item in list){  // ↳ Jedes Stück für sich.
+            if(item==null||item.Id<=last||item.Id>999999||item.Facing is <0 or >3||!FurnitureCatalog.TryParse(item.Piece,out _,out _))return false;  // ↳ Eindeutige Kennung, Richtung und bekannte Variante.
+            if(item.Name!=null&&SiteMark.Canonical(item.Name)!=item.Name||!item.Cells().All(c=>c.Inside))return false;  // ↳ Bereinigter eigener Name und Lage auf dem Hof, im Lager die letzte.
+            last=item.Id;  // ↳ Nächste Kennung muss größer sein.
+        }  // ↳ Ende der Stücke.
+        return true;  // ↳ Alle Stücke sind lesbar.
+    }  // ↳ Ende von Sound
 
     bool ReadOpenings(string[]? list,HouseOpening kind){  // ↳ Liest Türen oder Fenster.
         if(list==null)return true;  // ↳ Keine Öffnungen dieser Art.
@@ -248,7 +258,7 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         }  // ↳ Ende der Türsuche.
         for(int i=0;i<rooms.Count;i++)  // ↳ Jeder Raum muss erreichbar sein, sonst wäre er nutzlos oder eine Falle.
             if(!reached.Contains(i))return $"Raum ohne Tür ({Size(i)}). Setze eine Tür in eine seiner Wände.";  // ↳ Nennt den Raum über seine Größe.
-        foreach(var item in Furniture)if(Fits(item) is {Length:>0} why)return why+" Stelle das Stück im Einrichten um.";  // ↳ Ein Umbau darf keine Einrichtung in der Luft lassen (BP-021.28).
+        foreach(var item in Furniture)if(Fits(item) is {Length:>0} why)return why+" Stelle das Stück im Einrichten um oder lagere es ein.";  // ↳ Ein Umbau darf keine Einrichtung in der Luft lassen (BP-021.28, Möbellager BP-021.37).
         return "";  // ↳ Der Entwurf lässt sich bauen.
     }  // ↳ Ende von Check
 
@@ -293,7 +303,9 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         (item.Kind.Access==FurnitureAccess.Front?item.Front():item.Around()).Where(e=>Inside(e.Outside)&&!blocked.Contains(e.Outside)&&!wallSet.Contains(WallKey.Between(e.Inside,e.Outside))).Select(e=>e.Outside).Distinct();  // ↳ Freie Zellen ohne Wand dazwischen.
     public bool Reachable(HouseItem item)=>item.Kind.Access==FurnitureAccess.None||UseCells(item).Any(reached.Contains);  // ↳ Ob die Bedienseite von der Haustür aus zugänglich ist.
     public Cell? UseSpot(HouseItem item)=>UseCells(item).Where(reached.Contains).Select(c=>(Cell?)c).FirstOrDefault();  // ↳ Erster erreichbarer Platz an der Bedienseite für „Hingehen“.
-    public HouseItem? Item(int id)=>Array.Find(Items??[],i=>i.Id==id);  // ↳ Stück über seine Kennung.
+    public HouseItem? Item(int id)=>Array.Find(Items??[],i=>i.Id==id);  // ↳ Aufgestelltes Stück über seine Kennung.
+    public HouseItem? Stock(int id)=>Array.Find(Stored??[],i=>i.Id==id);  // ↳ Eingelagertes Stück über seine Kennung.
+    public HouseItem? Owned(int id)=>Item(id)??Stock(id);  // ↳ Stück des Hauses, aufgestellt oder eingelagert.
     public HouseItem? ItemAt(Cell c,FurnitureMount mount)=>Furniture.LastOrDefault(i=>i.Kind.Mount==mount&&i.Covers(c));  // ↳ Stück einer Lage auf einer Zelle.
     public HouseItem? ItemOn(WallSide side)=>Furniture.FirstOrDefault(i=>i.Kind.Hangs&&i.Hook==side);  // ↳ Stück an einer Wandseite.
     public static (Cell At,int Facing) OnWall(WallSide side)=>(side.Facing,side.Wall.AlongX?(side.Front?0:2):(side.Front?1:3));  // ↳ Zelle und Richtung eines Wandstücks, das an dieser Seite hängt.
@@ -319,7 +331,8 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         string.Join("|",(Floors??[]).OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key+"="+p.Value))+"#"+  // ↳ Böden in fester Reihenfolge, auch aus fremd geordneten Spielständen.
         string.Join("|",(Sides??[]).OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key+"="+p.Value))+"#"+Roof;  // ↳ Beläge und Dach gehören ebenso dazu.
     [JsonIgnore] public string FurnitureSignature=>string.Join("|",Furniture.Select(i=>$"{i.Id}:{i.Piece}:{i.X},{i.Z}:{i.Facing}:{i.Name?.Length}:{i.Name}"));  // ↳ Kennung der Einrichtung mit Namenslänge gegen Verwechslungen.
-    [JsonIgnore] public string Signature=>ShellSignature+"#"+FurnitureSignature;  // ↳ Kennung des ganzen sichtbaren Zustands.
+    [JsonIgnore] public string StoreSignature=>string.Join("|",Storage.Select(i=>$"{i.Id}:{i.Piece}:{i.Name?.Length}:{i.Name}"));  // ↳ Kennung des Möbellagers ohne die letzte Lage der Stücke.
+    [JsonIgnore] public string Signature=>ShellSignature+"#"+FurnitureSignature+"#"+StoreSignature;  // ↳ Kennung des ganzen Zustands samt Möbellager.
 
     // Bearbeitung: Jeder Schritt liefert einen neuen Entwurf. Ungültige Eingaben lassen den Entwurf unverändert.
     sealed class Draft(HousePlan p)  // ↳ Veränderliche Zwischenform für einen Bearbeitungsschritt.
@@ -330,12 +343,13 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         public readonly Dictionary<WallSide,string> Sides=new(p.sideAt);  // ↳ Abweichende Beläge.
         public string? Roof=p.Roof;  // ↳ Abweichende Dachdeckung.
         public readonly List<HouseItem> Items=[..p.Furniture];  // ↳ Aufgestellte Stücke.
+        public readonly List<HouseItem> Stored=[..p.Storage];  // ↳ Eingelagerte Stücke.
         public void Remove(WallKey w){Walls.Remove(w);Openings.Remove(w);Sides.Remove(new(w,true));Sides.Remove(new(w,false));}  // ↳ Mit der Wand gehen ihre Öffnung und beide Beläge.
         public HousePlan Plan()=>new(Walls.Select(w=>w.Code).Order(StringComparer.Ordinal).ToArray(),  // ↳ Kanonische Reihenfolge der Wände.
             Codes(HouseOpening.Door),Codes(HouseOpening.Window),  // ↳ Türen und Fenster getrennt.
             Floors.Count==0?null:Floors.OrderBy(p=>p.Key.Z).ThenBy(p=>p.Key.X).ToDictionary(p=>CellCode(p.Key),p=>p.Value),  // ↳ Böden in Lesereihenfolge.
             Sides.Count==0?null:Sides.Select(p=>(Key:p.Key.Code,p.Value)).OrderBy(p=>p.Key,StringComparer.Ordinal).ToDictionary(p=>p.Key,p=>p.Value),Roof,  // ↳ Beläge in fester Reihenfolge.
-            Items.Count==0?null:Items.OrderBy(i=>i.Id).ToArray());  // ↳ Stücke nach Kennung.
+            Items.Count==0?null:Items.OrderBy(i=>i.Id).ToArray(),Stored.Count==0?null:Stored.OrderBy(i=>i.Id).ToArray());  // ↳ Aufgestellte und eingelagerte Stücke nach Kennung.
         string[]? Codes(HouseOpening kind)=>Openings.Where(p=>p.Value==kind).Select(p=>p.Key.Code).Order(StringComparer.Ordinal).ToArray() is {Length:>0} list?list:null;  // ↳ Öffnungen einer Art oder null.
     }  // ↳ Ende von Draft
     static IEnumerable<WallKey> Line((int X,int Z) a,(int X,int Z) b){  // ↳ Wandstücke einer geraden Linie zwischen zwei Ecken.
@@ -395,21 +409,25 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     }  // ↳ Ende von Tidied
     public bool Same(HousePlan other)=>Signature==other.Signature;  // ↳ Ob zwei Entwürfe dasselbe Haus beschreiben.
 
-    // Einrichten: Aufstellen, Umsetzen, Drehen, Umfärben, Umbenennen und Entfernen. Ein ungültiger Schritt lässt den Entwurf unverändert
-    // und nennt den Grund. Was auf einer Ablage steht, wandert mit seinem Möbel und verschwindet mit ihm.
+    // Einrichten: Aufstellen, Umsetzen, Drehen, Umfärben, Umbenennen, Einlagern und Verkaufen. Ein ungültiger Schritt lässt den Entwurf
+    // unverändert und nennt den Grund. Was auf einer Ablage steht, wandert mit seinem Möbel, auch ins Möbellager. Wird das Möbel
+    // verkauft, kommt es ins Möbellager. Ein Stück aus dem Lager wird wie beim Umsetzen an seinen neuen Platz gestellt.
     public HousePlan WithItem(string code,Cell at,int facing,out string reason){  // ↳ Stellt ein neues Stück auf.
         if(!FurnitureCatalog.TryParse(code,out _,out _)){reason="Dieses Stück gibt es nicht.";return this;}  // ↳ Nur Katalogstücke.
-        if(Furniture.Count>=FurnitureCatalog.MaxItems){reason=$"Höchstens {FurnitureCatalog.MaxItems} Stücke in einem Haus.";return this;}  // ↳ Obergrenze.
-        int id=Furniture.Count==0?1:Furniture[^1].Id+1;  // ↳ Neue Kennung hinter der höchsten.
+        if(Furniture.Count+Storage.Count>=FurnitureCatalog.MaxItems){reason=$"Höchstens {FurnitureCatalog.MaxItems} Stücke in einem Haus samt Möbellager.";return this;}  // ↳ Obergrenze.
+        int id=AllItems.Select(i=>i.Id).DefaultIfEmpty(0).Max()+1;  // ↳ Neue Kennung hinter der höchsten im Haus und im Lager.
         return Put(new HouseItem(id,code,at.X,at.Z,((facing%4)+4)%4),out reason);  // ↳ Prüfen und einsetzen.
     }  // ↳ Ende von WithItem
-    public HousePlan Moved(int id,Cell at,int facing,out string reason){  // ↳ Setzt ein Stück um oder dreht es, kostenlos.
-        if(Item(id) is not {} old){reason="Dieses Stück steht nicht mehr im Entwurf.";return this;}  // ↳ Kennung muss stimmen.
+    public HousePlan Moved(int id,Cell at,int facing,out string reason){  // ↳ Setzt ein Stück um, dreht es oder stellt es aus dem Möbellager auf, kostenlos.
+        if(Owned(id) is not {} old){reason="Dieses Stück steht nicht mehr im Entwurf.";return this;}  // ↳ Kennung muss stimmen.
         facing=((facing%4)+4)%4;  // ↳ Richtung 0 bis 3.
-        if(old.Kind.Hangs&&facing!=OnWall(old.Hook).Facing&&at==old.At){reason=old.Label+": Dreht sich mit der Wand. Setze das Stück an eine andere Wand.";return this;}  // ↳ Hängendes zeigt immer in den Raum.
+        if(old.Kind.Hangs&&Item(id)!=null&&facing!=OnWall(old.Hook).Facing&&at==old.At){reason=old.Label+": Dreht sich mit der Wand. Setze das Stück an eine andere Wand.";return this;}  // ↳ Hängendes zeigt immer in den Raum.
         return Put(old with{X=at.X,Z=at.Z,Facing=facing},out reason);  // ↳ Prüfen und einsetzen.
     }  // ↳ Ende von Moved
-    public HousePlan Turned(int id,out string reason)=>Item(id) is {} item?Moved(id,item.At,item.Facing+1,out reason):Moved(id,default,0,out reason);  // ↳ Eine Vierteldrehung, von oben gesehen gegen den Uhrzeigersinn.
+    public HousePlan Turned(int id,out string reason){  // ↳ Eine Vierteldrehung am Platz, von oben gesehen gegen den Uhrzeigersinn.
+        if(Item(id) is not {} item){reason=Stock(id)!=null?"Das Stück liegt im Möbellager. Stelle es zuerst auf.":"Dieses Stück steht nicht mehr im Entwurf.";return this;}  // ↳ Nur aufgestellte Stücke drehen sich am Platz.
+        return Moved(id,item.At,item.Facing+1,out reason);  // ↳ Gleiche Zelle, nächste Richtung.
+    }  // ↳ Ende von Turned
     public HousePlan Recoloured(int id,string shade,out string reason){  // ↳ Wechselt die Variante eines Stücks.
         if(Item(id) is not {} old){reason="Dieses Stück steht nicht mehr im Entwurf.";return this;}  // ↳ Kennung muss stimmen.
         string code=old.Kind.Id+"."+shade;  // ↳ Gleiches Stück in anderer Farbe.
@@ -423,22 +441,30 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         if(clean==old.Kind.Name)clean=null;  // ↳ Der Katalogname wird nicht gespeichert.
         reason="";var d=new Draft(this);d.Items[d.Items.FindIndex(i=>i.Id==id)]=old with{Name=clean};return d.Plan();  // ↳ Name ändert keine Lage.
     }  // ↳ Ende von Renamed
-    public HousePlan WithoutItem(int id){  // ↳ Entfernt ein Stück samt allem, was darauf steht.
-        if(Item(id) is not {} old)return this;  // ↳ Nichts zu entfernen.
-        var d=new Draft(this);d.Items.RemoveAll(i=>i.Id==id||old.Kind.Stands&&old.Kind.Shelf>0&&i.Kind.Mount==FurnitureMount.Surface&&old.Covers(i.At));  // ↳ Ablagestücke gehen mit.
+    public HousePlan WithoutItem(int id){  // ↳ Verkauft ein Stück beim Bestätigen. Was auf seiner Ablage steht, kommt ins Möbellager (BP-021.37).
+        if(Owned(id) is not {} old)return this;  // ↳ Nichts zu verkaufen.
+        var d=new Draft(this);var shelf=Carried(old);  // ↳ Ablagestücke des Möbels, im Lager keine.
+        d.Items.RemoveAll(i=>i.Id==id||shelf.Contains(i));d.Stored.RemoveAll(i=>i.Id==id);d.Stored.AddRange(shelf);  // ↳ Das Stück verlässt den Entwurf, die Ablagestücke bleiben im Haus.
         return d.Plan();  // ↳ Neuer Entwurf.
     }  // ↳ Ende von WithoutItem
+    public HousePlan Stowed(int id,out string reason){  // ↳ Räumt ein aufgestelltes Stück samt Ablagestücken ins Möbellager, kostenlos (BP-021.37).
+        if(Item(id) is not {} old){reason=Stock(id)!=null?"Das Stück liegt schon im Möbellager.":"Dieses Stück steht nicht mehr im Entwurf.";return this;}  // ↳ Nur Aufgestelltes.
+        var d=new Draft(this);var shelf=Carried(old);  // ↳ Was auf dem Möbel steht, geht mit.
+        d.Items.RemoveAll(i=>i.Id==id||shelf.Contains(i));d.Stored.Add(old);d.Stored.AddRange(shelf);  // ↳ Lage bleibt als Vorgabe für das Wiederaufstellen.
+        reason="";return d.Plan();  // ↳ Neuer Entwurf.
+    }  // ↳ Ende von Stowed
+    HouseItem[] Carried(HouseItem item)=>Item(item.Id)!=null&&item.Kind is {Stands:true,Shelf:>0}?Furniture.Where(i=>i.Kind.Mount==FurnitureMount.Surface&&item.Covers(i.At)).ToArray():[];  // ↳ Ablagestücke eines aufgestellten Möbels.
     HousePlan Put(HouseItem item,out string reason){  // ↳ Prüft ein Stück an neuer Lage und nimmt Ablagestücke mit.
-        var old=Item(item.Id);var d=new Draft(this);  // ↳ Bisherige Fassung des Stücks.
-        var carried=old is {Kind.Stands:true,Kind.Shelf:>0}?Furniture.Where(i=>i.Kind.Mount==FurnitureMount.Surface&&old.Covers(i.At)).ToArray():[];  // ↳ Was auf dem Möbel steht.
-        d.Items.RemoveAll(i=>i.Id==item.Id||carried.Contains(i));d.Items.Add(item);  // ↳ Möbel an neuer Lage, Ablagestücke kurz herausgenommen.
+        var old=Item(item.Id);var d=new Draft(this);  // ↳ Bisherige Fassung des Stücks, null für Neues und Eingelagertes.
+        var carried=old!=null?Carried(old):[];  // ↳ Was auf dem Möbel steht, ein Stück aus dem Lager trägt nichts.
+        d.Items.RemoveAll(i=>i.Id==item.Id||carried.Contains(i));d.Stored.RemoveAll(i=>i.Id==item.Id);d.Items.Add(item);  // ↳ Möbel an neuer Lage, aus dem Lager genommen, Ablagestücke kurz herausgenommen.
         var moved=carried.Select(c=>{var (u,v)=old!.Local(c.At);var at=item.Spot(u,v);return c with{X=at.X,Z=at.Z,Facing=((c.Facing-old.Facing+item.Facing)%4+4)%4};}).ToArray();  // ↳ Gleiche Stelle auf der Ablage, mitgedreht.
         var plan=d.Plan();reason=plan.Fits(item);if(reason!="")return this;  // ↳ Das Möbel selbst muss passen.
         foreach(var c in moved){reason=plan.Fits(c);if(reason!="")return this;var next=new Draft(plan);next.Items.Add(c);plan=next.Plan();}  // ↳ Dann jedes mitgenommene Stück.
         return plan;  // ↳ Neuer Entwurf.
     }  // ↳ Ende von Put
 
-    // Kosten gegenüber dem gebauten Stand. Abriss kostet nichts und bringt nichts zurück.
+    // Kosten gegenüber dem gebauten Stand. Abriss kostet nichts und bringt nichts zurück. Verkaufte Möbel bringen den halben Katalogpreis.
     public HouseBill Bill(HousePlan? built){  // ↳ Vorschau und Abrechnung nennen nur geänderte Flächen (BP-021.27).
         built??=Empty;  // ↳ Ein Neubau vergleicht mit einem leeren Grundstück.
         int walls=wallSet.Count(w=>!built.HasWall(w)),removed=built.wallSet.Count(w=>!HasWall(w));  // ↳ Neue und abgerissene Wandmeter.
@@ -461,12 +487,15 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         bool reroof=built.RoofMaterial!=RoofMaterial&&built.Cells.Count>0;  // ↳ Neue Deckung betrifft das ganze Dach.
         int roofArea=Cells.Count(c=>reroof||!built.Inside(c));  // ↳ Sonst nur neu überdachte Fläche.
         decimal roofCost=roofArea*HouseCatalog.Find(HouseCatalog.Roofs,RoofMaterial)!.Price;  // ↳ Preis je m² Grundfläche.
-        int pieces=0,moved=0;decimal pieceCost=0;  // ↳ Einrichtung: neue und umgefärbte Stücke kosten, Umstellen nicht (BP-021.36).
-        foreach(var item in Furniture){  // ↳ Jedes Stück im Entwurf.
-            var was=built.Item(item.Id);  // ↳ Gleiches Stück im gebauten Haus.
-            if(was==null||was.Piece!=item.Piece){pieces++;pieceCost+=item.Kind.Price;}else if(was!=item)moved++;  // ↳ Neu oder neue Variante kostet den Katalogpreis.
+        int pieces=0,moved=0,stowed=0,sold=0;decimal pieceCost=0,refund=0;  // ↳ Einrichtung: neue und umgefärbte Stücke kosten, Umstellen und Einlagern nicht (BP-021.36, 021.37).
+        foreach(var item in AllItems){  // ↳ Jedes Stück im Entwurf, aufgestellt oder eingelagert.
+            var was=built.Owned(item.Id);  // ↳ Gleiches Stück im gebauten Haus oder in seinem Lager.
+            if(was==null||was.Piece!=item.Piece){pieces++;pieceCost+=item.Kind.Price;continue;}  // ↳ Neu oder neue Variante kostet den Katalogpreis.
+            bool placed=Item(item.Id)!=null,stood=built.Item(item.Id)!=null;  // ↳ Wo das Stück jetzt ist und wo es war.
+            if(stood&&!placed)stowed++;else if(placed?!stood||was!=item:was.Name!=item.Name)moved++;  // ↳ Eingelagert, aus dem Lager aufgestellt, umgestellt, gedreht oder umbenannt.
         }  // ↳ Ende der Stücke.
-        int dropped=built.Furniture.Count(was=>Item(was.Id) is not {} now||now.Kind.Id!=was.Kind.Id);  // ↳ Entfernte oder durch ein anderes Stück ersetzte Möbel bringen nichts zurück, Umfärben zählt als neues Stück.
-        return new(walls,removed,doors,windows,floorArea,floorCost,coverArea,decimal.Round(coverCost,2),roofArea,roofCost,pieces,pieceCost,moved,dropped);  // ↳ Beträge auf ganze Cent.
+        foreach(var was in SoldFrom(built)){sold++;refund+=FurnitureCatalog.Resale(was.Kind);}  // ↳ Verkaufte oder durch ein anderes Stück ersetzte Möbel bringen den halben Katalogpreis.
+        return new(walls,removed,doors,windows,floorArea,floorCost,coverArea,decimal.Round(coverCost,2),roofArea,roofCost,pieces,pieceCost,moved,sold,refund,stowed);  // ↳ Beträge auf ganze Cent.
     }  // ↳ Ende von Bill
+    public IEnumerable<HouseItem> SoldFrom(HousePlan? built)=>(built??Empty).AllItems.Where(was=>Owned(was.Id) is not {} now||now.Kind.Id!=was.Kind.Id);  // ↳ Stücke des gebauten Hauses, die mit diesem Entwurf verkauft werden.
 }  // ↳ Ende von HousePlan

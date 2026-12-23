@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Der Katalog steht in TalCore/Einrichtung.psv: Farbreihen („farbe“) und 143 Stücke („stueck“) in zehn Gruppen. Jedes Stück hat Maß,
 // Halt, Preis, Nutzen, passende Räume, Anschlüsse, Bedienseite, Ablagehöhe, Form für das 3D-Modell und eine Farbreihe mit Varianten.
 // Ein aufgestelltes Stück ist ein HouseItem im Grundriss: Kennung, „stück.farbe“, nordwestliche Zelle und Blickrichtung.
+// Eingelagerte Stücke (BP-021.37) liegen als HouseItem im Möbellager des Grundrisses und behalten ihre letzte Lage nur als Vorgabe.
 // Stehende Möbel sperren ihre Zellen im Wegnetz. Stühle und Hocker („sitz“) belegen ihre Zelle, lassen sich aber beiseiteschieben
 // und sperren keinen Weg, darum bleibt ein Schreibtisch mit Stuhl davor erreichbar. Teppiche, Wand-, Fenster-, Decken- und
 // Ablagestücke sperren nichts.
@@ -74,7 +75,8 @@ public static class FurnitureCatalog  // ↳ Eine Quelle für Kern, Proben, Fens
         ("licht","Licht"),("arbeiten","Arbeiten"),("lesen","Lesen"),("spielen","Musik und Spiel"),("gruen","Grün"),("schmuck","Schmuck"),("abstellen","Abstellen")];  // ↳ Zweite Hälfte der Zwecke.
     public static readonly (string Id,string Name)[] Connections=[("wasser","Wasser"),("abzug","Abzug"),("strom","Strom")];  // ↳ Anschlüsse, die das Fenster vor dem Aufstellen nennt.
     public static readonly string[] Orders=["Katalog","Preis aufsteigend","Preis absteigend"];  // ↳ Sortierungen der Liste.
-    public const int MaxItems=400;  // ↳ Höchstens ein Stück je m² Wohnfläche.
+    public const int MaxItems=400;  // ↳ Höchstens ein Stück je m² Wohnfläche, aufgestellte und eingelagerte Stücke zusammen.
+    public static decimal Resale(FurniturePiece p)=>decimal.Floor(p.Price*50)/100;  // ↳ Rückkauf zum halben Katalogpreis, abgerundet auf ganze Cent, nie mehr als der Kauf (BP-021.37).
     public static readonly FurniturePiece[] Pieces;  // ↳ Alle Stücke in Katalogreihenfolge.
     static readonly Dictionary<string,FurniturePiece> byId=[];  // ↳ Schneller Zugriff über die Kennung.
     static readonly Dictionary<string,string> words=[];  // ↳ Suchtext je Stück, nach dem Laden nur noch gelesen und darum aus jedem Faden sicher.

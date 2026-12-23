@@ -330,6 +330,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             book.Assets.RemoveAt(i);  // ↳ Beim Tagesabschluss darf kein zweiter Abgang anfallen.
         }  // ↳ Frühere Einträge behalten beim Entfernen ihre Position.
     }  // ↳ Ende der Ausbuchung der Kühltechnik.
+    // Teilabgang einer Anlage am Standort, etwa verkaufte Möbel eines Hauses (BP-021.37). Jede passende Karte verliert denselben
+    // Anteil ihrer Anschaffungskosten. Der Unterschied der Restwerte geht als Abgang ins Ergebnis, damit Abschreibung und Abgang
+    // zusammen genau die Anschaffung ergeben. Ein voller Anteil entfernt die Karten.
+    void DisposeShare(int site,string kind,string name,decimal part,decimal whole){  // ↳ part und whole in derselben Einheit, etwa Katalogpreise.
+        if(part<=0||whole<=0)return;  // ↳ Nichts abzugeben.
+        var book=Books;  // ↳ Stichtag ist der letzte abgeschlossene Tag wie bei DisposeCooling.
+        for(int i=book.Assets.Count-1;i>=0;i--){  // ↳ Alle Karten dieser Anlage, auch aus verschiedenen Kauftagen.
+            var asset=book.Assets[i];  // ↳ Karte im Anlagenbuch.
+            if(asset.Site!=site||asset.Kind!=kind||asset.Name!=name)continue;  // ↳ Nur die genannte Anlage am Standort.
+            var kept=asset with{Cost=part>=whole?0:asset.Cost-Euro.Round(asset.Cost*part/whole)};  // ↳ Verbleibende Anschaffungskosten.
+            CostToday().Disposal+=asset.Worth(book.Closed)-kept.Worth(book.Closed);  // ↳ Restwert des abgegebenen Teils mindert das Ergebnis.
+            if(kept.Cost<=0)book.Assets.RemoveAt(i);else book.Assets[i]=kept;  // ↳ Leere Karten verschwinden.
+        }  // ↳ Ende der Karten.
+    }  // ↳ Ende von DisposeShare
     void ScrapCentre(int id){  // ↳ Definiert die Aktion ScrapCentre
         if(!Books.Centres.Remove(id,out var pool))return;  // ↳ Beendet den Aufruf, falls !Books.Centres.Remove(id,out var pool)
         WriteOff(pool);  // ↳ Ruft WriteOff mit pool auf

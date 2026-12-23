@@ -469,6 +469,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Kind=="kitchen"&&Stove(id)!.Batches.Count+Stove(id)!.Cooled>0)  // ↳ Auch Gläser auf der Abkühlfläche müssen vorher abgeholt sein.
             return No("Erst die Gläser fertigstellen und abholen.");  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“
         if(FittingBlock(id) is {} fitted)return No(fitted);  // ↳ Einbauten zuerst ausbauen, ihre Teile gehen zurück ins Hauslager (BP-021.32).
+        if(b.Kind==HouseKind&&HomeBlock(b) is {} home)return No(home);  // ↳ Der Rückkauf der Möbel muss in die Kasse passen (BP-021.37).
         if(b.Kind=="shed"&&Cold(id)!=null)return No("Erst die Kühlzellen leeren und abbauen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzellen leeren und abbauen.“, falls b.Kind=="shed"&&Cold(id)!=null
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");  // ↳ Ruft No auf, falls b.Kind=="shed"&&F.Free(false)<40*b…
         if(b.Kind==Pasture.Kind&&FoldBlock(id) is {} fold)return No(fold);  // ↳ Tiere und Mist bleiben nie ohne Offenstall zurück.
@@ -488,6 +489,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if((accepted!=null||By(id)?.Kind=="kitchen")&&KitchenLoss(id)!=accepted)  // ↳ Noch vor der ersten Änderung am Hof alle angezeigten Mengen erneut vergleichen.
             return No("Topfreste vor dem Abbau erneut prüfen und bestätigen.");  // ↳ Auch nach einer vollständigen Entnahme gilt eine frühere Warnung nicht mehr.
         var b=By(id)!;  // ↳ Initialisiert b mit By(id)!
+        decimal resale=b.Kind==HouseKind?HomeResale(b):0;  // ↳ Möbel des Eigenheims gehen zum halben Katalogpreis an den Möbelhandel (BP-021.37).
         foreach(var group in S.Zones)group.Beds.Remove(id);  // ↳ Verarbeitet jedes group aus S.Zones
         S.Zones.RemoveAll(group=>group.Beds.Count==0);  // ↳ Ruft S.Zones.RemoveAll auf
         S.Trees.RemoveAll(t=>t.Id==id);  // ↳ Ruft S.Trees.RemoveAll mit t=>t.Id==id auf
@@ -505,6 +507,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         RemoveNature(id);  // ↳ Ruft RemoveNature mit id auf
         ClearMarks(m=>m.Site==id);  // ↳ Entfernt erst nach zulässigem Abbau auch alle Teilkennzeichen des Objekts.
         F.Tiles.RemoveAll(t=>t.Id==id);S.Sites.Remove(b);Rebuild();  // ↳ Ruft F.Tiles.RemoveAll mit t=>t.Id==id auf
+        if(resale>0){Game.BookMoney(FurnitureSale,resale);return Yes($"{b.Spec.Name} entfernt   ·   Einrichtung für {Euro.Show(resale)} zurückverkauft.");}  // ↳ Die Anlagenkarten gehen beim Tagesabschluss ab.
         return Yes(b.Spec.Name+(b.Kind=="pot"?" zurück im Lager.":" entfernt."));  // ↳ Ruft Yes auf
     }  // ↳ Ende von Dismantle
 }  // ↳ Ende von Valley

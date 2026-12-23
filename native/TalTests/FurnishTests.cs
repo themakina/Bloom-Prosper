@@ -10,9 +10,13 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // gedreht und entfernt, Bilder nur an geschlossenen Wänden, Vorhang nur am Fenster, an der Decke je Zelle ein Stück.
 // Bedienseite: Eine zur Wand gedrehte Werkbank ist nicht erreichbar, nach dem Drehen schon, und sie zählt einmal. Von zwei
 // gleichen Werkbänken wird nur eine umbenannt und gedreht, die andere bleibt erreichbar. Kosten nur für neue oder umgefärbte
-// Stücke, Umstellen und Entfernen kostenlos. Speicherform, ungültige Einträge und ein Umbau, der einem Stück die Wand nimmt.
+// Stücke, Umstellen kostenlos. Speicherform, ungültige Einträge und ein Umbau, der einem Stück die Wand nimmt.
+// Möbellager (BP-021.37): Einlagern samt Ablagestücken und Wiederaufstellen kostenlos, Verkaufen zum halben Katalogpreis, beim
+// Verkauf eines Möbels kommen seine Ablagestücke ins Lager, Speicherform und Gegenproben des Lagers.
 // Auf dem Hof aus Seed 263: Suche „Spüle“ in der Küche, Variante, Voranschlag und Kasse, Wegnetz unter Möbeln, Teppich und
 // Stuhl, Laden mit derselben Variante, „Hingehen“ zur richtigen Werkbank, niemand wird zugestellt oder eingeschlossen.
+// Prüffall BP-021.37: ein Sofa einlagern, in der Küche aufstellen und verkaufen, einmal bezahlt und einmal gutgeschrieben,
+// Teilabgang der Anlage, volle Kasse, Abbau mit eingelagertem Stück und Rückkauf aller Möbel.
 public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
 {  // ↳ Beginn von FurnishTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Einrichten · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -48,8 +52,9 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
     {  // ↳ Beginn von Run
         string catalog=Catalog();  // ↳ Umfang, Suche, Filter und Sortierung.
         string rules=Rules();  // ↳ Regeln im Haus ohne Hof.
-        string farm=Farm();  // ↳ Einrichten auf dem Hof.
+        string farm=Farm(out string store);  // ↳ Einrichten auf dem Hof, Möbellager auf einer Kopie.
         Console.WriteLine($"OK EINRICHTEN · {catalog} · {rules} · {farm}");  // ↳ Meldet die geprüften Fälle.
+        Console.WriteLine($"OK MÖBELLAGER IM EIGENHEIM · {store}");  // ↳ Eigene Zeile für Einlagern, Wiederaufstellen und Rückkauf (BP-021.37), getrennt vom Möbellager der Terrasse.
     }  // ↳ Ende von Run
 
     static string Catalog()  // ↳ Umfang, Varianten, Suche, Filter und Sortierung (BP-021.36).
@@ -112,8 +117,8 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
         Check(why==""&&moved.Item(tid)!.At==new Cell(2,0)&&moved.Item(lid)!.At==new Cell(3,0)&&moved.Item(lid)!.Facing==0,"Lampe wandert mit dem Tisch");  // ↳ Gleiche Stelle auf der Platte.
         var turned=moved.Turned(tid,out why);  // ↳ Vierteldrehung gegen den Uhrzeigersinn.
         Check(why==""&&turned.Item(tid) is {Facing:1,Wide:1,Deep:2}&&turned.Item(lid)!.At==new Cell(2,0)&&turned.Item(lid)!.Facing==1&&turned.Problem=="","Lampe dreht sich mit");  // ↳ Das östliche Ende liegt jetzt im Norden.
-        var cleared=turned.WithoutItem(tid);  // ↳ Tisch entfernen.
-        Check(cleared.Furniture.Count==1&&cleared.Furniture[0].Piece=="wohnteppich.beige","Lampe geht mit dem Tisch");  // ↳ Nur der Teppich bleibt.
+        var cleared=turned.WithoutItem(tid);  // ↳ Tisch verkaufen.
+        Check(cleared.Furniture.Count==1&&cleared.Furniture[0].Piece=="wohnteppich.beige"&&cleared.Storage.Count==1&&cleared.Storage[0].Id==lid,"Tisch verkauft, Lampe im Möbellager");  // ↳ Nur der Teppich bleibt stehen.
 
         // Wand, Fenster und Decke.
         var picture=Put(house,"landschaftsbild.gold",new(0,0),0);int pid=picture.Furniture[0].Id;var north=new WallSide(new(0,0,true),true);  // ↳ Bild an der Nordwand.
@@ -156,10 +161,29 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
         Check(!built.Reachable(built.Item(11)!)&&built.Furniture.Where(i=>i.Id!=11).All(built.Reachable),"Nur die zur Wand gedrehte Werkbank ist unerreichbar");  // ↳ Alle anderen Bedienseiten sind frei.
         var change=built.Moved(8,new(1,1),2,out why);  // ↳ Stuhl unter die Hängelampe.
         change=change.Recoloured(5,"nuss",out why2);  // ↳ Esstisch in Nussbaum, die Lampe bleibt darauf.
-        change=change.WithoutItem(1).WithItem("kronleuchter.messing",new(3,2),0,out string why3);  // ↳ Spüle weg, Kronleuchter neu.
+        change=change.WithoutItem(1).WithItem("kronleuchter.messing",new(3,2),0,out string why3);  // ↳ Spüle verkauft, Kronleuchter neu.
         var cb=change.Bill(built);  // ↳ Gegen den eingerichteten Stand.
         Check(why==""&&why2==""&&why3==""&&change.Item(7)==built.Item(7)&&change.Item(12)?.Piece=="kronleuchter.messing"&&  // ↳ Lampe unverändert, neue Kennung hinter der höchsten.
-            cb.Pieces==2&&cb.PieceCost==88m&&cb.Moved==1&&cb.Dropped==1&&cb.Total==88m&&!cb.Shell,$"Umstellen, Umfärben, Entfernen, Neukauf · {cb}");  // ↳ 24 € Tisch und 64 € Kronleuchter.
+            cb.Pieces==2&&cb.PieceCost==88m&&cb.Moved==1&&cb.Sold==1&&cb.Refund==13.5m&&cb.Total==88m&&cb.Net==74.5m&&!cb.Shell,$"Umstellen, Umfärben, Verkauf, Neukauf · {cb}");  // ↳ 24 € Tisch und 64 € Kronleuchter, 13,50 € für die Spüle zurück.
+
+        // Möbellager (BP-021.37): Einlagern und Wiederaufstellen kosten nichts, Verkaufen bringt den halben Katalogpreis.
+        var stowed=built.Stowed(5,out why);var sb=stowed.Bill(built);  // ↳ Esstisch samt Lampe ins Lager.
+        Check(why==""&&stowed.Item(5)==null&&stowed.Item(7)==null&&stowed.Stock(5)==built.Item(5)&&stowed.Stock(7)==built.Item(7)&&stowed.Problem==""&&  // ↳ Lage bleibt als Vorgabe.
+            !stowed.Blocked.Contains(new(0,0))&&sb is {Stowed:2,Moved:0,Pieces:0,Sold:0,Total:0,Refund:0}&&sb.Changes,$"Tisch und Lampe eingelagert · {sb}");  // ↳ Kostenlos, die Zellen sind frei.
+        Check(ReferenceEquals(stowed.Stowed(5,out why),stowed)&&why=="Das Stück liegt schon im Möbellager."&&  // ↳ Nicht zweimal.
+            ReferenceEquals(stowed.Turned(5,out why2),stowed)&&why2=="Das Stück liegt im Möbellager. Stelle es zuerst auf."&&  // ↳ Im Lager dreht sich nichts.
+            ReferenceEquals(stowed.Recoloured(5,"nuss",out why3),stowed)&&why3=="Dieses Stück steht nicht mehr im Entwurf.","Lager ohne Drehen und Umfärben");  // ↳ Erst aufstellen.
+        var unpacked=stowed.Moved(5,new(2,2),0,out why);var ub=unpacked.Bill(built);  // ↳ Tisch aus dem Lager an die Südwand, die Lampe bleibt im Lager.
+        Check(why==""&&unpacked.Item(5) is {X:2,Z:2,Facing:0}&&unpacked.Stock(5)==null&&unpacked.Stock(7)!=null&&ub is {Moved:1,Stowed:1,Total:0},$"Tisch aus dem Lager aufgestellt · {ub}");  // ↳ Kostenlos.
+        var lamp=unpacked.Moved(7,new(3,2),0,out why);  // ↳ Lampe aus dem Lager auf den Tisch.
+        Check(why==""&&lamp.Item(7) is {X:3,Z:2}&&lamp.Storage.Count==0&&lamp.Bill(built) is {Moved:2,Stowed:0,Total:0},"Lampe aus dem Lager auf den Tisch");  // ↳ Wieder beide im Raum.
+        var sold=stowed.WithoutItem(7);var lb=sold.Bill(built);  // ↳ Lampe aus dem Lager verkaufen.
+        Check(sold.Owned(7)==null&&sold.Stock(5)!=null&&lb is {Sold:1,Stowed:1,Total:0}&&lb.Refund==4m&&lb.Net==-4m,$"Lampe aus dem Lager verkauft · {lb}");  // ↳ Halber Katalogpreis.
+        var sale=built.WithoutItem(5);var tb2=sale.Bill(built);  // ↳ Esstisch mit Lampe verkaufen.
+        Check(sale.Owned(5)==null&&sale.Stock(7)==built.Item(7)&&tb2 is {Sold:1,Stowed:1}&&tb2.Refund==12m,$"Tisch verkauft, Lampe ins Lager · {tb2}");  // ↳ Nur der Tisch geht zurück.
+        var next=built.Stowed(11,out why).WithItem("hocker.eiche",new(0,2),0,out why2);  // ↳ Neues Stück, während das Stück mit der höchsten Kennung im Lager liegt.
+        Check(why==""&&why2==""&&next.Item(12)?.Piece=="hocker.eiche"&&next.Stock(11)!=null&&next.Problem=="","Neue Kennung hinter dem Lager");  // ↳ Keine Kennung doppelt.
+        Check(FurnitureCatalog.Pieces.All(p=>FurnitureCatalog.Resale(p)*2<=p.Price&&FurnitureCatalog.Resale(p)>0&&FurnitureCatalog.Resale(p)==decimal.Round(FurnitureCatalog.Resale(p),2)),"Rückkauf höchstens halber Preis");  // ↳ Kein Stück bringt mehr als die Hälfte.
         Check(built.Recoloured(5,"gold",out why) is var same&&ReferenceEquals(same,built)&&why=="Diese Variante gibt es nicht."&&  // ↳ Nur Varianten der eigenen Farbreihe.
             ReferenceEquals(built.Moved(99,o,0,out why2),built)&&why2=="Dieses Stück steht nicht mehr im Entwurf.","Unbekannte Variante und Kennung");  // ↳ Nichts ändert sich.
 
@@ -167,23 +191,31 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
         var saved=built.Renamed(11,"Hobelplatz",out _);  // ↳ Mit einem eigenen Namen.
         string json=JsonSerializer.Serialize(saved,Data.Json);var loaded=JsonSerializer.Deserialize<HousePlan>(json,Data.Json)!;  // ↳ Schreibweise des Spielstands.
         Check(loaded.Same(saved)&&loaded.Problem==""&&loaded.Item(1)!.Piece=="spuele.salbei"&&loaded.Item(11)!.Name=="Hobelplatz"&&  // ↳ Gleiches Haus nach dem Lesen.
-            json.Contains("\"items\":[{\"id\":1,\"piece\":\"spuele.salbei\",\"x\":6,\"z\":0,\"facing\":0},",StringComparison.Ordinal)&&json.Split("\"name\"").Length==2,"Speicherform · "+json);  // ↳ Kurz, Namen nur wo vergeben.
-        HousePlan With(HouseItem[] items)=>new(house.Walls,house.Doors,house.Windows,items:items);  // ↳ Gleiches Haus mit fremder Einrichtung.
+            json.Contains("\"items\":[{\"id\":1,\"piece\":\"spuele.salbei\",\"x\":6,\"z\":0,\"facing\":0},",StringComparison.Ordinal)&&json.Split("\"name\"").Length==2&&!json.Contains("stored",StringComparison.Ordinal),"Speicherform · "+json);  // ↳ Kurz, Namen nur wo vergeben, kein leeres Lager.
+        string kept=JsonSerializer.Serialize(stowed,Data.Json);var store=JsonSerializer.Deserialize<HousePlan>(kept,Data.Json)!;  // ↳ Haus mit Tisch und Lampe im Lager.
+        Check(store.Same(stowed)&&store.Problem==""&&store.Stock(5)==stowed.Stock(5)&&kept.Contains("\"stored\":[{\"id\":5,\"piece\":\"esstisch.eiche\"",StringComparison.Ordinal),"Speicherform des Lagers · "+kept);  // ↳ Lager mit letzter Lage.
+        HousePlan With(HouseItem[] items,HouseItem[]? stock=null)=>new(house.Walls,house.Doors,house.Windows,items:items,stored:stock);  // ↳ Gleiches Haus mit fremder Einrichtung und fremdem Lager.
         var spoiled=new (string Name,HousePlan Plan)[]{  // ↳ Je ein Fehler in sonst gültigen Angaben.
             ("unbekannte Variante",With([new(1,"spuele.gold",6,0,0)])),("unbekanntes Stück",With([new(1,"thron.gold",6,0,0)])),("ohne Stück",With([new(1,null!,6,0,0)])),  // ↳ Nur Katalogstücke.
             ("doppelte Kennung",With([new(1,"spuele.weiss",6,0,0),new(1,"hocker.eiche",2,1,0)])),("fallende Kennung",With([new(2,"spuele.weiss",6,0,0),new(1,"hocker.eiche",2,1,0)])),  // ↳ Streng steigende Kennungen.
             ("Kennung null",With([new(0,"spuele.weiss",6,0,0)])),("Richtung vier",With([new(1,"spuele.weiss",6,0,4)])),("leerer Eintrag",With([null!])),  // ↳ Kennung, Richtung und Eintrag.
-            ("Name mit Strich",With([new(1,"spuele.weiss",6,0,0,"Spü|le")])),("Name mit Rand",With([new(1,"spuele.weiss",6,0,0," Spüle")])),("außerhalb des Hofs",With([new(1,"spuele.weiss",99,0,0)]))};  // ↳ Name und Lage.
+            ("Name mit Strich",With([new(1,"spuele.weiss",6,0,0,"Spü|le")])),("Name mit Rand",With([new(1,"spuele.weiss",6,0,0," Spüle")])),("außerhalb des Hofs",With([new(1,"spuele.weiss",99,0,0)])),  // ↳ Name und Lage.
+            ("Kennung im Haus und im Lager",With([new(1,"spuele.weiss",6,0,0)],[new(1,"hocker.eiche",2,1,0)])),("fallende Kennung im Lager",With([],[new(3,"hocker.eiche",2,1,0),new(2,"hocker.eiche",2,1,0)])),  // ↳ Kennungen des Lagers.
+            ("unbekanntes Stück im Lager",With([],[new(1,"thron.gold",2,1,0)])),("Lager außerhalb des Hofs",With([],[new(1,"hocker.eiche",99,1,0)])),  // ↳ Stücke im Lager wie im Haus.
+            ("zu volles Lager",With([],Enumerable.Range(1,FurnitureCatalog.MaxItems+1).Select(i=>new HouseItem(i,"hocker.eiche",2,1,0)).ToArray()))};  // ↳ Höchstzahl samt Lager.
         foreach(var (name,plan) in spoiled)Check(plan.Problem=="Ungültiger Grundriss.",$"Gegenprobe {name} · {plan.Problem}");  // ↳ Jeder Fehler wird erkannt.
-        Check(With([new(1,"spuele.weiss",5,1,0)]).Problem=="Spüle: Der Wasseranschluss braucht eine Wand im Rücken. Stelle das Stück im Einrichten um.","Stück ohne Anschluss im Spielstand");  // ↳ Lesbar, aber nicht baubar.
+        Check(With([new(1,"spuele.weiss",5,1,0)]).Problem=="Spüle: Der Wasseranschluss braucht eine Wand im Rücken. Stelle das Stück im Einrichten um oder lagere es ein.","Stück ohne Anschluss im Spielstand");  // ↳ Lesbar, aber nicht baubar.
+        Check(With([],[new(1,"spuele.weiss",5,1,0)]).Problem=="","Eingelagerte Spüle braucht keine Wand");  // ↳ Im Lager gelten die Regeln der Aufstellung nicht.
         var wet=Put(house,"spuele.weiss",new(4,2),1);  // ↳ Spüle an der Trennwand, Rücken nach Westen.
-        Check(wet.WithoutLine((4,0),(4,3)).Problem=="Spüle: Der Wasseranschluss braucht eine Wand im Rücken. Stelle das Stück im Einrichten um.","Trennwand unter der Spüle abreißen");  // ↳ Der Umbau nennt das Stück.
-        return $"Spüle und Holzherd an ihren Wänden, Türplätze, Wände und Überschneidungen, Stuhl ohne Wegsperre, Lampe mit dem Tisch verschoben, gedreht und entfernt, Bilder, Vorhang und Decke · " +  // ↳ Regeln.
+        Check(wet.WithoutLine((4,0),(4,3)).Problem=="Spüle: Der Wasseranschluss braucht eine Wand im Rücken. Stelle das Stück im Einrichten um oder lagere es ein.","Trennwand unter der Spüle abreißen");  // ↳ Der Umbau nennt das Stück.
+        Check(wet.Stowed(wet.Furniture[0].Id,out _).WithoutLine((4,0),(4,3)).Problem=="","Mit eingelagerter Spüle geht der Abriss");  // ↳ Das Lager ist der Weg aus der Sperre.
+        return $"Spüle und Holzherd an ihren Wänden, Türplätze, Wände und Überschneidungen, Stuhl ohne Wegsperre, Lampe mit dem Tisch verschoben, gedreht und beim Verkauf ins Lager, Bilder, Vorhang und Decke · " +  // ↳ Regeln.
             $"zur Wand gedrehte Werkbank unerreichbar und nach dem Drehen erreichbar, von zwei gleichen nur eine umbenannt und gedreht · Einrichtung {Euro.Show(bb.Total)}, Umfärben und Neukauf {Euro.Show(cb.Total)}, " +  // ↳ Bedienseite und Kosten.
-            $"Umstellen und Entfernen 0 € · {spoiled.Length} ungültige Einträge abgelehnt, Abriss unter der Spüle gemeldet";  // ↳ Speicherform.
+            $"Umstellen 0 € · Möbellager: Tisch mit Lampe eingelagert und einzeln wieder aufgestellt 0 €, Lampe aus dem Lager für {Euro.Show(lb.Refund)} verkauft, Rückkauf aller {FurnitureCatalog.Pieces.Length} Stücke höchstens zum halben Preis · " +  // ↳ BP-021.37.
+            $"{spoiled.Length} ungültige Einträge abgelehnt, Abriss unter der Spüle gemeldet und mit eingelagerter Spüle möglich";  // ↳ Speicherform.
     }  // ↳ Ende von Rules
 
-    static string Farm()  // ↳ Einrichten auf dem Hof aus Seed 263.
+    static string Farm(out string store)  // ↳ Einrichten auf dem Hof aus Seed 263.
     {  // ↳ Beginn von Farm
         var v=Valley.Create(263);v.F.Money=5000;  // ↳ Starthof mit Geld für Haus und Möbel.
         var lot=HouseTests.Lot(v);Check(lot!=null,"Kein Bauplatz für zwei Räume");var a=lot!.Value;var house=HouseTests.TwoRooms(a);  // ↳ Dieselbe Lage wie in der Hausbauprobe.
@@ -207,6 +239,7 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
             $"Anlagenbuch · Haus {cards.Where(x=>x.Kind=="bau").Sum(x=>x.Cost)} statt {shell}, Einrichtung {cards.Where(x=>x.Kind=="ausstattung").Sum(x=>x.Cost)}");  // ↳ Die Spüle zählt als Hofausstattung des Hauses.
         v=Reload(v);  // ↳ Speichert und lädt den Hof.
         Check(v.OwnHouse!.House!.Item(1) is {Piece:"spuele.salbei"} again&&again.At==a.Offset(6,0)&&!v.Map.Free(a.Offset(6,0)),"Spüle nach dem Laden");  // ↳ Dieselbe Variante an derselben Stelle.
+        store=Storage(FarmFixtures.Reload(v),a,sink);  // ↳ Prüffall BP-021.37 auf einer Kopie, der Hof hier bleibt unberührt.
 
         // Übrige Einrichtung: Möbel sperren das Wegnetz, Teppich, Stuhl und Leuchte nicht.
         money=v.F.Money;var full=Furnish(v.OwnHouse.House,a,1);var rest=v.QuoteHome(full);  // ↳ Zehn weitere Stücke.
@@ -247,12 +280,46 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
             Check(message.Contains("(Bauobjekt)",StringComparison.Ordinal),$"Gegenprobe {name} · {message}");rejected++;  // ↳ Mit der Regel für Bauobjekte.
         }  // ↳ Ende der Gegenproben.
 
-        // Abbau: Die Einrichtung geht mit dem Haus, ohne Erlös.
+        // Abbau: Die Einrichtung geht zum halben Katalogpreis an den Möbelhandel zurück (BP-021.37), das Haus selbst bringt nichts.
         money=v.F.Money;var gone=v.Dismantle(v.OwnHouse.Id);  // ↳ Abbau über das Hausfenster.
-        Check(gone.Ok&&v.OwnHouse==null&&v.F.Money==money&&v.Map.Free(a.Offset(0,0)),"Abbau · "+gone.Message);  // ↳ Kein Erlös, Zellen wieder frei.
+        Check(gone.Ok&&v.OwnHouse==null&&v.F.Money==money+SetPrice/2&&gone.Message==$"Eigenheim entfernt   ·   Einrichtung für {Euro.Show(SetPrice/2)} zurückverkauft."&&v.Map.Free(a.Offset(0,0)),"Abbau · "+gone.Message);  // ↳ Rückkauf aller elf Stücke, Zellen wieder frei.
         Check(v.Finish().Ok&&!v.Books.Assets.Any(x=>x.Site==id),"Haus und Einrichtung nach dem Abbau aus dem Anlagenbuch");  // ↳ Beide Karten gehen am Abend als Abgang.
         return $"Suche „Spüle“ in der Küche, Variante Salbei für {Euro.Show(sink.Price)}, veralteter Voranschlag ohne Buchung, Möbel als eigene Anlage am Haus, nach dem Laden dieselbe Variante, " +  // ↳ BP-021.36.
             $"zehn weitere Stücke für {Euro.Show(SetPrice-sink.Price)}, Möbel sperren Zellen, Teppich, Stuhl und Leuchte nicht, Hingehen zur Werkbank mit der Bedienseite an der Wand abgelehnt, " +  // ↳ Einrichtung und Wegnetz.
-            $"nach dem Drehen ohne Kosten zur richtigen Werkbank, niemand zugestellt oder eingeschlossen, {rejected} ungültige Spielstände abgelehnt, Abbau ohne Erlös mit Abgang beider Anlagen";  // ↳ BP-021.28.
+            $"nach dem Drehen ohne Kosten zur richtigen Werkbank, niemand zugestellt oder eingeschlossen, {rejected} ungültige Spielstände abgelehnt, Abbau mit Rückkauf aller Möbel für {Euro.Show(SetPrice/2)} und Abgang beider Anlagen";  // ↳ BP-021.28.
     }  // ↳ Ende von Farm
+
+    static decimal Disposal(Valley v)=>v.Books.Days.Find(d=>d.Day==v.F.Day)?.Disposal??0;  // ↳ Abgang des laufenden Tags in der Betriebsrechnung.
+    static string Storage(Valley v,Cell a,FurniturePiece sink)  // ↳ Prüffall BP-021.37 auf einer Hofkopie mit der Spüle in der Küche.
+    {  // ↳ Beginn von Storage
+        var sofa=FurnitureCatalog.Find("zweisitzer")!;decimal back=FurnitureCatalog.Resale(sofa);int id=v.OwnHouse!.Id;  // ↳ Zweisitzer und sein Rückkauf.
+        decimal start=v.F.Money,income=v.F.Log.Income.GetValueOrDefault(Valley.FurnitureSale);  // ↳ Kasse und Rückkäufe vor dem Fall.
+        var buy=v.OwnHouse.House!.WithItem(FurnitureCatalog.Code(sofa,sofa.Shades[0]),a.Offset(2,2),2,out string why);var q=v.QuoteHome(buy);  // ↳ Sofa an der Südwand des Wohnraums, Blick nach Norden.
+        Check(why==""&&q.Ok&&q.Cost==sofa.Price&&q.Refund==0&&v.BuildHome(buy,q).Ok&&v.F.Money==start-sofa.Price,$"Sofa gekauft · {why} · {q.Reason}");  // ↳ Einmal bezahlt.
+        int sid=v.OwnHouse!.House!.Furniture.Single(i=>i.Kind.Id=="zweisitzer").Id;decimal paid=v.F.Money;  // ↳ Kennung und Kasse nach dem Kauf.
+        var stow=v.OwnHouse.House.Stowed(sid,out why);var qs=v.QuoteHome(stow);  // ↳ Einlagern.
+        Check(why==""&&qs.Ok&&qs.Cost==0&&qs.Refund==0&&qs.Bill.Stowed==1&&v.BuildHome(stow,qs) is {Ok:true} stowed&&stowed.Message=="Eingerichtet   ·   1 Stück im Haus"&&  // ↳ Nur die Spüle steht noch.
+            v.F.Money==paid&&v.Map.Free(a.Offset(2,2)),$"Sofa eingelagert · {why} · {qs.Reason}");  // ↳ Kostenlos, die Zellen sind frei.
+        v=Reload(v);  // ↳ Das Lager steht im Spielstand.
+        Check(v.OwnHouse!.House!.Stock(sid)?.Kind.Id=="zweisitzer"&&v.OwnHouse.House.Item(sid)==null,"Lager nach dem Laden");  // ↳ Dasselbe Stück im Lager.
+        var place=v.OwnHouse.House.Moved(sid,a.Offset(4,2),2,out why);var qp=v.QuoteHome(place);  // ↳ In der Küche an der Südwand aufstellen.
+        Check(why==""&&qp.Ok&&qp.Cost==0&&qp.Bill.Moved==1&&v.BuildHome(place,qp).Ok&&v.F.Money==paid&&!v.Map.Free(a.Offset(4,2))&&  // ↳ Kostenlos.
+            v.OwnHouse!.House!.Reachable(v.OwnHouse.House.Item(sid)!),$"Sofa in der Küche · {why} · {qp.Reason}");  // ↳ Von der Küche aus erreichbar.
+        decimal before=v.Books.Assets.Where(x=>x.Site==id&&x.Kind=="ausstattung").Sum(x=>x.Cost),disposed=Disposal(v);  // ↳ Einrichtung und Abgang vor dem Verkauf.
+        var sell=v.OwnHouse.House.WithoutItem(sid);var qv=v.QuoteHome(sell);  // ↳ Verkaufen.
+        Check(qv.Ok&&qv.Cost==0&&qv.Refund==back&&qv.Bill.Sold==1&&v.BuildHome(sell,qv) is {Ok:true} sold&&sold.Message==$"Eingerichtet   ·   1 Stück im Haus   ·   +{Euro.Show(back)} Rückkauf"&&  // ↳ Einmal gutgeschrieben.
+            v.F.Money==paid+back&&v.F.Log.Income.GetValueOrDefault(Valley.FurnitureSale)==income+back&&v.OwnHouse!.House!.Owned(sid)==null&&v.Map.Free(a.Offset(4,2)),$"Sofa verkauft · {qv.Reason}");  // ↳ Als Möbelverkauf gebucht.
+        decimal left=v.Books.Assets.Where(x=>x.Site==id&&x.Kind=="ausstattung").Sum(x=>x.Cost);  // ↳ Einrichtung nach dem Verkauf.
+        Check(left==before-sofa.Price&&Disposal(v)-disposed==sofa.Price,$"Teilabgang der Einrichtung · {before} → {left} €, Abgang {Disposal(v)-disposed} €");  // ↳ Am Kauftag ohne Abschreibung genau der Sofapreis.
+        Check(v.QuoteHome(sell).Reason=="Der Entwurf entspricht dem gebauten Haus."&&!v.BuildHome(sell,qv).Ok&&v.F.Money==paid+back,"Kein zweiter Rückkauf");  // ↳ Derselbe Verkauf bucht nicht zweimal.
+        Check(start-v.F.Money==sofa.Price-back&&back<sofa.Price,"Sofa kostet unterm Strich");  // ↳ Kein Weg bringt mehr zurück, als der Kauf gekostet hat.
+        var rich=FarmFixtures.Reload(v);rich.F.Money=1_000_000_000m;var cash=rich.QuoteHome(rich.OwnHouse!.House!.WithoutItem(1));  // ↳ Kopie mit voller Kasse.
+        Check(cash.Reason=="Die Kasse ist voll."&&rich.CanRemoveSite(id).Message=="Die Kasse ist voll.","Volle Kasse · "+cash.Reason);  // ↳ Kein Rückkauf über die Höchstgrenze.
+        var keep=v.OwnHouse!.House!.Stowed(1,out why);Check(why==""&&v.BuildHome(keep,v.QuoteHome(keep)).Ok,"Spüle eingelagert");  // ↳ Nur noch das Lager ist eingerichtet.
+        decimal rest=v.F.Money,spare=FurnitureCatalog.Resale(sink);var razed=v.Dismantle(id);  // ↳ Abbau mit eingelagerter Spüle.
+        Check(razed.Ok&&razed.Message==$"Eigenheim entfernt   ·   Einrichtung für {Euro.Show(spare)} zurückverkauft."&&v.F.Money==rest+spare,"Abbau mit Lager · "+razed.Message);  // ↳ Auch Eingelagertes geht zurück.
+        Check(v.Finish().Ok&&!v.Books.Assets.Any(x=>x.Site==id),"Anlagen nach dem Abbau mit Lager");  // ↳ Haus und Rest der Einrichtung gehen ab.
+        return $"Zweisitzer für {Euro.Show(sofa.Price)} gekauft, kostenlos eingelagert, nach dem Laden in der Küche aufgestellt und für {Euro.Show(back)} verkauft, Teilabgang {Euro.Show(sofa.Price)} am Kauftag, " +  // ↳ Prüffall.
+            $"kein zweiter Rückkauf, volle Kasse gesperrt, Abbau mit eingelagerter Spüle für {Euro.Show(spare)}";  // ↳ Grenzen.
+    }  // ↳ Ende von Storage
 }  // ↳ Ende von FurnishTests
