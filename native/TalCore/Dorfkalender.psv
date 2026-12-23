@@ -1,0 +1,121 @@
+# BP-088.08 · Anlass und Festprogramm im Dorfkalender. Felder durch | getrennt, Kommentare mit #.
+# Art|Jahreszeiten|ab Jahr|Satz
+# Art: markttag oder haendler für den Anlass, den die Hofpost am Vortag und am ersten Tag des Termins nennt,
+#   fruehlingsfest, sommerfest, erntedankfest oder lichtermarkt für das Programm des Jahreszeitenfests in der
+#   Ankündigung der Dorfschau.
+# Jahreszeiten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, mit Leerzeichen getrennt, * für alle Jahreszeiten der Art.
+#   Der Markttag findet von Frühling bis Herbst statt, der Wanderhändler das ganze Jahr, jedes Fest in seiner Jahreszeit.
+# ab Jahr: 1 bis 5. Ab diesem Jahr kann der Satz kommen. Beim Markttag und beim Wanderhändler bleiben frühere Sätze im
+#   Spiel, die des laufenden Jahres zählen doppelt, ab dem sechsten Jahr die des fünften. Ein Fest kommt einmal im Jahr
+#   und nimmt bis zum fünften Jahr nur die beiden Programmpunkte seines Jahres, am Vorabend den einen, am Schautag den
+#   anderen. Ab dem sechsten Jahr mischt es alle Programmpunkte jedes Jahr neu.
+# Satz: ein ganzer Satz von 24 bis 66 Zeichen ohne Namen der Dorfleute, ohne Zahlen und ohne Uhrzeiten. Die Hofpost
+#   nennt Art, Ort, Zeit, Waren und Gäste selbst, der Satz erzählt nur, was dort los ist. Der Markttag hat
+#   Marktstände mit Markisen, der Wanderhändler seinen Planwagen vor dem Gasthof, die Feste ihr Mittelstück wie im
+#   Bild: Maibaum, Lampionmast, Erntekrone mit Kürbissen, Tanne mit Lichtern. Ein Satz zum Fest muss für jede Form
+#   stimmen, für das große Fest mit Festtafel wie für das stille im kleinen Kreis, und nennt deshalb weder Tafel noch
+#   Wimpel noch Lichterketten. Bauten der Dorfprojekte, Nachbardörfer und Waren nennen die Sätze nicht, die gefragten
+#   Waren stehen in der Hofpost davor. Ab dem zweiten Jahr erzählen sie wie die Anlässe der Anfragen von Ausflüglern,
+#   im dritten von Gästen von auswärts, im vierten von Schulklassen und Lehrlingen, im fünften von früher.
+# Tal.Tests --dorfkalender prüft, dass jede Zeile erreichbar ist, jede Art in jeder ihrer Jahreszeiten und jedem Jahr
+# eigene Sätze hat und sich ein Anlass in einer Jahreszeit nicht wiederholt.
+
+# Markttag auf dem Dorfplatz
+markttag|*|1|Nachbarhöfe bauen ihre Marktstände auf.
+markttag|*|1|Schon früh rollen die ersten Wagen auf den Platz.
+markttag|*|1|Wer früh kommt, findet am Markt die beste Auswahl.
+markttag|0|1|Nach dem Winter freut sich das Dorf auf frische Ware.
+markttag|1|1|Im Sommer ist der Markt schon am frühen Morgen voll.
+markttag|2|1|Zur Erntezeit kommen die Käufer mit großen Körben.
+markttag|*|2|Auch Ausflügler aus der Stadt schlendern über den Markt.
+markttag|0|2|Die ersten Radfahrer des Jahres machen am Markt Rast.
+markttag|1|2|Ausflügler kaufen am Markt Proviant für die Wanderung.
+markttag|2|2|Am Markt bleiben Ausflügler gern auf einen Plausch.
+markttag|*|3|Der Markttag ist inzwischen auch von auswärts gut besucht.
+markttag|0|3|Gäste von auswärts fragen an den Ständen nach Ware aus dem Tal.
+markttag|1|3|Am Markt hört man heute viele fremde Mundarten.
+markttag|2|3|Gäste von auswärts decken sich für den Winter ein.
+markttag|*|4|Schulklassen lernen am Markt, woher die Ware kommt.
+markttag|0|4|An den Ständen erklären die Höfe, was gerade wächst.
+markttag|1|4|Viele Kunden holen am Markt ihre Gemüsekiste ab.
+markttag|2|4|Die Höfe erklären am Markt, wie man Ware einlagert.
+markttag|*|5|Ältere erzählen, wie der Markt früher aussah.
+markttag|0|5|An einem Stand wird Saatgut alter Sorten getauscht.
+markttag|1|5|Am Markt gibt es Rezepte aus alter Zeit zum Mitnehmen.
+markttag|2|5|Im Herbst wird am Markt gefeilscht wie früher.
+
+# Wanderhändler am Gasthof
+haendler|*|1|Ein Händler aus der Stadt kauft am Planwagen für die Stadt ein.
+haendler|*|1|Der Händler sucht Ware für die Läden in der Stadt.
+haendler|0|1|Nach dem Winter ist der Planwagen leer und will gefüllt werden.
+haendler|1|1|Im Sommer deckt der Händler die Kisten mit feuchten Tüchern ab.
+haendler|2|1|Vor dem Winter füllt der Händler seine Vorräte für die Stadt.
+haendler|3|1|Trotz der Kälte steht der Planwagen vor dem Gasthof.
+haendler|*|2|Der Händler kennt das Tal schon und kommt gern wieder.
+haendler|0|2|Der Händler erzählt, in der Stadt warte man auf Frühlingsware.
+haendler|1|2|Mittags sitzt der Händler mit am Tisch vor dem Gasthof.
+haendler|2|2|Der Händler hat leere Kisten für die Herbstware dabei.
+haendler|3|2|Der Händler wärmt sich in der Gaststube, bevor er handelt.
+haendler|*|3|In der Stadt fragt man nach Ware aus dem Tal, sagt der Händler.
+haendler|0|3|Der Händler bringt Grüße von Kunden aus der Stadt mit.
+haendler|1|3|Der Händler sagt, die Stadt lobe die Ware aus dem Tal.
+haendler|2|3|Der Händler packt die Kisten sorgfältig in Stroh.
+haendler|3|3|Der Händler erzählt vom Winter in der Stadt.
+haendler|*|4|Der Händler bringt einen Lehrling mit, der das Handeln lernt.
+haendler|0|4|Der Lehrling des Händlers schreibt jede Kiste genau auf.
+haendler|1|4|Der Händler zeigt dem Lehrling, woran man frische Ware erkennt.
+haendler|2|4|Der Lehrling lernt, wie man Herbstware sicher verpackt.
+haendler|3|4|Am Planwagen hält der Lehrling die Laterne.
+haendler|*|5|Der Händler erzählt, dass schon sein Vater ins Tal kam.
+haendler|0|5|Am Planwagen hängt ein altes Bild vom ersten Besuch im Tal.
+haendler|1|5|Der Händler erinnert sich an Sommer, in denen er zu Fuß kam.
+haendler|2|5|Der Händler erzählt, wie früher im Herbst gehandelt wurde.
+haendler|3|5|Der Händler erzählt von Wintern, in denen der Weg zuschneite.
+
+# Frühlingsfest zur Frühjahrsschau: Maibaum mit Bändern und Kränzen
+fruehlingsfest|*|1|Die Kinder tanzen um den Maibaum.
+fruehlingsfest|*|1|Am Maibaum flattern die Bänder im Wind.
+fruehlingsfest|*|2|Ausflügler aus der Stadt schauen dem Tanz am Maibaum zu.
+fruehlingsfest|*|2|Zum Fest gibt es Kaffee und Kuchen auf dem Platz.
+fruehlingsfest|*|3|Gäste von auswärts tanzen mit um den Maibaum.
+fruehlingsfest|*|3|Junge Paare tanzen den ersten Tanz am Maibaum.
+fruehlingsfest|*|4|Schulkinder haben die Kränze für den Maibaum gebunden.
+fruehlingsfest|*|4|Die Kinder führen einen Tanz vor, den sie lange geübt haben.
+fruehlingsfest|*|5|Die Älteren zeigen die alten Tänze um den Maibaum.
+fruehlingsfest|*|5|Am Maibaum hängt ein Kranz wie auf alten Bildern.
+
+# Sommerfest zur Sommerschau: Lampionmast, beim großen und gewohnten Fest mit Wimpeln
+sommerfest|*|1|Am Nachmittag spielt Musik auf dem Platz.
+sommerfest|*|1|Unter den Lampions wird bis in den Abend gefeiert.
+sommerfest|*|2|Ausflügler aus der Stadt feiern unter den Lampions mit.
+sommerfest|*|2|Kinder laufen mit kleinen Lampions über den Platz.
+sommerfest|*|3|Gäste von auswärts tanzen bis in den Abend.
+sommerfest|*|3|Gäste von auswärts erzählen von Sommerfesten in ihrer Gegend.
+sommerfest|*|4|Die Schulkinder singen ein Lied über den Sommer im Tal.
+sommerfest|*|4|Kinder basteln am Nachmittag ihre eigenen Lampions.
+sommerfest|*|5|Die Älteren erzählen von Sommerfesten früherer Jahre.
+sommerfest|*|5|Zum Abend wird ein altes Lied über das Tal gesungen.
+
+# Erntedankfest zur Erntedankschau: Erntekrone und Kürbisse
+erntedankfest|*|1|Die Erntekrone wird feierlich auf den Platz getragen.
+erntedankfest|*|1|Jedes Haus bringt etwas von der Ernte mit.
+erntedankfest|*|2|Ausflügler bewundern die Kürbisse unter der Erntekrone.
+erntedankfest|*|2|Die Kinder tragen kleine Kürbisse zur Erntekrone.
+erntedankfest|*|3|Gäste von auswärts loben die schöne Erntekrone.
+erntedankfest|*|3|Das Dorf dankt mit einem Lied für die Ernte.
+erntedankfest|*|4|Schulkinder haben Ähren für die Erntekrone gesammelt.
+erntedankfest|*|4|Die Kinder zeigen, was sie über die Ernte gelernt haben.
+erntedankfest|*|5|Die Erntekrone wird nach altem Muster gebunden.
+erntedankfest|*|5|Die Älteren erzählen von Ernten früherer Jahre.
+
+# Lichtermarkt zur Winterschau: Tanne mit Lichtern, beim großen und gewohnten Markt mit Lichterketten und Tannengrün
+lichtermarkt|*|1|Unter der Tanne singen die Kinder.
+lichtermarkt|*|1|Es duftet nach Gewürzen und frischem Gebäck.
+lichtermarkt|*|2|Ausflügler kommen aus der Stadt zu den Lichtern im Tal.
+lichtermarkt|*|2|Kinder wärmen sich die Hände an heißen Bechern.
+lichtermarkt|*|3|Gäste von auswärts staunen über die Tanne mit Lichtern.
+lichtermarkt|*|3|Am Abend spielt leise Musik unter der Tanne.
+lichtermarkt|*|4|Eine Schulklasse liest unter der Tanne eine Wintergeschichte vor.
+lichtermarkt|*|4|Die Kinder führen ein kleines Winterspiel auf.
+lichtermarkt|*|5|Die Älteren erzählen von Lichtern früherer Winter.
+lichtermarkt|*|5|Unter der Tanne wird ein altes Winterlied gesungen.

@@ -13,6 +13,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Read by the client probe: listed days, sentences and compared evenings of the page.
     internal (int Days,int Sentences,int Checks) ForecastView=>(enterpriseShown,forecastSentences,forecastChecks);  // ↳ ForecastView liefert (enterpriseShown,forecastSentences…
     internal string FixedShown {get;private set;}="";  // ↳ Zeile unter „Feste Zahlungen“ im zuletzt gezeichneten Bild, für die Steuerprobe.
+    internal string CashShown {get;private set;}="";  // ↳ Zeile unter „Kasse ohne Verkauf“ im zuletzt gezeichneten Bild, für die Sanierungsprobe.
     // The ledger pauses the clock, so the forecast only changes with the farm itself.
     MoneyForecast ShownForecast(){  // ↳ Definiert ShownForecast mit Rückgabetyp MoneyForecast
         var key=(V.Revision,F.Day,F.Money,(int)F.Minutes);  // ↳ Initialisiert key mit (V.Revision,F.Day,F.Money,(int)F.Minutes)
@@ -129,8 +130,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Mehr als zwei Posten passen nur ohne Beträge in die Zeile. Die Sätze darunter nennen sie alle.
         string fixedNote=parts.Count==0?"Nichts geplant":parts.Count<=2?string.Join(" · ",parts):string.Join(" · ",parts.Select(p=>p[..p.IndexOf(' ')]));  // ↳ Initialisiert fixedNote mit je nach parts.Count==0 entweder "Nichts geplant" oder parts.Count<…
         Tile(546,"FESTE ZAHLUNGEN",Euro.Show(f.Fixed),Ink,fixedNote);FixedShown=fixedNote;  // ↳ Zeichnet die Kachel und merkt die Zeile für die Spielprobe.
-        Tile(851,"KASSE OHNE VERKAUF",Euro.Show(f.Short?.Low??f.Low),f.Short!=null?Rust:Ink,  // ↳ Ruft Tile auf
-            f.Short is {} gap?$"Engpass am Abend von Tag {gap.Day}":$"am Abend von Tag {f.Last}");  // ↳ Übergibt f.Short is {} gap?$"Engpass am Abend von…
+        string cashNote=f.Closing>0?$"Hof endet am Abend von Tag {f.Closing}":  // ↳ In der Sanierung mit Betriebsaufgabe zuerst das Ende (BP-072.06). Bis zum 23.12. stand hier die Kasse des letzten Tages.
+            f.Short is {} gap?$"Engpass am Abend von Tag {gap.Day}":$"am Abend von Tag {f.Last}";  // ↳ Sonst der erste Engpass oder der letzte Abend.
+        Tile(851,"KASSE OHNE VERKAUF",Euro.Show(f.Short?.Low??f.Low),f.Short!=null||f.Closing>0?Rust:Ink,cashNote);CashShown=cashNote;  // ↳ Rost bei Engpass oder Ende, die Zeile merkt sich die Spielprobe.
         Tile(1156,"KASSE MIT VERKAUF",Euro.Show(f.High),Green,$"Lager {Euro.Show(f.Stock)} · Ernte {Euro.Show(f.Harvest)}");  // ↳ Ruft Tile auf
 
         // Day by day.

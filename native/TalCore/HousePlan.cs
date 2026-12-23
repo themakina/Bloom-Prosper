@@ -91,9 +91,14 @@ public static class HouseCatalog  // ↳ Ein Katalog für Vorschau, Abrechnung, 
         new("ziegel","Tondachziegel",6m,[new("naturrot","Naturrot",0xa9553a),new("braun","Braun",0x7a4a35),new("dunkel","Dunkelbraun",0x4a4746)]),  // ↳ Ziegel in drei Brennfarben.
         new("schiefer","Schiefer",8m,[new("grau","Grau",0x54585c),new("blaugrau","Blaugrau",0x4f5866)]),  // ↳ Naturschiefer.
         new("schindel","Holzschindeln",7m,[new("laerche","Lärche",0x8c6a46),new("vergraut","Vergraut",0x6e6a64)])];  // ↳ Holzschindeln frisch und vergraut.
+    public static readonly HouseRange[] FlatRoofRanges=[  // ↳ Drei Deckungen für das Flachdach mit sechs Farbtönen (BP-021.33).
+        new("kies","Kiesschüttung",5m,[new("grau","Grau",0x9b978e),new("hell","Hell",0xcac3b3)]),  // ↳ Kies auf Abdichtung.
+        new("gruen","Gründach",9m,[new("sedum","Sedum",0x7e8b4b),new("wiese","Wiese",0x6c8c46)]),  // ↳ Bepflanzte Dachfläche.
+        new("bahn","Dachbahn",4m,[new("schiefer","Schiefergrau",0x5f6064),new("anthrazit","Anthrazit",0x3d3e41)])];  // ↳ Günstige Bahn ohne Auflage.
     static HouseMaterial[] Flat(HouseRange[] ranges)=>ranges.SelectMany(r=>r.Shades.Select(s=>new HouseMaterial(r.Id+"."+s.Id,r.Name+" "+s.Name,r.Price,r.Id,s.Id,s.Rgb))).ToArray();  // ↳ Jede Kombination aus Art und Farbton ist ein Belag mit eigener Kennung.
-    public static readonly HouseMaterial[] Floors=Flat(FloorRanges),Coverings=Flat(CoveringRanges),Roofs=Flat(RoofRanges);  // ↳ Flache Listen für Abrechnung, Spielstand und Darstellung.
-    public const string Floor="dielen.eiche",Inner="grundputz.kalkweiss",Outer="grundputz.sand",Roof="ziegel.naturrot";  // ↳ Vorgaben für neue Räume, Innenseiten, Fassade und Dach.
+    public static readonly HouseMaterial[] Floors=Flat(FloorRanges),Coverings=Flat(CoveringRanges),Roofs=Flat(RoofRanges),FlatRoofs=Flat(FlatRoofRanges);  // ↳ Flache Listen für Abrechnung, Spielstand und Darstellung, Flachdächer getrennt.
+    public const string Floor="dielen.eiche",Inner="grundputz.kalkweiss",Outer="grundputz.sand",Roof="ziegel.naturrot",FlatRoof="kies.grau";  // ↳ Vorgaben für neue Räume, Innenseiten, Fassade, Steildach und Flachdach.
+    public static HouseMaterial? Roofing(string? id)=>Find(Roofs,id)??Find(FlatRoofs,id);  // ↳ Deckung aus beiden Listen für Darstellung und Abrechnung.
     public const decimal WallPrice=12m,DoorPrice=28m,WindowPrice=22m;  // ↳ Je Meter Wand mit Grundputz auf beiden Seiten, je Tür und je Fenster.
     public const decimal SideArea=2.6m,DoorArea=1.8m,WindowArea=1m;  // ↳ Fläche einer Wandseite von einem Meter bei 2,60 m Höhe und die Öffnungen darin.
     public const int MaxWalls=640,MaxCells=400,MaxSpan=24;  // ↳ Höchstens 24 × 24 m und 400 m² Wohnfläche.
@@ -106,14 +111,14 @@ public static class HouseCatalog  // ↳ Ein Katalog für Vorschau, Abrechnung, 
 
 /// <summary>Kosten eines Entwurfs gegenüber dem gebauten Stand. Nur Geändertes kostet (BP-021.27).</summary>
 public sealed record HouseBill(int Walls,int Removed,int Doors,int Windows,int FloorArea,decimal FloorCost,decimal CoverArea,decimal CoverCost,int RoofArea,decimal RoofCost,  // ↳ Mengen und Beträge je Posten.
-    int Pieces=0,decimal PieceCost=0,int Moved=0,int Sold=0,decimal Refund=0,int Stowed=0)  // ↳ Neue oder umgefärbte Stücke mit Preis, umgestellte kostenlos (BP-021.36), verkaufte mit Rückkauf, eingelagerte kostenlos (BP-021.37).
+    int Pieces=0,decimal PieceCost=0,int Moved=0,int Sold=0,decimal Refund=0,int Stowed=0,decimal GableArea=0,decimal GableCost=0)  // ↳ Neue oder umgefärbte Stücke mit Preis, umgestellte kostenlos (BP-021.36), verkaufte mit Rückkauf, eingelagerte kostenlos (BP-021.37), neue Giebelfläche (BP-021.33).
 {  // ↳ Beginn von HouseBill
     public decimal WallCost=>Walls*HouseCatalog.WallPrice;  // ↳ Neue Wandmeter mit Grundputz.
     public decimal OpeningCost=>Doors*HouseCatalog.DoorPrice+Windows*HouseCatalog.WindowPrice;  // ↳ Neue oder getauschte Türen und Fenster.
-    public decimal Total=>WallCost+OpeningCost+FloorCost+CoverCost+RoofCost+PieceCost;  // ↳ Gesamtbetrag des Umbaus samt Einrichtung, ohne Rückkauf.
+    public decimal Total=>WallCost+OpeningCost+FloorCost+CoverCost+RoofCost+GableCost+PieceCost;  // ↳ Gesamtbetrag des Umbaus samt Giebeln und Einrichtung, ohne Rückkauf.
     public decimal Net=>Total-Refund;  // ↳ Was die Kasse nach Kauf und Rückkauf zusammen verliert, negativ bei mehr Rückkauf als Kauf.
-    public bool Changes=>Walls+Removed+Doors+Windows+FloorArea+RoofArea+Pieces+Moved+Sold+Stowed>0||CoverArea>0;  // ↳ Ob der Entwurf überhaupt etwas ändert.
-    public bool Shell=>Walls+Removed+Doors+Windows+FloorArea+RoofArea>0||CoverArea>0;  // ↳ Ob sich am Haus selbst etwas ändert, nicht nur an der Einrichtung.
+    public bool Changes=>Walls+Removed+Doors+Windows+FloorArea+RoofArea+Pieces+Moved+Sold+Stowed>0||CoverArea>0||GableArea>0;  // ↳ Ob der Entwurf überhaupt etwas ändert.
+    public bool Shell=>Walls+Removed+Doors+Windows+FloorArea+RoofArea>0||CoverArea>0||GableArea>0;  // ↳ Ob sich am Haus selbst etwas ändert, nicht nur an der Einrichtung.
 }  // ↳ Ende von HouseBill
 
 /// <summary>Grundriss eines Eigenheims. Unveränderlich: jede Bearbeitung liefert einen neuen Entwurf, das trägt Rücknahme und Wiederholung.</summary>
@@ -127,6 +132,9 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Roof {get;private init;}  // ↳ Abweichende Dachdeckung.
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseItem[]? Items {get;private init;}  // ↳ Aufgestellte Stücke nach Kennung geordnet (BP-021.28).
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseItem[]? Stored {get;private init;}  // ↳ Eingelagerte Stücke nach Kennung geordnet (BP-021.37).
+    [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Form {get;private init;}  // ↳ Abweichende Dachform (BP-021.33).
+    [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Pitch {get;private init;}  // ↳ Abweichende Neigungsstufe 0 oder 2.
+    [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Ridge {get;private init;}  // ↳ Abweichende Firstrichtung oder hohe Seite.
 
     readonly HashSet<WallKey> wallSet=[];  // ↳ Schneller Zugriff auf die Wandstücke.
     readonly Dictionary<WallKey,HouseOpening> openings=[];  // ↳ Türen und Fenster je Wandstück.
@@ -146,7 +154,12 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     [JsonIgnore] public WallKey? FrontDoor {get;}  // ↳ Haustür, durch die Personal und Lieferungen kommen.
     [JsonIgnore] public Cell Door {get;}  // ↳ Laufpunkt draußen vor der Haustür.
     [JsonIgnore] public bool Tidy {get;}=true;  // ↳ Ohne Böden für Zellen außerhalb der Räume, wie es ein gebautes Haus verlangt.
-    [JsonIgnore] public string RoofMaterial=>Roof??HouseCatalog.Roof;  // ↳ Dachdeckung mit Vorgabe.
+    [JsonIgnore] public string RoofMaterial=>Roof??(RoofKind.Flat?HouseCatalog.FlatRoof:HouseCatalog.Roof);  // ↳ Dachdeckung mit Vorgabe je nach Steil- oder Flachdach.
+    [JsonIgnore] public RoofForm RoofKind=>RoofCatalog.Of(Form);  // ↳ Dachform mit Vorgabe Walmdach.
+    [JsonIgnore] public int RoofStep=>Pitch??RoofCatalog.Middle;  // ↳ Neigungsstufe mit Vorgabe Mitte.
+    [JsonIgnore] public string RoofRidge=>Ridge??(RoofCatalog.Turns(RoofKind) is {Length:>0} turns?turns[0]:"");  // ↳ Richtung mit Vorgabe, leer ohne Wahl.
+    [JsonIgnore] public HouseRoof RoofModel=>roofModel??=new(this);  // ↳ Höhenfeld des Dachs, einmal je Grundriss gerechnet.
+    HouseRoof? roofModel;  // ↳ Zwischenspeicher für RoofModel.
     [JsonIgnore] public IReadOnlyList<HouseItem> Furniture=>Items??[];  // ↳ Aufgestellte Stücke, leer ohne Einrichtung.
     [JsonIgnore] public IReadOnlyList<HouseItem> Storage=>Stored??[];  // ↳ Eingelagerte Stücke, leer bei leerem Möbellager (BP-021.37).
     [JsonIgnore] public IEnumerable<HouseItem> AllItems=>Furniture.Concat(Storage);  // ↳ Alles, was zum Haus gehört, für Abrechnung und Rückkauf.
@@ -155,11 +168,13 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     public static HousePlan Empty=>new([]);  // ↳ Leerer Entwurf ohne Wände.
 
     [JsonConstructor]  // ↳ Der Spielstand liefert nur die Eingaben, alles Übrige wird neu berechnet.
-    public HousePlan(string[] walls,string[]? doors=null,string[]? windows=null,Dictionary<string,string>? floors=null,Dictionary<string,string>? sides=null,string? roof=null,HouseItem[]? items=null,HouseItem[]? stored=null)  // ↳ Liest einen Grundriss aus Spielstand oder Bearbeitung.
+    public HousePlan(string[] walls,string[]? doors=null,string[]? windows=null,Dictionary<string,string>? floors=null,Dictionary<string,string>? sides=null,string? roof=null,HouseItem[]? items=null,HouseItem[]? stored=null,  // ↳ Liest einen Grundriss aus Spielstand oder Bearbeitung.
+        string? form=null,int? pitch=null,string? ridge=null)  // ↳ Dachform, Neigung und Richtung nur bei Abweichung (BP-021.33).
     {  // ↳ Beginn des Konstruktors
         Walls=walls??[];Doors=doors is {Length:>0}?doors:null;Windows=windows is {Length:>0}?windows:null;  // ↳ Leere Listen werden nicht gespeichert.
         Floors=floors is {Count:>0}?floors:null;Sides=sides is {Count:>0}?sides:null;Roof=roof;Items=items is {Length:>0}?items:null;  // ↳ Nur Abweichungen von den Vorgaben und vorhandene Stücke.
         Stored=stored is {Length:>0}?stored:null;  // ↳ Ein leeres Möbellager wird nicht gespeichert.
+        Form=form;Pitch=pitch;Ridge=ridge;  // ↳ Dachform wie gelesen, geprüft wird weiter unten.
         Problem="Ungültiger Grundriss.";  // ↳ Gilt, bis alle Angaben geprüft sind.
         if(Walls.Length>HouseCatalog.MaxWalls||Walls.Any(w=>w==null))return;  // ↳ Begrenzt die Arbeit beim Laden fremder Spielstände.
         foreach(var code in Walls){  // ↳ Jedes Wandstück muss lesbar, eindeutig und auf dem Hof sein.
@@ -167,7 +182,11 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         }  // ↳ Ende der Wandprüfung.
         if(!Walls.SequenceEqual(Walls.Order(StringComparer.Ordinal)))return;  // ↳ Nur die kanonische Reihenfolge, damit gleiche Häuser gleich gespeichert werden.
         if(!ReadOpenings(Doors,HouseOpening.Door)||!ReadOpenings(Windows,HouseOpening.Window))return;  // ↳ Öffnungen nur in vorhandenen Wänden und je Stück höchstens eine.
-        if(Roof!=null&&(Roof==HouseCatalog.Roof||HouseCatalog.Find(HouseCatalog.Roofs,Roof)==null))return;  // ↳ Die Vorgabe wird nicht gespeichert, unbekannte Deckungen gibt es nicht.
+        if(Form!=null&&(Form==RoofCatalog.Default||RoofCatalog.Find(Form)==null))return;  // ↳ Nur bekannte, abweichende Dachformen.
+        var roofKind=RoofKind;var turns=RoofCatalog.Turns(roofKind);  // ↳ Form und ihre Richtungen.
+        if(Pitch!=null&&(roofKind.Flat||Pitch is not (0 or 2)))return;  // ↳ Gespeichert wird nur eine abweichende Stufe eines Steildachs.
+        if(Ridge!=null&&(turns.Length==0||Ridge==turns[0]||!turns.Contains(Ridge)))return;  // ↳ Nur eine abweichende Richtung, die die Form kennt.
+        if(Roof!=null&&(Roof==(roofKind.Flat?HouseCatalog.FlatRoof:HouseCatalog.Roof)||HouseCatalog.Find(roofKind.Flat?HouseCatalog.FlatRoofs:HouseCatalog.Roofs,Roof)==null))return;  // ↳ Die Vorgabe wird nicht gespeichert, Deckungen passen zu Steil- oder Flachdach.
         if(Floors!=null)foreach(var (key,id) in Floors){  // ↳ Abweichende Böden je Zelle.
             if(!TryCell(key,out var cell)||id==HouseCatalog.Floor||HouseCatalog.Find(HouseCatalog.Floors,id)==null)return;  // ↳ Lesbare Zelle mit bekanntem, abweichendem Boden.
             floorAt[cell]=id;  // ↳ Merkt den Boden für Darstellung und Kosten.
@@ -329,7 +348,7 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
     public IEnumerable<WallSide> FacadeSides()=>wallSet.SelectMany(w=>new[]{new WallSide(w,true),new WallSide(w,false)}).Where(Outer);  // ↳ Alle Außenseiten des Hauses.
     [JsonIgnore] public string ShellSignature=>string.Join("|",Walls)+"#"+string.Join("|",Doors??[])+"#"+string.Join("|",Windows??[])+"#"+  // ↳ Kennung des Hauses ohne Einrichtung für das Hausmodell.
         string.Join("|",(Floors??[]).OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key+"="+p.Value))+"#"+  // ↳ Böden in fester Reihenfolge, auch aus fremd geordneten Spielständen.
-        string.Join("|",(Sides??[]).OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key+"="+p.Value))+"#"+Roof;  // ↳ Beläge und Dach gehören ebenso dazu.
+        string.Join("|",(Sides??[]).OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key+"="+p.Value))+"#"+Roof+"#"+Form+"#"+Pitch+"#"+Ridge;  // ↳ Beläge, Deckung und Dachform gehören ebenso dazu.
     [JsonIgnore] public string FurnitureSignature=>string.Join("|",Furniture.Select(i=>$"{i.Id}:{i.Piece}:{i.X},{i.Z}:{i.Facing}:{i.Name?.Length}:{i.Name}"));  // ↳ Kennung der Einrichtung mit Namenslänge gegen Verwechslungen.
     [JsonIgnore] public string StoreSignature=>string.Join("|",Storage.Select(i=>$"{i.Id}:{i.Piece}:{i.Name?.Length}:{i.Name}"));  // ↳ Kennung des Möbellagers ohne die letzte Lage der Stücke.
     [JsonIgnore] public string Signature=>ShellSignature+"#"+FurnitureSignature+"#"+StoreSignature;  // ↳ Kennung des ganzen Zustands samt Möbellager.
@@ -341,7 +360,7 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         public readonly Dictionary<WallKey,HouseOpening> Openings=new(p.openings);  // ↳ Türen und Fenster.
         public readonly Dictionary<Cell,string> Floors=new(p.floorAt);  // ↳ Abweichende Böden.
         public readonly Dictionary<WallSide,string> Sides=new(p.sideAt);  // ↳ Abweichende Beläge.
-        public string? Roof=p.Roof;  // ↳ Abweichende Dachdeckung.
+        public string? Roof=p.Roof,Form=p.Form,Ridge=p.Ridge;public int? Pitch=p.Pitch;  // ↳ Abweichende Dachdeckung, Dachform, Richtung und Neigung.
         public readonly List<HouseItem> Items=[..p.Furniture];  // ↳ Aufgestellte Stücke.
         public readonly List<HouseItem> Stored=[..p.Storage];  // ↳ Eingelagerte Stücke.
         public void Remove(WallKey w){Walls.Remove(w);Openings.Remove(w);Sides.Remove(new(w,true));Sides.Remove(new(w,false));}  // ↳ Mit der Wand gehen ihre Öffnung und beide Beläge.
@@ -349,7 +368,7 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
             Codes(HouseOpening.Door),Codes(HouseOpening.Window),  // ↳ Türen und Fenster getrennt.
             Floors.Count==0?null:Floors.OrderBy(p=>p.Key.Z).ThenBy(p=>p.Key.X).ToDictionary(p=>CellCode(p.Key),p=>p.Value),  // ↳ Böden in Lesereihenfolge.
             Sides.Count==0?null:Sides.Select(p=>(Key:p.Key.Code,p.Value)).OrderBy(p=>p.Key,StringComparer.Ordinal).ToDictionary(p=>p.Key,p=>p.Value),Roof,  // ↳ Beläge in fester Reihenfolge.
-            Items.Count==0?null:Items.OrderBy(i=>i.Id).ToArray(),Stored.Count==0?null:Stored.OrderBy(i=>i.Id).ToArray());  // ↳ Aufgestellte und eingelagerte Stücke nach Kennung.
+            Items.Count==0?null:Items.OrderBy(i=>i.Id).ToArray(),Stored.Count==0?null:Stored.OrderBy(i=>i.Id).ToArray(),Form,Pitch,Ridge);  // ↳ Aufgestellte und eingelagerte Stücke nach Kennung, dazu die Dachform.
         string[]? Codes(HouseOpening kind)=>Openings.Where(p=>p.Value==kind).Select(p=>p.Key.Code).Order(StringComparer.Ordinal).ToArray() is {Length:>0} list?list:null;  // ↳ Öffnungen einer Art oder null.
     }  // ↳ Ende von Draft
     static IEnumerable<WallKey> Line((int X,int Z) a,(int X,int Z) b){  // ↳ Wandstücke einer geraden Linie zwischen zwei Ecken.
@@ -398,10 +417,28 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
         return d.Plan();  // ↳ Neuer Entwurf.
     }  // ↳ Ende von WithCovering
     public HousePlan WithRoof(string id){  // ↳ Dachwerkzeug für die ganze Deckung.
-        if(HouseCatalog.Find(HouseCatalog.Roofs,id)==null)return this;  // ↳ Nur bekannte Deckungen.
-        var d=new Draft(this){Roof=id==HouseCatalog.Roof?null:id};  // ↳ Die Vorgabe wird nicht gespeichert.
+        bool flat=RoofKind.Flat;if(HouseCatalog.Find(flat?HouseCatalog.FlatRoofs:HouseCatalog.Roofs,id)==null)return this;  // ↳ Nur bekannte Deckungen, die zur Dachform passen.
+        var d=new Draft(this){Roof=id==(flat?HouseCatalog.FlatRoof:HouseCatalog.Roof)?null:id};  // ↳ Die Vorgabe wird nicht gespeichert.
         return d.Plan();  // ↳ Neuer Entwurf.
     }  // ↳ Ende von WithRoof
+    public HousePlan WithRoofForm(string id){  // ↳ Wechselt die Dachform (BP-021.33).
+        var kind=RoofCatalog.Find(id);var was=RoofKind;if(kind==null)return this;  // ↳ Nur bekannte Formen.
+        var d=new Draft(this){Form=id==RoofCatalog.Default?null:id};  // ↳ Die Vorgabe wird nicht gespeichert.
+        if(kind.Flat)d.Pitch=null;  // ↳ Das Flachdach hat keine Neigung, Steildächer behalten ihre Stufe.
+        if(kind.Turn!=was.Turn)d.Ridge=null;  // ↳ Eine andere Art der Richtung beginnt bei ihrer Vorgabe.
+        if(kind.Flat!=was.Flat)d.Roof=null;  // ↳ Zwischen Steil- und Flachdach gilt die Vorgabedeckung der neuen Art.
+        return d.Plan();  // ↳ Neuer Entwurf.
+    }  // ↳ Ende von WithRoofForm
+    public HousePlan WithPitch(int step){  // ↳ Neigungsstufe 0 bis 2 eines Steildachs.
+        if(RoofKind.Flat||step is <0 or >2)return this;  // ↳ Flachdach und unbekannte Stufen ändern nichts.
+        var d=new Draft(this){Pitch=step==RoofCatalog.Middle?null:step};  // ↳ Die Mitte wird nicht gespeichert.
+        return d.Plan();  // ↳ Neuer Entwurf.
+    }  // ↳ Ende von WithPitch
+    public HousePlan WithRidge(string id){  // ↳ Firstrichtung oder hohe Seite.
+        var turns=RoofCatalog.Turns(RoofKind);if(!turns.Contains(id))return this;  // ↳ Nur Richtungen, die die Form kennt.
+        var d=new Draft(this){Ridge=id==turns[0]?null:id};  // ↳ Die Vorgabe wird nicht gespeichert.
+        return d.Plan();  // ↳ Neuer Entwurf.
+    }  // ↳ Ende von WithRidge
     public HousePlan Tidied(){  // ↳ Entfernt Böden außerhalb der Räume vor dem Bau.
         if(Tidy)return this;  // ↳ Nichts zu entfernen.
         var d=new Draft(this);foreach(var c in floorAt.Keys)if(!Inside(c))d.Floors.Remove(c);  // ↳ Nur Böden in Räumen bleiben.
@@ -482,11 +519,18 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
             if(built.HasWall(w)&&built.SideAt(side)==id)continue;  // ↳ Dieselbe Auswahl kostet bei Wiederholung nichts.
             decimal price=HouseCatalog.Find(HouseCatalog.Coverings,id)!.Price;if(price==0)continue;  // ↳ Grundputz ist im Wandpreis enthalten.
             decimal area=HouseCatalog.SideArea-OpeningAt(w) switch{HouseOpening.Door=>HouseCatalog.DoorArea,HouseOpening.Window=>HouseCatalog.WindowArea,_=>0};  // ↳ Fläche ohne Öffnung.
+            area+=Math.Min(GableOver(side),GableBefore(built,side));  // ↳ Der schon gebaute Teil eines Giebels trägt denselben Belag, ein neuer Teil zahlt ihn bei den Giebeln (BP-021.33).
             coverArea+=area;coverCost+=area*price;  // ↳ Preis je m² Belag.
         }  // ↳ Ende der Wandseiten.
-        bool reroof=built.RoofMaterial!=RoofMaterial&&built.Cells.Count>0;  // ↳ Neue Deckung betrifft das ganze Dach.
+        bool reroof=built.Cells.Count>0&&(built.RoofMaterial!=RoofMaterial||built.RoofKind.Id!=RoofKind.Id||built.RoofStep!=RoofStep||built.RoofRidge!=RoofRidge);  // ↳ Neue Deckung, Form, Neigung oder Richtung betrifft das ganze Dach.
         int roofArea=Cells.Count(c=>reroof||!built.Inside(c));  // ↳ Sonst nur neu überdachte Fläche.
-        decimal roofCost=roofArea*HouseCatalog.Find(HouseCatalog.Roofs,RoofMaterial)!.Price;  // ↳ Preis je m² Grundfläche.
+        decimal roofCost=roofArea*decimal.Round(HouseCatalog.Roofing(RoofMaterial)!.Price*RoofKind.Rate(RoofStep),2);  // ↳ Preis je m² Grundfläche mit dem Faktor von Form und Neigung, Walmdach mittel wie bisher.
+        decimal gableArea=0,gableCost=0;  // ↳ Neue Giebelfläche mit Mauerwerk und Belag.
+        if(RoofKind.Gables)foreach(var side in RoofModel.Gables.Keys){  // ↳ Jede Außenseite mit Giebel, Walm- und Flachdach rechnen kein Dachfeld.
+            decimal now=RoofModel.GableAt(side),before=GableBefore(built,side);  // ↳ Giebel jetzt und im gebauten Haus.
+            if(now<=before)continue;  // ↳ Ein kleinerer oder gleicher Giebel kostet nichts und bringt nichts zurück.
+            gableArea+=now-before;gableCost+=(now-before)*(RoofCatalog.GablePrice+HouseCatalog.Find(HouseCatalog.Coverings,SideAt(side))!.Price);  // ↳ Mauerwerk mit Grundputz und der Fassadenbelag der Seite.
+        }  // ↳ Ende der Giebel.
         int pieces=0,moved=0,stowed=0,sold=0;decimal pieceCost=0,refund=0;  // ↳ Einrichtung: neue und umgefärbte Stücke kosten, Umstellen und Einlagern nicht (BP-021.36, 021.37).
         foreach(var item in AllItems){  // ↳ Jedes Stück im Entwurf, aufgestellt oder eingelagert.
             var was=built.Owned(item.Id);  // ↳ Gleiches Stück im gebauten Haus oder in seinem Lager.
@@ -495,7 +539,9 @@ public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorsc
             if(stood&&!placed)stowed++;else if(placed?!stood||was!=item:was.Name!=item.Name)moved++;  // ↳ Eingelagert, aus dem Lager aufgestellt, umgestellt, gedreht oder umbenannt.
         }  // ↳ Ende der Stücke.
         foreach(var was in SoldFrom(built)){sold++;refund+=FurnitureCatalog.Resale(was.Kind);}  // ↳ Verkaufte oder durch ein anderes Stück ersetzte Möbel bringen den halben Katalogpreis.
-        return new(walls,removed,doors,windows,floorArea,floorCost,coverArea,decimal.Round(coverCost,2),roofArea,roofCost,pieces,pieceCost,moved,sold,refund,stowed);  // ↳ Beträge auf ganze Cent.
+        return new(walls,removed,doors,windows,floorArea,floorCost,coverArea,decimal.Round(coverCost,2),roofArea,roofCost,pieces,pieceCost,moved,sold,refund,stowed,gableArea,decimal.Round(gableCost,2));  // ↳ Beträge auf ganze Cent.
     }  // ↳ Ende von Bill
+    public decimal GableOver(WallSide side)=>RoofKind.Gables?RoofModel.GableAt(side):0;  // ↳ Giebelfläche über einer Außenseite, ohne Giebelform ohne Rechnung.
+    static decimal GableBefore(HousePlan built,WallSide side)=>built.HasWall(side.Wall)&&built.Outer(side)?built.GableOver(side):0;  // ↳ Giebelfläche derselben Außenseite im gebauten Haus.
     public IEnumerable<HouseItem> SoldFrom(HousePlan? built)=>(built??Empty).AllItems.Where(was=>Owned(was.Id) is not {} now||now.Kind.Id!=was.Kind.Id);  // ↳ Stücke des gebauten Hauses, die mit diesem Entwurf verkauft werden.
 }  // ↳ Ende von HousePlan

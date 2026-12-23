@@ -153,6 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // und Police des Abends ab, vor einer späteren Rate auch die Steuern von heute, wie im Ruhefenster (RateGap).
         if(Bank.Loan is {Crisis:0} loan&&loan.Due-F.Day<=2&&RateGap(loan).Gap is >0m and var shortRate&&CreditWarning(true) is {} bill)  // ↳ Höchstens zwei Tage vor der Rate und nur mit Fehlbetrag.
             return new(StartStage.Bank,"bank",$"Für die Rate fehlen {Euro.Show(shortRate)}",bill+" Öffne die Hofkasse für Ratenplan und Alternativen.");  // ↳ Derselbe Fehlbetrag wie in der Kreditwarnung.
+        if(RescueStep() is {} rescue)return rescue;  // ↳ In der Sanierung der letzte Abend ohne Rate, wenn der Cent über 8,00 € fehlt (BP-072.06).
         // Danach das Finanzamt: Steuern, für die das Geld fehlt, und eine Erklärung kurz vor Fristende (BP-071.10).
         if(TaxStep() is {} tax)return tax;  // ↳ Führt zur Seite Steuern der Hofkasse.
         if(F.Tiles.Any(t=>t.Crop!="")){  // ↳ Führt den Zweig aus, wenn F.Tiles.Any(t=>t.Crop!="")

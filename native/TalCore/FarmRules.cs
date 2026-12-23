@@ -457,8 +457,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Posten über null. Die Strafe nimmt nur, was in der Kasse ist: Sie zählt allein dann, wenn danach Police, Rate oder
     // Steuern folgen, sonst hielte eine Regel Geld nur für die Strafe zurück.
     (decimal Need,string What) EveningNeed(){  // ↳ Betrag und Posten des Abends.
-        var ahead=AheadOfCredit();decimal rate=RateOn(F.Day),tax=TaxTonight,later=ahead[^1].Amount+rate+tax;  // ↳ Posten vor dem Kredit, dazu was nach der Strafe noch abgeht.
-        (decimal Amount,string Name)[] parts=[..ahead.Where(p=>p.Name!=Penalty||later>0),(rate,"Rate"),(tax,"Steuern")];  // ↳ Dieselben Posten wie im Ruhefenster und in „Heute am Hof“.
+        var ahead=AheadOfCredit();decimal rate=RateOn(F.Day),tax=TaxTonight;  // ↳ Posten vor dem Kredit, dazu Rate und Steuern.
+        (decimal Amount,string Name)[] due=Bank.Loan is {Crisis:>0}?[(RecoveryNeed(tax)-tax,"Sanierung"),(tax,"Steuern")]:[(rate,"Rate"),(tax,"Steuern")];  // ↳ In der Sanierung bindet der Abend nur seinen Bedarf (BP-072.06), bis zum 23.12. nichts.
+        decimal later=ahead[^1].Amount+due.Sum(p=>p.Amount);  // ↳ Was nach der Strafe noch abgeht.
+        (decimal Amount,string Name)[] parts=[..ahead.Where(p=>p.Name!=Penalty||later>0),..due];  // ↳ Dieselben Posten wie im Ruhefenster und in „Heute am Hof“.
         return (parts.Sum(p=>p.Amount),Named(parts));  // ↳ Summe und Aufzählung der fälligen Posten.
     }  // ↳ Ende von EveningNeed
     // Eine Regel, die selbst handelt, gibt nur aus, was nach dem Geld des Abends übrig ist. Sonst nennt die Meldung Betrag,

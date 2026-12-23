@@ -10,7 +10,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
     // Abbau), das geschmückte Jahreszeitenfest, die Bauweise aller Mittelstücke und die Regeln für Bedienelemente. Das
     // Ansehen ändert den Spielstand nicht. Mit --tal-view und --tal-diagnose=<Name> entstehen Bilder zur Sichtprüfung.
     // BP-088.07 · Dazu der Ausblick auf das nächste Fest im Kalender, die Festtafel des großen Fests, das stille Fest ohne
-    // Girlanden und Herkunft und Anlass beider Formen im Kalender.
+    // Girlanden und Herkunft und Anlass beider Formen im Kalender. BP-088.08 · Die Hofpost nennt den Anlass des Markttags und
+    // die Dorfschau den Programmpunkt des Fests aus Dorfkalender.psv, beide ganz im Fenster „Meldung“.
     IEnumerable<int> VillageEventChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Dorfleben";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.NewFarm(263,"Probe",false));Open("");yield return 0;  // ↳ Ein neuer Hof mit Dorfplatz und Gasthof.
@@ -49,6 +50,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
             "Morgen großes Frühlingsfest. Trotz des Dauerregens hat dein Hof das Tal in diesem Frühling mit 9999 Stück beliefert.",  // ↳ Längster Vorabend groß.
             "Morgen Erntedankfest wie gewohnt. Dein Hof hat das Tal trotz des Dauerregens mit 9999 Stück versorgt."})  // ↳ Längster Vorabend mit Dank.
             Must(Ui.Rows(longest,span,15).Count<=Ui.CalendarOutlookRoom,$"Ausblick passt nicht in {Ui.CalendarOutlookRoom} Zeilen · {longest}");  // ↳ Keine Auslassung.
+        // BP-088.08 · Jeder Anlass und jeder Programmpunkt steht auch in der längsten Meldung ganz im Fenster „Meldung“. Die
+        // Meldungen sind Obergrenzen aus den längsten Teilen: Händler mit zwei Waren, großes Fest mit dem längsten Schmuck und Grund.
+        string wide=Valley.WareList(Valley.Content.Goods.Where(g=>!Valley.Content.Recipe(g.Key)&&g.Value.Base>0).OrderByDescending(g=>g.Value.Name.Length).Take(2).Select(g=>g.Key).ToList());  // ↳ Die zwei längsten Warennamen.
+        foreach(var row in CalendarBook.All)  // ↳ Jeder Satz der Tabelle.
+            Must(Ui.NoteFits(Valley.EventSpec(row.Kind)!.Fixed  // ↳ Programmpunkt hinter der Ankündigung am Schautag, sonst Anlass in der Hofpost.
+                ?"Dorfschau · Heute ist Erntedankschau · Reiche bis zum Abend je Klasse ein Stück aus dem Hoflager ein. Die Wertung steht sofort in der Hofchronik. Dazu ist großes "+  // ↳ Längste Ankündigung der Dorfschau.
+                    "Erntedankfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Lampions und Wimpel über dem Platz. Trotz des Dauerregens hat dein Hof das Tal in diesem Frühling mit 9999 Stück beliefert. "+row.Text  // ↳ Längster Schmuck und Grund.
+                :$"Dorfleben · Morgen kommt der Wanderhändler für 2 Tage zum Gasthof, jeweils von 9 bis 17 Uhr. Gefragt sind {wide}. {row.Text} Gäste von auswärts bringen den Haushalten mehr Lohn."),  // ↳ Längste Hofpost.
+                "Meldung passt nicht ins Fenster „Meldung“ · "+row.Text);  // ↳ Nennt den Satz.
+        Must(!Ui.NoteFits(string.Join(" ",Enumerable.Repeat("Dorfleben",160))),"Fenster „Meldung“ erkennt zu lange Texte");  // ↳ Gegenprobe der Messung.
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Trefferflächen ohne Überlagerung, Beschriftung ungekürzt.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
@@ -72,6 +83,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         }  // ↳ Ende von Bedingung shifted
         var notice=News.FirstOrDefault(n=>n.Path=="events"&&n.Day==V.F.Day);  // ↳ Meldung des Dorflebens von heute.
         Must(notice!=null&&notice.Text.StartsWith("Dorfleben · Morgen ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr.",StringComparison.Ordinal),"Hofpost am Vorabend");  // ↳ Was, wo und wann zuerst.
+        Must(notice!.Text.Contains(" "+V.EventCause(V.EventOn(market)!)+" Gäste von auswärts",StringComparison.Ordinal)&&Ui.NoteFits(notice.Text),  // ↳ Anlass nach Jahreszeit und Jahr (BP-088.08), ganz im Fenster „Meldung“.
+            "Hofpost mit Anlass aus dem Dorfkalender · "+notice.Text);  // ↳ Nennt die Meldung.
         Ui.ForgetAnnouncements();Ui.Present(notice!);Open("");yield return 0;yield return 0;  // ↳ Zeigt genau diese Karte.
         Must(Ui.CardPath=="events"&&Ui.HasAction("Meldung ansehen"),"Karte zur Hofpost · "+Ui.CardPath);  // ↳ Die Karte steht.
         Hit("Meldung ansehen");yield return 0;yield return 0;  // ↳ Folgt der Karte.
@@ -144,6 +157,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         // Das erste Jahreszeitenfest: Girlanden und Mittelstück den ganzen Tag.
         var fest=V.NextFestival(V.F.Day)!;  // ↳ Das nächste Fest.
         while(V.F.Day<fest.Start){Night();yield return 0;}  // ↳ Bis zum Festtag.
+        var show=News.FirstOrDefault(n=>n.Day==V.F.Day&&n.Text.StartsWith("Dorfschau · Heute ist ",StringComparison.Ordinal));  // ↳ Ankündigung der Dorfschau am Festtag.
+        Must(show!=null&&V.FeastProgramme(fest.Start) is {Length:>0} item&&show.Text.Contains(item,StringComparison.Ordinal)&&Ui.NoteFits(show.Text),  // ↳ Programmpunkt des Fests (BP-088.08), ganz im Fenster „Meldung“.
+            "Dorfschau mit Programmpunkt · "+show?.Text);  // ↳ Nennt die Meldung.
         yield return 0;yield return 0;  // ↳ Bilder für den Schmuck.
         var mast=V.EventStage(fest);  // ↳ Mittelstück aus dem Kern.
         Must(mast.Count==1&&mast[0].Kind=="mast"&&World.FestivalShown==$"{fest.Key}|{fest.Start}|2"&&World.FestivalPieces==V.EventGarlands(fest).Count+1,  // ↳ Girlanden und Mittelstück.
@@ -183,6 +199,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         GD.Print($"OK DORFFEST · Kalender mit kommenden Terminen, Hofpost-Karte, Posteingang, Talbote und Hofsuche führen hinein, Zeigen am Termin als Platte · "+  // ↳ Meldet das Ergebnis.
             (shifted?"Markttag wegen Regen verlegt mit Hofpost und Kalender · ":"")+  // ↳ Nennt den verlegten Markttag, wenn der Wetterbericht ihn brachte.
             $"Markttag mit {garlands} Girlanden und {stalls.Count} Ständen nach Uhrzeit, Planwagen über Nacht und Abbau · {fest.Name} mit Mittelstück · "+  // ↳ Zählt den Schmuck.
-            $"Ausblick auf das Fest, großes Fest mit Festtafel und stilles ohne Girlanden mit Anlass im Kalender · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ BP-088.07.
+            $"Ausblick auf das Fest, großes Fest mit Festtafel und stilles ohne Girlanden mit Anlass im Kalender · Anlass des Markttags und Programmpunkt des Fests aus dem Dorfkalender "+  // ↳ BP-088.07 und BP-088.08.
+            $"ungekürzt in der Hofpost, alle {CalendarBook.All.Count} Sätze auch in der längsten Meldung · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Ende der Ergebniszeile.
     }  // ↳ Ende von VillageEventChecks
 }  // ↳ Ende von Main

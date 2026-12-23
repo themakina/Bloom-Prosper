@@ -96,12 +96,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var r=new Rect2(x-size*.5f,y-size*.5f,size,size);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
         DrawTextureRect(pens.Get(key,size),r,false,tint);  // ↳ Ruft DrawTextureRect auf
     }  // ↳ Ende von Sign
+    // Papier unter einem Bildpunkt: die zuletzt angemeldete Fläche, die ihn enthält, außerhalb jedes Papiers null.
+    Color? PaperAt(Vector2 p){for(int i=paper.Count-1;i>=0;i--)if(paper[i].rect.HasPoint(p))return paper[i].color;return null;}  // ↳ Für TextOn und die Markise der Nachbardörfer.
     Color TextOn(Vector2 p,Color c){  // ↳ Definiert TextOn mit Rückgabetyp Color
-        for(int i=paper.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
-            if(!paper[i].rect.HasPoint(p))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !paper[i].rect.HasPoint(p)
-            if(Botanical.Luma(paper[i].color)>.60f)return Ink;  // ↳ Liefert Ink, falls Botanical.Luma(paper[i].color)>.60f
-            break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-        }  // ↳ Ende von Zählschleife
+        if(PaperAt(p) is {} under&&Botanical.Luma(under)>.60f)return Ink;  // ↳ Auf hellem Papier dunkle Schrift, wie bisher nur das oberste Papier am Punkt.
         if(StylePrefs.Contrast)return c==Rust?new("ffbaa5"):Colors.White;  // ↳ Liefert je nach c==Rust entweder new("ffbaa5") oder Colors.White, falls StylePrefs.Contrast
         if(c==Green)return Mint;  // ↳ Liefert Mint, falls c==Green
         if(c==Rust)return Fault;  // ↳ Liefert Fault, falls c==Rust

@@ -1114,7 +1114,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(white.Finish());white=Reload(white);  // ↳ Prüft den Erfolg von white.Finish()
         Check(white.F.Weather=="snow"&&white.OnShelf("pea")==23&&white.OnShelf("compost")==15&&white.S.Retail!.Capital==240+income&&  // ↳ Prüft „Schnee hält alle Lieferungen auf“
               white.OnTheRoad.Count==6&&white.OnTheRoad.Take(5).All(s=>s.Due==day+2)&&white.OnTheRoad[5]==new Inbound(tree,1,day+3)&&  // ↳ Verknüpft die Teilausdrücke mit ==
-              white.SupplyNews()=="Schnee · Die Lieferwagen kommen heute nicht ins Tal. Nachschub für den Fachmarkt frühestens morgen früh.","Schnee hält alle Lieferungen auf");  // ↳ Verknüpft die Teilausdrücke mit ==
+              white.SupplyNews()==$"Schnee · {white.WarningLead("lieferwagen")} Nachschub für den Fachmarkt frühestens morgen früh.","Schnee hält alle Lieferungen auf");  // ↳ Kopf und Nachschub wie bisher, Einleitung des Tages aus Warnungen.psv (BP-137.02)
         white.F.Forecast="sun";  // ↳ Setzt white.F.Forecast auf "sun"
         Check(white.RestockNote("pea")=="Nachschub morgen früh · 1 Stück.","Ausblick nach dem Schnee");  // ↳ Prüft „Ausblick nach dem Schnee“
         Accept(white.Finish());white=Reload(white);  // ↳ Prüft den Erfolg von white.Finish()

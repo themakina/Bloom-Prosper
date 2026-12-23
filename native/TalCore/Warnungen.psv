@@ -1,0 +1,65 @@
+# Wechselnde Einleitungen der Warnungen in der Hofpost (BP-137.02).
+# Zeile: Art|Einleitung. Art ist eine der fünf Warnungen aus WarningBook.Frames:
+#   glas         Regen über dem Gewächshaus, das Beet darunter braucht Wasser. Danach folgt „Bodenfeuchte prüfen.“
+#   schnee       Schnee auf dem Hof mit Kulturen. Danach folgt „Prüfe Kälte und Standort deiner Kulturen.“
+#   trocken      Erster Tag der Stufe „Trockene Tage“. Davor steht „Trockene Tage · “, danach „Prüfe Gießplan und Wasservorrat.“
+#   nass         Erster Tag der Stufe „Nasse Tage“. Davor steht „Nasse Tage · “, danach „Prüfe, welche Beete auf Ton stehen.“
+#   lieferwagen  Schnee hält Lieferungen für den Fachmarkt auf. Davor steht „Schnee · “, danach
+#                „Nachschub für den Fachmarkt frühestens morgen früh.“
+# Jede Einleitung ist ein ganzer Satz mit Punkt, ohne Zahl, Name oder Trenner „·“, und sagt nur, was in jeder Lage der
+# Warnung stimmt: Schnee fällt nur im Winter, Regen nie im Winter, „Nasse Tage“ stauen Wasser nur auf Ton, und die
+# Trockenheit gilt in jeder Jahreszeit. Mit Kopf und Handlungsanweisung passt jede Warnung in die zwei Zeilen der
+# Hofpost-Karte und der Liste unter Meldungen (Clientprobe --tal-warnungen). Die erste Zeile von glas, schnee, trocken
+# und nass ist die bisherige Einleitung. Die bisherige Einleitung der Lieferwagen brauchte drei Zeilen und entfällt.
+glas|Regen erreicht das Beet unter Glas nicht.
+glas|Draußen regnet es, unter Glas bleibt die Erde trocken.
+glas|Im Gewächshaus kommt kein Tropfen an.
+glas|Der Regen läuft am Glas ab und nicht ins Beet.
+glas|Das Freiland bekommt Wasser, das Beet unter Glas nicht.
+glas|Unter Glas gießt der Regen nicht mit.
+glas|Regen auf dem Hof, doch unter Glas bleibt es trocken.
+glas|Die Tropfen perlen am Glasdach ab.
+glas|Das Glas hält den Regen vom Beet fern.
+glas|Der Regen bleibt draußen vor dem Glas.
+schnee|Schnee auf dem Hof.
+schnee|Es schneit auf dem Hof.
+schnee|Heute fällt Schnee im Tal.
+schnee|Flocken treiben über den Hof.
+schnee|Der Winter schickt Schnee über die Beete.
+schnee|Schneefall über Feld und Beet.
+schnee|Heute schneit es im ganzen Tal.
+schnee|Dicke Flocken fallen auf die Beete.
+schnee|Leiser Schneefall über dem Hof.
+schnee|Der Himmel ist grau, es schneit.
+schnee|Schnee fällt auf Wege und Beete.
+schnee|Der Winter zeigt sich mit Schnee.
+trocken|Beete trocknen schneller aus.
+trocken|Die Krume trocknet schnell aus.
+trocken|Seit Tagen kein Tropfen vom Himmel.
+trocken|Die Erde gibt Wasser ab.
+trocken|Seit Tagen bleibt es trocken.
+trocken|Die Beete haben Durst.
+trocken|Kein Niederschlag seit Tagen.
+trocken|Die Erde wird fest und trocken.
+trocken|Die Feuchte im Boden sinkt.
+trocken|Der Boden verliert schnell Wasser.
+nass|Schwerer Boden staut das Wasser.
+nass|Der Boden ist satt vom Regen.
+nass|Auf Ton bleibt das Wasser stehen.
+nass|Die Beete bleiben nass.
+nass|In schwerem Boden steht das Wasser.
+nass|Der Regen sammelt sich im Boden.
+nass|Tonböden werden nass und schwer.
+nass|Die Erde ist vollgesogen.
+nass|Das Wasser zieht kaum noch ab.
+nass|Schwere Böden halten das Wasser.
+lieferwagen|Die Zufahrt ist verweht.
+lieferwagen|Die Straße ist dicht.
+lieferwagen|Die Talstraße ist zu.
+lieferwagen|Die Wagen stecken fest.
+lieferwagen|Kein Wagen fährt heute.
+lieferwagen|Die Straßen sind glatt.
+lieferwagen|Die Fahrer warten ab.
+lieferwagen|Kein Durchkommen.
+lieferwagen|Die Räder drehen durch.
+lieferwagen|Die Wege sind verweht.

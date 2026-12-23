@@ -3,7 +3,7 @@ using Godot;  // ↳ Zeiger, Sichtstrahl und Zeichnen.
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Hausbau (BP-021.25 bis 021.27, BP-014.03): Räume aufziehen, Wände ziehen und abreißen, Türen und Fenster setzen,
-// Böden, Wandbeläge, Fassade und Dach wählen. Alles bleibt Entwurf, bis „Bauen“ den Kostenvoranschlag des Kerns bestätigt
+// Böden, Wandbeläge, Fassade, Dachform, Neigung und Deckung wählen (BP-021.33). Alles bleibt Entwurf, bis „Bauen“ den Kostenvoranschlag des Kerns bestätigt
 // (Valley.QuoteHome und BuildHome in TalCore/HomeBuilding.cs). Das 3D-Modell entsteht in HouseModel.cs.
 // Wege hinein: Verweis „Eigenheim“ am Landhaus, „Umbauen“ am Eigenheim, Möglichkeiten, Hofsuche und Hilfe F1 „hausbau“.
 // Der Entwurf bleibt bis zum Spielende erhalten, solange sich das gebaute Haus nicht ändert. Er wird nicht gespeichert.
@@ -16,7 +16,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     internal HousePlan HouseDraft=HousePlan.Empty;  // ↳ Laufender Entwurf, beim ersten Öffnen das gebaute Haus.
     string houseBase="";  // ↳ Signatur des gebauten Hauses, auf dem der Entwurf beruht.
     readonly List<HousePlan> houseUndo=[],houseRedo=[];  // ↳ Schritte zurück und wieder vor, je höchstens 64.
-    internal string HouseMode="raum",HouseFloor=HouseCatalog.Floor,HouseCover="tapete.creme",HouseFacade=HouseCatalog.Outer,HouseRoof=HouseCatalog.Roof;  // ↳ Werkzeug und gewählte Beläge.
+    internal string HouseMode="raum",HouseFloor=HouseCatalog.Floor,HouseCover="tapete.creme",HouseFacade=HouseCatalog.Outer,HouseRoofing=HouseCatalog.Roof;  // ↳ Werkzeug und gewählte Beläge.
     internal bool HouseWhole=true,HouseLow;  // ↳ Ganzer Raum oder ganze Fassade statt Einzelfläche, niedrige Wände in der Vorschau.
     internal (int X,int Z)? HouseFrom,HouseCorner;  // ↳ Ecke beim Drücken und Ecke unter dem Zeiger.
     internal Cell? HouseCellFrom,HouseCell;  // ↳ Zelle beim Drücken und Zelle unter dem Zeiger.
@@ -55,13 +55,16 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     }  // ↳ Ende von OpenHouse
     internal void ForgetHouse(){  // ↳ Ein geladener oder neuer Hof beginnt ohne Entwurf, Zug und Voranschlag des vorigen Hofs.
         HouseDraft=HousePlan.Empty;houseBase="";houseUndo.Clear();houseRedo.Clear();houseQuote=null;houseGhost=null;  // ↳ Entwurf und Rücknahme leeren.
-        HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="tapete.creme";HouseFacade=HouseCatalog.Outer;HouseRoof=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
+        HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="tapete.creme";HouseFacade=HouseCatalog.Outer;HouseRoofing=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
         HouseFrom=HouseCorner=null;HouseCellFrom=HouseCell=null;HouseAim=null;  // ↳ Kein Ziel aus dem vorigen Hof.
         HouseFurnish=false;FurnishQuery="";FurnishGroup=FurnishRoom=FurnishUse=FurnishOrder=FurnishPage=FurnishFacing=0;DropFurnish();  // ↳ Einrichten beginnt mit leerer Hand und allen Stücken.
     }  // ↳ Ende von ForgetHouse
     internal void CloseHouse(){HouseFrom=null;HouseCellFrom=null;HouseAim=null;DropFurnish();World.ShowHomeDraft(null,HouseView.Full);}  // ↳ Zeigt wieder das gebaute Haus, die Hand ist leer.
     internal void SetHouseMode(string mode){HouseMode=mode;HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt das Werkzeug und verwirft einen halben Zug.
-    internal void SetHouseRoof(string id){HouseRoof=id;EditHouse(HouseDraft.WithRoof(id));}  // ↳ Die Deckung gilt sofort für das ganze Dach.
+    internal void SetHouseRoof(string id){HouseRoofing=id;EditHouse(HouseDraft.WithRoof(id));}  // ↳ Die Deckung gilt sofort für das ganze Dach.
+    internal void SetHouseRoofForm(string id)=>EditHouse(HouseDraft.WithRoofForm(id));  // ↳ Dachform für das ganze Haus, ein Wechsel zwischen Steil- und Flachdach setzt die Vorgabedeckung (BP-021.33).
+    internal void SetHousePitch(int step)=>EditHouse(HouseDraft.WithPitch(step));  // ↳ Neigungsstufe des Steildachs.
+    internal void SetHouseRidge(string id)=>EditHouse(HouseDraft.WithRidge(id));  // ↳ Firstrichtung oder hohe Seite des Pultdachs.
     void EditHouse(HousePlan next){  // ↳ Übernimmt einen Schritt in den Entwurf mit Rücknahme.
         if(next.Same(HouseDraft))return;  // ↳ Gleicher Entwurf, kein Schritt.
         houseUndo.Add(HouseDraft);if(houseUndo.Count>64)houseUndo.RemoveAt(0);houseRedo.Clear();HouseDraft=next;  // ↳ Neuer Schritt löscht die Wiederholung.
@@ -145,7 +148,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
                 if(HouseMode=="fassade"&&!outer){Tell("Das ist eine Innenseite. Wähle Wandbelag.");return;}  // ↳ Fassade nur außen.
                 IEnumerable<WallSide> sides=!HouseWhole?[side]:outer?plan.FacadeSides():plan.RoomSides(plan.RoomAt(side.Facing));  // ↳ Einzeln oder für alles Zusammengehörige.
                 EditHouse(plan.WithCovering(sides,HouseMode=="fassade"?HouseFacade:HouseCover));break;}  // ↳ Belag übernehmen.
-            default:Tell("Wähle die Deckung im Fenster. Sie gilt für das ganze Dach.");break;  // ↳ Das Dach braucht keinen Klick.
+            default:Tell("Wähle Dachform, Neigung und Deckung im Fenster. Sie gelten für das ganze Dach.");break;  // ↳ Das Dach braucht keinen Klick.
         }  // ↳ Ende der Werkzeuge.
     }  // ↳ Ende von HouseRelease
 }  // ↳ Ende des Hausbaus.
@@ -162,9 +165,10 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         "Klicke in einen Raum oder ziehe über mehrere Meter.",  // ↳ Boden.
         "Klicke eine Innenseite an. Gilt für den Raum oder eine Seite.",  // ↳ Wandbelag.
         "Klicke eine Außenseite an. Gilt für die Fassade oder ein Stück.",  // ↳ Fassade.
-        "Wähle die Deckung. Sie gilt für das ganze Dach."];  // ↳ Dach.
+        "Wähle Dachform, Neigung und Deckung. Sie gelten für das ganze Dach."];  // ↳ Dach.
     static string Priced(HouseRange r,string unit)=>r.Price==0?"im Wandpreis":$"{Euro.Show(r.Price)} je {unit}";  // ↳ Preis einer Belagart, gleich für alle Farbtöne.
     static readonly string[] floorKinds=HouseCatalog.FloorRanges.Select(r=>r.Name).ToArray(),coverKinds=HouseCatalog.CoveringRanges.Select(r=>r.Name).ToArray(),roofKinds=HouseCatalog.RoofRanges.Select(r=>r.Name).ToArray();  // ↳ Namen der Arten für die linke Liste.
+    static readonly string[] flatKinds=HouseCatalog.FlatRoofRanges.Select(r=>r.Name).ToArray(),roofForms=RoofCatalog.Forms.Select(f=>f.Name).ToArray();  // ↳ Flachdachdeckungen und Dachformen (BP-021.33).
     static readonly Dictionary<int,ImageTexture> chips=[];  // ↳ Ein Farbfeld je Farbton, einmal erzeugt.
     static ImageTexture Chip(int rgb){  // ↳ Kleines Farbfeld mit dunklem Rand für die Farbtonliste.
         if(chips.TryGetValue(rgb,out var done))return done;  // ↳ Schon vorhanden.
@@ -183,19 +187,33 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         }  // ↳ Ende des Neuaufbaus.
         if(c.Selected!=current)c.Select(current);  // ↳ Zeigt den gewählten Farbton.
     }  // ↳ Ende von ShadeChoice
-    void Materials(string id,string[] kinds,HouseRange[] ranges,string chosen,Action<string> set,string what){  // ↳ Art links, Farbton rechts, beide 171 breit.
+    void Materials(string id,string[] kinds,HouseRange[] ranges,string chosen,Action<string> set,string what,float y=396){  // ↳ Art links, Farbton rechts, beide 171 breit, beim Dach eine Zeile tiefer.
         int k=HouseCatalog.RangeIndex(ranges,chosen);var range=ranges[k];int shade=HouseCatalog.ShadeIndex(range,chosen);  // ↳ Gewählte Art und gewählter Farbton.
-        Choice(id,Left,396,171,kinds,k,i=>set(HouseCatalog.Switch(ranges[i],chosen)),$"{what} wählen. Ein gleichnamiger Farbton bleibt beim Wechsel erhalten.");  // ↳ Wechsel der Art behält den Farbton, wenn es ihn dort gibt, unter den Reitern.
-        ShadeChoice(id+"ton",Left+176,396,171,range.Shades,shade,i=>set(range.Id+"."+range.Shades[i].Id),$"Farbton für {range.Name} wählen. Alle Farbtöne einer Art kosten gleich viel.");  // ↳ Farbton innerhalb der Art.
+        Choice(id,Left,y,171,kinds,k,i=>set(HouseCatalog.Switch(ranges[i],chosen)),$"{what} wählen. Ein gleichnamiger Farbton bleibt beim Wechsel erhalten.");  // ↳ Wechsel der Art behält den Farbton, wenn es ihn dort gibt, unter den Reitern.
+        ShadeChoice(id+"ton",Left+176,y,171,range.Shades,shade,i=>set(range.Id+"."+range.Shades[i].Id),$"Farbton für {range.Name} wählen. Alle Farbtöne einer Art kosten gleich viel.");  // ↳ Farbton innerhalb der Art.
     }  // ↳ Ende von Materials
+    // Dachwerkzeug (BP-021.33): oben Dachform und Neigung, darunter Firstrichtung oder hohe Seite mit dem Preis je m²,
+    // dann Art und Farbton der Deckung. Das Flachdach hat keine Neigung und eigene Deckungen.
+    void RoofChoices(HousePlan plan){  // ↳ Vier Auswahllisten in drei Zeilen.
+        var form=plan.RoofKind;var turns=RoofCatalog.Turns(form);  // ↳ Gewählte Form und ihre Richtungen.
+        Choice("hausdachform",Left,396,171,roofForms,Array.IndexOf(RoofCatalog.Forms,form),i=>App.SetHouseRoofForm(RoofCatalog.Forms[i].Id),$"Dachform wählen. {form.Advice} Neue Giebel kosten {Euro.Show(RoofCatalog.GablePrice)} je m² und den Belag ihrer Fassade.");  // ↳ Acht Formen.
+        if(form.Flat)T("Ohne Neigung",Left+176,414,171,16,Fade);  // ↳ Das Flachdach liegt eben.
+        else Choice("hausneigung",Left+176,396,171,form.Steps.Select(x=>"Neigung "+x).ToArray(),plan.RoofStep,App.SetHousePitch,form.Id.StartsWith("mansard",StringComparison.Ordinal)?"Neigung des oberen Dachteils wählen. Steiler kostet mehr.":"Neigung wählen. Steiler kostet mehr und hebt die Giebel.");  // ↳ Drei Stufen.
+        if(turns.Length>0)Choice("hausfirst",Left,444,171,RoofCatalog.TurnNames(form),Math.Max(0,Array.IndexOf(turns,plan.RoofRidge)),i=>App.SetHouseRidge(turns[i]),form.Turn==RoofTurn.High?"Seite wählen, zu der das Pultdach ansteigt.":"Richtung des Firsts wählen. Die Giebel stehen an den Enden.");  // ↳ Richtung nur, wo die Form sie kennt.
+        else T(form.Flat?"Attika ringsum":"Ohne Giebel",Left,462,171,16,Fade);  // ↳ Walmformen und Flachdach ohne Richtungswahl.
+        decimal rate=decimal.Round(HouseCatalog.Roofing(plan.RoofMaterial)!.Price*form.Rate(plan.RoofStep),2);  // ↳ Preis der Deckung mit dem Faktor von Form und Neigung, wie im Voranschlag.
+        T($"{Euro.Show(rate)} je m²",Left+176,462,171,16,Fade,false,false,true);  // ↳ Rechtsbündig neben der Richtung.
+        Materials("hausdach",form.Flat?flatKinds:roofKinds,form.Flat?HouseCatalog.FlatRoofRanges:HouseCatalog.RoofRanges,plan.RoofMaterial,App.SetHouseRoof,"Dachdeckung",492);  // ↳ Deckung passend zur Form.
+    }  // ↳ Ende von RoofChoices
     static List<(string Label,string Amount)> HouseRows(HouseBill bill){  // ↳ Zeilen der Abrechnung, nur mit Inhalt.
-        var rows=new List<(string,string)>();  // ↳ Höchstens sechs Zeilen.
+        var rows=new List<(string,string)>();  // ↳ Eine Zeile je Posten mit Inhalt.
         if(bill.Walls>0)rows.Add(($"Neue Wände   ·   {bill.Walls} m",Euro.Show(bill.WallCost)));  // ↳ Wandmeter mit Grundputz.
         if(bill.Removed>0)rows.Add(($"Abriss   ·   {bill.Removed} m","kostenlos"));  // ↳ Abriss bringt nichts zurück.
         if(bill.Doors+bill.Windows>0)rows.Add(($"Türen {bill.Doors}   ·   Fenster {bill.Windows}",Euro.Show(bill.OpeningCost)));  // ↳ Neue oder getauschte Öffnungen.
         if(bill.FloorArea>0)rows.Add(($"Böden   ·   {bill.FloorArea} m²",Euro.Show(bill.FloorCost)));  // ↳ Neue Bodenbeläge.
         if(bill.CoverArea>0)rows.Add(($"Wandbeläge   ·   {Measures.Show(bill.CoverArea,Unit.SquareMetre)}",Euro.Show(bill.CoverCost)));  // ↳ Neue Wandbeläge.
         if(bill.RoofArea>0)rows.Add(($"Dach   ·   {bill.RoofArea} m²",Euro.Show(bill.RoofCost)));  // ↳ Neue Dachdeckung.
+        if(bill.GableArea>0)rows.Add(($"Giebel   ·   {Measures.Show(bill.GableArea,Unit.SquareMetre)}",Euro.Show(bill.GableCost)));  // ↳ Neue Giebelfläche mit Mauerwerk und Fassadenbelag (BP-021.33).
         if(bill.Pieces+bill.Moved+bill.Stowed>0)rows.Add(($"Einrichtung   ·   {Count(bill.Pieces+bill.Moved+bill.Stowed)}",bill.Pieces>0?Euro.Show(bill.PieceCost):"kostenlos"));  // ↳ Möbel in einer Zeile, Einzelheiten im Reiter „Einrichten“.
         if(bill.Sold>0)rows.Add(($"Verkaufte Möbel   ·   {Count(bill.Sold)}","+"+Euro.Show(bill.Refund)));  // ↳ Rückkauf zum halben Katalogpreis (BP-021.37).
         return rows;  // ↳ Leere Abrechnung ohne Zeilen.
@@ -215,7 +233,8 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         var rows=HouseRows(q.Bill);  // ↳ Abrechnung zuerst, damit das Fenster genau so hoch wird wie sein Inhalt.
         string status=q.Ok?$"{(plan.RoomCount==1?"1 Raum":$"{plan.RoomCount} Räume")}   ·   {plan.Cells.Count} m² Wohnfläche":q.Reason;  // ↳ Ergebnis oder Sperrgrund.
         int lines=Math.Max(1,Rows(status,Span,16).Count);  // ↳ Zeilen des Hinweises unter der Abrechnung.
-        int boxTop=536,boxHeight=rows.Count==0?76:rows.Count*25+64,statusTop=boxTop+boxHeight+22,buttons=statusTop+lines*20+10;  // ↳ Lage der Teile von oben nach unten, alles 44 Punkte unter den Reitern.
+        int lift=mode=="dach"?48:0;  // ↳ Das Dachwerkzeug braucht eine Zeile mehr.
+        int boxTop=536+lift,boxHeight=rows.Count==0?76:rows.Count*25+64,statusTop=boxTop+boxHeight+22,buttons=statusTop+lines*20+10;  // ↳ Lage der Teile von oben nach unten, alles 44 Punkte unter den Reitern.
         HouseHead(built,buttons+44+24-116);  // ↳ Fenster endet knapp unter den Schaltflächen.
         for(int i=0;i<Main.HouseModes.Length;i++){  // ↳ Neun Werkzeuge in drei Reihen.
             string m=Main.HouseModes[i];  // ↳ Kennung des Werkzeugs.
@@ -225,7 +244,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
             case "boden":Materials("hausboden",floorKinds,HouseCatalog.FloorRanges,App.HouseFloor,id=>App.HouseFloor=id,"Bodenbelag");break;  // ↳ Böden, danach in einen Raum klicken.
             case "wandbelag":Materials("hauswand",coverKinds,HouseCatalog.CoveringRanges,App.HouseCover,id=>App.HouseCover=id,"Wandbelag");break;  // ↳ Innenwände, danach eine Innenseite anklicken.
             case "fassade":Materials("hausfassade",coverKinds,HouseCatalog.CoveringRanges,App.HouseFacade,id=>App.HouseFacade=id,"Fassade");break;  // ↳ Außenwände, danach eine Außenseite anklicken.
-            case "dach":Materials("hausdach",roofKinds,HouseCatalog.RoofRanges,plan.RoofMaterial,App.SetHouseRoof,"Dachdeckung");break;  // ↳ Dach, gilt sofort für den Entwurf.
+            case "dach":RoofChoices(plan);break;  // ↳ Dachform, Neigung, Richtung und Deckung, gelten sofort für den Entwurf.
             default:Hint(houseAdvice[Array.IndexOf(Main.HouseModes,mode)],Left,402,Span,Ink,16,20);break;  // ↳ Erklärung für Wände und Öffnungen.
         }  // ↳ Ende der Belagwahl.
         if(mode is "boden" or "wandbelag" or "fassade"){  // ↳ Reichweite und Preis des Belags.
@@ -234,11 +253,11 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
             ChoiceButton(Left+135,444,90,35,"Einzeln",()=>App.HouseWhole=false,selected:!App.HouseWhole,size:16,control:"Einzeln",advice:mode=="boden"?"Ein Klick gilt für einen Meter, Ziehen für eine Fläche.":"Ein Klick gilt für ein Wandstück.");  // ↳ Nur das angeklickte Stück.
             var ranges=mode=="boden"?HouseCatalog.FloorRanges:HouseCatalog.CoveringRanges;string chosen=mode switch{"boden"=>App.HouseFloor,"wandbelag"=>App.HouseCover,_=>App.HouseFacade};  // ↳ Gewählter Belag des Werkzeugs.
             T(Priced(ranges[HouseCatalog.RangeIndex(ranges,chosen)],"m²"),Left+230,462,117,16,Fade,false,false,true);  // ↳ Preis rechtsbündig neben der Reichweite.
-        }else T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz","abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",  // ↳ Preis des Werkzeugs.
-            _=>Priced(HouseCatalog.RoofRanges[HouseCatalog.RangeIndex(HouseCatalog.RoofRanges,plan.RoofMaterial)],"m² Grundfläche")},Left,462,Span,16,Fade);  // ↳ Beim Dach der Preis der gewählten Deckung.
-        Button(Left,490,111,36,"Rückgängig",App.UndoHouse,blocked:App.CanUndoHouse?null:"Noch kein Schritt im Entwurf.",size:16,control:"Rückgängig",advice:"Nimmt den letzten Schritt zurück   ·   Strg + Z");  // ↳ Schritt zurück.
-        Button(Left+118,490,111,36,"Wiederholen",App.RedoHouse,blocked:App.CanRedoHouse?null:"Nichts zum Wiederholen.",size:16,control:"Wiederholen",advice:"Stellt den zurückgenommenen Schritt wieder her   ·   Strg + Y");  // ↳ Schritt wieder vor.
-        Button(Left+236,490,111,36,App.HouseLow?"Wände hoch":"Wände tief",()=>App.HouseLow=!App.HouseLow,blocked:mode=="dach"?"Beim Dach zeigt die Vorschau das ganze Haus.":null,size:16,control:"Wandhöhe",advice:"Senkt die Wände in der Vorschau, damit du in die Räume siehst.");  // ↳ Niedrige Wände zum Planen.
+        }else if(mode!="dach")T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz","abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",  // ↳ Preis des Werkzeugs.
+            _=>""},Left,462,Span,16,Fade);  // ↳ Das Dach nennt seinen Preis in RoofChoices.
+        Button(Left,490+lift,111,36,"Rückgängig",App.UndoHouse,blocked:App.CanUndoHouse?null:"Noch kein Schritt im Entwurf.",size:16,control:"Rückgängig",advice:"Nimmt den letzten Schritt zurück   ·   Strg + Z");  // ↳ Schritt zurück.
+        Button(Left+118,490+lift,111,36,"Wiederholen",App.RedoHouse,blocked:App.CanRedoHouse?null:"Nichts zum Wiederholen.",size:16,control:"Wiederholen",advice:"Stellt den zurückgenommenen Schritt wieder her   ·   Strg + Y");  // ↳ Schritt wieder vor.
+        Button(Left+236,490+lift,111,36,App.HouseLow?"Wände hoch":"Wände tief",()=>App.HouseLow=!App.HouseLow,blocked:mode=="dach"?"Beim Dach zeigt die Vorschau das ganze Haus.":null,size:16,control:"Wandhöhe",advice:"Senkt die Wände in der Vorschau, damit du in die Räume siehst.");  // ↳ Niedrige Wände zum Planen.
         Box(Left,boxTop,Span,boxHeight,Pine,13);  // ↳ Abrechnung.
         if(rows.Count==0)Hint(built?"Ändere das Haus auf der Karte. Nur Neues kostet.":"Ziehe auf der Karte einen Raum auf. Wände folgen dem Meterraster.",Left+17,boxTop+26,313,Milk,16,21);  // ↳ Erster Schritt.
         else{  // ↳ Posten und Summe.

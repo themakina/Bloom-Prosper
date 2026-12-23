@@ -116,6 +116,7 @@
 094 090 137|Clienttest|native/Tal|StoryChecks StoryOrderChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
+094 090|Clienttest|native/Tal|EntrantChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 036 038 065|Clienttest|native/Tal|TradeSeedChecks
@@ -146,6 +147,9 @@
 021 014 017 071|Kerntest|native/TalTests|HouseTests
 021 014 017 018 100 136 140|Client|native/Tal|HouseTool HouseModel
 021 014 017 100 136 140|Clienttest|native/Tal|HouseChecks
+021 017 103 122|Kern|native/TalCore|HouseRoof
+021 017 103 122|Kerntest|native/TalTests|RoofTests
+021 017 100 101 140|Clienttest|native/Tal|RoofChecks
 021 014 018 065 122|Kern|native/TalCore|Furniture Einrichtung.psv
 021 014 065 122|Kerntest|native/TalTests|FurnishTests
 021 014 018 101 136 140|Client|native/Tal|FurnishTool FurnitureModel FurnitureForms FurnitureFittings
@@ -164,6 +168,7 @@
 094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
 094 063 068|Kern|native/TalCore|JuryVerdicts Jury.psv
+094 038 058 090|Kern|native/TalCore|ShowEntrants Mitbewerber.psv Sonderpreise.psv
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
@@ -247,6 +252,7 @@
 094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 094|Kerntest|native/TalTests|JuryTests
+094|Kerntest|native/TalTests|EntrantTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -599,6 +605,8 @@
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
+088 058 087 094|Kern|native/TalCore|CalendarTexts Dorfkalender.psv
+088|Kerntest|native/TalTests|CalendarTests
 088 066 080 094|Kern|native/TalCore|GameDirector
 088 080|Kerntest|native/TalTests|DirectorTests DirectorBalance
 088 080 087|Clienttest|native/Tal|DirectorChecks
@@ -633,3 +641,6 @@
 088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
 088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress
 088 058 087 105|Clienttest|native/Tal|ProjectChecks
+137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
+137|Kerntest|native/TalTests|WarningTests
+137 105|Clienttest|native/Tal|WarningChecks

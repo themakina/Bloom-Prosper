@@ -774,7 +774,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
 
     // Eigenheim (BP-021.25 bis 021.27): Der Kostenvoranschlag bleibt beim Ansehen ohne Wirkung, gilt nach dem Laden gleich,
     // verfällt über Mitternacht und mit jeder Änderung der Kasse. Der Bau bucht genau den Voranschlag, derselbe Entwurf bucht
-    // kein zweites Mal, und der Abbau bringt kein Geld zurück.
+    // kein zweites Mal, und der Abbau bringt kein Geld zurück. Dachform (BP-021.33): Ein Satteldach bucht genau Deckung und
+    // Giebel des Voranschlags, der Voranschlag einer anderen Neigung baut nicht, der Rückweg zum Walmdach bringt nichts zurück.
     static void Housed(Probe p, Valley v, string where)  // ↳ Verfolgt Voranschlag, Bau, Wiederholung und Abbau des Eigenheims.
     {  // ↳ Beginn von Housed.
         if (HouseTests.Lot(v) is not { } lot) { p.Note("P2 Kein Bauplatz für das Eigenheim", where); return; }  // ↳ Freie, ebene Lage auf eigenem Land.
@@ -798,6 +799,20 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (start - x.F.Money != fresh.Cost) p.Note("P0 Hausbau bucht anderen Betrag", $"{where} · zugesagt {fresh.Cost} €, gebucht {start - x.F.Money} €");  // ↳ Genau der Voranschlag.
         decimal paid = x.F.Money;  // ↳ Kasse nach dem Bau.
         if (x.BuildHome(plan, x.QuoteHome(plan)).Ok || x.F.Money != paid) p.Note("P0 Derselbe Entwurf bucht zweimal", where);  // ↳ Ein gebautes Haus kostet kein zweites Mal.
+        var gabled = plan.WithRoofForm("sattel").WithPitch(2);  // ↳ Satteldach mit 45° auf demselben Grundriss (BP-021.33).
+        Previewed(p, x, where + " Dachform", [("Dachform", y => y.QuoteHome(gabled))]);  // ↳ Der Voranschlag für Deckung und Giebel ändert nichts.
+        var roofQuote = x.QuoteHome(gabled);  // ↳ Voranschlag für das neue Dach.
+        string unroofed = State(x);  // ↳ Hofzustand vor dem Versuch mit einer anderen Neigung.
+        if (x.BuildHome(gabled.WithPitch(0), roofQuote).Ok) p.Note("P0 Voranschlag einer anderen Dachneigung angenommen", where);  // ↳ Der Voranschlag gilt nur für seinen Entwurf.
+        else if (State(x) != unroofed) p.Note("P1 Abgelehnte Dachform bucht", where);  // ↳ Die Ablehnung lässt den Hof unverändert.
+        var reroofed = x.BuildHome(gabled, roofQuote);  // ↳ Deckt das Dach neu und mauert die Giebel.
+        p.Bought++;  // ↳ Zählt den geprüften Weg der Dachform.
+        if (!reroofed.Ok) p.Note("P2 Neue Dachform nicht ausführbar", $"{where} · {reroofed.Message}");  // ↳ Meldet ein gesperrtes Dach.
+        else if (paid - x.F.Money != roofQuote.Cost || roofQuote.Bill.GableArea <= 0) p.Note("P0 Dachform bucht anderen Betrag", $"{where} · zugesagt {roofQuote.Cost} €, gebucht {paid - x.F.Money} €");  // ↳ Genau der Voranschlag mit Giebeln.
+        decimal gabledMoney = x.F.Money;  // ↳ Kasse nach dem neuen Dach.
+        var hipQuote = x.QuoteHome(plan);var hipped = x.BuildHome(plan, hipQuote);  // ↳ Zurück zum Walmdach.
+        if (hipped.Ok && (gabledMoney - x.F.Money != hipQuote.Cost || hipQuote.Bill.GableCost != 0)) p.Note("P0 Rückbau der Giebel bucht anderen Betrag", $"{where} · zugesagt {hipQuote.Cost} €, gebucht {gabledMoney - x.F.Money} €");  // ↳ Nur die neue Deckung, kein Erlös für Giebel.
+        paid = x.F.Money;  // ↳ Kasse vor dem Abbau.
         var gone = x.Dismantle(x.OwnHouse!.Id);  // ↳ Baut das Haus wieder ab.
         p.Say($"{where} · Eigenheim · Bau {fresh.Cost} € · {(gone.Ok ? "Abbau ohne Erlös" : gone.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
         if (!gone.Ok) p.Note("P2 Abbau des Eigenheims nicht ausführbar", $"{where} · {gone.Message}");  // ↳ Das Haus bleibt abbaubar.
@@ -1665,7 +1680,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Einrichtung", () => { int notes = p.Notes.Count; Furnished(p, v, where); if (p.Notes.Count == notes) furnished++; });  // ↳ Möbel im Eigenheim auf jedem Prüfhof (BP-021.36, 021.28), ohne Befund gezählt.
         }  // ↳ Ende von Schleife.
         if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
-            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
+            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Satteldach mit 45° genau zum Voranschlag, Voranschlag einer anderen Neigung abgelehnt, zurück zum Walmdach ohne Erlös für Giebel, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         if (furnished == 3)  // ↳ Eigene Zeile für das Einrichten, nur wenn alle drei Höfe ohne Befund bleiben.
             Console.WriteLine($"OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für {Euro.Show(FurnishTests.SetPrice)} in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Einlagern und Aufstellen aus dem Lager kostenlos, Verkauf dreimal ohne Wirkung im Voranschlag, auf zwei geladenen Kopien gleich, vom Vorabend abgelehnt, genau zum halben Katalogpreis und kein zweites Mal, verkauftes Stück kostet beim Wiederaufstellen den vollen Preis, Abbau mit Rückkauf der übrigen Möbel ohne Gewinn");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).

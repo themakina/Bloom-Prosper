@@ -820,7 +820,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
             score.Total==ShowScore.GradePoints[prize.Q]+30+(season?10:0)+5&&v.Stock==stock-1&&v.F.Money==cash,"Eintrag mit der Hofsorte");  // ↳ Verknüpft die Teilausdrücke mit ==
         v.Observe();  // ↳ Ruft v.Observe auf
         string medal=score.Medal==0?"Teilnahme mit Erbse":$"{ShowBook.Medals[score.Medal]} für Erbse";  // ↳ Initialisiert medal mit je nach score.Medal==0 entweder "Teilnahme mit… oder $"{ShowBook…
-        Check(Notes(v,$"Dorfschau · {medal} · {score.Total} von 100 Punkten in der Klasse Fruchtgemüse und Hülsen.").Single().Text.EndsWith(" · Hofsorte „Talperle“ (5)."),"Meldung nennt die Hofsorte");  // ↳ Prüft „Meldung nennt die Hofsorte“
+        Check(Notes(v,$"Dorfschau · {medal} · {score.Total} von 100 Punkten in der Klasse Fruchtgemüse und Hülsen.").Single().Text.Contains(" · Hofsorte „Talperle“ (5). Platz ",StringComparison.Ordinal),"Meldung nennt die Hofsorte");  // ↳ Die Hofsorte schließt die Wertung, danach folgt der Platz unter den Mitbewerbern (BP-094.21)
         var line=v.ChronicleLines("Talperle").Single(l=>l.Kind=="Dorfschau");  // ↳ Initialisiert line mit den eindeutigen Treffer aus v.ChronicleLines("Talperle")
         var birth=v.ChronicleLines("Talperle").Single(l=>l.Kind=="Hofsorte");  // ↳ Initialisiert birth mit den eindeutigen Treffer aus v.ChronicleLines("Talperle")
         Check(line.Text.EndsWith($", Hofsorte „Talperle“ · Charge #{prize.Id}.")&&birth is {Title:"Erbse „Talperle“ benannt",Points:0}&&birth.Day==since&&  // ↳ Prüft „Hofsorte und ihre Wertung in der Chronik“

@@ -26,6 +26,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             !presented.Add((n.Day,n.Minutes,n.Site,n.Kind,n.Path,n.Text)))return;  // ↳ Ergänzt die Bedingung n.Read||n.Path==""||n.Count!=1||n.Kind=…
         if(pendingCards.Count<6)pendingCards.Enqueue(n);  // ↳ Ruft pendingCards.Enqueue mit n auf, falls pendingCards.Count<6
     }  // ↳ Ende von Present
+    // Text einer gewöhnlichen Karte: zwei Zeilen zu 16 Punkt auf 368 Pixeln. Die Clientprobe misst Warnungen damit (BP-137.02).
+    internal const int CardWidth=368,CardSize=16,CardRows=2;  // ↳ Breite, Schriftgröße und Zeilen des Kartentexts wie beim Zeichnen
+    internal int CardLines(string text)=>Rows(text,CardWidth,CardSize).Count;  // ↳ Zeilen mit demselben Umbruch wie Paragraph, mehr als CardRows endet mit „…“
     static string NoticeSymbol(Bulletin notice)=>notice.Kind switch{  // ↳ NoticeSymbol liefert den passenden Fall für notice.Kind
         BulletinKind.Market when notice.Path=="season"=>"leaf",  // ↳ Die neue Jahreszeit trägt das Blatt des Hofzeichens (BP-103.18).
         BulletinKind.Market when notice.Path=="projekt"=>"build",  // ↳ Aufruf, Bau und Einweihung eines Dorfprojekts tragen das Bauzeichen (BP-088.05).
@@ -102,7 +105,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:split?turn.Body:n.Text;  // ↳ Text nach derselben Reihenfolge.
         if(split)Paragraph(reason,21,78,368,Milk,4,15,19);  // ↳ Saisonware und Fachmarkt oder Erlös und Satz des Fuhrmanns bekommen vier Zeilen, eine Zusatzzeile entfällt.
         else{  // ↳ Alle übrigen Karten behalten ihre zwei Zeilen und die Zusatzzeile.
-            Paragraph(reason,21,80,368,Milk,2,16,19);  // ↳ Ruft Paragraph auf
+            Paragraph(reason,21,80,CardWidth,Milk,CardRows,CardSize,19);  // ↳ Zwei Zeilen, dieselben Maße misst CardLines
             T(whyFirst,21,121,368,15,Sub);  // ↳ Erster Satz der Zusatzzeile.
             if(whyRest!=null)T(whyRest,21,140,368,15,Sub);  // ↳ Sein Rest in der zweiten Zeile.
         }  // ↳ Ende der Textzeilen
