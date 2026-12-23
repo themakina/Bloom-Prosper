@@ -300,6 +300,38 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, {min} bis {max} Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster");  // ↳ Gibt $"OK HOFPLATTEN · 4 Muster × 256… aus
     }  // ↳ Ende von FlagstoneChecks
 
+    // Laubgrün im Morgenlicht (BP-103.06): Die Farbabstimmung wärmt sonniges Laub ein, drückt
+    // Blau zu Grün aber nicht unter den Wert vor der Abstimmung, höchstens bis 0,40 wie im Zielbild.
+    void LeafGreenChecks()  // ↳ Läuft zu Beginn der Grafikprobe ohne Bildausgabe.
+    {  // ↳ Beginn der Laubprobe.
+        string lens=LensPass.Code;  // ↳ Quelltext des Farbpasses.
+        const string mask="float leafy=smoothstep(.04,.14,raw.g-raw.b)*smoothstep(-.06,.02,raw.g-raw.r)*sunlit;";  // ↳ Maske für sonniges Grün wie im Shader.
+        const string lowest="c.b=mix(c.b,max(c.b,c.g*min(raw.b/max(raw.g,.02),.40)),leafy);";  // ↳ Untergrenze für Blau wie im Shader.
+        int raw=lens.IndexOf("vec3 raw=c;"),at=lens.IndexOf(lowest);  // ↳ Rohfarbe am Anfang, Untergrenze am Ende der Abstimmung.
+        Must(raw>0&&lens.IndexOf(mask)>raw&&at>lens.IndexOf("if(grade==2)c=mix(vec3(luminance),c,1.076);")  // ↳ Erst nach allen Schritten der Abstimmung …
+            &&at<lens.IndexOf("if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));"),"Laub behält Blau nach der Abstimmung");  // ↳ … und vor der Rückwandlung.
+        static float Smooth(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}  // ↳ Wie smoothstep im Shader.
+        static Color Keep(Color before,Color after,float sunlit){  // ↳ Rechnet die beiden Shaderzeilen für eine Farbe nach.
+            float leafy=Smooth(.04f,.14f,before.G-before.B)*Smooth(-.06f,.02f,before.G-before.R)*sunlit;  // ↳ Wie leafy im Shader.
+            float floor=after.G*Math.Min(before.B/Math.Max(before.G,.02f),.40f);  // ↳ Blau fällt nicht unter dieses Verhältnis zu Grün.
+            return new(after.R,after.G,Mathf.Lerp(after.B,Math.Max(after.B,floor),leafy));  // ↳ Nur Blau ändert sich.
+        }  // ↳ Ende der Nachrechnung.
+        static float Ratio(Color c)=>c.B/c.G;  // ↳ Blau zu Grün.
+        static bool Same(Color a,Color b)=>a.R==b.R&&a.G==b.G&&a.B==b.B;  // ↳ Vergleicht nur die Farbe, nicht die Deckkraft.
+        // Mittlere Farben vor und nach der Abstimmung aus dem Bildvergleich unter Linux (OpenGL, Ultra+).
+        Color dawnBefore=new(.372f,.427f,.126f),dawnAfter=new(.305f,.333f,.039f);  // ↳ Rasen eines neuen Hofs um 7 Uhr im Frühling.
+        Color showBefore=new(.551f,.571f,.33f),showAfter=new(.568f,.55f,.269f);  // ↳ Rasen im Schaugarten um 7:38 Uhr im Sommer.
+        var dawn=Keep(dawnBefore,dawnAfter,.96f);var show=Keep(showBefore,showAfter,.96f);  // ↳ Klarer Morgen mit Sonne.
+        Must(Ratio(dawnAfter)<.12f&&Ratio(dawn)>.28f&&Ratio(dawn)<=Ratio(dawnBefore)&&dawn.R==dawnAfter.R&&dawn.G==dawnAfter.G,  // ↳ Grellgrün wird wieder Grasgrün, Rot und Grün bleiben.
+            $"Morgenrasen behält Blau {Ratio(dawnAfter):F2} {Ratio(dawn):F2}");  // ↳ Nennt beide Verhältnisse.
+        Must(Same(show,showAfter),"Schaugarten unverändert");  // ↳ Über 0,40 Blau zu Grün bleibt die Abstimmung wie bisher.
+        Color yellow=new(.86f,.78f,.18f),grey=new(.5f,.5f,.5f),hay=new(.62f,.58f,.31f);  // ↳ Gelbe Blüte, Putz und Heu.
+        Must(Same(Keep(yellow,yellow*.8f,.96f),yellow*.8f)&&Same(Keep(grey,grey*.9f,.96f),grey*.9f)&&Same(Keep(hay,hay*.9f,.96f),hay*.9f),"Gelb, Grau und Heu unverändert");  // ↳ Die Maske trifft nur Grün.
+        Must(Same(Keep(dawnBefore,dawnAfter,0),dawnAfter)&&Ratio(Keep(dawnBefore,dawnAfter,.35f))<Ratio(dawn),"Nacht unverändert, Wolken schwächer");  // ↳ Folgt dem Sonnenanteil wie die übrige Abstimmung.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        GD.Print(string.Create(de,$"OK LAUBGRÜN · Morgenrasen eines neuen Hofs Blau zu Grün {Ratio(dawnAfter):F2} → {Ratio(dawn):F2}, Schaugarten {Ratio(show):F2} unverändert, Gelb, Grau, Heu und Nacht unverändert, Wolken schwächer"));  // ↳ Nennt die nachgerechneten Verhältnisse.
+    }  // ↳ Ende der Laubprobe.
+
     void SurfaceChecks()  // ↳ Definiert die Aktion SurfaceChecks
     {  // ↳ Beginn von SurfaceChecks
         FlagstoneChecks();  // ↳ Ruft FlagstoneChecks auf

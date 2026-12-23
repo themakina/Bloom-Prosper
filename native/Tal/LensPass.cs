@@ -125,7 +125,8 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
         }  // ↳ Ende von Bedingung submitted[i]!=crowns[i]
     }  // ↳ Ende von Sunbreaks
 
-    const string Code="""
+    // Die Grafikprobe liest die Farbabstimmung für sonniges Laub direkt aus diesem Shader.
+    internal const string Code="""
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
         uniform sampler2D scene : hint_screen_texture, filter_linear, repeat_disable;
@@ -413,6 +414,7 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
             }
             if(grade!=0){
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(.4545));
+                vec3 raw=c;  // ↳ Farbe vor der Abstimmung, sie bestimmt den eigenen Blauanteil des Laubs (BP-103.06).
                 // Protect shadow detail. Filmic midtones and a soft shoulder on white plaster.
                 float luminance=dot(c,vec3(.2126,.7152,.0722));
                 // Gently compress very saturated highlights in sunlit grass.
@@ -444,6 +446,10 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
                 if(grade==2)c=mix(vec3(luminance),c,1.076);
+                // Sonniges Laub behält seinen eigenen Blauanteil. Die Abstimmung wärmt es weiter ein, drückt Blau zu Grün
+                // aber nicht unter den Wert vor der Abstimmung, höchstens bis 0,40 wie der Rasen im Zielbild.
+                float leafy=smoothstep(.04,.14,raw.g-raw.b)*smoothstep(-.06,.02,raw.g-raw.r)*sunlit;  // ↳ Voll für Gras und Laub in der Sonne, schwächer bei Wolken, null für Gelb, Grau und in der Nacht.
+                c.b=mix(c.b,max(c.b,c.g*min(raw.b/max(raw.g,.02),.40)),leafy);  // ↳ Hebt nur Blau an, Rot und Grün bleiben gleich.
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));
             }
             ALBEDO=max(c,vec3(0.));

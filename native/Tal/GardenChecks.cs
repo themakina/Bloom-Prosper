@@ -37,6 +37,14 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             GD.Print($"OK BLÜTENSAUM · Stufe {level} · {framed}/{roots.Count} Wurzeln im Kamerabereich · Mohn {wildflowers[0].Count} · Margeriten {wildflowers[1].Count} · Salbei {wildflowers[2].Count} · Kerbel {wildflowers[3].Count} · Lavendel {wildflowers[Lavender].Count}");  // ↳ Gibt $"OK BLÜTENSAUM · Stufe {level}… aus
             previous=roots;  // ↳ Setzt previous auf roots
         }  // ↳ Ende von Zählschleife
+        // Horste und Flecken (BP-101.02): Auf Üppig steht die Mehrzahl der Gruppen nahe einer Gruppe derselben Art.
+        // Eine zufällige Art je Meter ergäbe in denselben dichten Flecken nur etwa jede zweite solche Nachbarschaft.
+        var spots=previous.Select(r=>(r.Kind,At:new Vector2(r.Pose.Origin.X,r.Pose.Origin.Z))).ToList();  // ↳ Wurzeln der höchsten Dichte mit ihrer Art.
+        int kin=spots.Count(a=>spots.Any(b=>b.Kind==a.Kind&&b.At!=a.At&&a.At.DistanceTo(b.At)<2.2f));  // ↳ Zählt Gruppen mit einer gleichen Art im Umkreis von 2,2 m.
+        float kinship=kin/(float)Math.Max(1,spots.Count);  // ↳ Anteil der Gruppen, die in einem Fleck ihrer Art stehen.
+        var faces=Enumerable.Range(0,wildflowers.Length).Select(i=>GrassClump(new Random(unchecked((int)borderSeed+i*179)),true,i,true).Triangles.Count/3).ToArray();  // ↳ Dreiecke je Horst in der Nahansicht als Maß für die Bildlast.
+        if(kinship<.65f)throw new InvalidOperationException($"Wiesenblumen ohne Flecken gleicher Art {kin}/{spots.Count}");  // ↳ Bunte Einzelpunkte statt Flecken gelten als Fehler, zufällige Arten liegen bei rund 49 %.
+        GD.Print($"OK BLÜTENHORSTE · Üppig · {kin} von {spots.Count} Gruppen mit gleicher Art im Umkreis von 2,2 m ({kinship*100:F0} %) · Dreiecke je Horst Mohn {faces[0]}, Margeriten {faces[1]}, Salbei {faces[2]}, Kerbel {faces[3]}, Lavendel {faces[Lavender]}");  // ↳ Belegt Flecken und Bildlast je Art.
         // Buy a real path on a copy. Both the replacement and restoring
         // the example must rebuild the edge without touching the live farm.
         var trial=ValleyStore.Decode(saved);  // ↳ Initialisiert trial mit ValleyStore.Decode(saved)
@@ -346,6 +354,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK GIESSSTRAHL · 0,25 / 5,75 l · {few.drops} / {many.drops} Tropfen · Radius {few.radius:0.00} / {many.radius:0.00} m · beide abgebrochen");  // ↳ Gibt $"OK GIESSSTRAHL · 0,25 / 5,75 l… aus
     }  // ↳ Ende von MeasuredFlowChecks
 
+    // Kleinstes Rechteck um Bildpunkte, etwa um den Rand eines Beets so, wie die Kamera ihn zeigt.
+    static Rect2 Box(IEnumerable<Vector2> points){  // ↳ Umgibt jeden der Punkte.
+        Rect2? box=null;foreach(var p in points)box=box?.Expand(p)??new(p,Vector2.Zero);  // ↳ Beginnt am ersten Punkt und wächst mit jedem weiteren.
+        return box??default;  // ↳ Ohne Punkte ein leeres Rechteck.
+    }  // ↳ Ende von Box
     IEnumerable<int> FormChecks()  // ↳ Definiert FormChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von FormChecks
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
@@ -401,6 +414,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mischkultur");yield return 0;  // ↳ Öffnet die Mischkultur über den Knopf im Beetfenster.
         KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="mixed","Hilfe zur Mischkultur · "+Ui.GuideTopic);  // ↳ F1 erklärt das Teilen statt der allgemeinen Hilfe (BP-136.01).
         KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="mixed","Mischkultur nach der Hilfe");  // ↳ Escape schließt nur die Hilfe, die Teilung bleibt offen.
+        // Die Mischkultur ist ein Seitenfenster: Kopf- und Werkzeugleiste bleiben, Lage und Größe folgen den Einstellungen, und die
+        // Vorschau der Teilung deckt auch im vergrößerten oder links angedockten Fenster genau das Beet. Bisher fehlten die Leisten,
+        // das Fenster stand fest rechts in Grundgröße.
+        int deskSize=Desk.Size,deskDock=Desk.Dock;var seenIssues=Ui.FaceIssues.ToHashSet();  // ↳ Bedienvorgaben und Befunde der Regeln vor der Probe.
+        try{  // ↳ Stellt die Vorgaben auch nach einem Fehlschlag wieder her.
+            foreach(var (size,dock) in new[]{(100,1),(113,1),(100,-1)}){  // ↳ Grundgröße rechts, vergrößert rechts, links angedockt.
+                Desk.Size=size;Desk.Dock=dock;Ui.DrawnForms=[];yield return 0;yield return 0;  // ↳ Zwei Bilder in der neuen Lage.
+                var forms=Ui.DrawnForms.ToArray();  // ↳ Umrisse beider Bilder, zuletzt die beiden Teile der Vorschau aus dem Weltdurchgang.
+                Rect2 bed=Box(circle.Form!.Rim.Select(v=>World.Eye.UnprojectPosition(World.OnGround(new(v.X,Architecture.FieldLift+.13f,v.Y))))),  // ↳ Rand des Hochbeets im Bild, in der Höhe der Vorschau.
+                    drawn=forms.Length>=2?Box(forms[^2].Points.Concat(forms[^1].Points)):default;  // ↳ Beide Teile zusammen, so wie sie im Bild liegen.
+                Ui.AuditFaces();var fresh=Ui.FaceIssues.Where(i=>!seenIssues.Contains(i)||i.StartsWith("Weltmarke im Fenster",StringComparison.Ordinal)).ToArray();  // ↳ Neue Befunde und jede Weltmarke im Fenster, links angedockt auch Band und Navigation ohne Überlagerung.
+                Must(Ui.InPanel&&Ui.HasAction("Ausruhen")&&bed.Position.DistanceTo(drawn.Position)<2&&bed.End.DistanceTo(drawn.End)<2&&fresh.Length==0,  // ↳ Seitenfenster mit Leisten, Vorschau genau auf dem Beet, keine neue Regelmeldung.
+                    $"Mischkultur als Seitenfenster · {size} % {(dock<0?"links":"rechts")} · Leisten {Ui.HasAction("Ausruhen")} · Vorschau {drawn} · Beet {bed} · "+string.Join(" / ",fresh));  // ↳ Nennt Lage, Leisten, beide Rechtecke und Befunde.
+            }  // ↳ Ende der drei Lagen.
+        }finally{Desk.Size=deskSize;Desk.Dock=deskDock;Ui.DrawnForms=null;}  // ↳ Keine bleibende Änderung der Bedienvorgaben.
         Hit("Bereich teilen");yield return 0;  // ↳ Teilt das runde Beet in zwei Halbkreise.
         var one=V.At(new(0,1))!;var two=V.At(new(3,1))!;  // ↳ Initialisiert one mit V.At(new(0,1))!
         Must(one.Id!=two.Id&&one.BedNumber==two.BedNumber&&Math.Abs(one.Area+two.Area-4*Math.PI)<1e-5,"Flächen der Halbkreise");  // ↳ Prüft „Flächen der Halbkreise“
