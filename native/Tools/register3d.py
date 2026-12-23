@@ -2765,6 +2765,18 @@ EVIDENCE.update(Kundenstimmenkern="Tabelle mit 141 Sätzen nach Ort, Stimmung, G
                 "Satz an der Haustür im Haushaltsbuch, Zusage mit dem Satz der Karte in Meldung und Stimmenbuch, Hofsuche, Reiter „Stimmen zum Preis“ und Wochenblick vor "
                 "und nach dem Laden, große Schrift und Ansehen ohne Wirkung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# BP-066.14: Wechselnde Anlässe der Marktmeldungen. 134 Sätze aus TalCore/Boersenanlaesse.psv in 14 Arten. Die Probe der Börse
+# vergleicht mit dem Satz des Zieltags, die Hofpost nennt Anlass und Kurs, darum ziehen Börse und Hofpost mit auf den Lauf.
+LOG.update(Boersenanlaessekern="Boersenanlaesse-Linux", Boersenanlaessespiel="Boersenanlaesse-Linux", Boersekern="Boersenanlaesse-Linux",
+           Boersespiel="Boersenanlaesse-Linux", Hofpostkern="Boersenanlaesse-Linux")  # ↳ Neue Arten und die geänderten Proben aus einem Lauf.
+PROBE_TYPES.update(Boersenanlaessekern="Kern", Boersenanlaessespiel="Spiel")  # ↳ Trennt Tabelle, Folge und Hofpost im Kern von Talbote, Fenster und Meldungen im Client.
+EVIDENCE.update(Boersenanlaessekern="134 Sätze in 14 Arten mit Wortregeln, eigene Sätze je Betrieb, jeder Satz mit Ware in Einzahl und Mehrzahl stimmig, ohne Namen und "
+                "gesperrte Wörter, bisherige Sätze vorn, jeder Satz an erster Stelle erreichbar, 198 verschiedene Folgen auf 200 Höfen, zwei Höfe je 120 Tage mit dem Satz des "
+                "Zieltags in jeder Auswahl und Hofpost mit Anlass und Kurs, Lesen ohne Zufallszug, gleich nach dem Laden, alte Spielstände laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Boersenanlaessespiel="Alle 134 Sätze mit jeder Ware ihrer Art in einer Zeile des Talboten ohne Kürzung, in zwei Zeilen des Fensters und als Hofpost mit "
+                "breitestem Kurs in zwei Zeilen unter Meldungen, Gegenprobe mit bisheriger Hofpost und bisherigem Satz des Wochenmarkts, neuer Hof bis zur ersten Meldung mit "
+                "Meldungen, Talbote und Fenster ohne neue Befunde im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

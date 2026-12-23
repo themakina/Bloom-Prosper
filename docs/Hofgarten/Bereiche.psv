@@ -434,10 +434,10 @@
 083 080 086|Kern|native/TalCore|BloomMemory
 080 086 065 066|Kern|native/TalCore|NeighbourFarms
 080 086 065|Kern|native/TalCore|DemandPulse
-066 080 086|Kern|native/TalCore|MarketCourse
-066 080|Kerntest|native/TalTests|MarketTests MarketBalance
+066 080 086|Kern|native/TalCore|MarketCourse MarketCauses Boersenanlaesse.psv
+066 080|Kerntest|native/TalTests|MarketTests MarketBalance MarketCauseTests
 066 080 087|Client|native/Tal|MarketBoard
-066 087|Clienttest|native/Tal|MarketChecks
+066 087|Clienttest|native/Tal|MarketChecks MarketCauseChecks
 066 080|Kern|native/TalCore|WorldMarket
 066|Kerntest|native/TalTests|WorldMarketTests WorldBalance
 066 087|Client|native/Tal|WorldFeed WorldBoard

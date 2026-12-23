@@ -1293,6 +1293,8 @@ native/Tal/MarkPanel.cs	Quelle	Godot-Client	Client	BP-134 BP-138 BP-021	Quelltex
 native/Tal/MarkPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MarketBoard.cs	Quelle	Godot-Client	Client	BP-066 BP-080 BP-087	Quelltext	–
 native/Tal/MarketBoard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MarketCauseChecks.cs	Quelle	Godot-Client	Clienttest	BP-066 BP-087	Quelltext	–
+native/Tal/MarketCauseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MarketChecks.cs	Quelle	Godot-Client	Clienttest	BP-066 BP-087	Quelltext	–
 native/Tal/MarketChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MarketMotion.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
@@ -1939,6 +1941,7 @@ native/TalCore/BloomFramework.cs	Quelle	Hofsimulation	Kern	BP-082 BP-080 BP-084	
 native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080 BP-086	Quelltext	–
 native/TalCore/BloomModules.psv	Quelle	Hofsimulation	–	–	UTF-8	–
 native/TalCore/Blueprints.cs	Quelle	Hofsimulation	Kern	BP-017 BP-030	Quelltext	–
+native/TalCore/Boersenanlaesse.psv	Quelle	Hofsimulation	Kern	BP-066 BP-080 BP-086	UTF-8	–
 native/TalCore/Breeding.cs	Quelle	Hofsimulation	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	Quelltext	–
 native/TalCore/BuildFees.cs	Quelle	Hofsimulation	Kern	BP-014 BP-094 BP-045 BP-068	Quelltext	–
 native/TalCore/BuildReview.cs	Quelle	Hofsimulation	Kern	BP-017 BP-021 BP-131 BP-134	Quelltext	–
@@ -2083,6 +2086,7 @@ native/TalCore/LivingWorld.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Que
 native/TalCore/LocalNames.cs	Quelle	Hofsimulation	Kern	BP-058 BP-081 BP-082 BP-084	Quelltext	–
 native/TalCore/LocalReasoning.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/LotReview.cs	Quelle	Hofsimulation	Kern	BP-063	Quelltext	–
+native/TalCore/MarketCauses.cs	Quelle	Hofsimulation	Kern	BP-066 BP-080 BP-086	Quelltext	–
 native/TalCore/MarketCourse.cs	Quelle	Hofsimulation	Kern	BP-066 BP-080 BP-086	Quelltext	–
 native/TalCore/MarketHall.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/Mastery.cs	Quelle	Hofsimulation	Kern	BP-094 BP-007 BP-090 BP-092	Quelltext	–
@@ -2310,6 +2314,7 @@ native/TalTests/LogisticsMatrix.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/LogisticsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-064 BP-066 BP-115	Quelltext	–
 native/TalTests/LotChecks.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-063	Quelltext	–
 native/TalTests/MarketBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-080	Quelltext	–
+native/TalTests/MarketCauseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-080	Quelltext	–
 native/TalTests/MarketTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-080	Quelltext	–
 native/TalTests/MasterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-007 BP-090	Quelltext	–
 native/TalTests/MemoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-083 BP-066 BP-025	Quelltext	–
