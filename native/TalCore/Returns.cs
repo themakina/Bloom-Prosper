@@ -182,6 +182,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Bei der Übergabe erstattet der Fachmarkt den Betrag, füllt das Regal auf
     // und bestellt jetzt überflüssige Lieferungen ab.
     decimal TakeBack(RetailLedger shop){  // ↳ Definiert TakeBack mit Rückgabetyp decimal
+        KeepEstablished();  // ↳ Geht die übrige abgeholte Ware zurück, bleibt ein laufender Hof trotzdem laufend (BP-136.09).
         decimal total=0;  // ↳ Initialisiert total mit 0
         foreach(var line in shop.Carried!){  // ↳ Verarbeitet jedes line aus shop.Carried!
             var stock=shop.Shelves[line.Key];  // ↳ Initialisiert stock mit shop.Shelves[line.Key]
