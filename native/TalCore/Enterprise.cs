@@ -442,8 +442,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Ausrüstung" or "Ausbau":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
                 Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","gauge"=>"Regenmesser","hose"=>"Schlauchwagen","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter","vent"=>"Fensteröffner","shade"=>"Schattiergewebe",  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte, Glasgeräte und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
-                    "sieve"=>"Durchwurfsieb","worms"=>"Wurmkiste",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Sieb und Wurmkiste der Kompostecke (BP-048.05, BP-048.03) ebenso.
-                    item is "aerator" or "deicer"?paySite:0);  // ↳ Teichgeräte gehören zum Teich und gehen beim Abbau mit ab.
+                    "sieve"=>"Durchwurfsieb","worms"=>"Wurmkiste","trog"=>"Weidetränke",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Sieb und Wurmkiste der Kompostecke (BP-048.05, BP-048.03) und die Weidetränke am Offenstall (BP-051.03) ebenso.
+                    item is "aerator" or "deicer" or "trog"?paySite:0);  // ↳ Teichgeräte gehören zum Teich, die Weidetränke zu ihrem Offenstall, beide gehen beim Abbau mit ab.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
             case "Baumschule":  // ↳ Behandelt den Wert "Baumschule"
@@ -655,11 +655,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "bee_give":  // ↳ Ein abgegebenes Volk nimmt sein Futter mit.
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Sofort Verlust des Honigs wie beim abgegebenen Fisch, ein neues Volk am selben Tag beginnt ohne fremde Kosten.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-            case "pas_shear" or "pas_milk":  // ↳ Schur und Melken (BP-052.02): Jedes Tier, das Wolle oder Milch gab, gibt seine Kostenstelle an die neue Charge.
+            case "pas_shear" or "pas_milk":  // ↳ Schur und Melken (BP-052.02): Jedes Tier, das Wolle oder Milch gab, gibt seine Kostenstelle an die neue Charge seiner Ware.
                 if(fresh.Length>0&&yields!=null&&HerdAt(j.Id) is {} herd)  // ↳ Nur mit neuer Charge aus Wolle oder Milch.
                     foreach(var a in herd.Animals)  // ↳ Tiere in Einzugsfolge.
-                        if(yields.GetValueOrDefault(a.Id)>a.Wool+a.Udder&&book.Centres.Remove(a.Id,out var fed))  // ↳ Nur geschorene oder gemolkene Tiere.
-                            foreach(var (part,amount) in fed.Parts)Tally(LotCost(fresh[0]).Parts,part,amount);  // ↳ Das Heu seit der letzten Schur oder dem letzten Melken.
+                        if(yields.GetValueOrDefault(a.Id)>a.Wool+a.Udder&&Array.Find(fresh,l=>l.K==a.Profile.Product) is {} lot&&book.Centres.Remove(a.Id,out var fed))  // ↳ Nur geschorene oder gemolkene Tiere, und nur in die Charge ihrer Ware: Ein Melkgang mit Ziegen und Kühen ergibt Ziegenmilch und Kuhmilch, jede trägt das Heu ihrer Tiere (BP-051.03).
+                            foreach(var (part,amount) in fed.Parts)Tally(LotCost(lot).Parts,part,amount);  // ↳ Das Heu seit der letzten Schur oder dem letzten Melken.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "pas_sort":  // ↳ Verdorbenes Heu verlässt den Vorrat mit seinem Buchwert.
                 if(result.Ok&&hay>0){var spoilt=new CostPool();UseInput(Pasture.HayKey,hay,()=>spoilt,FodderPart);CostToday().Written+=spoilt.Value;}  // ↳ Anteil nach Gramm unter Verderb wie abgelaufene Saat, das übrige Heu behält seinen Wert.

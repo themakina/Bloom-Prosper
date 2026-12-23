@@ -113,6 +113,12 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         /* ↳ Beendet zuerst die Nahansicht. */ if(InCloseUp)StopCloseUp();
         else Follow=!Follow;  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ToggleFollow
+    // Ein ausdrückliches „Folgen“ aus Personenkarte, Arbeitsplan oder Hofsuche verlässt auch bei der eigenen Figur die Ego-Ansicht,
+    // wie die Taste F. Aufträge aus Fenstern rufen weiter Track und lassen die Ego-Ansicht stehen (BP-100.07).
+    internal void FollowPerson(Agent a){  // ↳ Die Kamera begleitet die gewählte Figur von außen.
+        if(Ego&&valley!=null&&a.Id==valley.Player.Id)LeaveEgo();  // ↳ Bei der eigenen Figur verlässt erst dieser Klick die Ego-Ansicht, vorher blieb er ohne Wirkung.
+        Track(a);  // ↳ Danach derselbe Weg wie für jede Figur, eine andere Figur verlässt die Ego-Ansicht schon in Track.
+    }  // ↳ Ende von FollowPerson
     internal void StopCloseUp(){  // ↳ Definiert die Aktion StopCloseUp
         if(beforeWork is not {} saved)return;  // ↳ Beendet den Aufruf, falls beforeWork is not {} saved
         Focus(saved.point,saved.distance);Pitch=saved.pitch;Yaw=saved.yaw;  // ↳ Ruft Focus auf

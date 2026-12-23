@@ -72,6 +72,17 @@ Zeitpunkt und Kühlkette am Lieferlos mitführen.
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · milch · native/TalTests/PastureTests.cs · Ziegenmilch
 
+<a id="ware.kuhmilch"></a>
+## Kuhmilch
+
+ware.kuhmilch · Kühlware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Frisch gemolken vom eigenen Hausrind. Gekühlt hält sie länger, Café und Gasthaus fragen sie an.
+
+**Siehe auch** [Hausrind](tier.md#tier.rind) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Emil](firma.md#firma.inn) · [Rotes Höhenvieh](rasse.md#rasse.hoehe)
+
+**Belege** [spiel](Quellen.md#spiel) · Pasture · kuhmilch · native/TalTests/BreedTests.cs · Hausrind an der Weidetränke
+
 <a id="ware.kaese"></a>
 ## Ziegenfrischkäse
 

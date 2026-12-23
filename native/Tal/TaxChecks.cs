@@ -30,6 +30,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.TaxState=="Keine Steuerpflicht"&&Ui.HasAction("Steuerpflicht beginnen")&&!Ui.TaxNoticeTab&&Ui.RoleOf("Kassenstand")==FaceRole.Tab,  // ↳ Überblick mit Beginn.
             "Seite ohne Steuerpflicht");  // ↳ Nennt den Schritt im Fehlerfall.
         Fits("Überblick ohne Regel");  // ↳ Zeilen und Bedienelemente.
+        // F1 und Kurzhilfe auf der Steuerseite erklären die Steuern. Bis zum 23.12. kam dort das Thema der Hofkasse mit dem Kredit (BP-071.10).
+        Must(Ui.ContextKey=="tax"&&Ui.ContextTip==Explanation.All["tax"].Here.Split(". ")[0],"Kurzhilfe der Steuerseite · "+Ui.ContextTip);  // ↳ Der Schritt auf der Seite statt des Wegs dorthin.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="tax","F1 auf der Steuerseite · "+Ui.GuideTopic);  // ↳ Das Thema der Steuern.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.HasAction("Steuerpflicht beginnen"),"Esc lässt die Steuerseite offen");  // ↳ Zurück auf dem Überblick.
+        Hit("Kassenstand");yield return 0;KeyPress(Key.F1);yield return 0;  // ↳ Der Kassenstand behält sein Thema.
+        Must(Ui.Explaining&&Ui.GuideTopic=="bank","F1 im Kassenstand · "+Ui.GuideTopic);  // ↳ Die Hofkasse wie bisher.
+        KeyPress(Key.Escape);yield return 0;Hit("Steuern");yield return 0;  // ↳ Zurück auf die Steuerseite.
+        Must(Panel=="ledger"&&Ui.HasAction("Steuerpflicht beginnen")&&!Ui.TaxNoticeTab,"Wieder auf der Steuerseite");  // ↳ Weiter wie bisher mit dem zweiten Reiter.
         Hit("Erklärung und Bescheid");yield return 0;  // ↳ Zweiter Reiter.
         Must(Ui.TaxNoticeTab&&Ui.TaxShown==null&&!Ui.Shows("Erklärung abgeben"),"Kein Bescheid ohne Regel");  // ↳ Nichts abzugeben.
         Fits("Erklärung ohne Regel");  // ↳ Zeilen und Bedienelemente.
@@ -146,6 +156,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, mit Ennos Schicht zuerst vor dem Lohn, Nachtvorschau und Kassenkopf ziehen Lohn und Steuern ab, das Ruhefenster nennt sie und führt zur Seite Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · F1 und Kurzhilfe erklären dort die Steuern, im Kassenstand die Hofkasse · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, mit Ennos Schicht zuerst vor dem Lohn, Nachtvorschau und Kassenkopf ziehen Lohn und Steuern ab, das Ruhefenster nennt sie und führt zur Seite Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main

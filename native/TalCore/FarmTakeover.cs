@@ -89,11 +89,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Weidetiere im Offenstall und Bienenvölker gehören wie die Hühner zum Hof (BP-052.02, BP-052.01). Bis zum 22.12.
         // fehlten sie in dieser Zeile, obwohl die Übergabe sie wie alle Tiere beim Hof lässt.
         int sheep=S.Pasture?.Herds.Sum(h=>h.Animals.Count(a=>a.Kind=="schaf"))??0,goats=S.Pasture?.Herds.Sum(h=>h.Animals.Count(a=>a.Kind=="ziege"))??0;  // ↳ Nach Art wie im Fenster am Offenstall.
+        int cows=S.Pasture?.Herds.Sum(h=>h.Animals.Count(a=>a.Kind=="rind"))??0;  // ↳ Rinder bleiben wie Schafe und Ziegen beim Hof (BP-051.03).
         int colonies=S.Apiary?.Hives.Count(h=>!h.Empty)??0;  // ↳ Nur Beuten mit Volk, eine leere Beute zählt beim Bau.
         var parts=new List<string>{$"{parcels} {(parcels==1?"Flurstück":"Flurstücke")} mit {parcels*ParcelArea} m²"};  // ↳ Die Fläche in denselben Metermaßen wie beim Landkauf.
         void Add(int n,string one,string many){if(n>0)parts.Add($"{n} {(n==1?one:many)}");}  // ↳ Nennt nur Vorhandenes.
         Add(beds,"Beet","Beete");Add(built,"Bau","Bauten");Add(S.Trees.Count,"Obstbaum","Obstbäume");  // ↳ Beete, Bauten und Bäume.
-        Add(birds,"Huhn","Hühner");Add(sheep,"Schaf","Schafe");Add(goats,"Ziege","Ziegen");Add(colonies,"Bienenvolk","Bienenvölker");  // ↳ Tiere in Stall, Offenstall und Beute.
+        Add(birds,"Huhn","Hühner");Add(sheep,"Schaf","Schafe");Add(goats,"Ziege","Ziegen");Add(cows,"Rind","Rinder");Add(colonies,"Bienenvolk","Bienenvölker");  // ↳ Tiere in Stall, Offenstall und Beute, Rinder hinter den Ziegen wie auf der Seite Rassen.
         Add(fish,"Teichfisch","Teichfische");Add(Stock,"Stück Ware","Stück Ware");  // ↳ Fische und Lager.
         return string.Join(" · ",parts);  // ↳ Eine Zeile je Hof.
     }  // ↳ Ende von Holdings

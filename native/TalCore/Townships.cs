@@ -77,7 +77,7 @@ public static class Townships  // ↳ Katalog und Erzeugung.
         if(Fishery.IsFish(key)||Smokery.IsGood(key)||Outskirts.Find(key) is {Place:Outskirts.Brook})return "fisch";  // ↳ Teich, Räucherkammer und Talbach.
         if(Outskirts.Find(key)!=null)return "wild";  // ↳ Funde aus Wald, Hang und Gebieten der Landkarte.
         if(key=="egg")return "eier";  // ↳ Hühnereier.
-        if(key is "milch" or "kaese" or "joghurt")return "milch";  // ↳ Ziegenmilch, Frischkäse und Joghurt.
+        if(key is "milch" or "kaese" or "joghurt" or Pasture.CowMilk)return "milch";  // ↳ Ziegenmilch, Frischkäse, Joghurt und die Kuhmilch der Rinder (BP-051.03).
         if(Valley.TreeFruitKey(key)||key=="berry")return "obst";  // ↳ Baumobst und Erdbeeren.
         return Valley.Content.Crop(key)?"gemuese":null;  // ↳ Übrige Beetkulturen.
     }  // ↳ Ende von Group
