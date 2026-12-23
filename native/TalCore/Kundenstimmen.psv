@@ -1,0 +1,187 @@
+# Stimmen der Kundschaft zum Preis (BP-066.13). Felder durch | getrennt, Kommentare mit #.
+# ort|stimmung|anlass|haus|satz
+# ort: stand für den Hofstand, tuer für die Haustür (Dorfrunde), beide für beide Orte.
+# stimmung am Hofstand, aus dem Gebot des Haushalts, dem Marktwert der Ladung und dem Stückpreis:
+#   gern      Kauf, mehr als der Marktwert, aber deutlich unter der Grenze des Haushalts.
+#   guenstig  Kauf zu höchstens dem Marktwert. Der Haushalt merkt sich einen fairen Preis (BP-083.05).
+#   knapp     Kauf zu mindestens 95 Prozent der Grenze. Ohne eigenen Preis zahlt jeder Haushalt sein Gebot.
+#   happig    Kauf ab dem Anderthalbfachen des Marktwerts. Der Haushalt merkt sich den hohen Preis.
+#   teuer     Kein Kauf, der Preis liegt über der Grenze, aber höchstens beim Marktwert.
+#   markt     Kein Kauf, der Preis liegt über der Grenze und über dem Marktwert.
+#   wucher    Kein Kauf, der Preis liegt beim Anderthalbfachen des Marktwerts oder darüber.
+#   etat      Kein Kauf, die Ladung kostet mehr, als der Haushalt in der Kasse hat.
+#   satt      Kein Kauf, der Vorrat des Haushalts reicht für heute.
+# stimmung an der Haustür, aus dem Aufschlag der Dorfrunde: gern ab dem Aufschlag einer Lieblingsware, tuer bei einem
+#   kleineren Aufschlag, knapp ohne Aufschlag (Marktpreis), dazu etat und satt wie am Hofstand.
+# anlass: der stärkste Zu- oder Abschlag im Gebot, - für keinen besonderen Grund. Zuschläge: siegel (Schausiegel oder
+#   Schwerpunkt), liebling, geschmack (eigene Sorte), stamm (Kundenbuch), vertrauen (Vertrauen und gute Erinnerungen),
+#   frisch, nachfrage (heute gefragt). Abschläge: vorsicht (Misstrauen oder schlechte Erinnerungen), vorrat (dieselbe
+#   Ware im Haus), alt (wenig Frische), weg (weiter Fußweg). Fehlt ein Satz für den Grund, gilt ein Satz mit -.
+# haus: inn (Gasthof), mill (Mühle), cafe (Café), market (Marktstand) oder alle. Die Haushalte bleiben in ihren Häusern,
+#   ihre Namen stehen aber im Spielstand und können sich ändern. Sätze sprechen deshalb in der ersten Person, ohne Namen,
+#   ohne Ziffern und ohne Eurobetrag, und enden mit Punkt, Ausrufe- oder Fragezeichen.
+
+# Am Hofstand gekauft, gern
+beide|gern|-|alle|Der Preis passt, gern.
+beide|gern|-|alle|Das ist ein ehrlicher Preis.
+beide|gern|-|alle|Dafür kaufe ich gern bei dir.
+beide|gern|-|inn|Damit koche ich heute etwas Schönes.
+beide|gern|-|inn|Meine Gäste werden sich freuen.
+beide|gern|-|mill|Das ist sein Geld wert.
+beide|gern|-|mill|Da kann ich nicht meckern.
+beide|gern|-|cafe|Schön, damit backe ich heute Nachmittag.
+beide|gern|-|cafe|Wie schön, das nehme ich gern.
+beide|gern|-|market|Ehrlich kalkuliert, das sehe ich sofort.
+beide|gern|-|market|So einen Preis lasse ich mir gefallen.
+stand|gern|frisch|alle|Fair für so frische Ware.
+stand|gern|frisch|alle|So frisch zahle ich das gern.
+stand|gern|frisch|inn|So frisch bekomme ich das sonst nirgends.
+stand|gern|frisch|cafe|Frisch vom Hof, das schmeckt man.
+stand|gern|frisch|market|So frisch ist es am Markt selten.
+beide|gern|liebling|alle|Meine Lieblingsware, da zahle ich gern.
+beide|gern|liebling|inn|Genau das wollte ich für die Küche.
+beide|gern|liebling|mill|Davon nehme ich immer gern etwas.
+beide|gern|liebling|cafe|Darauf habe ich mich schon gefreut.
+beide|gern|liebling|market|Das esse ich am liebsten.
+beide|gern|siegel|alle|Mit Schausiegel ist mir das den Preis wert.
+beide|gern|siegel|alle|Ausgezeichnete Ware zahle ich gern.
+beide|gern|siegel|inn|Mit Siegel kommt es auf die Speisekarte.
+beide|gern|siegel|market|Siegelware, da weiß man, was man hat.
+beide|gern|geschmack|alle|Deine eigene Sorte schmeckt man heraus.
+beide|gern|geschmack|inn|Deine Sorte schmeckt einfach besser.
+beide|gern|geschmack|cafe|Deine Sorte hat so ein feines Aroma.
+beide|gern|stamm|alle|Bei dir kaufe ich schon lange gern.
+beide|gern|stamm|inn|Auf dich ist Verlass, also gern.
+beide|gern|stamm|mill|Unter alten Kunden ist das ein guter Preis.
+beide|gern|vertrauen|alle|Bei dir weiß ich, was ich bekomme.
+beide|gern|vertrauen|cafe|Dir vertraue ich, das passt schon.
+beide|gern|vertrauen|mill|Dein Wort gilt, also gern.
+stand|gern|nachfrage|alle|Gerade ist das sehr gefragt, gut so.
+stand|gern|nachfrage|inn|Heute wollen alle Gäste genau das.
+stand|gern|nachfrage|market|Das wollen gerade alle, ich nehme es.
+
+# An der Haustür mit Aufschlag einer Lieblingsware oder mehr
+tuer|gern|-|alle|Für die Lieferung zahle ich gern etwas mehr.
+tuer|gern|-|alle|Bis an die Tür, das ist es mir wert.
+
+# Am Hofstand gekauft, höchstens zum Marktwert
+stand|guenstig|-|alle|Das ist ja günstiger als am Markt!
+stand|guenstig|-|alle|So günstig? Da greife ich zu.
+stand|guenstig|-|alle|Da sage ich nicht nein, danke!
+stand|guenstig|-|inn|Da bleibt mehr für die Küche übrig.
+stand|guenstig|-|mill|Da spare ich mir den Weg zum Markt.
+stand|guenstig|-|cafe|Wie schön, da reicht es noch für Sahne.
+stand|guenstig|-|market|Am Markt zahle ich dafür mehr, danke!
+stand|guenstig|-|market|Das ist unter dem Marktpreis, gern!
+stand|guenstig|frisch|alle|Frisch und günstig, besser geht es nicht.
+stand|guenstig|liebling|alle|Meine Lieblingsware so günstig, danke!
+stand|guenstig|siegel|alle|Siegelware zu dem Preis, wunderbar!
+
+# Am Hofstand gekauft, an der Grenze des Gebots
+stand|knapp|-|alle|Gerade noch, mehr wäre zu viel.
+stand|knapp|-|alle|Na gut, mehr gebe ich aber nicht.
+stand|knapp|-|alle|Das ist meine Grenze.
+stand|knapp|-|inn|Das reizt meine Küchenkasse aus.
+stand|knapp|-|mill|Ich rechne lieber zweimal, aber gut.
+stand|knapp|-|cafe|Hm, gerade noch in Ordnung.
+stand|knapp|-|market|Viel mehr zahlt am Markt auch keiner.
+stand|knapp|liebling|alle|Nur weil es meine Lieblingsware ist.
+stand|knapp|liebling|inn|Für die Küche nehme ich es trotzdem.
+stand|knapp|siegel|alle|Das Siegel ist mir das gerade noch wert.
+stand|knapp|frisch|alle|Für so frische Ware gerade noch.
+stand|knapp|stamm|alle|Weil wir uns lange kennen, gerade noch.
+stand|knapp|vertrauen|alle|Dir zuliebe, aber das ist meine Grenze.
+stand|knapp|geschmack|alle|Für deine Sorte gerade noch.
+stand|knapp|nachfrage|alle|Gefragt ist es ja, also gerade noch.
+stand|knapp|vorrat|alle|Ich habe noch welche, mehr gebe ich nicht.
+stand|knapp|vorrat|mill|Mit meinem Vorrat ist das die Grenze.
+stand|knapp|weg|alle|Für den weiten Weg ist das meine Grenze.
+stand|knapp|alt|alle|So alt ist es mir nicht mehr wert.
+beide|knapp|vorsicht|alle|Nach dem letzten Mal gebe ich nicht mehr.
+beide|knapp|vorsicht|alle|Hoffentlich ist es diesmal in Ordnung.
+
+# An der Haustür ohne Aufschlag, also zum Marktpreis
+tuer|knapp|-|alle|Na gut, aber mehr als am Markt nicht.
+tuer|knapp|-|alle|Bequem ist es ja, also gut.
+tuer|knapp|-|inn|Für die Küche nehme ich es, na gut.
+tuer|knapp|-|mill|Das ist der Marktpreis, mehr nicht.
+tuer|knapp|-|cafe|In Ordnung, es spart mir den Weg.
+tuer|knapp|-|market|Den Marktpreis kenne ich, das passt so.
+
+# Am Hofstand gekauft, ab dem Anderthalbfachen des Marktwerts
+stand|happig|-|alle|Ganz schön happig, aber ich nehme es.
+stand|happig|-|alle|Das ist viel Geld, das merke ich mir.
+stand|happig|-|inn|Teuer, aber meine Gäste wollen es.
+stand|happig|-|mill|So viel, das schreibe ich mir auf.
+stand|happig|-|cafe|Puh, das ist ein stolzer Preis.
+stand|happig|-|market|Am Markt ist das viel billiger, na gut.
+stand|happig|liebling|alle|Teuer, aber es ist meine Lieblingsware.
+stand|happig|siegel|alle|Für das Siegel zahle ich es, aber happig.
+stand|happig|stamm|alle|Dir zuliebe, aber das ist viel Geld.
+stand|happig|vertrauen|alle|Weil ich dir vertraue, aber teuer ist es.
+
+# Am Hofstand nicht gekauft, über der Grenze, aber höchstens beim Marktwert
+stand|teuer|-|alle|Das ist mir heute zu viel.
+stand|teuer|-|alle|Dafür ist es mir zu teuer.
+stand|teuer|-|inn|So viel gibt meine Küchenkasse nicht her.
+stand|teuer|-|mill|Das rechnet sich für mich nicht.
+stand|teuer|-|cafe|Schade, das ist mir zu teuer.
+stand|teuer|-|market|Bei dem Preis warte ich lieber ab.
+stand|teuer|vorrat|alle|Ich habe davon noch etwas im Haus.
+stand|teuer|vorrat|inn|Die Speisekammer ist noch gut gefüllt.
+stand|teuer|weg|alle|Für den weiten Weg ist mir das zu viel.
+stand|teuer|weg|mill|Bis zu dir ist es mir dafür zu weit.
+stand|teuer|alt|alle|Für so alte Ware ist mir das zu viel.
+stand|teuer|alt|cafe|Das ist nicht mehr ganz frisch, oder?
+stand|teuer|vorsicht|alle|Nach dem letzten Mal bin ich vorsichtig.
+stand|teuer|vorsicht|alle|Das letzte Mal hat mich enttäuscht.
+
+# Am Hofstand nicht gekauft, über der Grenze und über dem Marktwert
+stand|markt|-|alle|Dafür kaufe ich lieber auf dem Markt.
+stand|markt|-|alle|Am Markt bekomme ich das billiger.
+stand|markt|-|inn|Dann hole ich es mir lieber am Markt.
+stand|markt|-|mill|Das ist mehr als am Markt, nein danke.
+stand|markt|-|cafe|Da gehe ich lieber zum Marktstand.
+stand|markt|-|market|Das verkaufe ich am Markt günstiger.
+stand|markt|-|market|Am Markt nehme ich weniger dafür.
+stand|markt|vorrat|alle|Ich habe noch welche, und am Markt ist es billiger.
+stand|markt|alt|alle|So alte Ware gibt es am Markt billiger.
+stand|markt|weg|alle|Der Markt ist näher und billiger.
+stand|markt|vorsicht|alle|Nach dem letzten Mal kaufe ich am Markt.
+
+# Am Hofstand nicht gekauft, ab dem Anderthalbfachen des Marktwerts
+stand|wucher|-|alle|Das ist ja das Anderthalbfache vom Markt!
+stand|wucher|-|alle|So viel zahlt doch niemand!
+stand|wucher|-|inn|Das kann ich keinem Gast berechnen.
+stand|wucher|-|mill|Da hätte mein Großvater nur gelacht.
+stand|wucher|-|cafe|Oh, das ist aber sehr viel.
+stand|wucher|-|market|Mit solchen Preisen stünde ich allein am Markt.
+
+# Zu wenig Geld in der Kasse des Haushalts
+beide|etat|-|alle|So viel Geld habe ich gerade nicht.
+beide|etat|-|alle|Das sprengt heute meine Kasse.
+beide|etat|-|inn|Die Küchenkasse ist diese Woche knapp.
+beide|etat|-|mill|Erst am Zahltag wieder, tut mir leid.
+beide|etat|-|cafe|Für so viel reicht mein Geld nicht.
+beide|etat|-|market|Erst muss ich selbst etwas verkaufen.
+
+# Vorrat oder Bedarf für heute gedeckt
+beide|satt|-|alle|Danke, ich habe noch genug im Haus.
+beide|satt|-|alle|Heute brauche ich nichts mehr.
+beide|satt|-|inn|Die Speisekammer ist noch voll.
+beide|satt|-|mill|Mein Vorrat reicht noch.
+beide|satt|-|cafe|Für heute ist die Küche gefüllt.
+beide|satt|-|market|Bei mir ist noch alles da, danke.
+
+# An der Haustür mit kleinerem Aufschlag
+tuer|tuer|-|alle|Schön, dass du es bis an die Tür bringst.
+tuer|tuer|-|alle|Danke, das spart mir den Weg.
+tuer|tuer|-|inn|Gerade rechtzeitig für die Küche.
+tuer|tuer|-|mill|Stell es gleich neben die Tür, danke.
+tuer|tuer|-|cafe|Danke, das kommt gleich in die Küche.
+tuer|tuer|-|market|Lieferung bis zur Tür, das lobe ich mir.
+tuer|tuer|siegel|alle|Siegelware bis an die Tür, wunderbar.
+tuer|tuer|liebling|alle|Meine Lieblingsware, danke fürs Bringen.
+tuer|tuer|geschmack|alle|Schön, dass du deine Sorte bringst.
+tuer|tuer|stamm|alle|Wie immer pünktlich, danke.
+tuer|tuer|vertrauen|alle|Auf dich kann ich mich verlassen.

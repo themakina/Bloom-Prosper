@@ -105,6 +105,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VoiceBook? Voices;  // ↳ Stimmen der Kundschaft zum Preis am Hofstand und an der Haustür, fehlt bis zur ersten Stimme (BP-066.13).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GuestDay? GuestDay;  // ↳ Gästetag für den heutigen Abend, fehlt ohne Entscheidung einer Spielleitung (BP-094.13).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VillageEventBook? Events;  // ↳ Geplante Termine im Dorfkalender, fehlt ohne Termin und ohne Spielleitung (BP-088).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VillageProjectBook? Projects;  // ↳ Beiträge des Hofs zu den Dorfprojekten, fehlt bis zur ersten Gabe (BP-088.05).

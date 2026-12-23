@@ -1607,6 +1607,43 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine($"OK MITMACHEN IM PREISSCHUTZ · 5 Vorschauen ohne Wirkung, der Gang zum Festplatz nach Laden gleich, vor der Ankunft keine Buchung, am Festplatz genau {task.Count} Stück aus dem Hoflager und kein Geld, 3 ungültige Gänge ohne Buchung");  // ↳ Meldet die geprüften Grenzen.
     }  // ↳ Ende von Feasted.
+    // Stimmen der Kundschaft (BP-066.13): Ein Satz zum Preis ändert keinen Preis. Stimmen am Hofstand mit und ohne eigenen
+    // Preis, an der Haustür und der Wochenblick ändern nichts, dieselbe Zusage mit Stimme führt auf zwei geladenen Kopien
+    // zum selben Hof, und ein Hof mit Stimmenbuch bietet, liefert und rechnet genau wie derselbe Hof ohne Buch.
+    static void Voiced(Probe p)  // ↳ Neuer Hof mit Hofstand, Tomaten und Eiern.
+    {  // ↳ Beginn von Voiced.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Valley.NewFarm(263); v.F.Money += 400;  // ↳ Derselbe Hof wie in der Kernprobe der Kundenstimmen.
+        if (!v.Build("stand", new(-4, 4)).Ok) throw new InvalidOperationException("Preisschutz · Hofstand für die Kundenstimmen");  // ↳ Eigener Hofstand.
+        int stand = v.S.Sites.Single(s => s.Kind == "stand" && s.Owner == 0).Id;  // ↳ Nummer des Stands.
+        Stock(v, "tomato", 4); Stock(v, "egg", 4); v = Load(Save(v));  // ↳ Tomaten für den Stand, Eier für die Haustür, als gültiger Spielstand.
+        var lead = v.Bids(stand, "tomato", 1, 1, 0).First(b => b.Accepts);  // ↳ Höchstes Gebot.
+        decimal ask = Math.Min(lead.Limit, v.Game.Value("tomato", 1, 1));  // ↳ Höchstens der Marktwert.
+        Previewed(p, v, "Kundenstimmen", [  // ↳ Alles, was Kundengebote, Haushaltsbuch und Dorfhandel lesen.
+            ("Hofstand mit Preis", x => x.StandVoices(stand, "tomato", 1, 1, ask)),  // ↳ Stimmen zum eigenen Stückpreis.
+            ("Hofstand ohne Vorgabe", x => x.StandVoices(stand, "tomato", 1, 3, 0)),  // ↳ Jeder Haushalt zu seinem Gebot.
+            ("Haustür", x => x.Buyers.Select(a => x.DoorVoice(a.Id, "egg")).ToArray()),  // ↳ Vorschau der Dorfrunde.
+            ("Wochenblick", x => x.VoicesOf("tomato") is var w ? new { w.Now, w.Before, Recent = w.Recent.Select(r => r.Text).ToArray() } : null),  // ↳ Zähler und Sätze.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Kundenstimmen", [("Zusage mit Stimme", x => x.PersonalOffer(stand, "tomato", 1, 1, false, ask, lead.Person) is { } t ? x.Ship(t) : Result.No("Kein Angebot."))]);  // ↳ Dieselbe Zusage auf zwei Kopien.
+        var y = Load(Save(v));  // ↳ Hof für den Vergleich mit und ohne Stimmenbuch.
+        if (y.PersonalOffer(stand, "tomato", 1, 1, false, ask, lead.Person) is not { } first || !y.Ship(first).Ok) { p.Note("P0 Zusage am Hofstand abgelehnt", "Kundenstimmen"); return; }  // ↳ Erste Zusage.
+        Drain(y);  // ↳ Übergabe am Stand.
+        if (y.S.Voices is not { Notes.Count: > 0 }) p.Note("P1 Zusage ohne Stimme im Stimmenbuch", "Kundenstimmen");  // ↳ Die Zusage spricht.
+        var bare = Load(Save(y)); bare.S.Voices = null; y = Load(Save(y));  // ↳ Derselbe Hof ohne Stimmenbuch, nie gespeichert.
+        string Prices(Valley x) => Json(new { Stand = x.Bids(stand, "tomato", 1, 1, 0), Door = x.VillageDemand(), Parts = x.DoorPriceParts(2, "egg") });  // ↳ Gebote, Nachfrage und Haustürpreis.
+        p.Looks++;  // ↳ Zählt den Vergleich.
+        if (Prices(y) != Prices(bare)) p.Note("P0 Stimmenbuch ändert Preise", LogicAudit.Diff(Prices(bare), Prices(y)));  // ↳ Stimmen sind ohne Wirkung auf Preise.
+        foreach (var x in new[] { y, bare })  // ↳ Dieselbe zweite Zusage auf beiden Höfen.
+        {  // ↳ Beginn von Schleife.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (x.PersonalOffer(stand, "tomato", 1, 1, false, ask, lead.Person) is { } t && x.Ship(t).Ok) Drain(x);  // ↳ Zweite Übergabe.
+            x.S.Voices = null;  // ↳ Nur das Stimmenbuch bleibt außer Betracht.
+        }  // ↳ Ende von Schleife.
+        if (State(y) != State(bare)) p.Note("P0 Stimmenbuch ändert Verkauf oder Kasse", LogicAudit.Diff(State(bare), State(y)));  // ↳ Kasse, Ware und Gedächtnis gleich.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK KUNDENSTIMMEN IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, die Zusage mit Stimme nach Laden gleich, Gebote, Nachfrage, Haustürpreis, Verkauf und Kasse mit und ohne Stimmenbuch gleich");  // ↳ Ergebnis in einer Zeile.
+    }  // ↳ Ende von Voiced.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1665,6 +1702,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Außenflächen", () => OwnLand(p));  // ↳ Geld nur für Kauf, Weg, Heu und Pacht in angezeigter Höhe, Obst ohne Geld ins Lager (BP-012.05).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         Step("Mitmachen beim Fest", () => Feasted(p));  // ↳ Hofware verlässt den Hof als Beitrag zur Festaufgabe, Geld fließt keines (BP-088.06).
+        Step("Kundenstimmen", () => Voiced(p));  // ↳ Stimmen zum Preis bei Zusage und Übergabe ändern weder Preis noch Kasse (BP-066.13).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.

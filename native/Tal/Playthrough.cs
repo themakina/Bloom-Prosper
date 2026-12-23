@@ -221,6 +221,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfgeschichten")){foreach(var frame in TaleChecks())yield return frame;yield break;}  // ↳ Prüft die Geschichten der Dorfbewohner im Fenster einzeln (BP-058.19).
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfprojekt")){foreach(var frame in ProjectChecks())yield return frame;yield break;}  // ↳ Prüft Fenster, Gaben und Bauten der Dorfprojekte einzeln (BP-088.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-mitmachen")){foreach(var frame in FestChecks())yield return frame;yield break;}  // ↳ Prüft Fenster, Einstiege und Gang zum Festplatz beim Mitmachen einzeln (BP-088.06).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-kundenstimmen")){foreach(var frame in VoiceChecks())yield return frame;yield break;}  // ↳ Prüft die Stimmen der Kundschaft an Karten, Haustür und im Dorfhandel einzeln (BP-066.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regeln")){foreach(var frame in RulesChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -490,6 +491,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in EchoChecks())yield return frame;  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie einnehmen (BP-087.03).
         foreach(var frame in ProjectChecks())yield return frame;  // ↳ Dorfprojekte nach dem Dorfkalender (BP-088.05).
         foreach(var frame in FestChecks())yield return frame;  // ↳ Mitmachen beim Jahreszeitenfest nach den Dorfprojekten (BP-088.06).
+        foreach(var frame in VoiceChecks())yield return frame;  // ↳ Stimmen der Kundschaft nach dem Fest, mit eigenem Hof (BP-066.13).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
         foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.
