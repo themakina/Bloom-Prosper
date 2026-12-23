@@ -19,6 +19,7 @@
   <ItemGroup><EmbeddedResource Include="Festbeitraege.psv" LogicalName="Festbeitraege.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Dorfkalender.psv" LogicalName="Dorfkalender.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Warnungen.psv" LogicalName="Warnungen.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Boersenanlaesse.psv" LogicalName="Boersenanlaesse.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Mitbewerber.psv" LogicalName="Mitbewerber.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Sonderpreise.psv" LogicalName="Sonderpreise.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Kundenstimmen.psv" LogicalName="Kundenstimmen.psv" /></ItemGroup>

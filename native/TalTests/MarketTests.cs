@@ -35,6 +35,8 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
     static Dictionary<string,double> Demand(Valley v)=>v.F.Market.ToDictionary(x=>x.Key,x=>x.Value.Interest);  // ↳ Nachfrage jeder Ware.
     static bool Same(Dictionary<string,double> a,Dictionary<string,double> b)=>a.Count==b.Count&&a.All(x=>b.TryGetValue(x.Key,out var y)&&y==x.Value);  // ↳ Genau gleiche Nachfrage.
     static string Percent(int permille)=>Valley.Percent(permille);  // ↳ Dieselbe Schreibweise wie im Spiel.
+    // Anlass einer Art aus Boersenanlaesse.psv für den Zieltag, so wie die Kernregel ihn schreibt (BP-066.14).
+    static string Cause(Valley v,string kind,int target,string key)=>MarketCauseBook.Compose(Valley.MarketCauseRowOn(v.S.Seed,kind,target).Text,Valley.Content.Goods[key].Name);  // ↳ Satz des Tages mit dem Namen der Ware.
     // Anlässe mit Ware: Namen stehen teils in der Einzahl (Möhre), teils in der Mehrzahl (Heidelbeeren). Ein Verb direkt nach
     // dem Namen oder ein Zahlwort davor passt nie zu allen. Bis zum 23.12. hieß es etwa „erste Möhre sind gefragt“.
     internal static bool Neutral(string text,string name)=>  // ↳ Für Börse und Spielleitung.
@@ -188,11 +190,11 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         string k=Traded(v).First(x=>v.Tape!.Running.All(n=>n.Item!=x));  // ↳ Ware ohne laufende Meldung.
         var copy=Reload(v);copy.F.Market[k].Supply=20;  // ↳ Zwanzig verkaufte Stück im Tal.
         var top=copy.MarketCandidates(copy.F.Day+1)[0].News;  // ↳ Stärkste Meldung für morgen.
-        Check(top.Id=="angebot."+k&&top.Push<0&&top.Cause==$"Überangebot bei {Valley.Content.Goods[k].Name}, Händler halten sich zurück",$"Zwanzig Stück {k} im Tal ergeben ein Überangebot");  // ↳ Mehr Ware, fallender Kurs, Wortlaut für jede Ware.
-        Check(v.MarketCandidates(v.F.Day+1).All(c=>c.News.Id!="angebot."+k||c.News.Cause.StartsWith("Gute Ernte",StringComparison.Ordinal)),"Ohne Verkäufe kein Überangebot aus Verkäufen");  // ↳ Gegenprobe.
+        Check(top.Id=="angebot."+k&&top.Push<0&&top.Cause==Cause(copy,"angebot",copy.F.Day+1,k),$"Zwanzig Stück {k} im Tal ergeben ein Überangebot · {top.Cause}");  // ↳ Mehr Ware, fallender Kurs, Satz der Art angebot für den Zieltag.
+        Check(v.MarketCandidates(v.F.Day+1).All(c=>c.News.Id!="angebot."+k||c.News.Cause!=Cause(v,"angebot",v.F.Day+1,k)),"Ohne Verkäufe kein Überangebot aus Verkäufen");  // ↳ Gegenprobe: höchstens gute Ernte oder Lieferung eines Nachbarhofs.
         // Saisonauftakt: Am ersten Tag einer Jahreszeit zieht die wertvollste neue Ware an. Der Anlass nennt sie ohne Zahlwort.
         var opening=Enumerable.Range(v.F.Day+1,4*Math.Max(1,v.F.Options.Length)).SelectMany(day=>v.MarketCandidates(day)).Select(c=>c.News).FirstOrDefault(n=>n.Kind=="saison"&&n.Push>0);  // ↳ Erste Auswahl mit Saisonauftakt in den nächsten vier Jahreszeiten.
-        Check(opening!=null&&opening.Cause==$"Saisonauftakt: {Valley.Content.Goods[opening.Item].Name} wieder gefragt",$"Saisonauftakt · {opening?.Cause}");  // ↳ Bis zum 23.12. „erste Möhre sind gefragt“.
+        Check(opening!=null&&opening.Cause==Cause(v,"auftakt",opening.Day,opening.Item),$"Saisonauftakt · {opening?.Cause}");  // ↳ Satz der Art auftakt für den Zieltag. Bis zum 23.12. „erste Möhre sind gefragt“.
     }  // ↳ Ende von Glut
 
     // Die Kernregel steht am Morgen fest. Ein freigegebenes Modell darf einmal am Tag eine andere Meldung derselben Auswahl

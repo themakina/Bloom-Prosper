@@ -114,13 +114,24 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(before.SequenceEqual(ValleyStore.Encode(v)),"Wahl, Wechsel und Laden ohne sonstige Änderung");  // ↳ Jede weitere gespeicherte Wirkung würde den Ausgangsstand verändern.
         Console.WriteLine("OK HOFVORHABEN · drei Ziele, Wechsel, Ausblenden und Laden ohne Buchung, ungültige Wahl gesperrt");  // ↳ Meldet nur die geprüfte Kernfunktion.
     }  // ↳ Ende der Prüfung der Hofvorhaben.
+    // BP-066.14 · Jeder Anlass der Börse mit seiner Ware: jeder Satz aus Boersenanlaesse.psv mit jeder Ware, bei Lieferungen
+    // mit jedem Nachbarhof. Seit BP-066.14 nennt die Hofpost die Ware nur noch im Anlass, nicht mehr hinter „Kurs“.
+    static readonly Lazy<Dictionary<string,string>> Causes=new(()=>{  // ↳ Anlass zu Warenschlüssel, einmal je Lauf aufgebaut
+        var all=new Dictionary<string,string>(StringComparer.Ordinal);  // ↳ Genaue Zeichenfolgen
+        foreach(var r in MarketCauseBook.All)foreach(var (key,good) in Valley.Content.Goods)  // ↳ Jeder Satz mit jeder Ware
+            foreach(var estate in r.Kind==MarketCauseBook.Delivery?Enumerable.Range(0,3).Select(Valley.EstateName):[""])  // ↳ Lieferungen mit jedem Nachbarhof
+                Check(all.TryAdd(MarketCauseBook.Compose(r.Text,good.Name,estate),key),"Anlass zu zwei Waren · "+r.Text);  // ↳ Jeder Anlass gehört zu genau einer Ware
+        return all;  // ↳ Fertiges Verzeichnis
+    });  // ↳ Ende von Causes
     // BP-137.01 · Ware einer Marktmeldung aus ihrem festen Satzbau. Meldungen mit Ziel und ohne einzelne Ware liefern null.
     static string? PostGood(Bulletin b){  // ↳ Börse, Nachbarhof und Tagesnachfrage nennen die Ware an fester Stelle.
         if(b.Kind!=BulletinKind.Market||b.Path!="")return null;  // ↳ Fachmarkt, Rückgabe, Lager und Dorfkalender haben ein Ziel und eigene Regeln.
-        var keys=Valley.Content.Goods.Where(g=>b.Text.StartsWith("Börse · ",StringComparison.Ordinal)&&b.Text.Contains($". Kurs {g.Value.Name} ",StringComparison.Ordinal)||  // ↳ Börse: „Kurs Möhre −14,3 %“.
+        var keys=Valley.Content.Goods.Where(g=>  // ↳ Waren an fester Stelle im Text.
             b.Text.Contains($" × {g.Value.Name} ",StringComparison.Ordinal)||b.Text.Contains($" × {g.Value.Name}.",StringComparison.Ordinal)||  // ↳ Nachbarhof: „4 × Möhre an den Regionalmarkt“ oder „3 × Kopfsalat.“.
-            b.Text.StartsWith($"Heute gefragt · {g.Value.Name}. ",StringComparison.Ordinal)).Select(g=>g.Key).ToArray();  // ↳ Tagesnachfrage am Hofstand.
-        Check(keys.Length<=1,"Ware der Meldung eindeutig · "+b.Text);  // ↳ Zwei gleichnamige Waren würden die Probe verfälschen.
+            b.Text.StartsWith($"Heute gefragt · {g.Value.Name}. ",StringComparison.Ordinal)).Select(g=>g.Key).ToList();  // ↳ Tagesnachfrage am Hofstand.
+        int at=b.Text.LastIndexOf(". Kurs ",StringComparison.Ordinal);  // ↳ Börse: „Börse · Anlass. Kurs −14,3 %.“
+        if(b.Text.StartsWith("Börse · ",StringComparison.Ordinal)&&at>8&&Causes.Value.TryGetValue(b.Text[8..at],out var traded))keys.Add(traded);  // ↳ Ware aus dem Anlass.
+        Check(keys.Count<=1,"Ware der Meldung eindeutig · "+b.Text);  // ↳ Zwei gleichnamige Waren würden die Probe verfälschen.
         return keys.FirstOrDefault();  // ↳ Weltmarkt und Dorfleben nennen keine einzelne Ware.
     }  // ↳ Ende von PostGood
     // BP-137.01 · Börse, Nachbarhöfe und Tagesnachfrage melden sich zu jeder Ware, neu zählt die Meldung nur zu eigener Ware.
@@ -141,17 +152,19 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         c=Copy();c.F.Reports.Add(new Bloom.Report{Day=c.F.Day-Valley.OwnGoodDays-1,Log=new Bloom.Daybook{Harvest={["lettuce"]=2}}});  // ↳ Ernte vor 15 Tagen.
         Check(!c.OwnGood("lettuce"),"Ernte vor 15 Tagen");  // ↳ Ältere Tage zählen nicht mehr.
         // Zwölf Nächte ohne Spielzug. Jede Marktmeldung zu einer Ware steht im Verlauf, neu nur zu eigener Ware.
-        int total=0,fresh=0;var states=new Dictionary<int,byte[]>();var heard=new List<(int Day,string Good,string Text)>();  // ↳ Zähler, Stände vor jeder Nacht und gelesene Meldungen.
+        int total=0,fresh=0,exchange=0;var states=new Dictionary<int,byte[]>();var heard=new List<(int Day,string Good,string Text)>();  // ↳ Zähler samt Börsenmeldungen, Stände vor jeder Nacht und gelesene Meldungen.
         for(int night=0;night<12;night++){  // ↳ Zwölf Nächte, so lange wie der Lernweg bis zum laufenden Hof.
             states[v.F.Day+1]=ValleyStore.Encode(v);  // ↳ Stand vor der Nacht für die Gegenprobe.
             Check(v.Finish().Ok,"Nacht "+night);v.Observe();  // ↳ Tagesabschluss wie mit „Ausruhen“, danach die Hofpost wie im Spiel.
             foreach(var b in v.Notices.Where(n=>n.Day==v.F.Day)){  // ↳ Alle Meldungen des neuen Morgens.
                 if(PostGood(b) is not {} good)continue;  // ↳ Nur Meldungen zu einer einzelnen Ware.
                 total++;if(b.Read)heard.Add((v.F.Day,good,b.Text));else fresh++;  // ↳ Zählt neue und gelesene Meldungen.
+                if(b.Text.StartsWith("Börse · ",StringComparison.Ordinal))exchange++;  // ↳ Börsenmeldung mit Ware aus dem Anlass (BP-066.14).
                 Check(b.Read==!v.OwnGood(good),$"Tag {v.F.Day} · {(b.Read?"gelesen":"neu")} · {b.Text}");  // ↳ Lesestand folgt allein der eigenen Ware.
             }  // ↳ Ende der Meldungen des Morgens.
         }  // ↳ Ende der Nächte.
         Check(heard.Count>0&&v.Notices.Count(n=>n.Kind==BulletinKind.Market&&!n.Read&&PostGood(n) is {} g&&!v.OwnGood(g))==0,"Fremde Ware nicht als neu");  // ↳ Keine einzige neue Meldung zu fremder Ware.
+        Check(exchange>0&&v.Notices.Where(n=>n.Text.StartsWith("Börse · ",StringComparison.Ordinal)).All(n=>PostGood(n)!=null),"Börsenmeldung ohne erkannte Ware");  // ↳ Jede Börsenmeldung zählt mit, auch mit wechselndem Anlass.
         // Gegenprobe: derselbe Morgen mit einer Portion Saat der gemeldeten Kultur. Die gleiche Meldung zählt dann als neu.
         var probe=heard.FirstOrDefault(h=>Valley.Content.Crop(h.Good)&&h.Text.Contains(" × ",StringComparison.Ordinal));  // ↳ Bevorzugt eine Lieferung eines Nachbarhofs.
         if(probe.Text==null)probe=heard.FirstOrDefault(h=>Valley.Content.Crop(h.Good));  // ↳ Sonst eine Börsenmeldung zu einer Beetkultur.

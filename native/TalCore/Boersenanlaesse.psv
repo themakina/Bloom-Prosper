@@ -1,0 +1,188 @@
+# BP-066.14 · Wechselnde Anlässe der Marktmeldungen der Börse im Tal (BP-066.11). Felder durch | getrennt, Kommentare mit #.
+# Art|Anlass
+# Art: der Anlass, aus dem die Kernregel die Meldung vorschlägt (MarketCandidates in MarketCourse.cs):
+#   knapp       Knappheit nach Trockenheit, Nässe oder Frost im Tal, nur bei Kulturen
+#   angebot     Überangebot nach vielen Verkäufen im Tal, jede Ware mit Kurs
+#   ernte       gute Ernte im Umland, nur Kulturen der Jahreszeit ohne Knappheit
+#   lieferung   angekündigte Lieferung eines Nachbarhofs, {hof} steht für seinen Namen
+#   auftakt     erster Tag einer Jahreszeit, die wertvollste Ware, die neu in der Saison ist
+#   saisonende  letzte drei Tage einer Jahreszeit, die wertvollste Ware, die danach aus der Saison geht
+#   cafe, mill, inn, market   Wunsch des Wiesencafés, der Mühle, des Gasthauses oder des Wochenmarkts nach dieser Ware
+#   haushalte   Lieblingsware mehrerer Haushalte, die kein Betrieb im Dorf sucht
+#   stadt       Saisonware, die kein Betrieb sucht und höchstens ein Haushalt als Lieblingsware hat
+#   erholung    Kurs mindestens 12 % unter seinem Ruhepunkt
+#   gewinn      Kurs mindestens 12 % über seinem Ruhepunkt
+# Anlass: 16 bis 56 Zeichen ohne Punkt am Ende, ohne Zahl und ohne „·“, mit genau einem {ware}, bei lieferung dazu
+#   genau einem {hof} am Satzanfang. {ware} ist der Name der Ware wie im Spiel, mal in der Einzahl (Möhre, Kürbis), mal
+#   in der Mehrzahl (Heidelbeeren, Hagebutten). Vor {ware} steht deshalb kein Artikel, Zahlwort oder gebeugtes
+#   Eigenschaftswort, und kein Verb richtet sich nach ihr: „Knappheit bei {ware}“, „{ware} gesucht“, „Nachfrage nach
+#   {ware}“, aber nie „{ware} wird knapp“ oder „frische {ware}“. Ein Satz passt zu jeder Ware seiner Art, also zu Gemüse,
+#   Blumen, Obst, Fisch, Wolle, Kerzen und Honig, und nennt weder Wetterart noch Jahreszeit. Namen der Dorfleute fehlen
+#   wie in den Anlässen der Anfragen.
+# Die erste Zeile jeder Art ist der bisherige Satz. Wo er mit langen Namen im Talboten gekürzt wurde, steht dort seine
+# kürzere Fassung. Mit dem breitesten Namen seiner Art passt jeder Anlass in eine Zeile des Talboten, in zwei Zeilen
+# des Fensters und als Hofpost „Börse · Anlass. Kurs +18,0 %.“ in zwei Zeilen der Karte und des Posteingangs
+# (Clientprobe --tal-boersenanlaesse). Jede Art braucht mindestens acht Sätze. Neue Arten gehören ans Ende von
+# MarketCauseBook.Kinds, sonst verschieben sich die Folgen der übrigen.
+
+# Knappheit im Tal
+knapp|Ernteausfälle im Tal: Knappheit bei {ware}
+knapp|Schwache Ernten im Tal: {ware} gesucht
+knapp|Wetterschäden im Tal: {ware} knapp
+knapp|Auf vielen Höfen fehlt es an {ware}
+knapp|Händler suchen vergeblich nach {ware}
+knapp|Engpass bei {ware} nach schwachen Ernten
+knapp|Wenig Ware vom Feld: Engpass bei {ware}
+knapp|Mageres Angebot an {ware} im Tal
+knapp|Kaum Nachschub an {ware} von den Feldern
+knapp|Die Höfe im Tal ernten weniger {ware}
+
+# Überangebot nach Verkäufen
+angebot|Überangebot bei {ware}, Händler zögern
+angebot|Volle Märkte: wenig Interesse an {ware}
+angebot|Der Markt ist mit {ware} gut versorgt
+angebot|Reichlich {ware} am Markt, Preise sinken
+angebot|Händler haben genug {ware} auf Lager
+angebot|Mehr Angebot als Nachfrage bei {ware}
+angebot|Volle Stände bei {ware}, Käufer warten ab
+angebot|Viele Verkäufe: Überangebot bei {ware}
+angebot|Gesättigter Markt bei {ware}
+angebot|Händler kaufen {ware} nur noch zögerlich
+
+# Gute Ernte im Umland
+ernte|Gute Ernte im Umland bei {ware}
+ernte|Das Umland erntet reichlich {ware}
+ernte|Viel Ware aus dem Umland: {ware} reichlich
+ernte|Großes Angebot an {ware} aus dem Umland
+ernte|Reiche Ernte bei {ware} rund um das Tal
+ernte|Nachschub an {ware} aus dem Umland
+ernte|Das Umland hat genug {ware} für alle
+ernte|Das Umland erntet mehr {ware} als erwartet
+
+# Lieferung eines Nachbarhofs
+lieferung|{hof} liefert {ware}
+lieferung|{hof} bringt {ware} zum Markt
+lieferung|{hof} legt {ware} nach
+lieferung|{hof} erntet {ware}
+lieferung|{hof} bietet {ware} an
+lieferung|{hof} fährt {ware} zum Markt
+lieferung|{hof} macht mit {ware} Druck
+lieferung|{hof} hat {ware} geerntet
+lieferung|{hof} liefert auch {ware}
+lieferung|{hof} verkauft {ware}
+lieferung|{hof} hat {ware} im Angebot
+lieferung|{hof} bringt eine Partie {ware}
+
+# Saisonauftakt
+auftakt|Saisonauftakt: {ware} wieder gefragt
+auftakt|Neue Jahreszeit: Nachfrage nach {ware}
+auftakt|Saisonbeginn: Händler fragen nach {ware}
+auftakt|Zurück am Markt: {ware}
+auftakt|Neu in der Saison: {ware} gefragt
+auftakt|Wieder in der Saison: {ware}
+auftakt|Die Kundschaft hat auf {ware} gewartet
+auftakt|Saisonstart bei {ware}, Händler kaufen ein
+auftakt|Lange vermisst: {ware} wieder am Markt
+auftakt|Händler freuen sich auf {ware}
+
+# Saisonende
+saisonende|Saisonende: Händler verkaufen {ware} ab
+saisonende|Saisonschluss: Abverkauf bei {ware}
+saisonende|Letzte Saisontage: Restposten von {ware}
+saisonende|Händler räumen die Lager bei {ware}
+saisonende|Bald außer Saison: {ware} im Abverkauf
+saisonende|Händler geben {ware} günstiger ab
+saisonende|Ausverkauf bei {ware} zum Saisonende
+saisonende|Händler wollen {ware} rasch loswerden
+
+# Wunsch des Wiesencafés
+cafe|Das Wiesencafé kauft {ware} ein
+cafe|Das Wiesencafé bestellt mehr {ware}
+cafe|Im Wiesencafé fehlt es an {ware}
+cafe|Das Wiesencafé sucht Nachschub an {ware}
+cafe|Neue Karte im Wiesencafé: Bedarf an {ware}
+cafe|Das Wiesencafé fragt nach {ware}
+cafe|Das Wiesencafé braucht dringend {ware}
+cafe|Volle Tische im Wiesencafé, Bedarf an {ware}
+cafe|Das Wiesencafé deckt sich mit {ware} ein
+cafe|Wochenkarte im Wiesencafé: {ware} gesucht
+
+# Wunsch der Mühle, die Gemüsekörbe für Gäste packt
+mill|Die Mühle kauft {ware} in größeren Mengen
+mill|Die Mühle packt Gemüsekörbe und braucht {ware}
+mill|Die Mühle bestellt {ware} für ihre Körbe
+mill|Gäste der Mühle fragen nach {ware}
+mill|Die Mühle sucht Nachschub an {ware}
+mill|Korbtag in der Mühle: Bedarf an {ware}
+mill|Die Mühle füllt ihre Gemüsekörbe mit {ware}
+mill|Großer Auftrag aus der Mühle für {ware}
+
+# Wunsch der Küche im Gasthaus
+inn|Das Gasthaus kauft {ware} ein
+inn|Die Küche im Gasthaus braucht {ware}
+inn|Für die Abendkarte im Gasthaus: {ware}
+inn|Volles Haus im Gasthaus: Bedarf an {ware}
+inn|Das Gasthaus sucht Nachschub an {ware}
+inn|Das Gasthaus plant ein Essen mit {ware}
+inn|Das Gasthaus bestellt mehr {ware}
+inn|Großer Auftrag aus dem Gasthaus für {ware}
+inn|Die Gasthausküche deckt sich mit {ware} ein
+inn|Gäste im Gasthaus fragen nach {ware}
+
+# Wunsch des Wochenmarkts
+market|Der Wochenmarkt kauft {ware} ein
+market|Am Wochenmarkt fehlt es an {ware}
+market|Der Wochenmarkt wartet auf {ware}
+market|Der Wochenmarkt bestellt mehr {ware}
+market|Auftrag vom Wochenmarkt für {ware}
+market|Marktstände im Dorf fragen nach {ware}
+market|Der Wochenmarkt braucht {ware}
+market|Kundschaft am Markt verlangt {ware}
+
+# Lieblingsware der Haushalte
+haushalte|Haushalte im Tal fragen {ware} nach
+haushalte|Familien im Dorf wünschen sich {ware}
+haushalte|Auf vielen Einkaufszetteln: {ware}
+haushalte|Die Haushalte decken sich mit {ware} ein
+haushalte|Beliebt in den Haushalten: {ware}
+haushalte|Lieblingsware vieler Haushalte: {ware}
+haushalte|Im Dorf wird nach {ware} gefragt
+haushalte|Haushalte im Tal warten auf {ware}
+
+# Händler aus der Stadt
+stadt|Händler aus der Stadt fragen {ware} nach
+stadt|Aufkäufer aus der Stadt suchen {ware}
+stadt|Die Stadt fragt nach {ware}
+stadt|Bestellungen aus der Stadt für {ware}
+stadt|Ein Großhändler aus der Stadt kauft {ware}
+stadt|Märkte in der Stadt suchen {ware}
+stadt|Händler aus der Stadt zahlen gut für {ware}
+stadt|Lieferwagen aus der Stadt holen {ware} ab
+
+# Erholung nach tiefem Kurs
+erholung|Schnäppchenjäger kaufen {ware}
+erholung|Tiefer Kurs lockt Käufer zu {ware}
+erholung|Gelegenheit: Händler greifen bei {ware} zu
+erholung|Nach dem Tief: erste Käufe bei {ware}
+erholung|Händler sichern sich günstig {ware}
+erholung|Der niedrige Preis bringt Käufer für {ware}
+erholung|Käufer kehren zu {ware} zurück
+erholung|Händler stocken bei {ware} auf
+erholung|Nachfrage nach {ware} zieht wieder an
+erholung|Günstig wie lange nicht: {ware}
+erholung|Sparsame Haushalte entdecken {ware}
+erholung|Händler wittern ein Geschäft mit {ware}
+
+# Gewinnmitnahme nach hohem Kurs
+gewinn|Gewinnmitnahmen bei {ware}
+gewinn|Hoher Kurs: Händler verkaufen {ware}
+gewinn|Nach dem Hoch geben Händler {ware} ab
+gewinn|Händler nutzen den hohen Kurs von {ware}
+gewinn|Käufer zögern beim hohen Preis für {ware}
+gewinn|Zu teuer geworden: Käufer meiden {ware}
+gewinn|Nachfrage nach {ware} lässt nach
+gewinn|Kundschaft wartet bei {ware} ab
+gewinn|Händler kassieren bei {ware} ab
+gewinn|Rücksetzer nach dem Höhenflug von {ware}
+gewinn|Händler lösen bei {ware} Gewinne ein
+gewinn|Hohe Preise schrecken Käufer von {ware} ab

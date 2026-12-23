@@ -14,7 +14,7 @@ namespace Tal;  // ↳ Ordnet die Börse dem Tal zu.
 // tagsüber. Die Börse zieht keine Zufallszahl des Hofs, Wetter und Saatwürfe bleiben gleich.
 // Jeden Morgen legt die Börse nach den Lieferungen der Nacht die Auswahl der Marktmeldungen für morgen fest. Die
 // Kernregel wählt die stärkste. Ein freigegebenes lokales Modell darf einmal am Tag eine andere Meldung aus derselben
-// Auswahl wählen (MarketPulse).
+// Auswahl wählen (MarketPulse). Den Satz jedes Anlasses wählt sie aus Boersenanlaesse.psv (MarketCauses.cs, BP-066.14).
 
 // Eine Marktmeldung schiebt den Kurs einer Ware: Push in Promille, verteilt über Days Tage ab dem Tag Day.
 public sealed record MarketNews(string Id,string Kind,string Item,int Push,int Days,string Cause)  // ↳ Unveränderlicher Eintrag für Auswahl und laufende Meldungen.
@@ -205,7 +205,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
     void MarketMorning(){  // ↳ Meldet den Beginn einer Marktmeldung und legt die Auswahl für morgen fest.
         if(S.Tape is not {Paused:false} t)return;  // ↳ Ohne laufende Börse keine Meldung und keine Auswahl.
         foreach(var n in MarketToday.Where(n=>n.Day==F.Day))  // ↳ Nur heute begonnene Meldungen.
-            MarketNotice($"Börse · {n.Cause}. Kurs {Content.Goods[n.Item].Name} {Percent(CourseLevel(n.Item))}, letzte Nacht {Percent(CourseMove(n.Item))}.",n.Item);  // ↳ Anlass, Kurs und Bewegung, neu nur zu eigener Ware (BP-137.01).
+            MarketNotice(MarketPost(n.Cause,CourseLevel(n.Item)),n.Item);  // ↳ Anlass und heutiger Kurs in zwei Zeilen der Hofpost (BP-066.14), neu nur zu eigener Ware (BP-137.01).
         ChooseOptions(t);  // ↳ Endgültige Auswahl des Tages mit dem Angebot nach den Lieferungen der Nacht.
     }  // ↳ Ende von MarketMorning
     // Die Kernregel stellt die Auswahl für morgen zusammen und wählt die stärkste Meldung.
@@ -233,23 +233,24 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         // Meldungen nicht gegen die Grundstimmung, und ohne Modul bleibt die Auswahl unverändert.
         int Apart(string key)=>CourseLevel(key)-WorldMood(key);  // ↳ Abstand des Kurses von seinem Ruhepunkt.
         var traded=Content.Goods.Keys.Where(k=>MarketTape.Traded(k)&&F.Market.ContainsKey(k)).ToArray();  // ↳ Alle Waren mit eigenem Kurs.
-        // Anlässe nennen die Ware ohne Verb, Artikel oder Zahlwort, das sich nach ihr richten müsste: Namen wie Möhre stehen
-        // in der Einzahl, Heidelbeeren oder Wiesenblumen in der Mehrzahl.
+        // Die Sätze der Anlässe stammen aus Boersenanlaesse.psv, je Art und Zieltag fest (MarketCause, BP-066.14). Sie nennen
+        // die Ware ohne Verb, Artikel oder Zahlwort, das sich nach ihr richten müsste: Namen wie Möhre stehen in der Einzahl,
+        // Heidelbeeren oder Wiesenblumen in der Mehrzahl.
         // Knappheit: Trockenheit, Nässe und Frost fehlen auch den anderen Höfen.
         var scarce=traded.Select(k=>(Key:k,Gap:Scarcity(k))).Where(x=>x.Gap>=10).OrderByDescending(x=>x.Gap).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Größte Lücke im Tal.
-        if(scarce.Key!=null)Add("knapp",scarce.Key,25+scarce.Gap/2,3,$"Ernteausfälle im Tal: Knappheit bei {Name(scarce.Key)}",60+scarce.Gap);  // ↳ Stärker bei größerer Lücke. Bis zum 23.12. „… wird knapp“.
+        if(scarce.Key!=null)Add("knapp",scarce.Key,25+scarce.Gap/2,3,MarketCause("knapp",target,Name(scarce.Key)),60+scarce.Gap);  // ↳ Stärker bei größerer Lücke. Bis zum 23.12. „… wird knapp“.
         // Überangebot: viel verkaufte Ware im Tal oder eine angekündigte Lieferung eines Nachbarbetriebs.
         var glut=traded.Select(k=>(Key:k,Units:F.Market[k].Supply)).Where(x=>x.Units>=6).OrderByDescending(x=>x.Units).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Größtes Angebot nach dieser Nacht.
         var arrival=NeighboursAct?Neighbours.Where(f=>f.Plan is {} p&&p.Due==target&&F.Market.ContainsKey(p.Crop)).OrderByDescending(f=>f.Plan!.Units).ThenBy(f=>f.Id).FirstOrDefault():null;  // ↳ Lieferung am Zieltag, nur von Betrieben, die gerade liefern dürfen (BP-086.02).
         int glutScore=glut.Key==null?0:30+2*Math.Min(glut.Units,40),arrivalScore=arrival==null?0:35+3*arrival.Plan!.Units;  // ↳ Vergleicht beide Anlässe.
-        if(glut.Key!=null&&glutScore>=arrivalScore)Add("angebot",glut.Key,-(20+2*glut.Units),3,$"Überangebot bei {Name(glut.Key)}, Händler halten sich zurück",glutScore);  // ↳ Mehr Ware, stärkerer Druck. Ohne „Viel“, das zu Möhre wie zu Heidelbeeren passen müsste.
-        else if(arrival!=null)Add("angebot",arrival.Plan!.Crop,-(20+5*arrival.Plan.Units),3,$"{EstateName(arrival.Id)} liefert {Name(arrival.Plan.Crop)} an den Markt",arrivalScore);  // ↳ Angekündigte Lieferung.
+        if(glut.Key!=null&&glutScore>=arrivalScore)Add("angebot",glut.Key,-(20+2*glut.Units),3,MarketCause("angebot",target,Name(glut.Key)),glutScore);  // ↳ Mehr Ware, stärkerer Druck. Ohne „Viel“ vor der Ware, das zu Möhre wie zu Heidelbeeren passen müsste.
+        else if(arrival!=null)Add("angebot",arrival.Plan!.Crop,-(20+5*arrival.Plan.Units),3,MarketCause(MarketCauseBook.Delivery,target,Name(arrival.Plan.Crop),EstateName(arrival.Id)),arrivalScore);  // ↳ Angekündigte Lieferung mit dem Namen des Nachbarhofs.
         // Saisonwechsel: erste Ware der neuen Jahreszeit oder Abverkauf in den letzten drei Tagen.
         int left=length-1-(target-1)%length;  // ↳ Tage bis zum Ende der Jahreszeit nach dem Zieltag.
         if(season!=before&&traded.Where(k=>In(k,season)&&!In(k,before)).OrderByDescending(k=>Content.Goods[k].Base).ThenBy(k=>Mix(S.Seed,target+NameHash(k))).FirstOrDefault() is {} fresh)  // ↳ Wertvollste neue Saisonware.
-            Add("saison",fresh,35,3,$"Saisonauftakt: {Name(fresh)} wieder gefragt",55);  // ↳ Neue Ware zieht an. Bis zum 23.12. „erste Möhre sind gefragt“.
+            Add("saison",fresh,35,3,MarketCause("auftakt",target,Name(fresh)),55);  // ↳ Neue Ware zieht an. Bis zum 23.12. „erste Möhre sind gefragt“.
         else if(left<3&&traded.Where(k=>In(k,season)&&!In(k,(season+1)%4)).OrderByDescending(k=>Content.Goods[k].Base).ThenBy(k=>Mix(S.Seed,target+NameHash(k))).FirstOrDefault() is {} late)  // ↳ Ware, die bald aus der Saison geht.
-            Add("saison",late,-35,3,$"Saisonende: Händler verkaufen {Name(late)} ab",45);  // ↳ Abverkauf drückt den Kurs.
+            Add("saison",late,-35,3,MarketCause("saisonende",target,Name(late)),45);  // ↳ Abverkauf drückt den Kurs.
         // Nachfrage: Lieblingswaren der Haushalte und Wünsche der Betriebe im Dorf, in der Saison des Zieltags.
         var wish=traded.Where(k=>In(k,season)&&!used.Contains(k)).Select(k=>{  // ↳ Bewertet jede Saisonware.
             int fans=Buyers.Count(a=>Favorite(a.Id,k));  // ↳ Haushalte mit dieser Lieblingsware.
@@ -258,23 +259,22 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
             return (Key:k,Fans:fans,Firm:firm.FirstOrDefault(),Firms:firm.Length,Score:score);  // ↳ Alles für Text und Stärke.
         }).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Wunsch.
         if(wish.Key!=null)Add("nachfrage",wish.Key,30+5*(wish.Fans+wish.Firms),3,  // ↳ Mehr Interessenten, stärkerer Schub.
-            wish.Firm!=null?$"{Business(wish.Firm)} kauft {Name(wish.Key)} in größeren Mengen":wish.Fans>=2?$"Haushalte im Tal fragen {Name(wish.Key)} nach":$"Händler aus der Stadt fragen {Name(wish.Key)} nach",wish.Score);  // ↳ Nennt den Anlass.
+            MarketCause(WishKind(wish.Firm,wish.Fans),target,Name(wish.Key)),wish.Score);  // ↳ Satz des Betriebs, sonst der Haushalte oder der Händler aus der Stadt.
         // Kursstand: tiefe Kurse locken Käufer an, hohe Kurse bringen Gewinnmitnahmen.
         var low=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:Apart(k))).Where(x=>x.Level<=-120).OrderBy(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Tiefster Kurs.
-        if(low.Key!=null)Add("erholung",low.Key,30,2,$"Schnäppchenjäger kaufen {Name(low.Key)}",32+(-low.Level-120)/2);  // ↳ Erholung vom Tief, dringender je tiefer der Kurs.
+        if(low.Key!=null)Add("erholung",low.Key,30,2,MarketCause("erholung",target,Name(low.Key)),32+(-low.Level-120)/2);  // ↳ Erholung vom Tief, dringender je tiefer der Kurs.
         var high=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:Apart(k))).Where(x=>x.Level>=120).OrderByDescending(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Höchster Kurs.
-        if(high.Key!=null)Add("gewinn",high.Key,-30,2,$"Gewinnmitnahmen bei {Name(high.Key)}",32+(high.Level-120)/2);  // ↳ Rücksetzer vom Hoch, dringender je höher der Kurs.
+        if(high.Key!=null)Add("gewinn",high.Key,-30,2,MarketCause("gewinn",target,Name(high.Key)),32+(high.Level-120)/2);  // ↳ Rücksetzer vom Hoch, dringender je höher der Kurs.
         // Gute Ernte im Umland: eine Saisonkultur ohne Knappheit wird reichlich angeboten, eher wenn ihr Kurs schon hoch steht.
         var plenty=traded.Where(k=>Content.Crop(k)&&In(k,season)&&!used.Contains(k)&&Scarcity(k)<10).Select(k=>(Key:k,  // ↳ Kulturen der Jahreszeit ohne Lücke im Tal.
             Score:22+(Apart(k)>40?8:0)+(int)(Mix(S.Seed,target*733+NameHash(k))%12))).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Anlass.
-        if(plenty.Key!=null)Add("angebot",plenty.Key,-(25+(int)(Mix(S.Seed,target*389+NameHash(plenty.Key))%11)),3,$"Gute Ernte im Umland: großes Angebot an {Name(plenty.Key)}",plenty.Score);  // ↳ Druck auf den Kurs. Bis zum 23.12. „… wird reichlich angeboten“.
+        if(plenty.Key!=null)Add("angebot",plenty.Key,-(25+(int)(Mix(S.Seed,target*389+NameHash(plenty.Key))%11)),3,MarketCause("ernte",target,Name(plenty.Key)),plenty.Score);  // ↳ Druck auf den Kurs. Bis zum 23.12. „… wird reichlich angeboten“.
         // Ruhiger Markttag, mal stärker, mal schwächer als schwache Anlässe.
         int calm=28+(int)(Mix(S.Seed,target*977+5)%30);  // ↳ 28 bis 57 Punkte.
         var top=list.OrderByDescending(x=>x.Score).ThenBy(x=>x.News.Id,StringComparer.Ordinal).Take(MarketTape.MaxOptions-2).ToList();  // ↳ Höchstens vier Anlässe.
         top.Add((new(MarketNews.Calm,MarketNews.Calm,"",0,1,"Keine besondere Meldung"){Day=target},calm));  // ↳ Der ruhige Tag ist immer dabei.
         return top.OrderByDescending(x=>x.Score).ThenBy(x=>x.News.Id,StringComparer.Ordinal).ToArray();  // ↳ Stärkste Meldung zuerst.
     }  // ↳ Ende von MarketCandidates
-    static string Business(string buyer)=>buyer switch{"cafe"=>"Das Wiesencafé","mill"=>"Die Mühle","inn"=>"Das Gasthaus","market"=>"Der Wochenmarkt",_=>"Ein Betrieb im Dorf"};  // ↳ Betrieb hinter den Anfragen des Dorfs.
     static string Fit(string text,int length)=>text.Length<=length?text:text[..(length-1)].TrimEnd()+"…";  // ↳ Kürzt lange Namen ohne Steuerzeichen.
     // Für das Modell: Jahreszeit, Wetter, Talindex und laufende Meldungen.
     internal string MarketFacts()=>Fit($"{SeasonName} · Tag {F.Day} · {PublicWeather} · Talindex {IndexText(TalIndex)} ({Percent(TalIndexChange)})"+  // ↳ Feste Fakten des Tages.

@@ -147,6 +147,7 @@ if(args is ["--boerse-balance",var marketWorlds,var marketDays]){MarketBalance.C
 if(args is ["--weltmarkt-balance",var worldWorlds,var worldDays]){WorldBalance.Compare(int.Parse(worldWorlds),int.Parse(worldDays));return;}  // ↳ Misst die Kasse gleicher Welten mit Börse ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild (BP-066.12).
 if(args is ["--spielleitung-messung",var leadWorlds,var leadDays]){DirectorBalance.Compare(int.Parse(leadWorlds),int.Parse(leadDays));return;}  // ↳ Vergleicht Termine von Dorfrat und Spielleitung auf gleichen Welten (BP-088.03).
 if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurse, Marktmeldungen, Modellwahl und Schalter der Börse im Tal (BP-066.11).
+if(args.Contains("--boersenanlaesse")){MarketCauseTests.Run();return;}  // ↳ Prüft nur die wechselnden Anlässe der Marktmeldungen (BP-066.14).
 if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft nur das Weltmarkt-Modul: Lesung aus Eurostat-Daten, Schalter, Grundstimmung je Warengruppe und Spielstand (BP-066.12).
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
@@ -233,6 +234,7 @@ CompostKitTests.Run();  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste am
 GlassTests.Run();  // ↳ Prüft Lüftung und Schattierung unter Glas nach der Wetterstation, die im Gewächshaus dieselbe Luft misst.
 TaxTests.Run();  // ↳ Prüft Steuerjahr, Bescheid und Zahlungen nach der übrigen Hofkasse (BP-071.10).
 MarketTests.Run();  // ↳ Prüft die Börse im Tal nach den Wetterketten, weil Knappheit aus Trockenheit, Nässe und Frost Marktmeldungen auslöst.
+MarketCauseTests.Run();  // ↳ Prüft die wechselnden Anlässe direkt nach der Börse, deren Meldungen sie benennen (BP-066.14).
 WorldMarketTests.Run();  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, weil es nur deren Nachtschritt um eine Grundstimmung ergänzt.
 RivalTests.Run();  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, deren Lauf sie voraussetzen.
 RivalFirmTests.Run();  // ↳ Prüft die Betriebsbücher der Nachbarhöfe direkt nach ihrer Kernregel am Markt (BP-086.03).
