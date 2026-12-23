@@ -2329,12 +2329,20 @@
       "supplement": [
         "Anlaesse-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
+      "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746",
+      "supplement": [
+        "Jury-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "48cd9b31b7ada41834c694c1d208cd726fd0bef5c2489921e43095bcfd446ec5",
-  "results": "0651aa2749ef81ab1dd3e480875e00a0e12e97e0ed7c04f139d515d76448a746",
+  "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
+  "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464",
   "supplement": [
-    "Jury-Linux.txt"
+    "Cafeanlaesse-Linux.txt"
   ]
 }

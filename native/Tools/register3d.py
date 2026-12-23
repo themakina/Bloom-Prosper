@@ -1948,7 +1948,7 @@ EVIDENCE.update(Fuenftesjahrkern="Meldung nach Kapitel 16 mit acht von zwölf An
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
 # TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem eigenen Lauf.
-LOG.update(Anlasskern="Anlaesse-Linux", Anlassspiel="Anlaesse-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+LOG.update(Anlasskern="Cafeanlaesse-Linux", Anlassspiel="Cafeanlaesse-Linux")  # ↳ Beide Arten aus dem Lauf mit den Sätzen des Cafés ohne fertige Terrasse.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
