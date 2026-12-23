@@ -2060,7 +2060,7 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
 # TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem Sammellauf 23.
-LOG.update(Anlasskern="Sammlung23-Linux", Anlassspiel="Sammlung23-Linux")  # ↳ Beide Arten aus dem Sammellauf 23.
+LOG.update(Anlasskern="Sammlung26-Linux", Anlassspiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem Lauf mit den Sätzen des Cafés ohne fertige Terrasse.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2110,6 +2110,56 @@ EVIDENCE.update(Hausbaukern="Räume aus geschlossenen Umrissen mit gemeinsamer W
                 Fensterhilfekern="Fünfzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, dazu die Ego-Ansicht mit eigenem Thema auf beiden Höfen, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Der Hausbau ist das fünfzehnte Thema mit Fenster, die Ego-Ansicht behält ihr eigenes ohne Fenster.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe")  # ↳ Fünfzehn Fenster mit eigenem Thema, dazu die Ego-Ansicht.
 
+# BP-094.20: Urteile der Jury bei der Dorfschau. Zu jeder Wertung ein Befund und ein Urteil aus TalCore/Jury.psv, fest je Hof,
+# Schautag und Klasse. Kern und Schauseite sind neue Arten auf dem eigenen Lauf.
+LOG.update(Jurykern="Sammlung26-Linux", Juryspiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+PROBE_TYPES.update(Jurykern="Kern", Juryspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige auf der Schauseite.
+EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindestens drei Befunde und drei Urteile, jede Zeile erreichbar, Versprechen mit Medaille und Hebel nachgerechnet, "
+                "Verteilung genau nach Gewicht, erste Wertung ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Juryspiel="Einreichen in allen sieben Klassen über die Schauseite mit dem Absatz des Kerns unter der Wertung, Blättern ohne Buchung, nach dem Laden gleich, "
+                "alle möglichen Absätze in drei Zeilen im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# BP-087.01: Nachrichten aus dem Dorf im Talboten. 158 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
+# und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
+# laufen seit BP-087.02 auf dessen Lauf, weil VillageNews.cs und die Tabelle dort weiterwachsen.
+LOG.update(Dorfnachrichtenkern="Sammlung26-Linux", Dorfnachrichtenspiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
+EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
+                "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorfnachrichtenspiel="Nachricht des Kerns im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
+                "alle 214 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
+# Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
+# Zeile frei ist. Kern und Talbote sind neue Arten auf dem eigenen Lauf.
+LOG.update(Wetterlagekern="Sammlung26-Linux", Wetterlagespiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+PROBE_TYPES.update(Wetterlagekern="Kern", Wetterlagespiel="Spiel")  # ↳ Trennt Auswahl und Platz im Kern von der Zeile im Talboten.
+EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und möglicher Jahreszeit mindestens fünf, an 67 % der Lagetage ein Satz zur Lage, "
+                "nie zwei Tage nacheinander derselbe, an 80 Morgen mit Preis, Hofküche, Ernte und Wetter weicht nur die Erntezeile, echte Ernte mit Erntezeile in der Einzahl, "
+                "ohne Zufallszug und Buchung im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Wetterlagespiel="Nachricht zur Frostnacht im Talboten in zwei Zeilen, mit Preis, Hofküche, Ernte und Wetter vier Meldungen ohne Erntezeile und ohne Überlagerung, "
+                "Spielstand unverändert im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# BP-094.19: Die Talgeschichte folgt dem Hof. Kapitel 2 bis 11 rücken in festen Fenstern vor, wenn der Hof ihr Thema schon
+# begonnen hat, und ihre Briefe nennen ein besonderes Jahreszeitenfest oder die beste Medaille. Katalog, Ablauf, Fenster,
+# viertes und fünftes Jahr und Meisterbrief lesen die Kapitel über dieselbe Wahl, das Dorfleben mit den Festformen liefert den Bezug.
+# Darum ziehen ihre Arten mit den neuen auf denselben Lauf.
+LOG.update(Geschichtefolgekern="Sammlung26-Linux", Geschichtefolgespiel="Sammlung26-Linux",  # ↳ Neue Arten der Kapitelfolge.
+           Geschichtekern="Sammlung26-Linux", Geschichtespiel="Sammlung26-Linux",  # ↳ Katalog, Ablauf und Fenster mit der neuen Wahl.
+           Viertesjahrkern="Sammlung26-Linux", Viertesjahrspiel="Sammlung26-Linux",  # ↳ Das vierte Jahr bleibt an seiner Stelle, aus demselben Lauf.
+           Fuenftesjahrkern="Sammlung26-Linux", Fuenftesjahrspiel="Sammlung26-Linux",  # ↳ Das fünfte Jahr folgt nach Kapitel 16 auf derselben Wahl.
+           Meisterkern="Sammlung26-Linux", Meisterspiel="Sammlung26-Linux",  # ↳ Der Meisterbrief prüft weiter nach Kapitel 12.
+           Dorflebenkern="Sammlung26-Linux", Dorflebenspiel="Sammlung26-Linux")  # ↳ Festformen und Dorfleben auf dem eingemischten Stand.
+PROBE_TYPES.update(Geschichtefolgekern="Kern", Geschichtefolgespiel="Spiel")  # ↳ Trennt Wahl, Spielstand und Briefe im Kern von Übersicht, Hofpost und Blättern im Fenster.
+EVIDENCE.update(Geschichtefolgekern="Zehn bewegliche Kapitel in festen Fenstern, 1610 verschiedene Folgen aus 1024 Signalmengen und 3000 wechselnden, jede vollständig, "
+                "Hühnerstall bringt Kapitel 6 an Stelle 4 mit eigener Fassung, erste Dorfschau bringt Kapitel 3 an Stelle 2, Medaille und stilles Fest im nächsten Brief, "
+                "Laden bytegenau und 15 abgewiesene veränderte Spielstände im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Geschichtefolgespiel="1120 Briefe mit Fassung und Bezug in höchstens sieben Zeilen, Übersicht mit Kapitel 6 an Stelle 4 nach dem Hühnerstall, "
+                "Hofpostkarte mit der Stelle, Brief, Dank und Übersicht führen zur Stelle, Blättern nach Stellen, Bedienflächen ohne Überlagerung und Ansehen ohne Wirkung "
+                "im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+
+
 # BP-051.03: Tierrassen aus rasse.json. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger im Hühnerstall,
 # Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege, Bunte Deutsche Edelziege und Rotes Höhenvieh im
 # Offenstall, Seite „Rassen“ in beiden Ställen mit Reitern für Schafe, Ziegen und Rinder und der Weg aus dem Hofatlas. Paket 3 bringt
@@ -2130,6 +2180,12 @@ EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Fu
 EVIDENCE.update(Anlasskern="173 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Kuhmilch mit drei Anlässen im Café und drei im Gasthof, Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, "
                 "Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern")  # ↳ Umfang der Kernprobe mit den Anlässen der Kuhmilch.
+
+# Bedienung, Paket 19: Nach dem Umgraben tritt eine Figur ohne Auftrag hinter ein kleines Beet (BP-136.07). Die Lernwegprobe
+# misst das am ersten Beet, ihre Art steht darum auf diesem Lauf.
+LOG.update(Erstesbeetspiel="Sammlung26-Linux")  # ↳ Lernwegprobe samt Schritt der Figur.
+EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran, ohne Lernweg bleibt sie stehen, "
+                "nach dem Umgraben steht die Figur außerhalb der Erde hinter dem Beet, im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

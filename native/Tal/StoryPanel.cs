@@ -41,13 +41,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
     }  // ↳ Ende von OpenStory
     // Kapitel zu einer Meldung der Talgeschichte: Brief über den Kapiteltitel, Kapitelende über die Nummer, Dank über das
     // Anliegen. Titel von Kapiteln und Anliegen sind im Katalog eindeutig. Der Abschluss der Geschichte führt zur Übersicht,
-    // jeder Brief des Dorfrats zur Seite Meisterbrief.
-    internal static int StoryNoteChapter(Bulletin note){  // ↳ Liefert die Kapitelnummer, 0 für die Übersicht oder die Seite Meisterbrief.
+    // jeder Brief des Dorfrats zur Seite Meisterbrief. Mit einem Hof zählt die Stelle in seiner Folge (BP-094.19), ohne
+    // Hof die Nummer im Katalog.
+    internal static int StoryNoteChapter(Bulletin note,Valley? v=null){  // ↳ Liefert die Stelle des Kapitels, 0 für die Übersicht oder die Seite Meisterbrief.
+        int Place(int number)=>v?.StoryPlace(number)??number;  // ↳ Katalognummer zur Stelle in der erzählten Folge.
         var part=note.Text.Split(" · ",3);  // ↳ Kopf, Titel und Text wie bei allen Meldungen der Chronik.
         if(part.Length<3)return 0;  // ↳ Eine fremde Form führt zur Übersicht.
         if(part[0]=="Meisterbrief")return StoryMasterPage;  // ↳ Ankündigung, Zwischenzeugnis, Prüfung und verdienter Brief (BP-094.15).
-        if(part[0]=="Anliegen erfüllt")return StoryCatalogue.ById.Values.FirstOrDefault(p=>p.Title==part[1])?.Chapter??0;  // ↳ Dank für ein Anliegen.
-        if(StoryCatalogue.Chapters.FirstOrDefault(c=>c.Title==part[1]) is {} chapter)return chapter.Number;  // ↳ Brief eines Kapitels.
+        if(part[0]=="Anliegen erfüllt")return StoryCatalogue.ById.Values.FirstOrDefault(p=>p.Title==part[1]) is {} plea?Place(plea.Chapter):0;  // ↳ Dank für ein Anliegen, an der Stelle seines Kapitels.
+        if(StoryCatalogue.Chapters.FirstOrDefault(c=>c.Title==part[1]) is {} chapter)return Place(chapter.Number);  // ↳ Brief eines Kapitels an seiner Stelle.
         return part[1].Split(' ') is ["Kapitel",var number,"abgeschlossen"]&&int.TryParse(number,out int k)?k:0;  // ↳ Ende eines Kapitels.
     }  // ↳ Ende von StoryNoteChapter
 
@@ -106,7 +108,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
     }  // ↳ Ende von StoryPanel
 
     void StoryChapterPage(StoryChapterView c){  // ↳ Brief und Anliegen eines Kapitels.
-        int n=c.Def.Number;  // ↳ Nummer des Kapitels.
+        int n=c.Place;  // ↳ Stelle des Kapitels in der erzählten Folge, zum Blättern.
         T(c.Def.Title,Left,238,262,20,Ink,false,true);  // ↳ Titel des Kapitels neben den Pfeilen.
         Button(Left+269,223,36,30,"‹",()=>storyPage=(V,n-1),blocked:n>1?null:"Das ist das erste Kapitel.",control:"Voriges Kapitel");  // ↳ Blättert zurück.
         Button(Left+311,223,36,30,"›",()=>storyPage=(V,n+1),blocked:storyNext==""?null:storyNext,control:"Nächstes Kapitel");  // ↳ Blättert zu einem begonnenen Kapitel vor.
@@ -152,9 +154,18 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         for(int i=0;i<storyRows.Length&&first+i<=last;i++){  // ↳ Eine Zeile je Kapitel des Abschnitts.
             int n=first+i,y=392+i*StoryListStep,k=n;bool begun=n<=V.StoryOpened;  // ↳ Nummer, Lage, Nummer für die Handlung und Stand.
             T(n.ToString(),Left,y,22,14,Sub);  // ↳ Nummer des Kapitels.
-            T(StoryCatalogue.Chapters[n-1].Title,Left+24,y,196,15,begun?Ink:Fade);  // ↳ Titel, matt vor dem Beginn.
+            T(StoryListTitle(n),Left+24,y,196,15,begun?Ink:Fade);  // ↳ Titel des erzählten oder voraussichtlichen Kapitels an dieser Stelle, matt vor dem Beginn.
             T(storyRows[i],Left+222,y,56,14,storyRows[i]=="läuft"?Ochre:Sub,false,false,true);  // ↳ Stand des Kapitels.
             if(begun)LinkButton(Left+283,y-11,64,22,"Lesen",()=>storyPage=(V,k),size:14,control:$"Kapitel {n} lesen");  // ↳ Öffnet das Kapitel.
         }  // ↳ Ende der Kapitel.
     }  // ↳ Ende von StoryList
+    // Titel je Stelle für die Übersicht (BP-094.19): erzählte Kapitel und die voraussichtliche Folge nach heutigem Stand
+    // des Hofs. Neu gelesen, sobald sich Hof, Stand oder Tag ändern, nicht in jedem Bild.
+    (Valley? World,int Revision,int Day) storyTitleKey;  // ↳ Stand der gemerkten Titel.
+    string[] storyTitles=[];  // ↳ Titel je Stelle.
+    internal string StoryListTitle(int place){  // ↳ Titel einer Stelle der Übersicht, auch für die Proben.
+        var key=((Valley?)V,V.Revision,F.Day);  // ↳ Stand dieses Bildes.
+        if(storyTitleKey!=key){storyTitleKey=key;storyTitles=V.StoryTitles();}  // ↳ Liest die Folge einmal je Stand.
+        return place>=1&&place<=storyTitles.Length?storyTitles[place-1]:"";  // ↳ Titel oder leer außerhalb der Geschichte.
+    }  // ↳ Ende von StoryListTitle
 }  // ↳ Ende von Hud

@@ -113,7 +113,7 @@
 100 105|Clienttest|native/Tal|EgoPadChecks
 100 105 134|Clienttest|native/Tal|EgoShowChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
-094 090 137|Clienttest|native/Tal|StoryChecks
+094 090 137|Clienttest|native/Tal|StoryChecks StoryOrderChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
@@ -156,15 +156,19 @@
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094 038 064|Kern|native/TalCore|Chronicle
 090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
-094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv
+094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv StoryOrder Kapitelfolge.psv
 094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
+094 063 068|Kern|native/TalCore|JuryVerdicts Jury.psv
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
 014 094 045 068|Kern|native/TalCore|BuildFees
 087 091|Kern|native/TalCore|Edition
+087 058 065 093 103|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
+087|Kerntest|native/TalTests|NewsTests
+087|Clienttest|native/Tal|NewsChecks
 071 005 068 066|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
 047 044 048 068 103|Kern|native/TalCore|PondCare
@@ -232,9 +236,10 @@
 035 036 032 070 103|Kerntest|native/TalTests|WinterVegTests
 035 036 032 070 103|Kerntest|native/TalTests|ScorzoneraTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests
-094 090|Kerntest|native/TalTests|StoryTests
+094 090|Kerntest|native/TalTests|StoryTests StoryOrderTests
 094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
+094|Kerntest|native/TalTests|JuryTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -296,6 +301,7 @@
 136 138|Client|native/Tal|Knowledge DetailReturn
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137 094 038|Client|native/Tal|StartGuide
+136 102|Client|native/Tal|BedStep
 136 137 094 006 103|Clienttest|native/Tal|StartChecks
 136 137 032 038 134|Kern|native/TalCore|FirstSale
 136 137 043 044|Kern|native/TalCore|FarmDay
@@ -597,10 +603,10 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
-051 050 052 053 054|Client|native/Tal|BreedPage
-051 050 052 053|Clienttest|native/Tal|BreedChecks
-051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests
 083 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
 083 066 025|Kerntest|native/TalTests|MemoryTests
 083 090 105 058 025|Client|native/Tal|MemoryBoard
 083 105|Clienttest|native/Tal|MemoryChecks
+051 050 052 053 054|Client|native/Tal|BreedPage
+051 050 052 053|Clienttest|native/Tal|BreedChecks
+051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests

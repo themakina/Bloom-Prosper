@@ -6,8 +6,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Startwert und Nummer der Anfrage, verbraucht keinen Zufallszug, bucht nichts und ändert weder Ware, Menge, Preis noch
 // Frist. Jahreszeit und Jahr gelten am Ausgabetag, deshalb bleibt der Anlass gleich, solange die Anfrage offen ist. Ein
 // genauer Anlass für Ware oder Klasse kommt meist, die allgemeinen Anlässe des Betriebs sorgen für Abwechslung. Ab dem
-// zweiten Jahr kommen neue Anlässe dazu: Café, Mühle, Gasthof und Markt erzählen von Terrasse, Mühlenladen, Saal und
-// zweitem Stand, im dritten Jahr von Hochzeiten, Backtagen, Wanderern und Kunden aus den Nachbardörfern.
+// zweiten Jahr kommen neue Anlässe dazu: Café, Mühle, Gasthof und Markt erzählen von Ausflüglern, Mühlenladen, Saal und
+// zweitem Stand, im dritten Jahr von Hochzeiten, Backtagen, Wanderern und Kunden aus den Nachbardörfern. Bauten, die das
+// Dorf erst als Dorfprojekt errichtet, wie die Terrasse am Café, setzen die Sätze nicht voraus.
 
 // Ein Anlass aus Anfragen.psv. Goods nennt Warenschlüssel, Classes Klassen der Dorfschau, beide leer heißt jede Ware.
 public sealed record RequestOccasion(string Buyer,string[] Goods,string[] Classes,int[] Seasons,int From,string Text)  // ↳ Betrieb, Waren, Jahreszeiten, erstes Jahr und Satz
