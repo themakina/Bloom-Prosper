@@ -2070,7 +2070,7 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
 # Erweiterung für das erste Jahr mit der strengeren Probe für Auswahl, Anteil und gesperrte Namen.
 LOG.update(Anlasskern="Sammlung29-Linux", Anlassspiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf mit den Anlässen des vierten und fünften Jahres.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
-EVIDENCE.update(Anlasskern="368 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, keine Namen, Termine und Zahlen, "
+EVIDENCE.update(Anlasskern="376 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, Kuhmilch mit vier Anlässen im Café und vier im Gasthof, keine Namen, Termine und Zahlen, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
