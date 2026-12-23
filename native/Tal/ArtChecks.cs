@@ -202,6 +202,78 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFÜTZENHIMMEL · Wiesenwasser spiegelt Gold nur zur tiefen Sonne · Startansicht {Clockface(morning)} Uhr: Goldanteil {Share(dawn.Old)} vorher, {Share(dawn.New)} jetzt, ganzer Vormittag höchstens {Share(sweep)} · Abend {Clockface(dusk)} Uhr: zur Sonne {Share(toward.New)}, übliche Sicht {Share(usual.New)}, abgewandt {Share(away.New)} · matter Wasserton nur bei „Spiegelungen: Aus“");  // ↳ Belegzeile der Pfützenprobe.
     }  // ↳ Ende der Pfützenprobe.
 
+    // Klarglas wie im Zielbild: Regenperlen, die kleiner als etwa anderthalb Bildpunkte wären, verschwinden,
+    // statt als weißes Punkteraster über dem Glasdach zu liegen. Aus der Nähe bleiben sie als Perlen. Die Probe
+    // rechnet die Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses nach, so wie fwidth
+    // im Shader, und liest dieselben Ausdrücke im Klarglas und im Fensterglas (BP-021.04).
+    IEnumerable<int> GlassClarityChecks()  // ↳ Läuft in der Grafikprobe nach den Pfützen.
+    {  // ↳ Beginn der Glasprobe.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Schaugarten in der Startansicht.
+        var start=(V.F.Minutes,V.F.Weather);  // ↳ Uhrzeit und Wetter für die Rückgabe merken.
+        var site=V.S.Sites.Where(s=>s.Kind=="glass").MinBy(s=>WorldView.Locate(s).DistanceTo(World.Target))!;  // ↳ Das Gewächshaus der Startansicht.
+        for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Kamera und Modelle stellen sich in vier Bildern ein.
+        var model=(MeshInstance3D)World.ModelOf(site.Id)!;  // ↳ Gewächshaus im Bild.
+        int surface=Enumerable.Range(0,model.Mesh.GetSurfaceCount()).Single(i=>model.Mesh.SurfaceGetMaterial(i).ResourceName=="Klarglas");  // ↳ Genau eine Klarglasfläche.
+        string clear=((ShaderMaterial)model.Mesh.SurfaceGetMaterial(surface)).Shader.Code;  // ↳ Shader, mit dem das Glasdach wirklich gezeichnet wird.
+        var house=(MeshInstance3D)Architecture.Model("house");  // ↳ Fensterglas eines Wohnhauses zum Vergleich.
+        string pane;  // ↳ Shader der Wohnhausfenster.
+        try{pane=Enumerable.Range(0,house.Mesh.GetSurfaceCount()).Select(i=>house.Mesh.SurfaceGetMaterial(i)).OfType<ShaderMaterial>().Single(m=>m.ResourceName=="Fenster").Shader.Code;}  // ↳ Genau ein Fensterglas.
+        finally{house.Free();}  // ↳ Das Vergleichsmodell hängt nicht im Bild.
+        foreach(string code in new[]{clear,pane})  // ↳ Beide Glasarten teilen die Perlenregel.
+            Must(code.Contains("float blur=length(fwidth(pane*vec2(14.,10.)));")  // ↳ Tropfenzellen je Bildpunkt aus der Bildschirmableitung.
+                &&code.Contains("float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.55,id)*(1.-smoothstep(.05,.15,blur));")  // ↳ Perlen nach Bildpunktgröße, knapp jede zweite Zelle.
+                &&!code.Contains("*step(.32,id);"),"Perlen nach Bildpunktgröße");  // ↳ Vorher trugen zwei von drei Zellen eine Perle in jeder Größe.
+        Must(clear.Contains("glass*=mix(vec3(.72,.79,.69),vec3(1.1),sky)")&&!clear.Contains("vec3(1.11,1.162,1.358)"),"Himmel im Glas ohne Blauverstärkung");  // ↳ Kein bläulich milchiger Schleier.
+        Must(clear.Contains("ALPHA=clamp(.012+.35*f+.3*drop+.1*condensation+.14*stain+.05*seal+")  // ↳ Grundtrübung, Perlen, Beschlag und Dichtrand halb so deckend.
+            &&clear.Contains("fleeting*(.012+.28*glimmer+.029*sheet)+.18*sheen+.157*caulk,.034,.89);")  // ↳ Dachschimmer und Walzglanz halb so deckend.
+            &&clear.Contains("sparkle*.85+.2*drop+")&&clear.Contains("(.35*facet+.25*drop+"),"Klare Scheibe mit schwachen Perlen");  // ↳ Perlen leuchten kaum noch von selbst.
+        Must(!pane.Contains("ALPHA="),"Fensterglas bleibt undurchsichtig");  // ↳ Wohnhausfenster zeigen weiter ihren gemalten Raum.
+        using var arrays=model.Mesh.SurfaceGetArrays(surface);  // ↳ Dreiecke der Glasscheiben.
+        var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Eckpunkte im Modell.
+        var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Flächennormalen im Modell.
+        var order=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Je drei Eckpunkte bilden ein Dreieck.
+        float height=GetViewport().GetVisibleRect().Size.Y;  // ↳ Bildhöhe dieses Laufs.
+        Vector2 Pane(int k){var n=normals[k].Abs();var v=points[k];return new(n.X>.65f?v.Z:v.X,v.Y/Math.Max(.31f,new Vector2(n.X,n.Z).Length()));}  // ↳ Glaskoordinaten wie im Vertexshader, ohne den festen Versatz.
+        (float Old,float New,float Blur,float Area) Beads(){  // ↳ Mittlere Sichtbarkeit der Perlen auf dem sichtbaren Glas.
+            double area=0,before=0,after=0;var blurs=new List<(float blur,double area)>();  // ↳ Summen nach Bildfläche.
+            for(int k=0;k+2<order.Length;k+=3){  // ↳ Jedes Glasdreieck.
+                int a=order[k],b=order[k+1],c=order[k+2];  // ↳ Die drei Eckpunkte.
+                var world=new[]{a,b,c}.Select(i=>model.GlobalTransform*points[i]).ToArray();  // ↳ Eckpunkte in der Welt.
+                if(world.Any(World.Eye.IsPositionBehind))continue;  // ↳ Hinter der Kamera liegt nichts im Bild.
+                var screen=world.Select(World.Eye.UnprojectPosition).ToArray();  // ↳ Eckpunkte im Bild.
+                var centre=(screen[0]+screen[1]+screen[2])/3;  // ↳ Mitte des Dreiecks im Bild.
+                if(!GetViewport().GetVisibleRect().HasPoint(centre))continue;  // ↳ Nur Glas im Bildausschnitt zählt.
+                Vector2 s1=screen[1]-screen[0],s2=screen[2]-screen[0];  // ↳ Kanten im Bild.
+                float det=s1.X*s2.Y-s1.Y*s2.X;  // ↳ Doppelte Bildfläche des Dreiecks.
+                if(Math.Abs(det)<.5f)continue;  // ↳ Kantenansicht ohne Fläche.
+                Vector2 p1=(Pane(b)-Pane(a))*new Vector2(14,10),p2=(Pane(c)-Pane(a))*new Vector2(14,10);  // ↳ Kanten in Tropfenzellen.
+                // Ableitung der Zellen nach den Bildachsen aus beiden Kanten, wie dFdx und dFdy im Shader.
+                Vector2 dx=(p1*s2.Y-p2*s1.Y)/det,dy=(p2*s1.X-p1*s2.X)/det;  // ↳ Zellen je Bildpunkt nach rechts und nach unten.
+                float blur=new Vector2(Math.Abs(dx.X)+Math.Abs(dy.X),Math.Abs(dx.Y)+Math.Abs(dy.Y)).Length()*height/1080;  // ↳ fwidth bei 1920 × 1080 Bildpunkten.
+                float far=1-Mathf.SmoothStep(10,31,World.Eye.GlobalPosition.DistanceTo((world[0]+world[1]+world[2])/3));  // ↳ Bisherige Abblendung nach Entfernung bleibt.
+                double share=Math.Abs(det)/2;  // ↳ Bildfläche in Bildpunkten.
+                area+=share;before+=share*far;after+=share*far*(1-Mathf.SmoothStep(.05f,.15f,blur));blurs.Add((blur,share));  // ↳ Vorher nur nach Entfernung, jetzt auch nach Bildpunktgröße.
+            }  // ↳ Ende der Dreiecke.
+            Must(area>0,"Glasdach im Bild");  // ↳ Ohne sichtbares Glas wäre die Rechnung leer.
+            double half=area/2,sum=0;float middle=0;  // ↳ Mittlere Zellgröße nach Fläche.
+            foreach(var (blur,share) in blurs.OrderBy(x=>x.blur)){sum+=share;if(sum>=half){middle=blur;break;}}  // ↳ Hälfte der Glasfläche liegt darunter.
+            return ((float)(before/area),(float)(after/area),middle,(float)area);  // ↳ Sichtbarkeit vorher, jetzt, Median und Fläche.
+        }  // ↳ Ende der Rechnung.
+        var morning=Beads();  // ↳ Startansicht, das Glasdach liegt rund 12 m vor der Kamera.
+        World.Yaw=.34f;World.Pitch=.85f;World.Distance=3.5f;World.Look=World.Target=WorldView.Locate(site)+Vector3.Up*2.2f;  // ↳ Nahansicht von oben auf das Glasdach.
+        World.Camera(V,0,true);  // ↳ Kamera sofort an den neuen Platz.
+        for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Vier Bilder zum Einstellen.
+        var close=Beads();  // ↳ Nahansicht aus 3,5 m.
+        Must(morning.Old>.5f&&morning.New<.02f&&morning.Blur>.15f,$"Startansicht ohne Punkteraster {morning}");  // ↳ Vorher lag auf über der Hälfte des Glases ein Perlenraster.
+        Must(close.New>.5f&&close.Blur<.1f,$"Perlen aus der Nähe {close}");  // ↳ Aus der Nähe bleibt das Glas nach Regen sichtbar nass.
+        (V.F.Minutes,V.F.Weather)=start;  // ↳ Uhrzeit und Wetter wie vor der Probe.
+        World.MorningView(V);  // ↳ Kamera wieder in der Startansicht.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        string Share(float x)=>(100*x).ToString("0",de)+" %";  // ↳ Anteil in Prozent.
+        string Cell(float x)=>x.ToString("0.00",de);  // ↳ Zellen je Bildpunkt mit zwei Nachkommastellen.
+        GD.Print($"OK KLARGLAS · Startansicht: Perlen auf {Share(morning.New)} statt {Share(morning.Old)} des Glases, {Cell(morning.Blur)} Tropfenzellen je Bildpunkt · Nahansicht 3,5 m: Perlen auf {Share(close.New)}, {Cell(close.Blur)} je Bildpunkt · Scheibenmitte 0,024 statt 0,053 deckend, Walzglanz höchstens 0,24 statt 0,50 · Himmel ohne Blauverstärkung · Fensterglas mit derselben Perlenregel");  // ↳ Ergebnis mit Vorher und Nachher.
+    }  // ↳ Ende der Glasprobe.
+
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.
@@ -363,6 +435,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }finally{building.Free();}  // ↳ Ende von geschützter Abschnitt
         }  // ↳ Ende von Schleife über new[]{"hut","house","glass"…
         GD.Print("OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");  // ↳ Gibt "OK DACHHAUT · Hütte, Haus, Glas… aus
+        SlateLichenChecks();  // ↳ Schiefer wie im Zielbild: Platten, Farbe, Flechten und Moos am Hühnerstall (BP-021.03).
         int pieces=0;  // ↳ Initialisiert pieces mit 0
         foreach(var prop in Enum.GetValues<Haven.Prop>()){  // ↳ Verarbeitet jedes prop aus Enum.GetValues<Haven.Prop>()
             var set=Haven.Model(prop);  // ↳ Initialisiert set mit Haven.Model(prop)
@@ -511,6 +584,90 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");  // ↳ Gibt "OK ACKERKRUME · 101… aus
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");  // ↳ Gibt $"OK OBERFLÄCHEN · {Skins… aus
     }  // ↳ Ende von SurfaceChecks
+
+    // Schiefer wie im Zielbild (BP-021.03): Der Hühnerstall in der Startansicht des Schaugartens trägt größere blaugraue Platten
+    // mit dunkler Oberkante. Laubflechten wachsen in gelappten Gruppen, Gelbflechten als Sprenkel, Moos in Büscheln.
+    // Die Probe liest die Regeln im Shader und rechnet die Flechtengruppen auf allen Schieferflächen des Modells nach.
+    void SlateLichenChecks()  // ↳ Läuft in jeder Klickfolge ohne Bildausgabe und ohne Testhof.
+    {  // ↳ Beginn der Schieferprobe.
+        string code=Architecture.CladdingCode;  // ↳ Quelltext des Fassadenshaders.
+        int from=code.IndexOf("if(slate){"),to=code.IndexOf("wet=clamp(wet+.21*film_water*moss,0.,1.);");  // ↳ Schieferblock bis zur Nässe im Moos.
+        string[] rule={"vec3 colony_cell=floor(place/.3);","colony_lot+=dot(colony_lot,colony_lot.yxz+33.33);",  // ↳ Zelle und Mischung der Zufallswerte.
+            "colony_lot=fract((colony_lot.xxy+colony_lot.yxx)*colony_lot.zyx);","float reach=(.05+.06*colony_lot.y*colony_lot.y)*step(.3,colony_lot.z);",  // ↳ Zufallswerte und Größe der Gruppe.
+            "vec3 offset=place-(colony_cell+.25+.5*colony_lot)*.3;","float turn=6.2832*fract(colony_lot.x*(1.+1.618*float(k))+.37*float(k));",  // ↳ Mitte und Richtung der Nachbarflecken.
+            "float lobe=reach*scale*(.35+.3*fract(colony_lot.y*7.13+.61*float(k)));","vec2 gap=spot-(k==0?vec2(0.):reach*scale*.55*vec2(cos(turn),sin(turn)));",  // ↳ Größe und Lage der Flecken.
+            "float rim=lobe*(1.+.18*sin(9.*atan(gap.y,gap.x)+3.*turn)+.08*(speck-.5));","step(.7,colony_lot.x)","moss*=smoothstep(.3,.6,tuft);",  // ↳ Rand, Goldanteil und Moosbüschel.
+            "vec4 tuft_seed=fract(sin(dot(tuft_cell,vec2(127.1,311.7))+vec4(0.,127.1,311.7,438.8))*43758.55);"};  // ↳ Zufallswerte der Moosbüschel.
+        Must(from>0&&to>from&&rule.All(line=>code.IndexOf(line) is int at&&at>from&&at<to)&&!code.Contains("float lace="),"Flechten und Moos im Schieferblock");  // ↳ Alle Regeln im Schieferblock, keine Flechtenlinien über ganze Platten mehr.
+        static float Fract(float x)=>x-MathF.Floor(x);  // ↳ Wie fract im Shader.
+        static float Smooth(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}  // ↳ Wie smoothstep im Shader.
+        static float Luma(Color c)=>.2126f*c.R+.7152f*c.G+.0722f*c.B;  // ↳ Helligkeit einer Punktfarbe.
+        static (float Cover,int Lobes,Vector3 Cell,Vector3 Lot) Colony(Vector3 place,Vector3 across){  // ↳ Deckung und getroffene Flecken an einem Punkt wie im Shader.
+            var cell=(place/.3f).Floor();  // ↳ colony_cell.
+            var lot=new Vector3(Fract(cell.X*.1031f),Fract(cell.Y*.1030f),Fract(cell.Z*.0973f));  // ↳ Erster Schritt von colony_lot.
+            lot+=Vector3.One*lot.Dot(new Vector3(lot.Y,lot.X,lot.Z)+Vector3.One*33.33f);  // ↳ Mischt die drei Achsen.
+            lot=new(Fract((lot.X+lot.Y)*lot.Z),Fract((lot.X+lot.X)*lot.Y),Fract((lot.Y+lot.X)*lot.X));  // ↳ (xxy+yxx)*zyx.
+            float reach=(.05f+.06f*lot.Y*lot.Y)*(lot.Z>=.3f?1:0);  // ↳ Radius der Gruppe, drei von zehn Zellen bleiben frei.
+            var offset=place-(cell+Vector3.One*.25f+.5f*lot)*.3f;  // ↳ Abstand zur Mitte der Gruppe.
+            var level=across.Cross(Vector3.Up);level=level.Length()>.1f?level.Normalized():Vector3.Right;  // ↳ Waagerechte Richtung in der Fläche.
+            var spot=new Vector2(offset.Dot(level),offset.Dot(across.Cross(level)));float lift=offset.Dot(across);  // ↳ Lage in der Fläche und Abstand der Fläche.
+            float cover=0;int lobes=0;  // ↳ Deckung und getroffene Flecken.
+            if(reach>.001f&&MathF.Abs(lift)<reach){  // ↳ Die Fläche schneidet die Kugel um die Mitte.
+                float scale=MathF.Sqrt(1-lift*lift/(reach*reach));  // ↳ Schnittkreis.
+                for(int k=0;k<4;k++){  // ↳ Mittlerer Fleck und drei Nachbarn.
+                    float turn=6.2832f*Fract(lot.X*(1+1.618f*k)+.37f*k);  // ↳ Richtung des Nachbarflecks.
+                    float lobe=reach*scale*(.35f+.3f*Fract(lot.Y*7.13f+.61f*k));  // ↳ Radius des Flecks.
+                    var gap=spot-(k==0?Vector2.Zero:reach*scale*.55f*new Vector2(MathF.Cos(turn),MathF.Sin(turn)));  // ↳ Abstand zum Fleck.
+                    float rim=lobe*(1+.18f*MathF.Sin(9*MathF.Atan2(gap.Y,gap.X)+3*turn));  // ↳ Gelappter Rand bei mittlerem Sprenkel.
+                    float hit=1-Smooth(rim-.004f,rim+.002f,gap.Length());  // ↳ Deckung durch diesen Fleck.
+                    if(hit>.5f)lobes|=1<<k;  // ↳ Merkt den getroffenen Fleck.
+                    cover=Math.Max(cover,hit);  // ↳ Stärkster Fleck zählt.
+                }  // ↳ Ende der Flecken.
+            }  // ↳ Ende der Gruppe.
+            return (cover,lobes,cell,lot);  // ↳ Ergebnis für diesen Punkt.
+        }  // ↳ Ende der Nachrechnung.
+        static float Tuft(Vector3 place){  // ↳ Anteil der Mooszone, der als Büschel stehen bleibt, wie im Shader.
+            var at=new Vector2(place.X,place.Z)*13f+place.Y*new Vector2(5.1f,3.3f);  // ↳ tuft_at.
+            var cell=at.Floor();var mix=at-cell;mix=mix*mix*(new Vector2(3,3)-2*mix);  // ↳ Zelle und weicher Übergang.
+            float seed=cell.Dot(new Vector2(127.1f,311.7f));  // ↳ Grundwert der Zelle.
+            float Corner(float shift)=>Fract(MathF.Sin(seed+shift)*43758.55f);  // ↳ Zufallswert je Zellecke.
+            return Smooth(.3f,.6f,Mathf.Lerp(Mathf.Lerp(Corner(0),Corner(127.1f),mix.X),Mathf.Lerp(Corner(311.7f),Corner(438.8f),mix.X),mix.Y));  // ↳ Wertrauschen und Schwelle.
+        }  // ↳ Ende der Moosbüschel.
+        var coop=(MeshInstance3D)Architecture.Model("coop");  // ↳ Dasselbe Modell wie in der Startansicht des Schaugartens.
+        try{  // ↳ Gibt das Modell auch bei einem Fehler frei.
+            var mesh=coop.Mesh;int surface=-1;  // ↳ Fläche mit Schieferdeckung.
+            for(int i=0;i<mesh.GetSurfaceCount();i++)if(mesh.SurfaceGetMaterial(i).ResourceName=="roof_slates_02")surface=i;  // ↳ Wie in SurfaceChecks.
+            Must(surface>=0,"Schieferfläche am Hühnerstall");  // ↳ Das Dach ist mit Schiefer gedeckt.
+            using var arrays=mesh.SurfaceGetArrays(surface);  // ↳ Punkte, Normalen, Farben und Dreiecke.
+            var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Lage und Ausrichtung.
+            var colours=arrays[(int)Mesh.ArrayType.Color].AsColorArray();var corners=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Farben und Dreiecke.
+            float blue=colours.Average(c=>c.B)/colours.Average(c=>c.R);  // ↳ Blau zu Rot über alle Schieferpunkte.
+            float course=points[1].DistanceTo(points[0]),width=points[20].DistanceTo(points[0]),top=Luma(colours[1])/Luma(colours[0]);  // ↳ Erste Platte an der Traufe: Länge, Breite, Oberkante zu Unterkante.
+            Must(blue>=1.4f&&course>=.25f&&width>=.3f&&top<=.85f,$"Große blaugraue Platten · Blau/Rot {blue:F2} · {course*100:F0} × {width*100:F0} cm · Oberkante {top:F2}");  // ↳ Mit den alten Platten 1,22, 22 × 25 cm und 0,98.
+            float area=0,covered=0;int samples=0,tufted=0;  // ↳ Flächen und Stichproben.
+            var groups=new Dictionary<Vector3,(bool Gold,int Lobes)>();  // ↳ Gefundene Gruppen je Zelle.
+            const int steps=6;  // ↳ 21 Stichproben je Dreieck.
+            for(int t=0;t+2<corners.Length;t+=3){  // ↳ Jedes Dreieck der Schieferfläche.
+                Vector3 a=points[corners[t]],b=points[corners[t+1]],c=points[corners[t+2]];  // ↳ Ecken des Dreiecks.
+                float size=(b-a).Cross(c-a).Length()*.5f;  // ↳ Fläche des Dreiecks.
+                if(size<1e-7f)continue;  // ↳ Entartete Dreiecke tragen nichts bei.
+                var across=(normals[corners[t]]+normals[corners[t+1]]+normals[corners[t+2]]).Normalized();  // ↳ Mittlere Normale wie NORMAL im Shader.
+                float weight=size/(steps*(steps+1)/2);  // ↳ Gleiches Gewicht je Stichprobe.
+                for(int u=0;u<steps;u++)for(int v=0;v<steps-u;v++){  // ↳ Gleichmäßiges Raster im Dreieck.
+                    var place=a+(b-a)*((u+1/3f)/steps)+(c-a)*((v+1/3f)/steps);  // ↳ Mittelpunkt eines Teildreiecks.
+                    var (cover,lobes,cell,lot)=Colony(place,across);area+=weight;samples++;  // ↳ Flechtenregel wie im Shader.
+                    if(cover>.5f){covered+=weight;groups[cell]=(lot.X>=.7f,groups.GetValueOrDefault(cell).Lobes|lobes);}  // ↳ Merkt Gruppe, Farbe und Flecken.
+                    if(Tuft(place)>.5f)tufted++;  // ↳ Hier bliebe Moos als Büschel stehen.
+                }  // ↳ Ende des Rasters.
+            }  // ↳ Ende der Dreiecke.
+            float share=covered/area,tufts=(float)tufted/samples;  // ↳ Flechtenanteil der Fläche und Büschelanteil der Mooszone.
+            int gold=groups.Values.Count(g=>g.Gold),lobed=groups.Values.Count(g=>(g.Lobes&(g.Lobes-1))!=0);  // ↳ Gelbe und gelappte Gruppen.
+            Must(share>.015f&&share<.05f&&groups.Count>=25&&gold*5>=groups.Count&&gold*2<=groups.Count&&lobed*5>=groups.Count*3&&tufts>.35f&&tufts<.65f,  // ↳ Flecken statt Flächen, wie im Zielbild.
+                $"Flechtengruppen am Hühnerstall · {share*100:F1} % · {groups.Count} Gruppen · {gold} gelb · {lobed} gelappt · Moos {tufts*100:F0} %");  // ↳ Nennt die nachgerechneten Werte.
+            var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+            GD.Print(string.Create(de,$"OK SCHIEFERFLECHTEN · Hühnerstall mit {course*100:F0} × {width*100:F0} cm großen Platten, Blau zu Rot {blue:F2}, Oberkante {top*100:F0} % der Unterkante · Laubflechten auf {share*100:F1} % der Fläche in {groups.Count} Gruppen, {lobed} gelappt, {gold} gelb · Moos in Büscheln auf {tufts*100:F0} % der Zone · keine Flechtenlinien"));  // ↳ Nennt die nachgerechneten Werte.
+        }finally{coop.Free();}  // ↳ Gibt das Probenmodell frei.
+    }  // ↳ Ende der Schieferprobe.
 
     // Gießkanne und Holzeimer stehen am aktiven Modell der eigenen Hütte. Die Maße beziehen sich auf das
     // kleine Landhaus: Vorderwand bei 1,755 m, Stufe bis 0,715 m neben der Türmitte, rechter Blumenkasten

@@ -3,9 +3,12 @@ using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// The village show closes every season. One piece of an own, fully traced lot is judged
-// by fixed points: never by chance and never against invented rivals. The piece leaves
-// the stock, the result is written once into the farm chronicle and pays no money.
+// Die Dorfschau schließt jede Jahreszeit. Ein Stück aus einer eigenen, lückenlos belegten Charge wird nach festen
+// Punkten gewertet, nie nach Zufall. Medaille, Siegel und Rekord hängen nur an diesen Punkten. Die Leute aus dem Dorf
+// (BP-094.21, ShowEntrants.cs) bestimmen nur Platz und Sonderpreis. Den Platz nennen die Hofpost und die Unterseite
+// Mitbewerber. Die Rückmeldung beim Einreichen bleibt wie bisher, so behält ihre Zeile im Tagebuch des Hofbuchs die
+// volle Schrift (Regel „Kleinstschrift“, BP-105.06). Das Stück verlässt das Lager, die Wertung steht einmal in der
+// Hofchronik und bringt kein Geld.
 public sealed record InnInvitation(int Line,int ShowDay,int Origin,int Accepted=0,int Declined=0,int Until=0){  // ↳ Ein eigener Schauposten begründet höchstens eine Einladung je Linie.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int FirstDay {get;init;}  // ↳ Ein bisher nicht belieferter Brief bleibt beim Speichern bytegleich.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SecondDay {get;init;}  // ↳ Ein zweiter Spieltag schließt die Lieferung ab.
@@ -98,7 +101,7 @@ public static class ShowBook  // ↳ Definiert die Klasse ShowBook
         new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean","paprika","chili","aubergine","marone"]),  // ↳ Ergänzt das Feld Classes. Maronenpilze aus dem Talwald zeigen sich als Fruchtkörper hier (BP-093.01).
         new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint","phacelia","rose","lily","zinnia","cosmos",Valley.Wildflower,"baerlauch","loewenzahn","holunderbluete"]),  // ↳ Ergänzt das Feld Classes. Phacelia kommt mit ihren Blüten in diese Klasse, Bärlauch aus dem Talwald sowie Löwenzahn und Holunderblüten vom Talhang zu den Kräutern.
         new("obst","Obst und Beeren",["apple","berry","watermelon","quince","plum","apricot","peach","pomegranate","pear","cherry","heidelbeere","schlehe","holunderbeere","hagebutte"]),  // ↳ Ergänzt das Feld Classes. Heidelbeeren und Schlehen aus dem Talwald, Holunderbeeren und Hagebutten vom Talhang zählen zu den Beeren.
-        new("tier","Stall, Teich und Bienen",["egg","carp","tench","honig","wachs","kerze","milch","kaese","joghurt","wolle","garn","forelle","barsch",..Smokery.Goods.Select(g=>g.Key),Pasture.CowMilk]),  // ↳ Eier, Fische, Honig, Wachs und Kerzen vom Bienenstand, Milch, Käse, Joghurt, Wolle und Garn aus dem Offenstall, Forelle und Barsch aus dem Talbach, die vier Räucherfische (BP-047.13) und hinten die Kuhmilch der Rinder (BP-051.03) teilen sich eine Klasse.
+        new("tier","Stall, Teich und Bienen",["egg","carp","tench","honig","wachs","kerze","milch","kaese","joghurt","wolle","garn",..Outskirts.Goods.Where(g=>g.Place==Outskirts.Brook).Select(g=>g.Key),..Smokery.Goods.Select(g=>g.Key),Pasture.CowMilk]),  // ↳ Eier, Fische, Honig, Wachs und Kerzen vom Bienenstand, Milch, Käse, Joghurt, Wolle und Garn aus dem Offenstall, alle Fischarten aus Talbach und Auensee (BP-047.14), die Räucherfische (BP-047.13) und hinten die Kuhmilch der Rinder (BP-051.03) teilen sich eine Klasse.
         new("glas","Eingemachtes",Valley.Content.Goods.Keys.Where(Valley.Content.Recipe).ToArray())  // ↳ Ergänzt das Feld Classes
     ];  // ↳ Ergänzt das Feld Classes
     static readonly Dictionary<string,ShowClass> byKey=Classes.ToDictionary(c=>c.Key);  // ↳ Initialisiert byKey mit Classes.ToDictionary(c=>c.Key)
@@ -326,7 +329,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal string ShowResult(ShowEntry e){  // ↳ Definiert ShowResult mit Rückgabetyp string
         var score=ShowScoreOf(e);  // ↳ Initialisiert score mit ShowScoreOf(e)
         string name=Content.Goods[e.Item].Name;  // ↳ Initialisiert name mit Content.Goods[e.Item].Name
-        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score,ShowVariety(e))}.";  // ↳ Liefert $"Dorfschau · {(score.Medal==0?$"Teilnahme…
+        string place=PlaceText(ShowPlaceOf(e)),prize=PrizeOutcome(e.Day) is {} won&&won.Prize.Class==e.Class?" "+PrizeText(won):"";  // ↳ Platz und Sonderpreis der Klasse (BP-094.21)
+        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score,ShowVariety(e))}."+  // ↳ Wertung wie bisher vorn
+            (place==""?"":" "+place)+prize;  // ↳ Danach Platz und, in der Preisklasse, der Sonderpreis
     }  // ↳ Ende von ShowResult
     // The evening before and the morning of the show. Nothing has to be entered.
     string? ShowNotice(){  // ↳ Definiert ShowNotice mit Rückgabetyp string?

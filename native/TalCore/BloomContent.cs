@@ -349,7 +349,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 "Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",[key],$"Kübel · {pot.Form} · {pot.Height} cm");  // ↳ Verweist auf die Art und beschreibt das Modell im Garten.
         }  // ↳ Ende der Kübelpflanzen.
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species
-        foreach(var w in Outskirts.Goods.Where(w=>w.Ref.StartsWith("tier.",StringComparison.Ordinal)))Add("tier",w.Ref,w.Name,"Wildfisch",w.Latin+" · Wildfang im Talbach mit Tageskarte",["ware."+w.Key],"Outskirts · "+w.Key);  // ↳ Bachforelle und Flussbarsch aus dem Umland (BP-093.01).
+        foreach(var w in Outskirts.Goods.Where(w=>w.Ref.StartsWith("tier.",StringComparison.Ordinal)))Add("tier",w.Ref,w.Name,"Wildfisch",w.Latin+" · Wildfang "+(w.Family=="Seefische"?"im Auensee":"im Talbach")+" mit Tageskarte",["ware."+w.Key],"Outskirts · "+w.Key);  // ↳ Bachforelle und Flussbarsch aus dem Umland (BP-093.01), seit BP-047.14 auch Bachsaibling, Äsche und die Fische des Auensees.
         foreach(var (k,v) in book.Buyers)Add("firma","firma."+k,v.Name,"Abnehmer",v.Story,v.Wants.Select(s=>"ware."+s).ToArray());  // ↳ Setzt Project fort
         foreach(var (group,id,view) in new[]{("netz","netz.pv","Refrigeration · Solardach"),("dienst","dienst.runde","Route · Transport")}){  // ↳ Setzt Project fort
             Live(Groups[group].Entries.Single(x=>x.Id==id),view);  // ↳ Ruft Live auf

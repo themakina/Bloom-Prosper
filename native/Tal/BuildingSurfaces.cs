@@ -24,7 +24,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static readonly Dictionary<Coat,Material> materials=[];  // ↳ Initialisiert materials mit []
     static Shader? plaster,glazing,paving,woodFinish;  // ↳ Legt plaster, glazing, paving, woodFinish vom Typ Shader? an
 
-    const string CladdingCode="""
+    // Die Schieferprobe in ArtChecks liest die Flechtenregel direkt aus diesem Shader.
+    internal const string CladdingCode="""
         shader_type spatial;
         render_mode diffuse_burley;
         global uniform vec4 bp_weather;
@@ -90,6 +91,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             #endif
             vec3 texel=texture(layer_colour,uv).rgb;
             vec3 grain=clamp(texel/mean,vec3(.14),vec3(1.68));
+            if(slate)grain=mix(vec3(dot(grain,vec3(.333))),grain,.4);  // ↳ Schiefer behält die Struktur der Aufnahme, aber kaum ihre braunen Flecken, und bleibt so blaugrau wie im Zielbild.
             float rough=texture(layer_rough,uv).r;
             vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
@@ -134,13 +136,45 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 float split=.41*(1.-substrate)+.16*rough+.39*joint+.19*(1.-shade);
                 float spores=texture(layer_relief,place.xz*1.1+patch_uv.yx*.37).r;
                 float residue=.21*(sin(place.x*12.7+place.z*19.68)+sin(place.x*14.1-place.y*13.85))*.5;
-                    float moss=smoothstep(.807,.974,split+worn+.35*(speck-.5)+.29*(spores-.5)+residue);
+                    float moss=smoothstep(.78,.95,split+worn+.35*(speck-.5)+.29*(spores-.5)+residue);  // ↳ Die Mooszone reicht etwas weiter als bisher, wie am Dach im Zielbild.
                     moss*=.61+.39*smoothstep(.3,.78,spores);
-                float lace=abs(.31*substrate+.18*rough+.24*speck+.22*grain.r+.12*height-.65);
-                float lichen=(1.-smoothstep(.008,.046,lace))*smoothstep(.12,.33,worn+.16*(1.-substrate));
-                lichen=max(lichen,smoothstep(.81,.914,.47*substrate+.23*grain.g+.47*spores)*smoothstep(.41,.66,speck));
-                body=mix(body,vec3(.859,.772,.424)*(.73+.52*speck),lichen*.665);
-                body=mix(body,vec3(.254,.284,.107)*(.54+1.06*grain.g),moss*.84);
+                // Moos wächst in Büscheln von wenigen Zentimetern statt als Fläche über ganze Platten.
+                vec2 tuft_at=place.xz*13.+place.y*vec2(5.1,3.3);  // ↳ Zellen von knapp 8 cm auf Dach und Wand.
+                vec2 tuft_cell=floor(tuft_at),tuft_mix=fract(tuft_at);  // ↳ Zelle und Lage darin.
+                tuft_mix=tuft_mix*tuft_mix*(3.-2.*tuft_mix);  // ↳ Weicher Übergang zwischen den Zellecken.
+                vec4 tuft_seed=fract(sin(dot(tuft_cell,vec2(127.1,311.7))+vec4(0.,127.1,311.7,438.8))*43758.55);  // ↳ Zufallswert je Zellecke, gleich für Nachbarzellen.
+                float tuft=mix(mix(tuft_seed.x,tuft_seed.y,tuft_mix.x),mix(tuft_seed.z,tuft_seed.w,tuft_mix.x),tuft_mix.y);  // ↳ Wertrauschen zwischen 0 und 1.
+                moss*=smoothstep(.3,.6,tuft);  // ↳ Etwa die Hälfte der Mooszone bleibt als Büschel stehen.
+                // Gelbe Krustenflechten erscheinen nur noch als gesprenkelte Flecken. Die früheren Linien über ganze Platten entfallen.
+                float lichen=smoothstep(.75,.854,.47*substrate+.23*grain.g+.47*spores)*smoothstep(.41,.66,speck);  // ↳ Flecken nach Untergrund, Sporen und Sprenkeln.
+                body=mix(body,vec3(.82,.56,.18)*(.73+.52*speck),lichen*.55);  // ↳ Orangegelb wie die Gelbflechte im Zielbild statt Olivgelb.
+                body=mix(body,vec3(.14,.18,.055)*(.54+1.06*grain.g),moss*.9);  // ↳ Dunkles Olivgrün, das in der Sonne nicht hellgrün leuchtet.
+                // Laubflechten wie im Zielbild: Jede Raumzelle von 30 cm trägt höchstens eine Gruppe aus bis zu vier gelappten,
+                // salbeigrünen Flecken, etwa drei von zehn Gruppen sind goldgelb. ArtChecks.SlateLichenChecks rechnet dieselbe Regel nach.
+                vec3 colony_cell=floor(place/.3);  // ↳ Zelle in Weltmetern.
+                vec3 colony_lot=fract(colony_cell*vec3(.1031,.1030,.0973));  // ↳ Erster Schritt der Zufallswerte je Zelle.
+                colony_lot+=dot(colony_lot,colony_lot.yxz+33.33);  // ↳ Mischt die drei Achsen.
+                colony_lot=fract((colony_lot.xxy+colony_lot.yxx)*colony_lot.zyx);  // ↳ Drei Zufallswerte zwischen 0 und 1.
+                float reach=(.05+.06*colony_lot.y*colony_lot.y)*step(.3,colony_lot.z);  // ↳ 5 bis 11 cm Radius, drei von zehn Zellen bleiben frei.
+                vec3 offset=place-(colony_cell+.25+.5*colony_lot)*.3;  // ↳ Abstand zur Mitte der Gruppe in der inneren Hälfte der Zelle.
+                vec3 across=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);  // ↳ Flächennormale in Weltkoordinaten.
+                vec3 level=cross(across,vec3(0.,1.,0.));  // ↳ Waagerechte Richtung in der Fläche.
+                level=length(level)>.1?normalize(level):vec3(1.,0.,0.);  // ↳ Waagerechte Flächen nutzen die x-Achse.
+                vec2 spot=vec2(dot(offset,level),dot(offset,cross(across,level)));  // ↳ Lage in der Fläche.
+                float lift=dot(offset,across);  // ↳ Abstand der Fläche von der Mitte der Gruppe.
+                float colony=0.;  // ↳ Deckung durch Laubflechten.
+                if(reach>.001&&abs(lift)<reach){  // ↳ Nur Flächen, die die Kugel um die Mitte schneiden.
+                    float scale=sqrt(1.-lift*lift/(reach*reach));  // ↳ Der Schnittkreis wird zum Rand der Kugel kleiner.
+                    for(int k=0;k<4;k++){  // ↳ Ein mittlerer Fleck und drei Nachbarn.
+                        float turn=6.2832*fract(colony_lot.x*(1.+1.618*float(k))+.37*float(k));  // ↳ Richtung des Nachbarflecks.
+                        float lobe=reach*scale*(.35+.3*fract(colony_lot.y*7.13+.61*float(k)));  // ↳ Radius zwischen 35 und 65 Prozent der Gruppe.
+                        vec2 gap=spot-(k==0?vec2(0.):reach*scale*.55*vec2(cos(turn),sin(turn)));  // ↳ Nachbarn liegen gut halb so weit außen.
+                        float rim=lobe*(1.+.18*sin(9.*atan(gap.y,gap.x)+3.*turn)+.08*(speck-.5));  // ↳ Gelappter, leicht unruhiger Rand.
+                        colony=max(colony,1.-smoothstep(rim-.004,rim+.002,length(gap)));  // ↳ Klare Kante wie bei Flechten.
+                    }  // ↳ Ende der Flecken.
+                }  // ↳ Ende der Gruppe.
+                vec3 sage=mix(vec3(.46,.54,.42),vec3(.84,.60,.20),step(.7,colony_lot.x));  // ↳ Salbeigrün, drei von zehn Gruppen goldgelb.
+                body=mix(body,sage*(.88+.24*speck),colony*.75);  // ↳ Die Platte schimmert leicht durch.
                 wet=clamp(wet+.21*film_water*moss,0.,1.);
                 // Local slope and splitting interrupt the low-angle wet reflection.
                 vec3 facet=normalize(NORMAL+.3*(TANGENT*(xy.x-.5)+BINORMAL*(xy.y-.5)));
@@ -240,13 +274,16 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float sheet=grain(floor(pane*vec2(.96,.57)));
             vec2 bow=curvature*(.019+.023*slope)+vec2(.005,-.004)*(sheet-.5);
             NORMAL=normalize(NORMAL+TANGENT*bow.x+BINORMAL*bow.y);
+            // Perlen, die auf dem Bildschirm kleiner als etwa anderthalb Bildpunkte wären, flimmern sonst als weißes Punkteraster
+            // über dem ganzen Glasdach. Die Glasprobe in ArtChecks rechnet dieselbe Größe mit der echten Kamera nach.
+            float blur=length(fwidth(pane*vec2(14.,10.)));  // ↳ Tropfenzellen je Bildpunkt, wächst mit Abstand, Schräglage und kleinerer Auflösung.
             float drop=0.;
             if(rain>.01){
                 vec2 cell=pane*vec2(14.,10.);
                 float id=grain(floor(cell));
                 vec2 bead=fract(cell)-vec2(.23+.54*id,.56-.25*fract(id*7.));
                 float h=dot(bead*vec2(.89,1.19),bead);
-                float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.32,id);
+                float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.55,id)*(1.-smoothstep(.05,.15,blur));  // ↳ Knapp jede zweite Zelle trägt eine Perle, ab etwa fünf Bildpunkten Durchmesser ganz, unter anderthalb gar nicht mehr.
                 // The smaller beads cling after a shower. Only flowing water leaves a track.
                 vec2 lane=pane*vec2(6.7,1.41);
                 float seed=grain(vec2(floor(lane.x),7.));
@@ -330,7 +367,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float arch=sin(21.*pane.x+2.6*sin(pane.y*2.9)+point.z*2.1);
             float flash=smoothstep(.142,1.017,dot(ray,vec3(.16,.83,.47)));
             float facet=pow(clamp(.47+.25*arch+.28*sheet,0.,1.),5.);
-            glass*=mix(vec3(.72,.79,.69),vec3(1.11,1.162,1.358),sky)*(.824+.31*sheet);
+            glass*=mix(vec3(.72,.79,.69),vec3(1.1),sky)*(.824+.31*sheet);  // ↳ Gespiegelter Himmel heller, aber ohne zusätzliches Blau, damit das Glas nicht bläulich milchig wirkt.
             // Cylinder-rolled sheets have a clear centre. The pinched
                     // perimeter catches the bright reflected sky at grazing angles.
                     float crown=1.-smoothstep(.03,.297,min(border.x,border.y));
@@ -352,9 +389,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             radiance+=(wall*(.139+.123*opening)+glass*(.15+.372*f)+.069*drop)*bp_light.w*(1.-.56*stain);
             #else
             vec3 caustic=vec3(1.,.855,.566)*sunward;
-            radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
+            radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.2*drop+.24*rim_light);  // ↳ Perlen leuchten kaum noch von selbst, ihr Funkeln entsteht an der gekippten Normalen im Sonnenglanz.
             radiance+=glass*(fleeting*.167+sheen*.62);
-            radiance+=caustic*residue*fleeting*(.35*facet+.62*drop+rim_light*.91+.51*caulk);
+            radiance+=caustic*residue*fleeting*(.35*facet+.25*drop+rim_light*.91+.51*caulk);  // ↳ Nasses Dach glänzt in Walzbändern und am Rand, die Perlen nur schwach.
             radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
             radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;
             #endif
@@ -455,7 +492,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von Bedingung coatings.TryGetValue(type,out…
         if(type is Coat.Glass or Coat.Pane){  // ↳ Führt den Zweig aus, wenn type is Coat.Glass or Coat.Pane
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):  // ↳ Initialisiert shader mit je nach type==Coat.Pane entweder (glazing??=new… oder new Shader{Code…
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.027+.28*glimmer+.029*sheet)+.37*sheen+.157*caulk,.034,.89);")};  // ↳ Ergänzt den Wert für shader
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.012+.35*f+.3*drop+.1*condensation+.14*stain+.05*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.012+.28*glimmer+.029*sheet)+.18*sheen+.157*caulk,.034,.89);")};  // ↳ Klarglas wie im Zielbild: Grundtrübung, Perlen, Beschlag, Dichtrand, Dachschimmer und Walzglanz decken halb so stark, Sonnenglanz und streifender Blick bleiben.
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};  // ↳ Initialisiert pane mit ein neues Objekt vom Typ ShaderMaterial
             SurfaceHistory.Bind(pane);  // ↳ Ruft SurfaceHistory.Bind mit pane auf
             GardenReflection.Bind(pane);  // ↳ Ruft GardenReflection.Bind mit pane auf

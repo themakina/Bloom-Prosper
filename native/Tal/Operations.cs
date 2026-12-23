@@ -323,13 +323,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).
     readonly List<(string Line,int Rows)> paperLines=[];  // ↳ Wird in jedem Bild neu gefüllt, ohne neue Liste.
     void Paper(){  // ↳ Zeichnet den Talboten mit Ausgabe, Hofrat und Wegen.
+        if(paperRace){YearPaper();return;}  // ↳ Seite „Höfe im Jahresvergleich“ im selben Fenster (BP-086.04).
+        ShownRace=null;ShownRaceNote="";  // ↳ Die Tagesausgabe zeigt keinen Vergleich.
         string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
         var village=V.VillageHeadline();  // ↳ Termin im Dorf als Kopf und Ort (BP-088.01), dazu ein bekannter Geburtstag (BP-058.17), leer ohne beides.
-        bool birthday=village.Panel=="friends";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag.
+        bool birthday=village.Panel=="friends",project=village.Panel=="projekt";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag, ohne beides zum Dorfprojekt (BP-088.05).
         string villageLine=village.Head!=""?$"{village.Head} {village.Detail}":"";  // ↳ Die Zeile zum Dorfleben, wie die Ausgabe sie nennt.
+        var race=V.YearHeadline();string raceLine=V.YearLine();  // ↳ Jahresvergleich in der ersten Woche eines neuen Jahres (BP-086.04), leer an allen anderen Tagen.
         paperLines.Clear();int end=231;  // ↳ Zeilen und Ende der Ausgabe.
         foreach(var line in V.Edition()){  // ↳ Misst jede Meldung vor dem Zeichnen.
-            bool link=market!=""&&line==market||villageLine!=""&&line==villageLine;  // ↳ Verweis mit einer Zeile darunter.
+            bool link=market!=""&&line==market||villageLine!=""&&line==villageLine||raceLine!=""&&line==raceLine;  // ↳ Verweis mit einer Zeile darunter.
             int rows=link?2:Math.Max(2,Rows(line,Span,16,true).Count);  // ↳ Mindestens zwei Zeilen wie bisher, lange Meldungen mehr.
             paperLines.Add((line,rows));end+=rows*20+9;  // ↳ Zwanzig Punkte je Zeile und neun Punkte bis zur nächsten Meldung.
         }  // ↳ Ende der Messung
@@ -345,9 +348,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 LinkButton(Left,y-13,LinkFit(V.MarketIndexLine,16),27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag, links wie die übrigen Zeilen.
                 T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
             }  // ↳ Ende der Börsenzeile
+            if(raceLine!=""&&line==raceLine){  // ↳ Der Kopf führt zur Seite des Jahresvergleichs, deine Plätze stehen darunter.
+                LinkButton(Left,y-13,LinkFit(race.Head,16),27,race.Head,()=>ShowRace(0),size:16,control:"Talbote Jahresvergleich",advice:"Umsatz, Ergebnis und Marktanteil der vier Höfe");  // ↳ Wie die Börsenzeile links bündig.
+                T(race.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Zwei Zeilen wie die übrigen Verweise.
+            }  // ↳ Ende der Zeile zum Jahresvergleich
             if(villageLine!=""&&line==villageLine){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
-                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
-                    control:birthday?"Talbote Geburtstag":"Dorfkalender",advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
+                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):project?()=>OpenProject():()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
+                    control:birthday?"Talbote Geburtstag":project?"Talbote Dorfprojekt":"Dorfkalender",  // ↳ Ziel des Verweises für Proben und Gamepad.
+                    advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":project?"Vorhaben des Dorfrats mit Gaben vom Hof":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
                 T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
             }  // ↳ Ende der Zeile zum Dorfleben
             Hint(line,Left,y,Span,Ink,16,20);y+=rows*20+9;  // ↳ Meldung mit ihren gezählten Zeilen, die nächste beginnt darunter.
@@ -382,6 +390,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             V.DryAftermath||V.WetAftermath||V.FrostAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",  // ↳ Verknüpft die Teilausdrücke mit ||
             ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");  // ↳ Übergibt ()=>OpenChain()
     }  // ↳ Ende von Paper
+    // Text einer Zeile unter Meldungen: zwei Zeilen zu 15 Punkt in der Breite der Seitenleiste ohne Rand (BP-137.02).
+    internal const int PostWidth=Span-20,PostSize=15,PostRows=2;  // ↳ Breite, Schriftgröße und Zeilen des Meldungstexts wie beim Zeichnen
+    internal int PostLines(string text)=>Rows(text,PostWidth,PostSize).Count;  // ↳ Zeilen mit demselben Umbruch wie Paragraph, mehr als PostRows endet mit „…“
     void Inbox(){  // ↳ Definiert die Aktion Inbox
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);  // ↳ Ruft Side auf
         Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof","Auszeichnungen"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst. Börse, Nachbarhöfe und Tagesnachfrage zu Waren, die dein Hof gerade nicht führt, stehen gelesen unter Handel.");  // ↳ Filter der Hofpost mit Erklärung, warum fremde Marktmeldungen nicht als neu zählen (BP-137.01).
@@ -400,7 +411,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Tag {n.Day}   {n.Minutes/60:00}:{n.Minutes%60:00}   ·   "+(n.Read?"Gelesen":n.Warning?"Prüfen":"Neu")+(n.Count>1?" × "+n.Count:""),Left+36,y+17,187,14,tint);  // ↳ Ruft T auf
             void Read()=>App.UpdateGuidance(()=>V.Acknowledge(n));  // ↳ Definiert die lokale Funktion Read
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);  // ↳ Bietet „Gelesen“ als Aktion an, falls !n.Read
-            Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);  // ↳ Ruft Paragraph auf
+            Paragraph(n.Text,Left+10,y+40,PostWidth,Milk,PostRows,PostSize,17);  // ↳ Text der Meldung in zwei Zeilen, dieselben Maße misst PostLines
             if(n.Site!=0&&V.By(n.Site)!=null)LinkButton(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14,across:true);  // ↳ Verweis zum Ort der Meldung, ↗ hinüber (BP-105.05).
             // Zeilenaktionen bleiben leise: Wege in andere Fenster sind Verweise ↗, nur „Gelesen“ bleibt eine Platte (BP-105.05).
             // Ungelesenes zeigen Rahmen und Farbton der Zeile.
@@ -408,6 +419,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(n.Path=="crew")LinkButton(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14,across:true);  // ↳ Personalmeldungen führen ins Fenster Personal.
             else if(n.Path=="events")LinkButton(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14,across:true);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
             else if(n.Path=="memory")LinkButton(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenMemory();},size:14,across:true);  // ↳ Zu den Erinnerungen im Tal in der Hofchronik (BP-083.05).
+            else if(n.Path=="projekt")LinkButton(Left+114,y+68,151,27,"Zum Vorhaben",()=>{Read();OpenProject();},size:14,across:true);  // ↳ Dorfprojekte führen ins Fenster „Dorfprojekt“ (BP-088.05).
             else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
             else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
             else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.

@@ -140,7 +140,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string name=Content.Goods[pick.K].Name,quality=Content.Quality[pick.Q];  // ↳ Name und Güte wie im Handel.
         decimal unit=Game.Price(pick.K,pick.Q);  // ↳ Der Betrag, den der Markt heute für ein Stück zahlt.
         return new("price","Warenwert",$"Woraus besteht der Preis für {name}?",  // ↳ Frage zur gewählten Ware.
-            $"1 Stück {name} der Güte {quality} bringt am Markt heute {Euro.Show(unit)}. Im Lager liegen {pick.N} Stück dieser Güte.",  // ↳ Bezieht sich auf den echten Bestand.
+            $"1 Stück {name} der Güte {quality} bringt am Markt heute {Euro.Show(unit)}. Im Lager {(pick.N==1?"liegt":"liegen")} {pick.N} Stück dieser Güte.",  // ↳ Bezieht sich auf den echten Bestand, das Verb folgt der Zahl (BP-105.06).
             unit<route[0].Amount?1:0,"€",route[0].Label,route[0].Amount,"Marktpreis je Stück",unit,parts,"market"){  // ↳ Unter dem Grundpreis ist der Preis zu beachten.
             Value=$"{name} {quality} · {Euro.Show(unit)} je Stück",Subject=$"{pick.K}/{pick.Q}",Subjects=subjects,  // ↳ Kurzer Stand und Auswahl.
             Fix="Im Handel zeigt die Marktfahrt den Preis jedes einzelnen Stücks."};  // ↳ Weg zur Preisrechnung der ganzen Fahrt.

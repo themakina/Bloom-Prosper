@@ -11,7 +11,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowLandMap,  // ↳ Danach die Landkarte (BP-012.01).
     Ego,  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
-    ShowTaxes }  // ↳ Zuletzt die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
+    ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
+    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -135,7 +136,8 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         var outlook=v.Forecast();  // ↳ Initialisiert outlook mit v.Forecast()
         yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis, Bilanz und Prognose",  // ↳ Gibt new("enterprise",business… als nächsten Wert aus
             $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. "+  // ↳ Übergibt $"Ergebnis der letzten 7 Tage {Euro.Show…
-            (outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":  // ↳ Setzt Entries fort
+            (outlook.Closing>0?$"Ohne Verkauf endet der Hof am Abend von Tag {outlook.Closing}. ":  // ↳ In der Sanierung mit Betriebsaufgabe zuerst das Ende des Hofs (BP-072.06).
+            outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":  // ↳ Sonst der erste Engpass.
                 $"Ohne Verkauf blieben bis Tag {outlook.Last} {Euro.Show(outlook.Low)} in der Kasse. ")+  // ↳ Setzt Entries fort
             "Je Produkt siehst du den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",  // ↳ Setzt Entries fort
             "","Betrieb öffnen",Destination.ShowEnterprise);  // ↳ Übergibt ""
@@ -239,6 +241,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("ego",business,"Ego-Ansicht","Aus den Augen der Hofperson gehen und arbeiten",  // ↳ Eintrag zur Ego-Ansicht (BP-100.03), Name wie im Kameramenü.
             Explanation.Keyed("Gehe mit {up}, {left}, {down} und {right} selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht."),  // ↳ Was sich ändert und was gleich bleibt, mit den belegten Tasten (BP-105.07).
             "","Zur Ego-Ansicht",Destination.Ego);  // ↳ Die Ansicht steht auf jedem Hof offen und gehört nicht zum Spielstand.
+        yield return new("projekt",business,"Dorfprojekte unterstützen","Vorhaben des Dorfrats mit Gaben vom Hof",  // ↳ Eintrag zum Fenster „Dorfprojekt“ (BP-088.05), hinten angefügt, damit die Folge der übrigen Einträge bleibt.
+            "Der Dorfrat ruft über drei Jahre sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
+            v.VillageLife?"":"Dorfprojekte gibt es auf Höfen mit dem neuen Dorfplatz.","Dorfprojekt öffnen",Destination.ShowProject);  // ↳ Ältere Ortsanlagen ohne Dorfplatz haben keine Dorfprojekte.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

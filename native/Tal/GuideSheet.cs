@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>financeView==FinanceView.Taxes?"tax":"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten. Die Steuerseite der Hofkasse erklärt die Steuern, bis zum 23.12. den Kredit (BP-071.10).
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
             "inbox"=>"post","paper"=>"paper",  // ↳ Hofpost und Talbote. Wetterstation und Regenmesser erklären jetzt sich selbst statt des Talboten.
-            "story" or "events" or "friends" or "boerse" or "rivals" or "umland" or "mixed" or "retreat" or "sky" or "rain" or "settlement" or "farm" or "karte" or Main.HouseTool=>App.Panel,  // ↳ Diese Fenster tragen ein gleichnamiges Hilfethema, auch Wetterstation, Regenmesser, Ortsentwicklung und die Betriebsübersicht. F1 und Hilfeband erklären das Fenster statt der allgemeinen Hilfe (BP-136.01), auch die Landkarte (BP-012.01).
+            "story" or "events" or "projekt" or "friends" or "boerse" or "rivals" or "umland" or "mixed" or "retreat" or "sky" or "rain" or "settlement" or "farm" or "karte" or Main.HouseTool=>App.Panel,  // ↳ Diese Fenster tragen ein gleichnamiges Hilfethema, auch Wetterstation, Regenmesser, Ortsentwicklung und die Betriebsübersicht. F1 und Hilfeband erklären das Fenster statt der allgemeinen Hilfe (BP-136.01), auch die Landkarte (BP-012.01).
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",Valley.HouseKind=>Main.HouseTool,  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
@@ -130,12 +130,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung e is InputEventMouseButton{Press…
         GetViewport().SetInputAsHandled();return true;  // ↳ Ruft GetViewport().SetInputAsHandled auf
     }  // ↳ Ende von GuideInput
+    // Der Kamerakurs misst Abstand und Blickrichtung ab dem Beginn jedes Schritts. Bisher blieb der Ausgangsabstand vom ersten
+    // Versuch stehen, nach „Von vorn üben“ schloss der seither geänderte Abstand den Zoomschritt sofort ab (BP-136.04).
+    int lessonStep=-1;  // ↳ Schritt des Kamerakurses, ab dem Abstand und Blickrichtung gemessen werden.
     internal void LessonTick(){  // ↳ Definiert die Aktion LessonTick
-        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;}  // ↳ Führt den Zweig aus, wenn V.HelpState.Course!="orientation"
+        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;lessonStep=-1;}  // ↳ Ohne Kamerakurs gilt keine Messung, ein neuer Kurs beginnt frisch.
         if(Explaining||App.MustChoose||V.HelpState.Course=="")return;  // ↳ Beendet den Aufruf, falls Explaining||App.MustChoose||V.HelpState…
         if(V.HelpState.Course=="orientation"){  // ↳ Führt den Zweig aus, wenn V.HelpState.Course=="orientation"
-            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;  // ↳ Setzt lessonDistance nur dann auf View.Distance, wenn der Wert fehlt
-            if(V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0)lessonYaw=View.Yaw;  // ↳ Setzt lessonYaw auf View.Yaw, falls V.HelpState.Course=="orientation"&&V…
+            int step=V.HelpState.Steps["orientation"];  // ↳ Aktueller Schritt des Kamerakurses.
+            if(step!=lessonStep){lessonDistance=View.Distance;lessonYaw=View.Yaw;lessonStep=step;}  // ↳ Ein neuer Schritt, auch nach „Von vorn üben“, misst ab der jetzigen Ansicht.
+            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;  // ↳ Nach einem Lernweg aus der Liste ist die Messung zurückgesetzt und beginnt hier.
+            if(step==0)lessonYaw=View.Yaw;  // ↳ Drehen im Zoomschritt zählt nicht schon für den Drehschritt.
         }  // ↳ Ende von Bedingung V.HelpState.Course=…
         string view=App.Panel switch{  // ↳ Initialisiert view mit den passenden Fall für App.Panel
             "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0&&Math.Abs(View.Distance-lessonDistance.GetValueOrDefault())>.1f=>"camera",  // ↳ Für "" gilt "camera"

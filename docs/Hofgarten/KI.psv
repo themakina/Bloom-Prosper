@@ -88,7 +88,10 @@
 088.02|dynamics|Technische Anbindung|–
 088.03|dynamics|Aktion mit Modellwahl|dynamics.events
 088.04|dynamics|Kein Modellauftrag|–
+088.05|dynamics|Kein Modellauftrag|–
+088.06|dynamics|Geplant|–
 088.07|dynamics|Kein Modellauftrag|–
+088.08|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
@@ -144,6 +147,7 @@
 012.02|space|Kein Modellauftrag|–
 012.03|space|Kein Modellauftrag|–
 012.04|space|Kein Modellauftrag|–
+012.05|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -291,6 +295,7 @@
 090.02|memory|Kein Modellauftrag|–
 090.03|memory|Kein Modellauftrag|–
 090.04|memory|Kein Modellauftrag|–
+090.05|memory|Geplant|–
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
 091.04|botany|Aktion mit Modellwahl|botany.triage
@@ -360,6 +365,7 @@
 136.09|knowledge|Kein Modellauftrag|–
 136.10|knowledge|Kein Modellauftrag|–
 137.01|knowledge|Kein Modellauftrag|–
+137.02|knowledge|Kein Modellauftrag|–
 138.01|interaction|Kein Modellauftrag|–
 138.02|interaction|Kein Modellauftrag|–
 139.01|interaction|Kein Modellauftrag|–
@@ -459,6 +465,7 @@
 066.10|market|Kein Modellauftrag|–
 066.11|economy|Aktion mit Modellwahl|economy.course
 066.12|economy|Kein Modellauftrag|–
+066.13|households|Geplant|–
 065.24|market|Kein Modellauftrag|–
 079.02|automation|Geplant|–
 024.08|priority|Geplant|–
@@ -469,6 +476,7 @@
 087.03|analytics|Kein Modellauftrag|–
 082.03|validation|Technische Anbindung|–
 086.03|enterprise|Indirekter Bezug|–
+086.04|enterprise|Indirekter Bezug|–
 083.05|memory|Indirekter Bezug|–
 071.09|finance|Kein Modellauftrag|–
 071.10|finance|Kein Modellauftrag|–
@@ -483,6 +491,7 @@
 094.08|relations|Geplant|–
 004.01|engine|Kein Modellauftrag|–
 069.01|development|Kein Modellauftrag|–
+069.02|chains|Geplant|–
 023.01|units|Kein Modellauftrag|–
 036.01|botany|Kein Modellauftrag|–
 013.02|space|Geplant|–
@@ -851,6 +860,7 @@
 044.18|networks|Geplant|–
 047.12|population|Geplant|–
 047.13|population|Kein Modellauftrag|–
+047.14|population|Kein Modellauftrag|–
 093.01|research|Kein Modellauftrag|–
 093.02|research|Kein Modellauftrag|–
 093.03|research|Kein Modellauftrag|–
@@ -929,6 +939,7 @@
 094.18|relations|Kein Modellauftrag|–
 094.19|relations|Kein Modellauftrag|–
 094.20|relations|Kein Modellauftrag|–
+094.21|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–

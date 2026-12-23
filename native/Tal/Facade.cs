@@ -116,12 +116,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var edge=origin+basis*(nose+wave+along*(chip+(slate&&(j==0||j==count-1)?.012f:0)));  // ↳ Initialisiert edge mit origin+basis*(nose+wave+along*(chip+…
                 var ridge=origin+basis*(shoulder+wave);  // ↳ Initialisiert ridge mit origin+basis*(shoulder+wave)
                 var n=basis*(normal+X*slope).Normalized();  // ↳ Initialisiert n mit basis*(normal+X*slope).Normalized()
-                var finish=Tone(tone,slate?.95f+.13f*v:.92f+.12f*v);  // ↳ Initialisiert finish mit Tone(tone,slate?.95f+.13f*v:.92f+.12f*v)
+                var finish=Tone(tone,slate?1f+.1f*v:.92f+.12f*v);  // ↳ Die Unterkante des Schiefers bleibt hell, aber ohne cremefarbenen Saum.
                 // Sample stone within a single shingle. The mesh itself owns
                 // the overlapping lower lip and the staggered end joints.
                 var a=uv+Vector2.Right*(u*(slate?.024f:.045f));  // ↳ Initialisiert a mit uv+Vector2.Right*(u*(slate?.024f:.045f))
                 s.Add(edge,n,a,finish);  // ↳ Ergänzt edge in s
-                s.Add(ridge,n,a+Vector2.Down*(slate?.034f:.098f),slate?Tone(clay,.8f):clay);  // ↳ Ergänzt ridge in s
+                s.Add(ridge,n,a+Vector2.Down*(slate?.034f:.098f),slate?Tone(clay,.65f):clay);  // ↳ Die Oberkante jeder Schieferplatte liegt dunkler im Schatten der nächsten Reihe, wie im Zielbild.
                 s.Add(edge,basis*-along,a,finish);  // ↳ Ergänzt edge in s
                 s.Add(edge-basis*normal*(.019f+.009f*v),basis*-along,a-Vector2.Down*.007f,Tone(tone,.48f));  // ↳ Ergänzt edge-basis*normal*(.019f+.009f*v… in s
             }  // ↳ Ende von Zählschleife

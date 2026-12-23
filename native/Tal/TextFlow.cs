@@ -48,7 +48,8 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
     }  // ↳ Ende von Words
     // Zeilen eines Fließtexts bei gegebener Breite und Schriftgröße. Ein Wort beginnt eine neue Zeile, wenn es die
     // laufende Zeile zu breit macht. Ein einzelnes Wort über der Breite steht allein und wird beim Zeichnen verkleinert.
-    // Die Liste gilt bis zum nächsten Aufruf. So legt das Zeichnen in jedem Bild keine neue Liste an.
+    // Ein Trenner am Rand einer Zeile entfällt, siehe Rimless. Die Liste gilt bis zum nächsten Aufruf. So legt das
+    // Zeichnen in jedem Bild keine neue Liste an.
     readonly List<string> rows=[];  // ↳ Gemeinsamer Zeilenpuffer der Fließtexte.
     internal List<string> Rows(string text,float width,int size,bool keepEmpty=false){  // ↳ Liefert die Zeilen des Texts.
         rows.Clear();string line="",head="",last="",shutHead="",shutLast="";  // ↳ Laufende Zeile, ihr Anfang vor dem letzten Wort, dieses Wort und beides für die zuletzt abgeschlossene Zeile.
@@ -59,8 +60,21 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         }  // ↳ Ende der Wörter
         rows.Add(line);  // ↳ Die letzte Zeile, auch wenn sie leer ist.
         if(rows.Count>1&&line.Length>0&&!line.Contains(' '))Widow(width,size,shutHead,shutLast);  // ↳ Nur ein Wort in der letzten Zeile. Ein Maß wie „2 × 2 m“ zählt als mehrere.
+        for(int i=0;i<rows.Count;i++)rows[i]=Rimless(rows[i],i>0,i<rows.Count-1);  // ↳ Erst nach der Witwenregel, die am Trenner teilt. Die Zahl der Zeilen bleibt.
         return rows;  // ↳ Zeilen in Lesereihenfolge.
     }  // ↳ Ende von Rows
+    // Zeile ohne Trenner am Rand (BP-105.06): Bricht ein Fließtext an einem „·“ oder an einem Schrägstrich mit mehreren
+    // Leerzeichen davor wie in „Wetter   /   Regen“ um, entfällt der Trenner samt Leerzeichen, wie bei den Meldungen in Folded.
+    // Früher endete der Bedarf in der Dorfansicht mit „Fisch 8 ·“, und bei etwas anderer Breite begann die nächste Zeile mit „·“.
+    // Ein Bruch wie „0 / 3“ bleibt. Ohne Trenner am Rand bleibt die Zeile dieselbe Zeichenkette, es entsteht nichts Neues.
+    static string Rimless(string row,bool front,bool back){  // ↳ front: Vor der Zeile brach der Text um. back: Nach ihr bricht er um.
+        var s=row.AsSpan();int start=0,end=s.Length;  // ↳ Grenzen der Zeile.
+        var tail=s.TrimEnd(' ');  // ↳ Die Zeile ohne Leerzeichen am Ende.
+        if(back&&tail.Length>2&&(tail[^1]=='·'&&tail[^2]==' '||tail.EndsWith("  /")))end=tail[..^1].TrimEnd(' ').Length;  // ↳ Trenner am Zeilenende samt Leerzeichen davor.
+        var core=s[..end];  // ↳ Die Zeile bis dorthin.
+        if(front&&core.Length>2&&(core[0]=='·'&&core[1]==' '||core.StartsWith("/  ")))start=end-core[1..].TrimStart(' ').Length;  // ↳ Trenner am Zeilenanfang samt Leerzeichen danach.
+        return start==0&&end==s.Length?row:row[start..end];  // ↳ Eine neue Zeichenkette nur, wenn ein Trenner entfällt.
+    }  // ↳ Ende von Rimless
     // Witwenregel (BP-105.06): Steht in der letzten Zeile nur ein Wort, rückt ein Stück der vorigen Zeile mit hinab, wenn es mit ihm in die
     // Breite passt. Steht in der vorigen Zeile der Trenner „   /   “, rückt alles dahinter mit, etwa „Morgen · Sonnig 12 °C“ im Talboten.
     // Sonst rückt ihr letztes Wort nach, ein Trenner „·“ oder „/“ davor entfällt am Zeilenende. Die vorige Zeile behält mindestens zwei

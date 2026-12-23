@@ -200,16 +200,44 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Math.Max(loan.Crisis+Financing.Recovery,last+Financing.Silence);  // ↳ Liefert den größeren Wert aus (loan.Crisis+Financing.Recovery,last…
     }  // ↳ Ende von ClosingDay
     static decimal RecoveryRate(FarmLoan loan,decimal cash)=>Math.Min(loan.Balance,Euro.Round(Math.Max(0,cash-Financing.ProtectedCash)/2));  // ↳ Für Vorschau und tatsächlichen Einzug gilt dieselbe Centgrenze.
+    // Kleinste Kasse nach Löhnen, Kühlstrom, Vertragsstrafe und Police (BeforeCredit), mit der der heutige Abend in der
+    // Sanierung die Steuern tax ganz bezahlt und am letzten Abend ohne Rate (ClosingDay) wenigstens einen Cent Rate.
+    // Die Bank nimmt zuerst die Hälfte über 8,00 €, höchstens die Restschuld (CloseLoan). Das Finanzamt zahlt danach nur aus
+    // dem, was über 8,00 € bleibt, nach der letzten Sanierungsrate aus der ganzen Kasse (TaxEvening). Null außerhalb der
+    // Sanierung und an Abenden ohne beides: Dort bindet die Sanierung kein Geld, eine Ausgabe senkt nur die Rate.
+    // Ratenplan, Ruhefenster, „Heute am Hof“, Kostenhinweis, Hofrat, Betriebsregeln und der Kopf der Hofkasse lesen
+    // denselben Betrag (BP-072.06, BP-071.10). Bis zum 23.12. rechneten sie in der Sanierung mit der Kasse vor dem Abend,
+    // mit der ganzen Restschuld als nächster Rate oder ohne den geschützten Betrag vor den Steuern.
+    decimal RecoveryNeed(decimal tax){  // ↳ tax sind die Steuern des heutigen Abends.
+        if(Bank.Loan is not {Crisis:>0} loan)return 0;  // ↳ Außerhalb der Sanierung bindet die fällige Rate selbst (RateOn).
+        if(tax<=0)return ClosingDay()==F.Day?Financing.ProtectedCash+.01m:0;  // ↳ Am letzten Abend ein Cent über dem Schutzbetrag, sonst nichts.
+        decimal last=Math.Max(Financing.ProtectedCash+2*loan.Balance-.01m,loan.Balance+tax);  // ↳ Tilgt die Rate den Rest, ist danach nichts mehr geschützt.
+        return Math.Min(Financing.ProtectedCash+2*tax,last);  // ↳ Sonst teilen sich Bank und Finanzamt jeden Euro über 8,00 €, der kleinere Bedarf gilt.
+    }  // ↳ Ende von RecoveryNeed
+    // Sanierungsrate und Bedarf des heutigen Abends, wenn nach den Zahlungen vor dem Kredit cash in der Kasse bleibt, für den
+    // Kopf der Hofkasse. Außerhalb der Sanierung beides null.
+    public (decimal Rate,decimal Need) RecoveryEvening(decimal cash)=>Bank.Loan is {Crisis:>0} loan?(RecoveryRate(loan,cash),RecoveryNeed(TaxTonight)):(0,0);  // ↳ Dieselbe Rechnung wie CloseLoan und TaxEvening.
     public RecoveryStep? Restructuring(SalvageOffer? proposal=null){  // ↳ In den letzten sieben Abenden wird die Rücknahme von Bauteilen mit der nächsten Rate verglichen.
         int end=ClosingDay();  // ↳ Ohne Sanierung und freiwillig vereinbartes Ende gibt es keinen Verkaufsdruck.
         if(end<=0||end-F.Day>=Financing.Silence||Bank.Loan is not {Crisis:>0} loan)return null;  // ↳ Der aktuelle Abend zählt mit.
         if(proposal!=null&&(!proposal.Ok||Buyback(proposal.Site)!=proposal))return null;  // ↳ Kein Betrag aus abgelaufenen oder veränderten Geboten.
         decimal cash=F.Money+(proposal?.Price??0);  // ↳ Nur der ausgewählte reale Haushalt kann diese Summe zahlen.
-        decimal due=RecoveryRate(loan,cash);  // ↳ Auch bei einem Cent über der Rücklage gilt die normale Rundung.
+        decimal free=cash-BeforeCredit(null,cash);  // ↳ Löhne, Kühlstrom, Vertragsstrafe und Police gehen am Abend vor der Bank ab (CloseDate). Bis zum 23.12. zählte die ganze Kasse.
+        decimal due=RecoveryRate(loan,free);  // ↳ Auch bei einem Cent über der Rücklage gilt die normale Rundung.
         decimal left=loan.Balance-due;  // ↳ Zinsen und Tilgung zusammen.
-        return new(end,cash,Math.Max(0,Financing.ProtectedCash+.01m-cash),due,left,  // ↳ Bis zur kleinsten zahlbaren Rate fehlen höchstens 8,01 Euro.
+        return new(end,cash,Math.Max(0,Financing.ProtectedCash+.01m-free),due,left,  // ↳ Bis zur kleinsten Rate fehlen 8,01 € und was der Abend vorher bucht, abzüglich der Kasse.
             left==0?null:due==0?end:Math.Max(end,F.Day+Financing.Silence));  // ↳ Bei vollständiger Tilgung gibt es kein neues Ende.
     }
+    // „Heute am Hof“ am letzten Abend der Sanierung ohne Rate: Bleibt nach Löhnen, Kühlstrom, Vertragsstrafe und Police kein
+    // Cent über den geschützten 8,00 €, nimmt die Bank nichts und der Hof endet (GiveUp). Der Schritt nennt den Fehlbetrag und
+    // die Posten davor wie das Ruhefenster (BP-072.06, BP-136.10). Bis zum 23.12. schwieg die Zeile an diesem Abend.
+    StartStep? RescueStep(){  // ↳ Vor der Nacht nach dem Schritt der Rate.
+        if(Bank.Loan is not {Crisis:>0}||ClosingDay()!=F.Day||CreditWarning(true) is not {} warning)return null;  // ↳ Nur am letzten Abend der Sanierung.
+        var ahead=AheadOfCredit();decimal first=ahead.Sum(p=>p.Amount),gap=RecoveryNeed(0)-Math.Max(0,F.Money-first);  // ↳ Was vorher abgeht und was danach bis 8,01 € fehlt.
+        if(gap<=0)return null;  // ↳ Mit einem Cent Rate verschiebt sich das Ende um eine Woche.
+        return new(StartStage.Bank,"bank",$"Für die Sanierungsrate fehlen {Euro.Show(gap)}",warning+  // ↳ Derselbe Fehlbetrag wie im Ruhefenster.
+            (first>0?$" Davor gehen heute Abend {Euro.Show(first)} für {Named(ahead)} ab.":"")+" Verkaufe Ware oder biete in der Hofkasse Bauteile an.");  // ↳ Posten davor und Wege zum Geld.
+    }  // ↳ Ende von RescueStep
     public ClosingStatement? FinalStatement(){  // ↳ Auch alte geschlossene Höfe können die letzte Bilanz ohne weitere Buchung lesen.
         if(Bank is not {Closed:>0,Loan:{Crisis:>0} loan} bank)return null;  // ↳ Während einer Sanierung bleibt der Ausgang offen.
         var report=F.Reports.LastOrDefault(r=>r.Day==bank.Closed);  // ↳ Der Tag im eingefrorenen Hof kann schon der Folgetag sein.

@@ -37,7 +37,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Landkarte.
         foreach(var note in new[]{"Von hier führen Feldwege in jede Richtung. Ein Gang beginnt am Hofrand, der dem Gebiet am nächsten liegt.",  // ↳ Hof.
             "Das Dorf erreichst du über die Straße. Auf dem Markt verkaufst du, im Fachmarkt kaufst du ein.",  // ↳ Dorf.
             "Was hier liegt, zeigt sich, wenn du ein Gebiet daneben erkundest. Ein Aussichtspunkt überblickt drei Gebiete in jede Richtung."})Lines(note,15,602,2,"Erklärung");  // ↳ Nebel.
-        Lines("Flurname, Orte und Funde zeigt der erste Gang. Danach siehst du auch die Gebiete ringsum.",14,602,2,"Überblickt");  // ↳ Was das Erkunden bringt.
+        Lines("Flurname, Orte, Funde und Land zum Kauf zeigt der erste Gang. Danach siehst du auch die Gebiete ringsum.",14,602,2,"Überblickt");  // ↳ Was das Erkunden bringt.
         string longest="";string mark="";int far=0;  // ↳ Längster Flurname, längster Ort und weitester Weg.
         for(int x=-Countryside.Reach;x<=Countryside.Reach;x+=2)for(int z=-Countryside.Reach;z<=Countryside.Reach;z+=2){  // ↳ Jedes zweite Gebiet der Reichweite.
             var t=new Tract(x,z);string n=Countryside.NameAt(V.S.Seed,t);if(Ui.SkyWidth(n,24,true)>Ui.SkyWidth(longest,24,true))longest=n;  // ↳ Flurname.
@@ -85,7 +85,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Landkarte.
         Hit("Landkarte Osten");yield return 0;Hit("Landkarte Süden");yield return 0;yield return 0;  // ↳ Je ein Drittel des Ausschnitts.
         Must(Ui.landCentre==new Tract(3,3)&&!Ui.Locked("Landkarte Hof"),"Verschieben");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Drei Gebiete nach Osten und Süden.
         Hit("Landkarte Hof");yield return 0;yield return 0;  // ↳ Zurück.
-        Must(Ui.landCentre==default&&Ui.Locked("Landkarte Hof"),"Hof in der Mitte");  // ↳ Gesperrt, solange er dort ist.
+        Must(Ui.landCentre==default&&Ui.Locked("Landkarte Hof")&&(Ui.ModeOf("Landkarte Hof")&FaceMode.Locked)==0,"Hof in der Mitte");  // ↳ Matt ohne Schloss wie die Zoomtasten, solange er dort ist.
 
         // 5 · Feste Gebiete führen in ihre Fenster, der Nebel nennt den Sperrgrund.
         Ui.landPick=default;yield return 0;yield return 0;  // ↳ Der Hof.
