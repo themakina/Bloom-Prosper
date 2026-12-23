@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Lange Titel im Inspektor in zwei Zeilen
+
+[Spielcode d5f3ec9c4873](https://github.com/themakina/Bloom-Prosper/commit/d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7) · [Prüfstand c15683075ebe](https://github.com/themakina/Bloom-Prosper/commit/c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik10-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik10-Linux.txt 'Lange Titel im Inspektor in zwei Zeilen: höchstens bis 20 Punkte verkleinert, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Titel im Inspektor eines eigenen Stücks steht in einer 208 Punkte breiten Zeile. Lange Namen wie „Konstantinopeler Apfelquitte“ schrumpften dort von 25 auf 15 Punkte und standen kaum größer als die Zeile darüber. Titel fremder Stücke und der Fachansichten schrumpften in 300 Punkten Breite ebenso ohne Untergrenze (BP-105.06).
+
+- **Titel in zwei Zeilen.** `PanelTitle` in [TextFlow.cs](../../native/Tal/TextFlow.cs) verkleinert einen Titel höchstens bis 20 Punkte. Passt er auch dann nicht, stehen zwei Zeilen zu 20 Punkten, getrennt nach `Folded`. `MarkHeading` in [MarkPanel.cs](../../native/Tal/MarkPanel.cs) und `MarkSide` in [Planner.cs](../../native/Tal/Planner.cs) zeichnen ihre Titel damit. Ein benanntes Stück zeigt seine Bezeichnung weiter in einer Zeile zu 17 Punkten über dem Kennzeichen.
+- **Trennstellen.** `Fold` und `Folded` messen einen Titel in der Schrift der Namen. Ein Bruch wie „0 / 3“ im Eigenbau bleibt ganz: Nach `FractionSlash` verbindet ein Schrägstrich mit höchstens einem Leerzeichen auf einer Seite, zwischen mehreren Leerzeichen trennt er wie bisher. Ein Wort mit Bindestrich wie „Garten-Stiefmütterchen“ teilt sich nach dem Bindestrich, wenn an keinem Leerzeichen beide Zeilen passen. Passt keine Teilung, bleibt ein Titel einzeilig, eine Meldung nutzt wie bisher `Wrapped`.
+- **Erhebung.** Die Erhebung aus Paket 9 fand im vollen Spiellauf auf dem Stand der Sammlung 20 mit Paket 7 bis 9 bei normaler Schriftgröße noch 32 Texte unter ihrer Wunschgröße, darunter drei Titel im Inspektor unter 20 Punkten: „Konstantinopeler Apfelquitte“ in 15, „Roter Weinbergpfirsich“ in 18 und „Geräteschuppen 0 / 3“ in 19 Punkten. Mit diesem Paket bleiben 29, Titel im Inspektor stehen nur noch ab 20 Punkten.
+- **Proben.** `OK LESBARKEIT` prüft „Konstantinopeler Apfelquitte“, „Geräteschuppen 0 / 3“ und „Garten-Stiefmütterchen“ in zwei Zeilen und „Granatapfel Provence“ in einer. Alle 301 Namen von Obstsorten, Waren, Bauwerken, auch im Eigenbau mit Fortschritt, und Kübelpflanzen passen in höchstens zwei Zeilen zu 20 Punkten, 21 davon brauchen zwei. Im Inspektor eines frisch gepflanzten Quittenbaums misst die Probe die gezeichneten Titelzeilen: zwei Zeilen zu 20 Punkten, ohne neuen Befund der Fensterregeln.
+- **Gegenproben.** Fünf Gegenproben lassen `--tal-check --tal-lesbar` scheitern: der frühere einzeilige Titel im Inspektor und eine Schwelle bei 15 Punkten („Titel im Inspektor · 15 Punkte“), der Schrägstrich in „0 / 3“ als Trenner („Geräteschuppen 0“ über „3“), ohne Teilung am Bindestrich („Garten-Stiefmütterchen“ in einer Zeile) und Titel in der Fließschrift gemessen („Geräteschuppen 0 / 3“ in einer Zeile).
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik9-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK LESBARKEIT` prüft zusätzlich die Titel im Inspektor in höchstens zwei Zeilen und die gezeichneten Titelzeilen eines Quittenbaums. `OK HILFEZIELE` und der Leerlauf im Hofalltag mit höchstens 7320 Bytes je Bild bleiben gleich, anders sind nur die Zeitwerte in `OK KI-SKALA` und `OK Routenvergleich`.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Kopfleiste und Meldungen in gleichbleibender Größe
 
 [Spielcode 8f4c3666df75](https://github.com/themakina/Bloom-Prosper/commit/8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182) · [Prüfstand dc8c4e2fb827](https://github.com/themakina/Bloom-Prosper/commit/dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik9-Linux.txt)

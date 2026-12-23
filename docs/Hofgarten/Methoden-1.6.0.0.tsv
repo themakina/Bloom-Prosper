@@ -2113,18 +2113,21 @@ neu	–	–	native/Tal/LeafoutMap.cs	Tal.LeafoutMap.WildKinds	56	–	BP-103 BP-0
 neu	–	–	native/Tal/LeafoutMap.cs	Tal.LeafoutMap.At(Site)	58	–	BP-103 BP-034	Fachvergleich offen
 neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Main.LegibilityChecks()	11	–	BP-105 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Main.LegibilityChecks().HeadWidth(int,decimal,int)	101	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.TextWidth(string,int,bool)	166	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.BriefWrap(string,float,int)	167	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.FoldOf(string,float,int)	168	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HeadValue(int,decimal,int)	170	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.ContextFallback()	171	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.OpenFlyout(string,bool)	172	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.CloseFlyout()	173	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.MenuLabels()	175	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverState.get	176	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverState.set	176	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverOn(string)	178	–	BP-105 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.ShownTip	179	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Main.TitleNames()	189	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.TextWidth(string,int,bool)	195	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.BriefWrap(string,float,int)	196	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.FoldOf(string,float,int)	197	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.TitleOf(string,float,int)	198	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.TitleInk()	201	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HeadValue(int,decimal,int)	207	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.ContextFallback()	208	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.OpenFlyout(string,bool)	209	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.CloseFlyout()	210	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.MenuLabels()	212	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverState.get	213	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverState.set	213	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.HoverOn(string)	215	–	BP-105 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/LegibilityChecks.cs	Tal.Hud.ShownTip	216	–	BP-105 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/LensPass.cs	Tal.LensPass.Golden(float)	27	–	BP-103 BP-101	Fachvergleich offen
 geändert	native/Tal/LensPass.cs	Tal.LensPass.Configure(Camera3D,VisualSettings)	native/Tal/LensPass.cs	Tal.LensPass.Configure(Camera3D,VisualSettings)	35	–	BP-103 BP-101	Fachvergleich offen
 geändert	native/Tal/LensPass.cs	Tal.LensPass.Frame(Camera3D,float,bool,float)	native/Tal/LensPass.cs	Tal.LensPass.Frame(Camera3D,float,bool,float)	77	–	BP-103 BP-101	Fachvergleich offen
@@ -3544,12 +3547,14 @@ neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Words(string,bool)	25	–	BP-105 BP-0
 neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Rows(string,float,int,bool)	41	–	BP-105 BP-087 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Widow(float,int,string,string)	56	–	BP-105 BP-087 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Twofold(string,float,float,float,int,Color,bool,float,int)	72	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Fold(string,float,int)	79	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Folded(string,float,int)	85	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Gist(string,float,float,float,int,Color,bool)	110	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.GistOf(string,float)	115	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Listed(string,int,string,string [  ],float)	131	–	BP-105 BP-087 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.ListedLine(string,int,string,string [  ],float)	133	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.PanelTitle(string,float,float,float,int,int,Color)	81	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Fold(string,float,int,bool)	90	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Folded(string,float,int,bool)	98	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.FractionSlash(string,int)	128	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Gist(string,float,float,float,int,Color,bool)	139	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.GistOf(string,float)	144	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Listed(string,int,string,string [  ],float)	160	–	BP-105 BP-087 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.ListedLine(string,int,string,string [  ],float)	162	–	BP-105 BP-087 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.TitleChecks()	13	–	BP-006 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.TitleChecks().Plate(FaceInfo)	15	–	BP-006 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.MainMenuChecks()	139	–	BP-006 BP-105	Fachvergleich offen
