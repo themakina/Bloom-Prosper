@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Folgen der eigenen Figur in der Ego-Ansicht
+
+[Spielcode 1654914e6320](https://github.com/themakina/Bloom-Prosper/commit/1654914e6320952302cbc127f17a1242df11f1ee7c67a1f327bbb6ec1102b231) · [Prüfstand 592f2d4ec638](https://github.com/themakina/Bloom-Prosper/commit/592f2d4ec638e8388b228cbcb44e4469d8fc3ef65c030a27ab81f5fe8312c288) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Ego-Folgen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Ego-Folgen-Linux.txt 'Bedienung Paket 23: Folgen der eigenen Figur wirkt auch in der Ego-Ansicht (BP-100.07); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 23 der Bedienung setzt auf [Gleiten, Fachmarkt, Gamepad und Zeigen in der Ego-Ansicht](#gleiten-fachmarkt-gamepad-und-zeigen-in-der-ego-ansicht) auf.
+
+- **Folgen der eigenen Figur (BP-100.07).** Bisher blieben **Verfolgen** im Arbeitsplan, ein Treffer für die eigene Figur in der Hofsuche und **Folgen** auf ihrer Personenkarte in der Ego-Ansicht ohne Wirkung. `Track` lässt die Ego-Ansicht stehen, wenn es der Hofperson folgt, damit Aufträge aus Fenstern den Blick nicht wegnehmen. Jetzt rufen diese drei Klicks `FollowPerson`. Bei der eigenen Figur verlässt es die Ego-Ansicht wie die Taste **F** und die Kamera folgt ihr von außen.
+- **Bleibt.** Aufträge aus Fenstern, etwa Einpacken, Kompost oder Verkauf, lassen die Ego-Ansicht weiter stehen. Folgen einer anderen Figur und die Nahansicht verlassen sie wie bisher. Außerhalb der Ego-Ansicht ändert sich nichts.
+- **Client.** `OK EGOHALLE` (`--tal-check --tal-egohalle`) klickt in der Ego-Ansicht **Verfolgen** im Arbeitsplan, sucht den eigenen Namen in der Hofsuche und wählt den Treffer und öffnet die eigene Personenkarte mit **Folgen**. Jedes Mal muss die Hofansicht der eigenen Figur folgen.
+- **Gegenproben.** Ohne den Wechsel in `FollowPerson` scheitert die Probe an „Verfolgen der eigenen Figur verlässt die Ego-Ansicht“. Ruft die Hofsuche weiter `Track`, scheitert sie an „Treffer der eigenen Figur verlässt die Ego-Ansicht“, ruft die Personenkarte weiter `Track`, an „Folgen auf der eigenen Personenkarte verlässt die Ego-Ansicht“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1446 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Laufender Hof nach dem Abbau eines Beets
 
 [Spielcode 7f552df95e6c](https://github.com/themakina/Bloom-Prosper/commit/7f552df95e6ce896a3263cc29048eef867eabb02a703b9f81077077f9885c3e1) · [Prüfstand c4302286a0f0](https://github.com/themakina/Bloom-Prosper/commit/c4302286a0f0ab84222123b93a301dbe22fcd40acb13b2ceea4fd4d3006d22c5) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Hof-Laeuft-Linux.txt)

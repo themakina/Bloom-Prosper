@@ -130,7 +130,7 @@ native/Tal/EchoChecks.cs	Clienttest	BP-087	1	–
 native/Tal/EgoBody.cs	Client	BP-100 BP-102	12	–
 native/Tal/EgoBodyChecks.cs	Clienttest	BP-100 BP-102	7	–
 native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
-native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	2	–
+native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	3	–
 native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	11	–
 native/Tal/EgoLookChecks.cs	Clienttest	BP-100	5	–
 native/Tal/EgoPad.cs	Client	BP-100 BP-105	15	–
@@ -411,7 +411,7 @@ native/Tal/WindField.cs	Client	BP-103	51	–
 native/Tal/WindfallChecks.cs	Clienttest	BP-034 BP-023	4	–
 native/Tal/Windows.cs	Client	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	47	–
 native/Tal/WorkChecks.cs	Clienttest	BP-102	13	–
-native/Tal/WorkView.cs	Client	BP-102 BP-035 BP-030	30	–
+native/Tal/WorkView.cs	Client	BP-102 BP-035 BP-030	31	–
 native/Tal/WorldBoard.cs	Client	BP-066 BP-087	6	–
 native/Tal/WorldChecks.cs	Clienttest	BP-134 BP-021 BP-032	34	–
 native/Tal/WorldFeed.cs	Client	BP-066 BP-087	36	–

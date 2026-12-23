@@ -2351,6 +2351,12 @@ EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Fu
 LOG.update(Einstiegkern="Bedienung-Hof-Laeuft-Linux", Einstiegspiel="Bedienung-Hof-Laeuft-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag samt Abbau eines Beets aus einem Lauf.
 EVIDENCE.update(Einstiegkern="Einstieg, Hofaufbau und Hofalltag im Linux-Kern, dazu der laufende Hof nach Abbau eines Beets, Vereinen von Teilflächen und neuem Einkauf samt Laden und abgelehnten Tagen", Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg samt „Stopp“ während der Beetarbeit, Abbau eines Beets auf dem laufenden Hof und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Proben.
 
+# Bedienung, Paket 23: Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der Personenkarte der eigenen
+# Figur verlassen die Ego-Ansicht wie die Taste F (BP-100.07). Die Hallenprobe prüft das, die Belegart steht darum auf
+# diesem Lauf.
+LOG.update(Egohalle="Bedienung-Ego-Folgen-Linux")  # ↳ Hallenprobe samt Folgen der eigenen Figur aus einem Lauf.
+EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur nach einem Auftrag bleibt, Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ansicht wie F, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

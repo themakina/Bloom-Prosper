@@ -257,7 +257,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Schleife über S.Sites
             foreach(var a in S.People){  // ↳ Verarbeitet jedes a aus S.People
                 if(a==V.Helper&&!V.Shift)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls a==V.Helper&&!V.Shift
-                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.Track(a);}));  // ↳ Ergänzt new(a.Name,a==V.Player?"Hofleitu… in index
+                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.FollowPerson(a);}));  // ↳ Nimmt die Person in die Hofsuche auf. Ihr Treffer folgt ihr, der eigenen Figur auch aus der Ego-Ansicht (BP-100.07).
             }  // ↳ Ende von Schleife über S.People
             foreach(var w in V.Crew){  // ↳ Verarbeitet jedes w aus V.Crew
                 string who=w.Key;  // ↳ Initialisiert who mit w.Key
