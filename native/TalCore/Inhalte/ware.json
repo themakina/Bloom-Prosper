@@ -69,6 +69,17 @@
       "description": "Zeitpunkt und Kühlkette am Lieferlos mitführen."
     },
     {
+      "id": "ware.kuhmilch",
+      "name": "Kuhmilch",
+      "section": "Kühlware",
+      "links": [
+        "tier.rind",
+        "innen.kuehlung"
+      ],
+      "source": "spiel",
+      "description": "Frisch gemolken vom eigenen Hausrind. Gekühlt hält sie länger, Café und Gasthaus fragen sie an."
+    },
+    {
       "id": "ware.kaese",
       "name": "Ziegenfrischkäse",
       "section": "Milchprodukt",

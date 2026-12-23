@@ -77,7 +77,8 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung")&&  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
             Ware(Valley.Wildflower).Origins.SequenceEqual(["Wiese"])&&Ware(Valley.Wildflower).Sinks.SequenceEqual(["Markt","Abnehmer"]),"Herkunft und Absatz");  // ↳ Die Wiesenblumen kommen von der eigenen Wiese und gehen an den Wochenmarkt.
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
-        Check(only.Contains("Weidenkorb")&&!only.Contains("Stabkerze")&&!only.Contains("Ziegenmilch")&&register.Single(e=>e.Id=="tier.rind").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Der Korb ist nur katalogisiert, die Stabkerze seit der Imkerei (BP-052.01) und die Ziegenmilch seit den Weidetieren (BP-052.02) spielbar, das Rind noch nicht. Wie in main zählt die Lücke, nicht die ganze Liste, weil spielfreie Karten auch „Funktionsbeleg fehlt“ tragen.
+        Check(only.Contains("Weidenkorb")&&!only.Contains("Stabkerze")&&!only.Contains("Ziegenmilch")&&!only.Contains("Kuhmilch")&&register.Single(e=>e.Id=="ware.korb").Gaps.Contains("ohne Spielfunktion")&&  // ↳ Der Korb ist nur katalogisiert, die Stabkerze seit der Imkerei (BP-052.01), die Ziegenmilch seit den Weidetieren (BP-052.02) spielbar.
+            !register.Single(e=>e.Id=="tier.rind").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Das Rind und seine Kuhmilch sind seit BP-051.03 spielbar. Wie in main zählt die Lücke, nicht die ganze Liste, weil spielfreie Karten auch „Funktionsbeleg fehlt“ tragen.
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
         string[] references=["FL-010","FL-160","FL-343","FL-143","FL-153","FL-194"];  // ↳ Habanero steht für Capsicum chinense, der Sammelname Chili bleibt bei seiner bisherigen Kennung.
@@ -136,7 +137,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         BatteryCard(db);  // ↳ Die Karte gehört zum normalen Inhaltslauf und zur vollständigen Kernprobe.
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");  // ↳ Prüft „Register“
         Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&  // ↳ Prüft „Filter“
-            db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf
+            db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Weidenkorb",playable:true).Any()&&db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Der Filter trennt den katalogisierten Korb vom spielbaren Höhenvieh (BP-051.03).
         var seedCards=db.Search("","sort").Where(c=>c.Orchard==null).ToArray();  // ↳ Trennt Saatgutnamen von Bäumen mit Anbauprofil.
         Check(seedCards.Length>=148&&seedCards.All(c=>c.Playable==(c.Seed!=null)&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Nur Karten mit belegten Sortenmerkmalen werden spielbar.
         BaseSeeds(seedCards);  // ↳ Prüft die Saatartikel der Grundkulturen.

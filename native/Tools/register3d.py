@@ -2174,20 +2174,6 @@ EVIDENCE.update(Geschichtefolgekern="Zehn bewegliche Kapitel in festen Fenstern,
 
 
 
-# BP-051.03: Tierrassen aus rasse.json. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger im Hühnerstall,
-# Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege und Bunte Deutsche Edelziege im Offenstall, Seite
-# „Rassen“ in beiden Ställen mit Reitern für Schafe und Ziegen und der Weg aus dem Hofatlas. Hühnerstall, Brutnest, Offenstall und
-# Ressourcenregister ändern sich mit, darum ziehen Stall-, Weide- und Ressourcennachweise auf denselben Lauf.
-LOG.update(Rassenkern="Sammlung26-Linux", Rassenspiel="Sammlung26-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
-LOG.update(Stallkern="Sammlung26-Linux", Stallspiel="Sammlung26-Linux", Weidekern="Sammlung26-Linux", Weidespiel="Sammlung26-Linux")  # ↳ Ställe mit Rassen im selben Lauf.
-LOG.update(Ressourcenkern="Sammlung26-Linux", Ressourcenliste="Sammlung26-Linux", Ressourcenwege="Sammlung26-Linux")  # ↳ Das Register zählt neun Rassen als vollständig integriert.
-PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
-EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
-                "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, alte Spielstände ohne neue Felder, "
-                "verfälschte Rassen und Preisschutz für alle Tierkäufe im Linux-Kern",  # ↳ Umfang der Kernproben.
-                Rassenspiel="Seite Rassen in Hühnerstall und Offenstall mit Vergleich in fünf Zeilen, Reitern Schafe und Ziegen, Steckbrief und Kauf, "
-                "Rasse auf der Seite Hühner, Speichern und Laden, Weg aus dem Hofatlas ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Bedienprobe.
-
 # Bedienung, Paket 19: Nach dem Umgraben tritt eine Figur ohne Auftrag hinter ein kleines Beet (BP-136.07). Die Lernwegprobe
 # misst das am ersten Beet, ihre Art steht darum auf diesem Lauf.
 LOG.update(Erstesbeetspiel="Sammlung26-Linux")  # ↳ Lernwegprobe samt Schritt der Figur.
@@ -2340,6 +2326,24 @@ LOG.update(Steuerkern="Spiellogik18-Linux", Steuerspiel="Spiellogik18-Linux", Hi
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung, Vertragsstrafe vor der Rate, offene Löhne im Kostenhinweis, Hofrat und Nachtvorschau, Hilfethema mit Weg in die Hofkasse, Folgen nach dem Steuerbuch und Eintrag unter Möglichkeiten am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik18-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends, Kassenkopf und Kassenstand mit Lohn, Kostenhinweis zuerst vor dem Lohn, F1 und Kurzhilfe auf der Seite Steuern, im Kassenstand die Hofkasse im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik18-Linux.
 EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in achtzehn offenen Fenstern und Werkzeugen samt Wasserbuch nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof, in der Objekthilfe eines leeren Beets und am Schlauchwagen den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Berichtigt den Nachweis aus Spiellogik18-Linux.
+
+# BP-051.03: Tierrassen aus rasse.json. Vorwerkhuhn, Sundheimer, Bielefelder Kennhuhn und Westfälischer Totleger im Hühnerstall,
+# Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege, Bunte Deutsche Edelziege und Rotes Höhenvieh im
+# Offenstall, Seite „Rassen“ in beiden Ställen mit Reitern für Schafe, Ziegen und Rinder und der Weg aus dem Hofatlas. Paket 3 bringt
+# das Hausrind mit Weidetränke und Kuhmilch. Hühnerstall, Brutnest, Offenstall, Fertigkeiten, Anfragen und Ressourcenregister ändern
+# sich mit, darum ziehen ihre Nachweise auf denselben Lauf.
+LOG.update(Rassenkern="Tierrassen5-Linux", Rassenspiel="Tierrassen5-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
+LOG.update(Stallkern="Tierrassen5-Linux", Stallspiel="Tierrassen5-Linux", Weidekern="Tierrassen5-Linux", Weidespiel="Tierrassen5-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
+LOG.update(Ressourcenkern="Tierrassen5-Linux", Ressourcenliste="Tierrassen5-Linux", Ressourcenwege="Tierrassen5-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
+LOG.update(Fertigkeitskern="Tierrassen5-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung. Die Anlässe der Kuhmilch belegt die Art Anlasskern im Block der Anlässe.
+PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
+EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
+                "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, Weidetränke mit Ventil am Brunnen, "
+                "Hausrind und Rotes Höhenvieh auf je zwei Plätzen, Melken von Ziegen- und Kuhmilch, alte Spielstände ohne neue Felder, "
+                "verfälschte Rassen und Preisschutz für alle Tierkäufe und die Weidetränke im Linux-Kern",  # ↳ Umfang der Kernproben.
+                Rassenspiel="Seite Rassen in Hühnerstall und Offenstall mit Vergleich in fünf Zeilen, Reitern Schafe, Ziegen und Rinder, Steckbrief und Kauf, "
+                "Rasse auf der Seite Hühner, Weidetränke und Rind über die Seite Tiere, Melken mit Kuhmilch, Rind im Modell, Hofsuche nach Rindern, "
+                "Speichern und Laden, Weg aus dem Hofatlas ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Bedienprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

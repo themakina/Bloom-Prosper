@@ -52,6 +52,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="edel"></a>
 **edel** · <https://www.genres.de/fileadmin/SITE_MASTER/content/Bilder/Steckbriefe_IGW_2026/Steckbriefe_PDFs/Steckbrief_Bunte_Deutsche_Edelziege.pdf>
 
+<a id="hoehe"></a>
+**hoehe** · <https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/red-hohen-caddle/>
+
 <a id="ziege"></a>
 **ziege** · <https://tgrdeu.genres.de/fileadmin/SITE_MASTER/content/MSTR-TGRDEU/d_TGRDEU_ZP_Ziegen.pdf#page=10>
 

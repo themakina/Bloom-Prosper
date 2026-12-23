@@ -2,13 +2,17 @@ using Godot;  // ↳ Importiert Godot
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Offenstall der Weidetiere (BP-052.02) und die Waren Milch, Käse, Wolle und Garn am Marktstand.
+// Offenstall der Weidetiere (BP-052.02) und die Waren Milch, Käse, Wolle, Garn und Kuhmilch am Marktstand.
 // Meter, +Z ist die Seite mit dem Tor, der Ursprung liegt am Boden unter der Mitte der 5 × 4 m großen Fläche.
-// Die Modellvariante zählt die Tiere: Schafe × 5 + Ziegen. So zeigt der Stall nach Kauf oder Abgabe die richtigen Tiere.
+// Die Modellvariante zählt die Tiere: Schafe × 5 + Ziegen + Rinder × 25, mit Weidetränke 75 mehr (BP-051.03).
+// So zeigt der Stall nach Kauf, Abgabe oder Bau der Weidetränke die richtigen Tiere und den richtigen Trog.
 public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modelle um den Offenstall.
 {  // ↳ Beginn von Architecture
-    // Modellvariante eines Offenstalls aus seiner Tiergruppe. Höchstens vier Tiere, also 0 bis 24.
-    internal static int FoldStock(Herd? h)=>h==null?0:Math.Min(4,h.Animals.Count(a=>a.Kind=="schaf"))*5+Math.Min(4,h.Animals.Count(a=>a.Kind=="ziege"));  // ↳ Schafe in Fünferschritten, Ziegen einzeln.
+    internal const int FoldCow=25,FoldValve=75;  // ↳ Schritt je Rind und Aufschlag der Weidetränke in der Modellvariante.
+    // Modellvariante eines Offenstalls aus seiner Tiergruppe. Höchstens vier Plätze: Schafe und Ziegen ergeben 0 bis 24, bis zu zwei
+    // Rinder 25 oder 50 dazu, die Weidetränke 75. Ohne Rind und Weidetränke bleiben die bisherigen Werte 0 bis 24 gleich.
+    internal static int FoldStock(Herd? h)=>h==null?0:Math.Min(4,h.Animals.Count(a=>a.Kind=="schaf"))*5+Math.Min(4,h.Animals.Count(a=>a.Kind=="ziege"))+  // ↳ Schafe in Fünferschritten, Ziegen einzeln.
+        Math.Min(2,h.Animals.Count(a=>a.Kind=="rind"))*FoldCow+(h.Valve?FoldValve:0);  // ↳ Rinder in Fünfundzwanzigerschritten, die Weidetränke darüber.
 
     sealed partial class Builder  // ↳ Dieselben Bausteine und Oberflächen wie Stall und Küche.
     {  // ↳ Beginn von Builder
@@ -16,7 +20,8 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
         static readonly (float X,float Z,int Turns)[] Stands=[(-1.25f,-1.05f,1),(.45f,-1.1f,3),(-.6f,.85f,0),(.95f,.45f,1)];  // ↳ Tor und Tränke bleiben frei.
 
         // Offenstall mit Pultdach, Raufe, Heuballen, Einstreu, Auslauf mit Zaun, Tränke und Misthaufen.
-        public void Fold(int sheep,int goats)  // ↳ Baut das Modell für Spec.All["weidestall"].
+        // Ein Rind belegt zwei Plätze: das erste steht unter dem Dach, das zweite im Auslauf (BP-051.03).
+        public void Fold(int sheep,int goats,int cows=0,bool valve=false)  // ↳ Baut das Modell für Spec.All["weidestall"].
         {  // ↳ Beginn von Fold
             var boards=new Color("7a5233");  // ↳ Dunkle Lärchenbretter der Rückwand.
             var straw=new Color("c9a85a");  // ↳ Einstreu aus Stroh.
@@ -56,19 +61,57 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
                 }  // ↳ Ende der Seiten.
             }  // ↳ Ende der Latten.
             // Tränke aus verzinktem Blech mit Wasser.
-            Box(1.55f,.2f,1.2f,1f,.3f,.42f,zinc,Coat.Iron);  // ↳ Trogkörper.
-            Box(1.55f,.34f,1.2f,.9f,.02f,.32f,new Color("5f8f9a"),Coat.Lime);  // ↳ Wasseroberfläche.
+            if(!valve){  // ↳ Die kleine Tränke vorn rechts im Auslauf.
+                Box(1.55f,.2f,1.2f,1f,.3f,.42f,zinc,Coat.Iron);  // ↳ Trogkörper.
+                Box(1.55f,.34f,1.2f,.9f,.02f,.32f,new Color("5f8f9a"),Coat.Lime);  // ↳ Wasseroberfläche.
+            }else{  // ↳ Die Weidetränke mit 120 l längs am rechten Zaun, damit das Rind im Auslauf Platz hat.
+                Box(1.98f,.25f,1f,.5f,.4f,1.3f,zinc,Coat.Iron);  // ↳ Langer Trogkörper.
+                Box(1.98f,.44f,1f,.42f,.02f,1.2f,new Color("5f8f9a"),Coat.Lime);  // ↳ Wasseroberfläche.
+                Box(1.98f,.5f,.27f,.3f,.16f,.18f,Tone(zinc,.82f),Coat.Iron);  // ↳ Gehäuse des Schwimmerventils am hinteren Ende.
+                Box(2.2f,.26f,.27f,.05f,.52f,.05f,new Color("3b3f3e"),Coat.Iron);  // ↳ Zuleitung vom Brunnen, die im Boden verschwindet.
+            }  // ↳ Ende der Tränke.
             // Misthaufen in der vorderen linken Ecke.
             Round(new(-1.78f,.13f,1.32f),.48f,.13f,new Color("5a4330"));  // ↳ Flacher brauner Haufen, der unten auf dem Boden aufliegt.
             Round(new(-1.62f,.24f,1.25f),.22f,.07f,straw);  // ↳ Frisches Stroh obenauf.
-            // Tiere auf ihren Plätzen.
-            for(int i=0;i<Math.Min(4,sheep+goats);i++){  // ↳ Erst die Schafe, dann die Ziegen.
+            // Tiere auf ihren Plätzen. Rinder zuerst, jedes nimmt zwei Plätze, danach Schafe und Ziegen auf den übrigen.
+            cows=Math.Clamp(cows,0,2);  // ↳ Höchstens zwei Rinder auf vier Plätzen.
+            for(int c=0;c<cows;c++){  // ↳ Ein Rind je zwei Plätze.
+                var (x,z,turns)=Herds[c];  // ↳ Unter dem Dach oder im Auslauf.
+                Face(x,z,turns);  // ↳ Lokales Maß des Rinds, der Kopf zeigt nach +X.
+                Cow(c==0);  // ↳ Das erste rotbunt, das zweite rot wie das Höhenvieh.
+            }  // ↳ Ende der Rinder.
+            for(int i=cows*2;i<Math.Min(4,cows*2+sheep+goats);i++){  // ↳ Erst die Schafe, dann die Ziegen.
                 var (x,z,turns)=Stands[i];  // ↳ Platz und Blickrichtung.
                 Face(x,z,turns);  // ↳ Lokales Maß des Tiers, der Kopf zeigt nach +X.
-                if(i<sheep)Sheep();else Goat(i%2==0);  // ↳ Ziegen wechseln die Farbe.
+                if(i-cows*2<sheep)Sheep();else Goat(i%2==0);  // ↳ Ziegen wechseln die Farbe.
             }  // ↳ Ende der Tiere.
             Face();  // ↳ Zurück auf das Maß des Stalls.
         }  // ↳ Ende von Fold
+
+        // Plätze der Rinder: eines unter dem Dach längs der Rückwand, eines im Auslauf mit dem Kopf zum Misthaufen.
+        // Das erste nimmt die beiden Plätze unter dem Dach, das zweite die beiden im Auslauf.
+        static readonly (float X,float Z,int Turns)[] Herds=[(-.5f,-1.02f,0),(-.05f,.95f,2)];  // ↳ Die Tränke rechts und das Tor bleiben frei.
+
+        // Ein Rind mit kurzen Hörnern und Euter, etwa 2 m lang und 1,35 m hoch am Widerrist. Kopf nach +X.
+        void Cow(bool pied)  // ↳ Rotbunt mit weißem Kopf oder einfarbig rot.
+        {  // ↳ Beginn von Cow
+            var coat=pied?new Color("a5532e"):new Color("8f3f22");var white=new Color("efe9dc");var dark=new Color("4a3527");  // ↳ Rotbraunes Fell, Weiß der Flecken, dunkle Klauen.
+            foreach(int sx in new[]{-1,1})foreach(int sz in new[]{-1,1})Box(sx*.6f,.35f,sz*.16f,.11f,.7f,.11f,sx<0||!pied?coat:white);  // ↳ Vier Beine, die vorderen der Rotbunten weiß.
+            foreach(int sx in new[]{-1,1})foreach(int sz in new[]{-1,1})Box(sx*.6f,.03f,sz*.16f,.13f,.06f,.13f,dark);  // ↳ Dunkle Klauen.
+            Box(-.05f,.98f,0,1.5f,.62f,.56f,Vary(coat,.03f));  // ↳ Rumpf.
+            foreach(float bx in new[]{-.4f,.2f})Round(new(bx,.8f,0),.27f,.2f,coat);  // ↳ Runder Bauch aus zwei Rundungen, schmaler als der Rumpf.
+            if(pied){Box(-.3f,1.08f,.29f,.42f,.32f,.02f,white);Box(.25f,.95f,-.29f,.36f,.3f,.02f,white);}  // ↳ Zwei weiße Flecken an den Flanken.
+            Round(new(-.38f,.62f,0),.14f,.1f,new Color("e8b4a8"));  // ↳ Euter zwischen den Hinterbeinen.
+            Beam(new(.6f,1.05f,0),new(.86f,1.12f,0),.34f,.26f,coat);  // ↳ Kurzer, kräftiger Hals zwischen Rumpf und Kopf.
+            Box(.98f,1.1f,0,.32f,.3f,.26f,pied?white:coat);  // ↳ Kopf, bei der Rotbunten weiß.
+            Box(1.15f,1.02f,0,.12f,.16f,.2f,new Color("d9a99a"));  // ↳ Flotzmaul.
+            foreach(int sz in new[]{-1,1}){  // ↳ Beide Seiten des Kopfs.
+                Beam(new(.92f,1.26f,sz*.1f),new(.88f,1.34f,sz*.2f),.03f,.02f,new Color("efe6cf"));  // ↳ Kurzes helles Horn.
+                Box(.88f,1.2f,sz*.17f,.06f,.06f,.1f,coat);  // ↳ Ohr.
+            }  // ↳ Ende der Seiten.
+            Beam(new(-.8f,1.18f,0),new(-.84f,.56f,0),.03f,.03f,coat);  // ↳ Schwanz.
+            Round(new(-.84f,.52f,0),.05f,.06f,dark);  // ↳ Quaste.
+        }  // ↳ Ende von Cow
 
         // Ein Mutterschaf mit dunklem Kopf und dichtem Vlies. Kopf nach +X.
         void Sheep()  // ↳ Etwa 1 m lang und 80 cm hoch.
@@ -97,7 +140,7 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
             Box(-.33f,.68f,0,.06f,.1f,.04f,coat);  // ↳ Stummelschwanz.
         }  // ↳ Ende von Goat
 
-        // Milchflasche, Frischkäse, Joghurtglas, Wollknäuel und Garnstrang für die Auslage. Der Tisch liegt bei -0,106 m.
+        // Milchflasche, Frischkäse, Joghurtglas, Wollknäuel, Garnstrang und Milchkanne für die Auslage. Der Tisch liegt bei -0,106 m.
         void FoldGoods(string crop)  // ↳ Ware der Weidetiere am Marktstand.
         {  // ↳ Beginn von FoldGoods
             const float floor=-.106f;  // ↳ Dieselbe Tischhöhe wie bei Eingemachtem.
@@ -118,6 +161,12 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
                 case "wolle":  // ↳ Gewaschenes Vlies als lockerer Ballen.
                     Round(new(0,floor+.05f,0),.1f,.055f,new Color("ece6d6"));  // ↳ Unterer Teil.
                     Round(new(.03f,floor+.09f,-.01f),.07f,.04f,new Color("f2ede0"));  // ↳ Oberer Bausch.
+                    break;  // ↳ Fertig.
+                case Pasture.CowMilk:  // ↳ Kleine Milchkanne aus Blech für die Kuhmilch (BP-051.03), sonst stünde hier ein Garnstrang.
+                    Turn(Y*floor,Y*(floor+.12f),.048f,.048f,new Color("b7c0c4"),Coat.Iron,14);  // ↳ Kannenkörper.
+                    Turn(Y*(floor+.12f),Y*(floor+.15f),.048f,.026f,new Color("b7c0c4"),Coat.Iron,14,false);  // ↳ Schulter.
+                    Turn(Y*(floor+.15f),Y*(floor+.175f),.026f,.026f,new Color("a3adb2"),Coat.Iron,12);  // ↳ Hals.
+                    Turn(Y*(floor+.175f),Y*(floor+.187f),.031f,.031f,new Color("8d979c"),Coat.Iron,12);  // ↳ Deckel.
                     break;  // ↳ Fertig.
                 default:  // ↳ Garn als gedrehter Strang.
                     Turn(new(-.09f,floor+.035f,0),new(.09f,floor+.035f,0),.035f,.035f,new Color("8fa7b8"),Coat.Linen,12);  // ↳ Strang in Taubenblau.
