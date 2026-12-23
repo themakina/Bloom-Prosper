@@ -85,7 +85,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Landkarte.
         Hit("Landkarte Osten");yield return 0;Hit("Landkarte Süden");yield return 0;yield return 0;  // ↳ Je ein Drittel des Ausschnitts.
         Must(Ui.landCentre==new Tract(3,3)&&!Ui.Locked("Landkarte Hof"),"Verschieben");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Drei Gebiete nach Osten und Süden.
         Hit("Landkarte Hof");yield return 0;yield return 0;  // ↳ Zurück.
-        Must(Ui.landCentre==default&&Ui.Locked("Landkarte Hof"),"Hof in der Mitte");  // ↳ Gesperrt, solange er dort ist.
+        Must(Ui.landCentre==default&&Ui.Locked("Landkarte Hof")&&(Ui.ModeOf("Landkarte Hof")&FaceMode.Locked)==0,"Hof in der Mitte");  // ↳ Matt ohne Schloss wie die Zoomtasten, solange er dort ist.
 
         // 5 · Feste Gebiete führen in ihre Fenster, der Nebel nennt den Sperrgrund.
         Ui.landPick=default;yield return 0;yield return 0;  // ↳ Der Hof.
