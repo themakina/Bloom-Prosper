@@ -2271,6 +2271,12 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 
+# Bedienung, Paket 23: Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der Personenkarte der eigenen
+# Figur verlassen die Ego-Ansicht wie die Taste F (BP-100.07). Die Hallenprobe prüft das, die Belegart steht darum auf
+# diesem Lauf.
+LOG.update(Egohalle="Bedienung-Ego-Folgen-Linux")  # ↳ Hallenprobe samt Folgen der eigenen Figur aus einem Lauf.
+EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur nach einem Auftrag bleibt, Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ansicht wie F, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

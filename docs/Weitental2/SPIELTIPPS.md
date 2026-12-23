@@ -2572,7 +2572,7 @@ Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst
 
 **Hilfe** · **F1** erklärt dir in der Ego-Ansicht Gehen, Blick, die Klicks am Fadenkreuz und den Weg zurück. Unter **Hilfe → Möglichkeiten am Hof** führt **Ego-Ansicht** direkt hinein.
 
-**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls, **H** nur, wenn das Wohnhaus weiter als 40 Meter entfernt ist. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls, **H** nur, wenn das Wohnhaus weiter als 40 Meter entfernt ist. Die Taste lässt sich unter **F4** ändern. **In Entwicklung auf main** · Auch **Verfolgen** im Arbeitsplan, ihr Name in der Hofsuche und **Folgen** auf ihrer Personenkarte führen hinter sie. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
 

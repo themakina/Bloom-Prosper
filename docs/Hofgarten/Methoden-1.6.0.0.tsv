@@ -1066,6 +1066,7 @@ neu	–	–	native/Tal/EgoFarmChecks.cs	Tal.Main.EgoFarmChecks().Aim(Cell)	23	�
 neu	–	–	native/Tal/EgoFarmChecks.cs	Tal.Main.EgoFarmChecks().Gap()	32	–	BP-100 BP-024 BP-065	Fachvergleich offen
 neu	–	–	native/Tal/EgoHallChecks.cs	Tal.Main.EgoHallChecks()	10	–	BP-100 BP-065	Fachvergleich offen
 neu	–	–	native/Tal/EgoHallChecks.cs	Tal.Main.EgoHallChecks().Frame()	18	–	BP-100 BP-065	Fachvergleich offen
+neu	–	–	native/Tal/EgoHallChecks.cs	Tal.Main.EgoHallChecks().Behind()	72	–	BP-100 BP-065	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLook.get	11	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLook.set	11	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoCentre	14	–	BP-100 BP-105 BP-134	Fachvergleich offen
@@ -4193,10 +4194,11 @@ neu	–	–	native/Tal/WorkView.cs	Tal.WorldView.WalkingHeight(float,float).Fiel
 geändert	native/Tal/WorkView.cs	Tal.WorldView.ToggleFollow()	native/Tal/WorkView.cs	Tal.WorldView.ToggleFollow()	111	–	BP-102 BP-035 BP-030	Fachvergleich offen
 neu	–	–	native/Tal/WorkView.cs	Tal.WorldView.WalkingHeight(float,float).Step(int,int)	73	–	BP-102 BP-035 BP-030	Fachvergleich offen
 neu	–	–	native/Tal/WorkView.cs	Tal.WorldView.WalkingHeight(float,float).Row(int)	75	–	BP-102 BP-035 BP-030	Fachvergleich offen
-geändert	native/Tal/WorkView.cs	Tal.Person.Place(WorldView,Vector3)	native/Tal/WorkView.cs	Tal.Person.Place(WorldView,Vector3)	142	–	BP-102 BP-035 BP-030	Fachvergleich offen
-geändert	native/Tal/WorkView.cs	Tal.Person.LocalFloor(Vector3)	native/Tal/WorkView.cs	Tal.Person.LocalFloor(Vector3)	150	–	BP-102 BP-035 BP-030	Fachvergleich offen
-geändert	native/Tal/WorkView.cs	Tal.Person.FootSupport(refVector3,float,float)	native/Tal/WorkView.cs	Tal.Person.FootSupport(refVector3,float,float)	164	–	BP-102 BP-035 BP-030	Fachvergleich offen
-neu	–	–	native/Tal/WorkView.cs	Tal.Person.BootEdge()	155	–	BP-102 BP-035 BP-030	Fachvergleich offen
+geändert	native/Tal/WorkView.cs	Tal.Person.Place(WorldView,Vector3)	native/Tal/WorkView.cs	Tal.Person.Place(WorldView,Vector3)	148	–	BP-102 BP-035 BP-030	Fachvergleich offen
+geändert	native/Tal/WorkView.cs	Tal.Person.LocalFloor(Vector3)	native/Tal/WorkView.cs	Tal.Person.LocalFloor(Vector3)	156	–	BP-102 BP-035 BP-030	Fachvergleich offen
+geändert	native/Tal/WorkView.cs	Tal.Person.FootSupport(refVector3,float,float)	native/Tal/WorkView.cs	Tal.Person.FootSupport(refVector3,float,float)	170	–	BP-102 BP-035 BP-030	Fachvergleich offen
+neu	–	–	native/Tal/WorkView.cs	Tal.WorldView.FollowPerson(Agent)	118	–	BP-102 BP-035 BP-030	Fachvergleich offen
+neu	–	–	native/Tal/WorkView.cs	Tal.Person.BootEdge()	161	–	BP-102 BP-035 BP-030	Fachvergleich offen
 neu	–	–	native/Tal/WorldBoard.cs	Tal.Hud.WorldShown	12	–	BP-066 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/WorldBoard.cs	Tal.Hud.OpenWorldMarket()	13	–	BP-066 BP-087	Fachvergleich offen
 neu	–	–	native/Tal/WorldBoard.cs	Tal.Hud.WorldRows(WorldReading)	16	–	BP-066 BP-087	Fachvergleich offen
