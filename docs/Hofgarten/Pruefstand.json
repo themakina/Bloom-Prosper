@@ -2431,12 +2431,20 @@
           "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182",
+      "results": "8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589",
+      "supplement": [
+        "Bedienung-Kurzhilfe-Fenster-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182",
-  "results": "8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589",
+  "code": "f970c7df4d269a17a586de8b8904d5f9389e8612f000ffeca4b1569895a7f697",
+  "results": "e123c125f19309cb58349b3f8d32f61efccbe8f5c46440009142f5d72b26dfe7",
   "supplement": [
-    "Bedienung-Kurzhilfe-Fenster-Linux.txt"
+    "Bedienung-Kurzhilfe-Rest-Linux.txt"
   ]
 }
